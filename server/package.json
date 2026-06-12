@@ -1,0 +1,51 @@
+{
+	"name": "server",
+	"version": "0.0.1",
+	"main": "dist/index.js",
+	"types": "dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"scripts": {
+		"auth:generate": "bunx --bun auth@latest generate --config src/lib/auth.ts --output src/database/schema/auth.ts --yes",
+		"auth:secret": "bunx --bun auth@latest secret",
+		"admin:promote": "bun run src/scripts/promote-admin.ts",
+		"build": "tsc",
+		"check:ops": "bun run src/scripts/operational-readiness.ts",
+		"db:backup": "bun run src/scripts/backup-database.ts",
+		"db:generate": "bunx --bun drizzle-kit generate",
+		"db:migrate": "bunx --bun drizzle-kit migrate",
+		"db:push": "bunx --bun drizzle-kit push",
+		"db:restore": "bun run src/scripts/restore-database.ts",
+		"db:studio": "bunx --bun drizzle-kit studio",
+		"dev": "bun --watch run src/index.ts",
+		"deploy:worker": "bunx wrangler deploy --config wrangler.jsonc",
+		"dev:worker": "bunx wrangler dev --config wrangler.jsonc",
+		"hyperdrive:create": "bun run src/scripts/create-hyperdrive.ts",
+		"password:rotate": "bun run src/scripts/rotate-auth-password.ts",
+		"seed": "bun run src/scripts/seed.ts",
+		"smoke:admin-flow": "bun run src/scripts/smoke-admin-flow.ts",
+		"start": "bun run dist/index.js",
+		"test": "bun test src/lib/validation.test.ts src/modules/admin/types.test.ts",
+		"test:integration": "bun test src/**/*.integration.test.ts",
+		"type-check": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@neondatabase/serverless": "^1.1.0",
+		"better-auth": "^1.6.11",
+		"drizzle-orm": "^0.45.2",
+		"hono": "^4.10.8",
+		"pg": "^8.21.0",
+		"shared": "workspace:*",
+		"uploadthing": "^7.7.4",
+		"zod": "^4.4.3"
+	},
+	"devDependencies": {
+		"@types/bun": "latest",
+		"@types/pg": "^8.20.0",
+		"drizzle-kit": "^0.31.10"
+	}
+}

@@ -1,0 +1,306 @@
+import { and, desc, eq, gte, lt } from "drizzle-orm";
+import { db } from "../../database/postgres";
+import { draws } from "../../database/schema/domain";
+import { badRequest } from "../../lib/errors";
+import { createId } from "../../lib/ids";
+import { publishPlayerResources } from "../player/events";
+import { writeAuditLog } from "../audit/service";
+
+const THAI_STOCK_API_BASE = "https://api.thaistock2d.com";
+const MYANMAR_UTC_OFFSET = "+06:30";
+
+type ThaiStockLivePayload = {
+	live?: Partial<ThaiStockLive["live"]>;
+	result?: Array<Partial<ThaiStockResult>>;
+};
+
+export type ThaiStockResult = {
+	open_time: string;
+	set: string;
+	twod: string;
+	value: string;
+};
+
+export type ThaiStockLive = {
+	live: {
+		set: string;
+		time: string;
+		twod: string;
+		value: string;
+	};
+	result: ThaiStockResult[];
+};
+
+export type ThaiStockSyncResult = {
+	created: number;
+	draws: Array<typeof draws.$inferSelect>;
+	resulted: number;
+	skipped: number;
+	updated: number;
+};
+
+type SyncMeta = {
+	actorUserId?: string | null;
+	ipAddress?: string | null;
+	userAgent?: string | null;
+};
+
+const defaultDrawSlots = [
+	{
+		closeTime: "10:30:00",
+		label: "11:00 AM",
+		openTime: "00:00:00",
+		resultTime: "11:00:00",
+	},
+	{
+		closeTime: "11:31:00",
+		label: "12:01 PM",
+		openTime: "00:00:00",
+		resultTime: "12:01:00",
+	},
+	{
+		closeTime: "14:30:00",
+		label: "3:00 PM",
+		openTime: "00:00:00",
+		resultTime: "15:00:00",
+	},
+	{
+		closeTime: "16:00:00",
+		label: "4:30 PM",
+		openTime: "00:00:00",
+		resultTime: "16:30:00",
+	},
+] as const;
+
+const isTwoDigitResult = (value: string | undefined): value is string =>
+	typeof value === "string" && /^\d{2}$/.test(value);
+
+const normalizeTime = (value: string) =>
+	value.length === 5 ? `${value}:00` : value;
+
+const parseMyanmarDateTime = (dateKey: string, time: string) =>
+	new Date(`${dateKey}T${normalizeTime(time)}${MYANMAR_UTC_OFFSET}`);
+
+const getMyanmarDateKey = (date = new Date()) => {
+	const parts = new Intl.DateTimeFormat("en", {
+		day: "2-digit",
+		month: "2-digit",
+		timeZone: "Asia/Yangon",
+		year: "numeric",
+	}).formatToParts(date);
+	const byType = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+
+	return `${byType.year ?? "1970"}-${byType.month ?? "01"}-${byType.day ?? "01"}`;
+};
+
+const getLiveDateKey = (live: ThaiStockLive) => {
+	const datePart = live.live.time.split(" ")[0] ?? "";
+
+	return /^\d{4}-\d{2}-\d{2}$/.test(datePart) ? datePart : getMyanmarDateKey();
+};
+
+const toThaiStockLive = (payload: ThaiStockLivePayload): ThaiStockLive => ({
+	live: {
+		set: String(payload.live?.set ?? "--"),
+		time: String(payload.live?.time ?? ""),
+		twod: String(payload.live?.twod ?? "--"),
+		value: String(payload.live?.value ?? "--"),
+	},
+	result: (payload.result ?? []).map((item) => ({
+		open_time: String(item.open_time ?? ""),
+		set: String(item.set ?? "--"),
+		twod: String(item.twod ?? "--"),
+		value: String(item.value ?? "--"),
+	})),
+});
+
+export const fetchThaiStockLive = async (): Promise<ThaiStockLive> => {
+	const response = await fetch(`${THAI_STOCK_API_BASE}/live`, {
+		headers: { accept: "application/json" },
+	});
+
+	if (!response.ok) {
+		throw badRequest("Thai Stock live API is unavailable");
+	}
+
+	const payload = (await response.json()) as ThaiStockLivePayload;
+	return toThaiStockLive(payload);
+};
+
+const upsertThaiStockDrawSchedule = async ({
+	dateKey,
+	live,
+	meta = {},
+}: {
+	dateKey: string;
+	live?: ThaiStockLive | null;
+	meta?: SyncMeta;
+}) => {
+	const liveDateKey = live ? getLiveDateKey(live) : null;
+	const canApplyLiveResults = liveDateKey === dateKey;
+	const now = new Date();
+	const dayStart = parseMyanmarDateTime(dateKey, "00:00:00");
+	const nextDayStart = new Date(dayStart.getTime() + 24 * 60 * 60_000);
+	const resultByTime = new Map(
+		(canApplyLiveResults ? live?.result ?? [] : [])
+			.filter((item) => item.open_time)
+			.map((item) => [normalizeTime(item.open_time), item]),
+	);
+	const slots = defaultDrawSlots.map((slot) => ({
+		...slot,
+		result: resultByTime.get(slot.resultTime),
+	}));
+	const existingDraws = await db
+		.select()
+		.from(draws)
+		.where(and(gte(draws.closeAt, dayStart), lt(draws.closeAt, nextDayStart)))
+		.orderBy(desc(draws.closeAt));
+	const existingByName = new Map(existingDraws.map((draw) => [draw.name, draw]));
+	const syncedDraws: Array<typeof draws.$inferSelect> = [];
+	let created = 0;
+	let resulted = 0;
+	let skipped = 0;
+	let updated = 0;
+
+	for (const slot of slots) {
+		const name = `Thai 2D ${dateKey} ${slot.label}`;
+		const openAt = parseMyanmarDateTime(dateKey, slot.openTime);
+		const closeAt = parseMyanmarDateTime(dateKey, slot.closeTime);
+		const twod = slot.result?.twod;
+		const hasResult = isTwoDigitResult(twod);
+		const nextStatus = hasResult ? "resulted" : closeAt <= now ? "closed" : "open";
+		const existing = existingByName.get(name);
+
+		if (!existing) {
+			const [draw] = await db
+				.insert(draws)
+				.values({
+					closeAt,
+					createdByUserId: meta.actorUserId ?? null,
+					id: createId(),
+					name,
+					openAt,
+					result: hasResult ? twod : null,
+					status: nextStatus,
+				})
+				.returning();
+
+			if (draw) {
+				created += 1;
+				if (hasResult) {
+					resulted += 1;
+				}
+				syncedDraws.push(draw);
+			}
+
+			continue;
+		}
+
+		if (["cancelled", "settled"].includes(existing.status)) {
+			skipped += 1;
+			syncedDraws.push(existing);
+			continue;
+		}
+
+		const nextResult = hasResult ? twod : existing.result;
+		const targetStatus = hasResult ? "resulted" : nextStatus;
+		const hasChanges =
+			existing.openAt.getTime() !== openAt.getTime() ||
+			existing.closeAt.getTime() !== closeAt.getTime() ||
+			existing.result !== nextResult ||
+			existing.status !== targetStatus;
+
+		if (!hasChanges) {
+			skipped += 1;
+			syncedDraws.push(existing);
+			continue;
+		}
+
+		const [draw] = await db
+			.update(draws)
+			.set({
+				closeAt,
+				openAt,
+				result: nextResult,
+				status: targetStatus,
+				updatedAt: now,
+			})
+			.where(eq(draws.id, existing.id))
+			.returning();
+
+		if (draw) {
+			updated += 1;
+			if (hasResult && existing.result !== twod) {
+				resulted += 1;
+			}
+			syncedDraws.push(draw);
+		}
+	}
+
+	if (created > 0 || updated > 0) {
+		await writeAuditLog({
+			action: "draw.thai_stock_sync",
+			actorUserId: meta.actorUserId ?? null,
+			entityId: dateKey,
+			entityType: "draw",
+			ipAddress: meta.ipAddress,
+			metadata: {
+				created,
+				date: dateKey,
+				live: live?.live ?? null,
+				liveDate: liveDateKey,
+				resulted,
+				skipped,
+				updated,
+			},
+			userAgent: meta.userAgent,
+		});
+
+		publishPlayerResources(["draws"]);
+	}
+
+	return {
+		created,
+		draws: syncedDraws,
+		resulted,
+		skipped,
+		updated,
+	} satisfies ThaiStockSyncResult;
+};
+
+export const ensureThaiStockDailyDrawSchedule = async () =>
+	upsertThaiStockDrawSchedule({
+		dateKey: getMyanmarDateKey(),
+		live: null,
+	});
+
+export const syncThaiStockDraws = async (meta: SyncMeta = {}) => {
+	let live: ThaiStockLive | null = null;
+	let liveError: string | null = null;
+
+	try {
+		live = await fetchThaiStockLive();
+	} catch (error) {
+		liveError = error instanceof Error ? error.message : "Thai Stock live API failed";
+	}
+
+	const result = await upsertThaiStockDrawSchedule({
+		dateKey: getMyanmarDateKey(),
+		live,
+		meta,
+	});
+
+	if (liveError && result.created + result.updated > 0) {
+		await writeAuditLog({
+			action: "draw.thai_stock_sync_live_error",
+			actorUserId: meta.actorUserId ?? null,
+			entityId: getMyanmarDateKey(),
+			entityType: "draw",
+			ipAddress: meta.ipAddress,
+			metadata: { liveError },
+			userAgent: meta.userAgent,
+		});
+	}
+
+	return result;
+};

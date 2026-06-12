@@ -1,0 +1,17 @@
+{
+  "name": "OB Console",
+  "short_name": "OB Console",
+  "description": "Private operations console for wallet review, betting reports, risk, and audit trails.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070b12",
+  "theme_color": "#4f8cff",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "64x64",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

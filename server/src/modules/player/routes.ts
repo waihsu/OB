@@ -1,0 +1,157 @@
+import type { Hono } from "hono";
+import { streamSSE } from "hono/streaming";
+import { z } from "zod";
+import { ok } from "../../http/response";
+import {
+	parseJson,
+	parseQuery,
+	paginationQuerySchema,
+	positiveIntSchema,
+	twoDigitNumberSchema,
+} from "../../lib/validation";
+import { requirePlayerSession } from "./middleware";
+import {
+	cancelPlayerBet,
+	getPlayerBetLimit,
+	getPlayerHomeDashboard,
+	getPlayerMe,
+	listPlayerBets,
+	listPlayerDraws,
+	listPlayerLedger,
+	placePlayerBet,
+	placePlayerBets,
+} from "./service";
+import { subscribePlayerEvents } from "./events";
+import { getPlayerActor } from "./utils";
+import { fetchThaiStockLive } from "../thai-stock/service";
+
+const placePlayerBetSchema = z.object({
+	amount: positiveIntSchema,
+	drawId: z.string().min(1),
+	idempotencyKey: z.string().min(8).max(120).optional(),
+	number: twoDigitNumberSchema,
+});
+
+const placePlayerBetsSchema = z.object({
+	amount: positiveIntSchema,
+	drawId: z.string().min(1),
+	idempotencyKey: z.string().min(8).max(120).optional(),
+	numbers: z.array(twoDigitNumberSchema).min(1).max(100),
+});
+
+const playerBetQuerySchema = paginationQuerySchema.extend({
+	drawId: z.string().optional(),
+	status: z.enum(["pending", "cancelled", "won", "lost"]).optional(),
+});
+
+const playerListQuerySchema = paginationQuerySchema;
+
+export const registerPlayerRoutes = (app: Hono) => {
+	app.get("/player/events", requirePlayerSession, (c) => {
+		const actor = getPlayerActor(c);
+
+		return streamSSE(c, async (stream) => {
+			const unsubscribe = subscribePlayerEvents(actor.userId, (event) => {
+				void stream
+					.writeSSE({
+						data: JSON.stringify(event),
+						event: "player-event",
+						id: event.id,
+					})
+					.catch(() => {
+						stream.abort();
+					});
+			});
+
+			stream.onAbort(unsubscribe);
+
+			await stream.writeSSE({
+				data: JSON.stringify({ at: new Date().toISOString() }),
+				event: "connected",
+			});
+
+			while (!stream.aborted) {
+				await stream.sleep(25_000);
+
+				if (!stream.aborted) {
+					await stream.writeSSE({
+						data: JSON.stringify({ at: new Date().toISOString() }),
+						event: "heartbeat",
+					});
+				}
+			}
+
+			unsubscribe();
+		});
+	});
+
+	app.get("/player/me", requirePlayerSession, async (c) => {
+		const actor = getPlayerActor(c);
+		return ok(c, await getPlayerMe(actor.userId));
+	});
+
+	app.get("/player/dashboard", requirePlayerSession, async (c) => {
+		const actor = getPlayerActor(c);
+		return ok(c, await getPlayerHomeDashboard(actor.userId));
+	});
+
+	app.get("/player/draws", requirePlayerSession, async (c) => {
+		const query = parseQuery(c, playerListQuerySchema);
+		return ok(c, await listPlayerDraws(query));
+	});
+
+	app.get("/player/thai-stock/live", requirePlayerSession, async (c) => {
+		return ok(c, await fetchThaiStockLive());
+	});
+
+	app.get("/player/bets", requirePlayerSession, async (c) => {
+		const actor = getPlayerActor(c);
+		const query = parseQuery(c, playerBetQuerySchema);
+		return ok(c, await listPlayerBets(actor.userId, query));
+	});
+
+	app.post("/player/bets", requirePlayerSession, async (c) => {
+		const actor = getPlayerActor(c);
+		const body = await parseJson(c, placePlayerBetSchema);
+		const result = await placePlayerBet(body, {
+			ipAddress: c.req.header("x-forwarded-for"),
+			userAgent: c.req.header("user-agent"),
+			userId: actor.userId,
+		});
+
+		return ok(c, result, 201);
+	});
+
+	app.post("/player/bets/batch", requirePlayerSession, async (c) => {
+		const actor = getPlayerActor(c);
+		const body = await parseJson(c, placePlayerBetsSchema);
+		const result = await placePlayerBets(body, {
+			ipAddress: c.req.header("x-forwarded-for"),
+			userAgent: c.req.header("user-agent"),
+			userId: actor.userId,
+		});
+
+		return ok(c, result, 201);
+	});
+
+	app.post("/player/bets/:id/cancel", requirePlayerSession, async (c) => {
+		const actor = getPlayerActor(c);
+		const result = await cancelPlayerBet(c.req.param("id"), {
+			ipAddress: c.req.header("x-forwarded-for"),
+			userAgent: c.req.header("user-agent"),
+			userId: actor.userId,
+		});
+
+		return ok(c, result);
+	});
+
+	app.get("/player/ledger", requirePlayerSession, async (c) => {
+		const actor = getPlayerActor(c);
+		const query = parseQuery(c, playerListQuerySchema);
+		return ok(c, await listPlayerLedger(actor.userId, query));
+	});
+
+	app.get("/player/bet-limits/active", requirePlayerSession, async (c) => {
+		return ok(c, await getPlayerBetLimit());
+	});
+};

@@ -1,0 +1,67 @@
+# Production Checklist
+
+Use this before promoting OB beyond demo usage.
+
+## Required Before Go-Live
+
+- Run PostgreSQL on a managed or monitored host.
+- Apply all migrations with `bun run db:migrate`.
+- Set `NODE_ENV=production`.
+- Generate a fresh `BETTER_AUTH_SECRET` with `bun run auth:secret`.
+- Set `BETTER_AUTH_URL=https://obapi.hsuwai.space`.
+- Set `CORS_ORIGINS=https://player.hsuwai.space,https://obadmin.hsuwai.space,https://obapi.hsuwai.space`.
+- Set `UPLOADTHING_TOKEN` if wallet proof uploads are enabled.
+- Set `HEALTH_CHECK_TOKEN` and use it for `/health/db` and `/health/ready`.
+- Review the app rate limit defaults in `server/wrangler.jsonc`.
+- Configure Cloudflare WAF/rate-limit rules for auth, upload, player write, and admin write endpoints.
+- Set `PGSSLMODE=require` or the value required by the database host.
+- Build the player and console with `VITE_SERVER_URL` set to the public API origin.
+- For Cloudflare Pages, configure the same `VITE_SERVER_URL` as a Pages build environment variable for both player and console.
+- For Cloudflare Workers, deploy the API from `server/wrangler.jsonc` and keep the Worker hostname in `BETTER_AUTH_URL`.
+- Configure Pages custom domains:
+  - `player.hsuwai.space` for the player app.
+  - `obadmin.hsuwai.space` for the admin console.
+- Confirm console auth uses `/api/console/auth/*`.
+- Confirm player auth uses `/api/player/auth/*`.
+- Promote the first real admin with `bun run admin:promote`.
+- Disable or avoid `bun run seed` in production.
+- Run `bun run check:ops` from the repo root.
+- Run `TEST_DATABASE_URL=postgres://... bun run --cwd server test:integration` against a disposable migrated database.
+- Run `SMOKE_CONFIRM=1 bun run smoke:admin-flow` against a staging database first.
+- Configure database backups and test restore on a non-production database.
+
+## Operational Minimums
+
+- Health endpoint: `GET /health`
+- Database health endpoint: `GET /health/db`
+- Readiness endpoint: `GET /health/ready`
+- Backup command: `cd server && bun run db:backup`
+- Restore command: `cd server && RESTORE_CONFIRM=1 BACKUP_FILE=... bun run db:restore`
+- Production restore also requires `RESTORE_ALLOW_PRODUCTION=1`.
+
+## Security Review
+
+- Admin users should use unique accounts.
+- Viewer/operator/admin roles should be assigned by least privilege.
+- Wallet request approval/rejection should be done through the console, not direct database writes.
+- Manual wallet credit/debit should be restricted to trusted operators.
+- Audit log should be reviewed for manual balance changes and settlement actions.
+- Public client builds must not contain backend secrets.
+
+## Performance Review
+
+- Keep list API calls paginated.
+- Watch `/health/ready` pool stats:
+  - `waitingCount > 0` means requests are waiting for DB connections.
+  - `totalCount` near `DATABASE_POOL_MAX` for long periods means the DB or query load needs attention.
+- Keep indexes in sync with new list filters.
+- Run integration tests after changing wallet, bet, draw, settlement, or ledger logic.
+
+## Not Production Ready Until These Are Decided
+
+- Real payment provider integration or manual payment reconciliation policy.
+- Rate limiting and IP/device monitoring strategy.
+- Admin 2FA or stronger account protection.
+- Database backup retention policy.
+- Incident owner and restore approval process.
+- Legal/compliance requirements for the operating region.

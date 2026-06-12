@@ -1,0 +1,458 @@
+import { eq } from "drizzle-orm";
+import { describe, expect } from "bun:test";
+import {
+	createTestUser,
+	expectRejectsWithMessage,
+	integrationTest,
+	loadIntegrationDb,
+} from "../../test/integration-setup";
+
+describe("wallet request service integration", () => {
+	integrationTest("creates deposit requests and lists player requests", async () => {
+		const {
+			createWalletRequest,
+			listPlayerWalletRequests,
+		} = await import("./service");
+		const { updatePaymentAccounts } = await import("../payment-account/service");
+
+		await createTestUser("player-wallet-request-list");
+		await createTestUser("admin-wallet-request-list-config");
+		await updatePaymentAccounts(
+			{
+				accounts: [
+					{
+						accountName: "Admin KPay",
+						enabled: true,
+						id: "wallet-request-kpay",
+						instructions: "Send to this account only",
+						label: "Primary KPay",
+						method: "kpay",
+						phone: "09999999999",
+					},
+				],
+			},
+			{ actorUserId: "admin-wallet-request-list-config" },
+		);
+
+		const request = await createWalletRequest(
+			{
+				amount: 5_000,
+				note: "kpay deposit",
+				paymentAccountId: "wallet-request-kpay",
+				paymentAccountName: "Forged Account",
+				paymentMethod: "kpay",
+				paymentPhone: "09123456789",
+				paymentProofUrl: "https://utfs.io/f/kpay-proof.png",
+				paymentReference: "KPAY-123",
+				senderAccountName: "Player Sender",
+				senderPhone: "09777777777",
+				type: "deposit",
+				userId: "player-wallet-request-list",
+			},
+			{ actorUserId: "player-wallet-request-list" },
+		);
+		const requests = await listPlayerWalletRequests("player-wallet-request-list");
+
+		expect(request.status).toBe("pending");
+		expect(requests).toHaveLength(1);
+		expect(requests[0]?.id).toBe(request.id);
+		expect(requests[0]?.note).toBe("kpay deposit");
+		expect(requests[0]?.paymentMethod).toBe("kpay");
+		expect(requests[0]?.paymentPhone).toBe("09999999999");
+		expect(requests[0]?.paymentAccountName).toBe("Admin KPay");
+		expect(requests[0]?.paymentReference).toBe("KPAY-123");
+		expect(requests[0]?.senderAccountName).toBe("Player Sender");
+		expect(requests[0]?.senderPhone).toBe("09777777777");
+	});
+
+	integrationTest("rejects duplicate digital transaction IDs", async () => {
+		const { createWalletRequest } = await import("./service");
+		const { updatePaymentAccounts } = await import("../payment-account/service");
+
+		await createTestUser("player-wallet-request-duplicate-a");
+		await createTestUser("player-wallet-request-duplicate-b");
+		await createTestUser("admin-wallet-request-duplicate-config");
+		await updatePaymentAccounts(
+			{
+				accounts: [
+					{
+						accountName: "Admin WavePay",
+						enabled: true,
+						id: "wallet-request-wave-duplicate",
+						instructions: "Use this WavePay account only",
+						label: "Main WavePay",
+						method: "wavepay",
+						phone: "09700000000",
+					},
+				],
+			},
+			{ actorUserId: "admin-wallet-request-duplicate-config" },
+		);
+
+		await createWalletRequest(
+			{
+				amount: 5_000,
+				paymentAccountId: "wallet-request-wave-duplicate",
+				paymentMethod: "wavepay",
+				paymentProofUrl: "https://utfs.io/f/wave-proof-a.png",
+				paymentReference: "WAVE-DUP-123",
+				senderAccountName: "First Sender",
+				senderPhone: "09711111111",
+				type: "deposit",
+				userId: "player-wallet-request-duplicate-a",
+			},
+			{ actorUserId: "player-wallet-request-duplicate-a" },
+		);
+
+		await expectRejectsWithMessage(
+			createWalletRequest(
+				{
+					amount: 5_000,
+					paymentAccountId: "wallet-request-wave-duplicate",
+					paymentMethod: "wavepay",
+					paymentProofUrl: "https://utfs.io/f/wave-proof-b.png",
+					paymentReference: "WAVE-DUP-123",
+					senderAccountName: "Second Sender",
+					senderPhone: "09722222222",
+					type: "deposit",
+					userId: "player-wallet-request-duplicate-b",
+				},
+				{ actorUserId: "player-wallet-request-duplicate-b" },
+			),
+			"Transaction ID has already been submitted",
+		);
+	});
+
+	integrationTest("rejects digital payment requests when admin account is unavailable", async () => {
+		const { createWalletRequest } = await import("./service");
+		const { updatePaymentAccounts } = await import("../payment-account/service");
+
+		await createTestUser("player-wallet-request-disabled-payment");
+		await createTestUser("admin-wallet-request-disabled-payment");
+		await updatePaymentAccounts(
+			{
+				accounts: [],
+			},
+			{ actorUserId: "admin-wallet-request-disabled-payment" },
+		);
+
+		await expectRejectsWithMessage(
+			createWalletRequest(
+				{
+					amount: 5_000,
+					paymentMethod: "kpay",
+					type: "deposit",
+					userId: "player-wallet-request-disabled-payment",
+				},
+				{ actorUserId: "player-wallet-request-disabled-payment" },
+			),
+			"kpay payment account is not available",
+		);
+	});
+
+	integrationTest("ignores player supplied payment account fields for cash requests", async () => {
+		const {
+			createWalletRequest,
+			listPlayerWalletRequests,
+		} = await import("./service");
+
+		await createTestUser("player-wallet-request-cash-fields");
+
+		const request = await createWalletRequest(
+			{
+				amount: 5_000,
+				paymentAccountName: "Fake Receiver",
+				paymentMethod: "cash",
+				paymentPhone: "09999999999",
+				type: "deposit",
+				userId: "player-wallet-request-cash-fields",
+			},
+			{ actorUserId: "player-wallet-request-cash-fields" },
+		);
+		const requests = await listPlayerWalletRequests(
+			"player-wallet-request-cash-fields",
+		);
+
+		expect(request.paymentAccountName).toBeNull();
+		expect(request.paymentPhone).toBeNull();
+		expect(requests[0]?.paymentAccountName).toBeNull();
+		expect(requests[0]?.paymentPhone).toBeNull();
+	});
+
+	integrationTest("rejects withdrawal requests when balance is insufficient", async () => {
+		const { createWalletRequest } = await import("./service");
+
+		await createTestUser("player-wallet-request-insufficient");
+
+		await expectRejectsWithMessage(
+			createWalletRequest(
+				{
+					amount: 1_000,
+					type: "withdrawal",
+					userId: "player-wallet-request-insufficient",
+				},
+				{ actorUserId: "player-wallet-request-insufficient" },
+			),
+			"Wallet balance is insufficient",
+		);
+	});
+
+	integrationTest("approves deposits and records wallet, ledger, and audit rows", async () => {
+		const { db, domainSchema } = await loadIntegrationDb();
+		const { createWalletRequest, reviewWalletRequest } = await import("./service");
+
+		await createTestUser("admin-wallet-request-approve");
+		await createTestUser("player-wallet-request-approve");
+
+		const request = await createWalletRequest(
+			{
+				amount: 7_500,
+				type: "deposit",
+				userId: "player-wallet-request-approve",
+			},
+			{ actorUserId: "player-wallet-request-approve" },
+		);
+		const result = await reviewWalletRequest(
+			request.id,
+			{ decision: "approve", reviewNote: "received" },
+			{ actorUserId: "admin-wallet-request-approve" },
+		);
+		const [wallet] = await db
+			.select()
+			.from(domainSchema.wallets)
+			.where(eq(domainSchema.wallets.userId, "player-wallet-request-approve"))
+			.limit(1);
+		const ledgerRows = await db
+			.select()
+			.from(domainSchema.ledgerEntries)
+			.where(eq(domainSchema.ledgerEntries.referenceId, request.id));
+		const auditRows = await db.select().from(domainSchema.auditLogs);
+
+		expect(result.request?.status).toBe("approved");
+		expect(result.wallet?.balance).toBe(7_500);
+		expect(wallet?.balance).toBe(7_500);
+		expect(ledgerRows).toHaveLength(1);
+		expect(ledgerRows[0]?.type).toBe("manual_credit");
+		expect(ledgerRows[0]?.amount).toBe(7_500);
+		expect(auditRows.map((row) => row.action).sort()).toEqual([
+			"wallet_request.approve",
+			"wallet_request.create",
+		]);
+	});
+
+	integrationTest("prevents double approval from moving wallet twice", async () => {
+		const { db, domainSchema } = await loadIntegrationDb();
+		const { createWalletRequest, reviewWalletRequest } = await import("./service");
+
+		await createTestUser("admin-wallet-request-double-approve");
+		await createTestUser("player-wallet-request-double-approve");
+
+		const request = await createWalletRequest(
+			{
+				amount: 6_000,
+				type: "deposit",
+				userId: "player-wallet-request-double-approve",
+			},
+			{ actorUserId: "player-wallet-request-double-approve" },
+		);
+
+		await reviewWalletRequest(
+			request.id,
+			{ decision: "approve" },
+			{ actorUserId: "admin-wallet-request-double-approve" },
+		);
+		await expectRejectsWithMessage(
+			reviewWalletRequest(
+				request.id,
+				{ decision: "approve" },
+				{ actorUserId: "admin-wallet-request-double-approve" },
+			),
+			"Only pending wallet requests can be reviewed",
+		);
+
+		const [wallet] = await db
+			.select()
+			.from(domainSchema.wallets)
+			.where(eq(domainSchema.wallets.userId, "player-wallet-request-double-approve"))
+			.limit(1);
+		const ledgerRows = await db
+			.select()
+			.from(domainSchema.ledgerEntries)
+			.where(eq(domainSchema.ledgerEntries.referenceId, request.id));
+
+		expect(wallet?.balance).toBe(6_000);
+		expect(ledgerRows).toHaveLength(1);
+	});
+
+	integrationTest("rejects requests without moving wallet balance", async () => {
+		const { db, domainSchema } = await loadIntegrationDb();
+		const { createWalletRequest, reviewWalletRequest } = await import("./service");
+
+		await createTestUser("admin-wallet-request-reject");
+		await createTestUser("player-wallet-request-reject");
+
+		const request = await createWalletRequest(
+			{
+				amount: 8_000,
+				type: "deposit",
+				userId: "player-wallet-request-reject",
+			},
+			{ actorUserId: "player-wallet-request-reject" },
+		);
+		const result = await reviewWalletRequest(
+			request.id,
+			{ decision: "reject", reviewNote: "not received" },
+			{ actorUserId: "admin-wallet-request-reject" },
+		);
+		const [wallet] = await db
+			.select()
+			.from(domainSchema.wallets)
+			.where(eq(domainSchema.wallets.userId, "player-wallet-request-reject"))
+			.limit(1);
+		const ledgerRows = await db.select().from(domainSchema.ledgerEntries);
+		const auditRows = await db.select().from(domainSchema.auditLogs);
+
+		expect(result.request?.status).toBe("rejected");
+		expect(wallet?.balance).toBe(0);
+		expect(ledgerRows).toHaveLength(0);
+		expect(auditRows.map((row) => row.action).sort()).toEqual([
+			"wallet_request.create",
+			"wallet_request.reject",
+		]);
+	});
+
+	integrationTest("prevents review after a request is rejected", async () => {
+		const { createWalletRequest, reviewWalletRequest } = await import("./service");
+
+		await createTestUser("admin-wallet-request-review-after-reject");
+		await createTestUser("player-wallet-request-review-after-reject");
+
+		const request = await createWalletRequest(
+			{
+				amount: 5_000,
+				type: "deposit",
+				userId: "player-wallet-request-review-after-reject",
+			},
+			{ actorUserId: "player-wallet-request-review-after-reject" },
+		);
+
+		await reviewWalletRequest(
+			request.id,
+			{ decision: "reject" },
+			{ actorUserId: "admin-wallet-request-review-after-reject" },
+		);
+
+		await expectRejectsWithMessage(
+			reviewWalletRequest(
+				request.id,
+				{ decision: "approve" },
+				{ actorUserId: "admin-wallet-request-review-after-reject" },
+			),
+			"Only pending wallet requests can be reviewed",
+		);
+	});
+
+	integrationTest("approves withdrawals by debiting wallet balance", async () => {
+		const { db, domainSchema } = await loadIntegrationDb();
+		const { adjustWallet } = await import("../wallet/service");
+		const { createWalletRequest, reviewWalletRequest } = await import("./service");
+
+		await createTestUser("admin-wallet-request-withdrawal");
+		await createTestUser("player-wallet-request-withdrawal");
+		await adjustWallet({
+			actorUserId: "admin-wallet-request-withdrawal",
+			amount: 10_000,
+			type: "credit",
+			userId: "player-wallet-request-withdrawal",
+		});
+
+		const request = await createWalletRequest(
+			{
+				amount: 3_000,
+				type: "withdrawal",
+				userId: "player-wallet-request-withdrawal",
+			},
+			{ actorUserId: "player-wallet-request-withdrawal" },
+		);
+		const result = await reviewWalletRequest(
+			request.id,
+			{ decision: "approve", reviewNote: "paid out" },
+			{ actorUserId: "admin-wallet-request-withdrawal" },
+		);
+		const [wallet] = await db
+			.select()
+			.from(domainSchema.wallets)
+			.where(eq(domainSchema.wallets.userId, "player-wallet-request-withdrawal"))
+			.limit(1);
+		const ledgerRows = await db
+			.select()
+			.from(domainSchema.ledgerEntries)
+			.where(eq(domainSchema.ledgerEntries.referenceId, request.id));
+
+		expect(result.request?.status).toBe("approved");
+		expect(result.wallet?.balance).toBe(7_000);
+		expect(wallet?.balance).toBe(7_000);
+		expect(ledgerRows).toHaveLength(1);
+		expect(ledgerRows[0]?.type).toBe("manual_debit");
+		expect(ledgerRows[0]?.amount).toBe(-3_000);
+	});
+
+	integrationTest("lets players cancel their own pending requests", async () => {
+		const { db, domainSchema } = await loadIntegrationDb();
+		const {
+			cancelWalletRequest,
+			createWalletRequest,
+			listPlayerWalletRequests,
+		} = await import("./service");
+
+		await createTestUser("player-wallet-request-cancel");
+
+		const request = await createWalletRequest(
+			{
+				amount: 4_000,
+				type: "deposit",
+				userId: "player-wallet-request-cancel",
+			},
+			{ actorUserId: "player-wallet-request-cancel" },
+		);
+		const cancelled = await cancelWalletRequest(request.id, {
+			actorUserId: "player-wallet-request-cancel",
+		});
+		const requests = await listPlayerWalletRequests("player-wallet-request-cancel");
+		const auditRows = await db.select().from(domainSchema.auditLogs);
+
+		expect(cancelled?.status).toBe("cancelled");
+		expect(requests).toHaveLength(1);
+		expect(requests[0]?.status).toBe("cancelled");
+		expect(auditRows.map((row) => row.action).sort()).toEqual([
+			"wallet_request.cancel",
+			"wallet_request.create",
+		]);
+	});
+
+	integrationTest("prevents players from cancelling the same request twice", async () => {
+		const { cancelWalletRequest, createWalletRequest } = await import("./service");
+
+		await createTestUser("player-wallet-request-double-cancel");
+
+		const request = await createWalletRequest(
+			{
+				amount: 4_000,
+				type: "deposit",
+				userId: "player-wallet-request-double-cancel",
+			},
+			{ actorUserId: "player-wallet-request-double-cancel" },
+		);
+
+		await cancelWalletRequest(request.id, {
+			actorUserId: "player-wallet-request-double-cancel",
+		});
+
+		await expectRejectsWithMessage(
+			cancelWalletRequest(request.id, {
+				actorUserId: "player-wallet-request-double-cancel",
+			}),
+			"Only pending wallet requests can be cancelled",
+		);
+	});
+});

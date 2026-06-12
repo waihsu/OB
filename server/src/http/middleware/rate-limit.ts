@@ -1,0 +1,94 @@
+import type { MiddlewareHandler } from "hono";
+import { env } from "../../config/env";
+import { tooManyRequests } from "../../lib/errors";
+
+type Bucket = {
+	count: number;
+	resetAt: number;
+};
+
+const buckets = new Map<string, Bucket>();
+const cleanupEveryMs = 60_000;
+let lastCleanupAt = 0;
+
+const getClientIp = (headers: Headers) => {
+	const forwarded = headers.get("cf-connecting-ip") ?? headers.get("x-forwarded-for");
+	return forwarded?.split(",")[0]?.trim() || "unknown";
+};
+
+const getPolicy = (method: string, pathname: string) => {
+	if (method === "OPTIONS") {
+		return null;
+	}
+
+	if (pathname.startsWith("/api/uploadthing")) {
+		return { limit: env.RATE_LIMIT_UPLOAD_MAX, name: "upload" };
+	}
+
+	if (pathname.includes("/auth/")) {
+		return { limit: env.RATE_LIMIT_AUTH_MAX, name: "auth" };
+	}
+
+	if (method !== "GET" && method !== "HEAD" && pathname.startsWith("/admin/")) {
+		return { limit: env.RATE_LIMIT_ADMIN_WRITE_MAX, name: "admin-write" };
+	}
+
+	if (method !== "GET" && method !== "HEAD" && pathname.startsWith("/player/")) {
+		return { limit: env.RATE_LIMIT_PLAYER_WRITE_MAX, name: "player-write" };
+	}
+
+	return { limit: env.RATE_LIMIT_GLOBAL_MAX, name: "global" };
+};
+
+const cleanupExpiredBuckets = (now: number) => {
+	if (now - lastCleanupAt < cleanupEveryMs) {
+		return;
+	}
+
+	lastCleanupAt = now;
+
+	for (const [key, bucket] of buckets) {
+		if (bucket.resetAt <= now) {
+			buckets.delete(key);
+		}
+	}
+};
+
+export const rateLimitMiddleware: MiddlewareHandler = async (c, next) => {
+	if (!env.RATE_LIMIT_ENABLED) {
+		await next();
+		return;
+	}
+
+	const url = new URL(c.req.url);
+	const policy = getPolicy(c.req.method, url.pathname);
+
+	if (!policy) {
+		await next();
+		return;
+	}
+
+	const now = Date.now();
+	const key = `${policy.name}:${getClientIp(c.req.raw.headers)}`;
+	const current = buckets.get(key);
+
+	cleanupExpiredBuckets(now);
+
+	if (!current || current.resetAt <= now) {
+		buckets.set(key, {
+			count: 1,
+			resetAt: now + env.RATE_LIMIT_WINDOW_MS,
+		});
+		await next();
+		return;
+	}
+
+	current.count += 1;
+
+	if (current.count > policy.limit) {
+		c.header("Retry-After", String(Math.ceil((current.resetAt - now) / 1000)));
+		throw tooManyRequests("Too many requests. Please wait and try again.");
+	}
+
+	await next();
+};

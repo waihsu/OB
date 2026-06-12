@@ -1,0 +1,98 @@
+import { expect, test } from "bun:test";
+
+const testDatabaseUrl = Bun.env.TEST_DATABASE_URL ?? process.env.TEST_DATABASE_URL;
+
+export const integrationEnabled = Boolean(testDatabaseUrl);
+
+if (integrationEnabled) {
+	if (!testDatabaseUrl?.toLowerCase().includes("test")) {
+		throw new Error("TEST_DATABASE_URL must include 'test' to run integration tests");
+	}
+
+	Bun.env.DATABASE_URL = testDatabaseUrl;
+	Bun.env.BETTER_AUTH_SECRET ??= "test-secret-at-least-32-characters-long";
+	Bun.env.BETTER_AUTH_URL ??= "http://localhost:3000";
+}
+
+export const expectRejectsWithMessage = async (
+	action: Promise<unknown>,
+	message: string,
+) => {
+	let caughtError: unknown;
+
+	try {
+		await action;
+	} catch (error) {
+		caughtError = error;
+	}
+
+	expect(caughtError).toBeInstanceOf(Error);
+	expect((caughtError as Error).message).toContain(message);
+};
+
+export const loadIntegrationDb = async () => {
+	const database = await import("../database/postgres");
+	const authSchema = await import("../database/schema/auth");
+	const domainSchema = await import("../database/schema/domain");
+
+	return {
+		...database,
+		authSchema,
+		domainSchema,
+	};
+};
+
+const resetDatabase = async () => {
+	const { pool } = await loadIntegrationDb();
+
+	await pool.query(`
+		truncate table
+			audit_logs,
+			ledger_entries,
+			wallet_requests,
+			bets,
+			draws,
+			wallets,
+			profiles,
+			bet_limits,
+			settings,
+			support_chat_messages,
+			support_chat_threads,
+			idempotency_keys,
+			account,
+			session,
+			verification,
+			"user"
+		restart identity cascade
+	`);
+};
+
+export const integrationTest = integrationEnabled
+	? (name: string, callback: () => unknown | Promise<unknown>) =>
+			test(name, async () => {
+				await resetDatabase();
+				await callback();
+			})
+	: test.skip;
+
+export const createTestUser = async (
+	id: string,
+	email = `${id}@example.test`,
+) => {
+	const { authSchema, db } = await loadIntegrationDb();
+	const now = new Date();
+
+	await db.insert(authSchema.user).values({
+		createdAt: now,
+		email,
+		emailVerified: true,
+		id,
+		name: id,
+		updatedAt: now,
+	});
+
+	return {
+		email,
+		id,
+	};
+};

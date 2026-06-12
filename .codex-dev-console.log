@@ -1,0 +1,20 @@
+• Packages in scope: console
+• Running dev in 1 packages
+• Remote caching disabled
+console:dev: cache bypass, force executing 210521a7092d3c8f
+console:dev: $ vite
+console:dev: Port 5173 is in use, trying another one...
+console:dev: Port 5174 is in use, trying another one...
+console:dev: Port 5175 is in use, trying another one...
+console:dev: 
+console:dev:   [32m[1mVITE[22m v6.4.1[39m  [2mready in [0m[1m959[22m[2m[0m ms[22m
+console:dev: 
+console:dev:   [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m5176[22m/[39m
+console:dev: [2m  [32m➜[39m  [1mNetwork[22m[2m: use [22m[1m--host[22m[2m to expose[22m
+console:dev: [tanstack-router] These exports from "D:/projects/OB/console/src/routes/index.tsx" will not be code-split and will increase your bundle size:
+console:dev: - Index
+console:dev: For the best optimization, these items should either have their export statements removed, or be imported from another location that is not a route file.
+console:dev: [2m6:38:22 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mpackage.json[22m
+console:dev: [2m6:44:36 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/features/wallets/wallets-page.tsx[22m
+console:dev: [2m6:46:04 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/features/wallets/wallets-page.tsx[22m
+console:dev: [2m7:19:35 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/features/wallets/wallets-page.tsx[22m

@@ -1,0 +1,8 @@
+JsonFriendlyFatalError: "Tail disconnected, exiting."
+    at createFatalError (C:\Users\darius\AppData\Local\Temp\bunx-1811757063-wrangler@latest\node_modules\wrangler\wrangler-dist\cli.js:753:12)
+    at Timeout._onTimeout (C:\Users\darius\AppData\Local\Temp\bunx-1811757063-wrangler@latest\node_modules\wrangler\wrangler-dist\cli.js:291734:21)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7) {
+  telemetryMessage: 'tail stream disconnected',
+  code: 1
+}

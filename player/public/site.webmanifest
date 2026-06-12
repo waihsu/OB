@@ -1,0 +1,17 @@
+{
+  "name": "OB 2D Player",
+  "short_name": "OB 2D",
+  "description": "Live 2D draws, wallet requests, bet tickets, and realtime player updates.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#071018",
+  "theme_color": "#10d99c",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "64x64",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+import type { Context, Hono } from "hono";
+import { auth, consoleAuth, playerAuth } from "./auth";
+import {
+	type AuthScope,
+	consoleAuthScope,
+	getSessionFromHeaders,
+	playerAuthScope,
+} from "./session";
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+type ScopedAuth = typeof consoleAuth;
+type SignupEmailPayload = {
+	email: string;
+	name: string;
+	password: string;
+};
+type SigninEmailPayload = {
+	email: string;
+	password: string;
+	rememberMe?: boolean;
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+	typeof value === "object" && value !== null && !Array.isArray(value);
+
+const readJsonBody = async (request: Request) => {
+	let payload: unknown;
+
+	try {
+		payload = await request.clone().json();
+	} catch {
+		return {
+			message: "Request body must be valid JSON.",
+			payload: null,
+		};
+	}
+
+	if (!isRecord(payload)) {
+		return {
+			message: "Request body must be an object.",
+			payload: null,
+		};
+	}
+
+	return {
+		message: null,
+		payload,
+	};
+};
+
+const getSignupEmailValidationError = (payload: Record<string, unknown>) => {
+	const name = payload.name;
+	const email = payload.email;
+	const password = payload.password;
+
+	if (typeof name !== "string" || name.trim().length === 0) {
+		return "Name is required.";
+	}
+
+	if (typeof email !== "string" || !emailPattern.test(email.trim())) {
+		return "Invalid email.";
+	}
+
+	if (typeof password !== "string" || password.length < 8) {
+		return "Password must be at least 8 characters.";
+	}
+
+	return null;
+};
+
+const getSigninEmailValidationError = (payload: Record<string, unknown>) => {
+	const email = payload.email;
+	const password = payload.password;
+
+	if (typeof email !== "string" || !emailPattern.test(email.trim())) {
+		return "Invalid email.";
+	}
+
+	if (typeof password !== "string" || password.length === 0) {
+		return "Password is required.";
+	}
+
+	return null;
+};
+
+const toSignupEmailPayload = (
+	payload: Record<string, unknown>,
+): SignupEmailPayload => ({
+	email: (payload.email as string).trim(),
+	name: (payload.name as string).trim(),
+	password: payload.password as string,
+});
+
+const toSigninEmailPayload = (
+	payload: Record<string, unknown>,
+): SigninEmailPayload => ({
+	email: (payload.email as string).trim(),
+	password: payload.password as string,
+	rememberMe:
+		typeof payload.rememberMe === "boolean" ? payload.rememberMe : undefined,
+});
+
+const handleSignupEmail = async (c: Context, scopedAuth: ScopedAuth) => {
+	const { message, payload } = await readJsonBody(c.req.raw);
+
+	if (message || !payload) {
+		return c.json({ code: "INVALID_SIGNUP_PAYLOAD", message }, 400);
+	}
+
+	const validationMessage = getSignupEmailValidationError(payload);
+
+	if (validationMessage) {
+		return c.json(
+			{ code: "INVALID_SIGNUP_PAYLOAD", message: validationMessage },
+			400,
+		);
+	}
+
+	const body = toSignupEmailPayload(payload);
+
+	return scopedAuth.api.signUpEmail({
+		asResponse: true,
+		body,
+		headers: c.req.raw.headers,
+	});
+};
+
+const handleSigninEmail = async (c: Context, scopedAuth: ScopedAuth) => {
+	const { message, payload } = await readJsonBody(c.req.raw);
+
+	if (message || !payload) {
+		return c.json({ code: "INVALID_SIGNIN_PAYLOAD", message }, 400);
+	}
+
+	const validationMessage = getSigninEmailValidationError(payload);
+
+	if (validationMessage) {
+		return c.json(
+			{ code: "INVALID_SIGNIN_PAYLOAD", message: validationMessage },
+			400,
+		);
+	}
+
+	const body = toSigninEmailPayload(payload);
+
+	return scopedAuth.api.signInEmail({
+		asResponse: true,
+		body,
+		headers: c.req.raw.headers,
+	});
+};
+
+const handleGetSession = async (c: Context, scope: AuthScope) => {
+	const session = await getSessionFromHeaders(c.req.raw.headers, scope);
+
+	return c.json(session);
+};
+
+const handleAuthRequest = async (
+	c: Context,
+	scope: AuthScope,
+	scopedAuth: ScopedAuth,
+	handler: (request: Request) => Promise<Response>,
+) => {
+	if (c.req.method === "POST" && c.req.path.endsWith("/sign-up/email")) {
+		return handleSignupEmail(c, scopedAuth);
+	}
+
+	if (c.req.method === "POST" && c.req.path.endsWith("/sign-in/email")) {
+		return handleSigninEmail(c, scopedAuth);
+	}
+
+	if (c.req.method === "GET" && c.req.path.endsWith("/get-session")) {
+		return handleGetSession(c, scope);
+	}
+
+	return handler(c.req.raw);
+};
+
+export const registerAuthRoutes = (app: Hono) => {
+	app.on(["GET", "POST"], "/api/console/auth/*", (c) =>
+		handleAuthRequest(c, consoleAuthScope, consoleAuth, consoleAuth.handler),
+	);
+	app.on(["GET", "POST"], "/api/player/auth/*", (c) =>
+		handleAuthRequest(c, playerAuthScope, playerAuth, playerAuth.handler),
+	);
+	app.on(["GET", "POST"], "/api/auth/*", (c) =>
+		handleAuthRequest(c, consoleAuthScope, auth, auth.handler),
+	);
+};

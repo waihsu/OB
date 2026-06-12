@@ -1,0 +1,175 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { MessageCircle, Send, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/toast-context";
+import { operationsApi } from "@/entities/operations/api";
+import type { SupportChatMessage } from "@/entities/operations/types";
+import { ApiError } from "@/shared/api/http";
+import { queryKeys } from "@/shared/api/query-keys";
+
+const formatTime = (value: string) =>
+	new Intl.DateTimeFormat("en-US", {
+		day: "numeric",
+		hour: "numeric",
+		minute: "2-digit",
+		month: "short",
+	}).format(new Date(value));
+
+const MessageBubble = ({ message }: { message: SupportChatMessage }) => {
+	const isPlayer = message.senderKind === "player";
+
+	return (
+		<div className={`flex ${isPlayer ? "justify-end" : "justify-start"}`}>
+			<div
+				className={[
+					"max-w-[82%] rounded-lg border px-3 py-2 shadow-sm sm:max-w-[68%]",
+					isPlayer
+						? "border-emerald-300/20 bg-emerald-400 text-slate-950"
+						: "border-white/10 bg-white/8 text-foreground",
+				].join(" ")}
+			>
+				<div className="whitespace-pre-wrap break-words text-sm font-medium">
+					{message.body}
+				</div>
+				<div
+					className={[
+						"mt-1 text-[11px]",
+						isPlayer ? "text-slate-900/70" : "text-muted-foreground",
+					].join(" ")}
+				>
+					{isPlayer ? "You" : (message.senderName ?? "Support")} ·{" "}
+					{formatTime(message.createdAt)}
+				</div>
+			</div>
+		</div>
+	);
+};
+
+export function SupportPage() {
+	const [body, setBody] = useState("");
+	const bottomRef = useRef<HTMLDivElement | null>(null);
+	const queryClient = useQueryClient();
+	const { showToast } = useToast();
+	const chat = useQuery({
+		queryFn: operationsApi.getSupportChat,
+		queryKey: queryKeys.chat(),
+	});
+	const sendMessage = useMutation({
+		mutationFn: operationsApi.sendSupportMessage,
+		onError: (error) => {
+			showToast({
+				message:
+					error instanceof ApiError
+						? error.message
+						: "Message could not be sent.",
+				title: "Send failed",
+				tone: "error",
+			});
+		},
+		onSuccess: async () => {
+			setBody("");
+			await queryClient.invalidateQueries({ queryKey: queryKeys.chat() });
+		},
+	});
+	const messages = chat.data?.messages ?? [];
+	const open = chat.data?.thread?.status !== "closed";
+
+	useEffect(() => {
+		bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+	}, [messages.length]);
+
+	const submit = (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		const trimmed = body.trim();
+
+		if (!trimmed || sendMessage.isPending || !open) {
+			return;
+		}
+
+		sendMessage.mutate({ body: trimmed });
+	};
+
+	return (
+		<div className="space-y-4">
+			<section className="surface-header flex items-start gap-3">
+				<div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-emerald-400 text-slate-950">
+					<MessageCircle className="size-5" />
+				</div>
+				<div className="min-w-0">
+					<div className="text-xs font-bold uppercase tracking-[0.12em] text-emerald-300">
+						Support
+					</div>
+					<h1 className="mt-1 text-2xl font-semibold">Live support chat</h1>
+					<p className="mt-1 text-sm text-muted-foreground">
+						Send wallet, bet, or account questions to the operations team.
+					</p>
+				</div>
+			</section>
+
+			<section className="premium-card overflow-hidden">
+				<div className="border-b border-white/10 px-4 py-3">
+					<div className="flex items-center justify-between gap-3">
+						<div>
+							<div className="font-semibold">Support desk</div>
+							<div className="text-xs text-muted-foreground">
+								{chat.data?.thread ? "Conversation is open" : "Start a new conversation"}
+							</div>
+						</div>
+						<div className="inline-flex items-center gap-2 rounded-lg border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-xs font-semibold text-emerald-200">
+							<ShieldCheck className="size-4" />
+							Operator monitored
+						</div>
+					</div>
+				</div>
+
+				<div className="min-h-[420px] space-y-3 px-4 py-4">
+					{chat.isLoading ? (
+						<div className="py-16 text-center text-sm text-muted-foreground">
+							Loading messages
+						</div>
+					) : messages.length === 0 ? (
+						<div className="mx-auto flex max-w-sm flex-col items-center justify-center py-16 text-center">
+							<div className="flex size-12 items-center justify-center rounded-lg border border-white/10 bg-white/8">
+								<MessageCircle className="size-5 text-emerald-300" />
+							</div>
+							<div className="mt-3 font-semibold">No messages yet</div>
+							<p className="mt-1 text-sm text-muted-foreground">
+								Type your issue below. Keep payment references or bet numbers ready.
+							</p>
+						</div>
+					) : (
+						messages.map((message) => (
+							<MessageBubble key={message.id} message={message} />
+						))
+					)}
+					<div ref={bottomRef} />
+				</div>
+
+				<form
+					className="border-t border-white/10 bg-slate-950/40 p-3"
+					onSubmit={submit}
+				>
+					<div className="flex gap-2">
+						<textarea
+							className="input-premium min-h-11 flex-1 resize-none py-2"
+							disabled={!open || sendMessage.isPending}
+							onChange={(event) => setBody(event.target.value)}
+							placeholder="Write a message"
+							rows={1}
+							value={body}
+						/>
+						<Button
+							className="h-11 shrink-0"
+							disabled={!body.trim() || !open || sendMessage.isPending}
+							type="submit"
+						>
+							<Send className="size-4" />
+							Send
+						</Button>
+					</div>
+				</form>
+			</section>
+		</div>
+	);
+}

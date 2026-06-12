@@ -1,0 +1,59 @@
+{
+  "name": "OB",
+  "version": "0.5.1",
+  "description": "OB admin console and betting operations platform",
+  "license": "MIT",
+  "packageManager": "bun@1.2.4",
+  "workspaces": [
+    "./server",
+    "./console",
+    "./player",
+    "./shared"
+  ],
+  "scripts": {
+    "dev": "turbo dev",
+    "dev:console": "turbo dev --filter=console",
+    "dev:player": "turbo dev --filter=player",
+    "dev:server": "turbo dev --filter=server",
+    "build": "turbo build",
+    "build:console": "turbo build --filter=console",
+    "build:player": "turbo build --filter=player",
+    "build:server": "turbo build --filter=server",
+    "check:ops": "turbo check:ops --filter=server",
+    "deploy:console:pages": "bun run --cwd console deploy:pages",
+    "deploy:player:pages": "bun run --cwd player deploy:pages",
+    "deploy:server:worker": "bun run --cwd server deploy:worker",
+    "lint": "turbo lint",
+    "type-check": "turbo type-check",
+    "test": "turbo test",
+    "postinstall": "turbo build --filter=shared --filter=server"
+  },
+  "keywords": [
+    "betting",
+    "bun",
+    "hono",
+    "postgresql",
+    "drizzle",
+    "admin",
+    "console",
+    "react",
+    "vite",
+    "monorepo",
+    "turbo"
+  ],
+  "devDependencies": {
+    "bun-types": "latest",
+    "turbo": "^2.6.3"
+  },
+  "peerDependencies": {
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "@uploadthing/react": "^7.3.3",
+    "better-auth": "^1.6.11",
+    "drizzle-orm": "^0.45.2",
+    "pino": "^10.3.1",
+    "postgres": "^3.4.9",
+    "uploadthing": "^7.7.4"
+  }
+}

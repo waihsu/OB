@@ -1,0 +1,915 @@
+• Packages in scope: console, player, server, shared
+• Running dev in 4 packages
+• Remote caching disabled
+console:dev: cache bypass, force executing 4cbe356233c789e7
+server:dev: cache bypass, force executing e53f31ca8abb216e
+shared:dev: cache bypass, force executing 574588155459eac2
+player:dev: cache bypass, force executing 1f83352e052f1a8c
+console:dev: $ vite --port 5174
+server:dev: $ bun --watch run src/index.ts
+shared:dev: $ tsc --watch
+player:dev: $ vite --port 5173
+shared:dev: [2J[3J[H3:25:28 PM - Starting compilation in watch mode...
+shared:dev: 
+server:dev: 23 | } else if (isServerConfig(entryNamespace?.default)) {
+server:dev: 24 |    var server = globalThis[hmrSymbol];
+server:dev: 25 |    if (server) {
+server:dev: 26 |       server.reload(entryNamespace.default);
+server:dev: 27 |       console.debug(`Reloaded ${server.development ? 'development ' : ''}server: ${server.protocol}://${server.hostname}:${server.port}`);
+server:dev: 28 |       server = globalThis[hmrSymbol] = Bun.serve(entryNamespace.default);
+server:dev:                                                      ^
+server:dev: error: Failed to start server. Is port 3000 in use?
+server:dev:  syscall: "listen",
+server:dev:    errno: 0,
+server:dev:     code: "EADDRINUSE"
+server:dev: 
+server:dev:       at bun:main:28:49
+player:dev: Port 5173 is in use, trying another one...
+player:dev: Port 5174 is in use, trying another one...
+player:dev: 
+player:dev:   [32m[1mVITE[22m v6.4.1[39m  [2mready in [0m[1m1931[22m[2m[0m ms[22m
+player:dev: 
+player:dev:   [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m5175[22m/[39m
+player:dev: [2m  [32m➜[39m  [1mNetwork[22m[2m: use [22m[1m--host[22m[2m to expose[22m
+console:dev: Port 5174 is in use, trying another one...
+console:dev: Port 5175 is in use, trying another one...
+console:dev: 
+console:dev:   [32m[1mVITE[22m v6.4.1[39m  [2mready in [0m[1m1964[22m[2m[0m ms[22m
+console:dev: 
+console:dev:   [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m5176[22m/[39m
+console:dev: [2m  [32m➜[39m  [1mNetwork[22m[2m: use [22m[1m--host[22m[2m to expose[22m
+shared:dev: 
+shared:dev: 3:25:30 PM - Found 0 errors. Watching for file changes.
+player:dev: [2m3:32:13 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/features/draws/draws-page.tsx[22m
+player:dev: [2m3:32:30 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/features/home/home-page.tsx[22m
+server:dev: Started development server: http://localhost:3000
+server:dev: Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+server:dev: In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.
+server:dev: 
+server:dev: To prepare for this change:
+server:dev: - If you want the current behavior, explicitly use 'sslmode=verify-full'
+server:dev: - If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'
+server:dev: 
+server:dev: See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.
+server:dev:       at deprecatedSslModeWarning (D:\projects\OB\node_modules\pg-connection-string\index.js:216:13)
+server:dev:       at parse (D:\projects\OB\node_modules\pg-connection-string\index.js:143:11)
+server:dev:       at new ConnectionParameters (D:\projects\OB\node_modules\pg\lib\connection-parameters.js:60:42)
+server:dev:       at new Client (D:\projects\OB\node_modules\pg\lib\client.js:54:33)
+server:dev:       at newClient (D:\projects\OB\node_modules\pg-pool\index.js:241:20)
+server:dev:       at connect (D:\projects\OB\node_modules\pg-pool\index.js:235:10)
+server:dev:       at query (D:\projects\OB\node_modules\pg-pool\index.js:449:10)
+server:dev:       at <anonymous> (D:\projects\OB\node_modules\drizzle-orm\node-postgres\session.js:113:33)
+server:dev:       at queryWithCache (D:\projects\OB\node_modules\drizzle-orm\pg-core\session.js:39:22)
+server:dev:       at <anonymous> (D:\projects\OB\node_modules\drizzle-orm\node-postgres\session.js:112:23)
+server:dev:       at execute (D:\projects\OB\node_modules\drizzle-orm\node-postgres\session.js:101:19)
+server:dev:       at then (D:\projects\OB\node_modules\drizzle-orm\query-promise.js:21:17)
+server:dev: 
+server:dev: {"durationMs":592,"method":"GET","path":"/player/events","requestId":"6ce0af2c-c88e-47ab-b1b0-7b4484babbe7","status":200}
+server:dev: {"durationMs":705,"method":"GET","path":"/admin/events","requestId":"c82eefb7-3f5e-49cc-84d8-3f89584e26e0","status":200}
+server:dev: {"durationMs":321,"method":"GET","path":"/player/thai-stock/live","requestId":"e04aae1c-a5f4-422e-98d7-598edf758eca","status":200}
+server:dev: [Bun.serve]: request timed out after 10 seconds. Pass `idleTimeout` to configure.
+server:dev: Started development server: http://localhost:3000
+server:dev: Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+server:dev: In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.
+server:dev: 
+server:dev: To prepare for this change:
+server:dev: - If you want the current behavior, explicitly use 'sslmode=verify-full'
+server:dev: - If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'
+server:dev: 
+server:dev: See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.
+server:dev:       at deprecatedSslModeWarning (D:\projects\OB\node_modules\pg-connection-string\index.js:216:13)
+server:dev:       at parse (D:\projects\OB\node_modules\pg-connection-string\index.js:143:11)
+server:dev:       at new ConnectionParameters (D:\projects\OB\node_modules\pg\lib\connection-parameters.js:60:42)
+server:dev:       at new Client (D:\projects\OB\node_modules\pg\lib\client.js:54:33)
+server:dev:       at newClient (D:\projects\OB\node_modules\pg-pool\index.js:241:20)
+server:dev:       at connect (D:\projects\OB\node_modules\pg-pool\index.js:235:10)
+server:dev:       at query (D:\projects\OB\node_modules\pg-pool\index.js:449:10)
+server:dev:       at <anonymous> (D:\projects\OB\node_modules\drizzle-orm\node-postgres\session.js:113:33)
+server:dev:       at queryWithCache (D:\projects\OB\node_modules\drizzle-orm\pg-core\session.js:39:22)
+server:dev:       at <anonymous> (D:\projects\OB\node_modules\drizzle-orm\node-postgres\session.js:112:23)
+server:dev:       at execute (D:\projects\OB\node_modules\drizzle-orm\node-postgres\session.js:101:19)
+server:dev:       at then (D:\projects\OB\node_modules\drizzle-orm\query-promise.js:21:17)
+server:dev: 
+server:dev: {"durationMs":450,"method":"GET","path":"/player/events","requestId":"482fd6c6-f3f3-47eb-8f34-4f1ced256b10","status":200}
+server:dev: {"durationMs":569,"method":"GET","path":"/admin/events","requestId":"b9c02356-b30c-437a-b7d9-25c0490ad204","status":200}
+server:dev: [Bun.serve]: request timed out after 10 seconds. Pass `idleTimeout` to configure.
+server:dev: {"durationMs":53,"method":"GET","path":"/player/events","requestId":"c2035f04-a9f9-48fe-ac6b-b323e202201f","status":200}
+server:dev: {"durationMs":114,"method":"GET","path":"/admin/events","requestId":"717c2631-efc2-41d1-beba-deceef346db4","status":200}
+server:dev: {"durationMs":304,"method":"GET","path":"/player/thai-stock/live","requestId":"83fcd36b-3054-4f29-bc38-42b0a9210fc5","status":200}
+server:dev: {"durationMs":60,"method":"GET","path":"/player/events","requestId":"c4ee48c8-8083-444d-b75f-f99165346cfa","status":200}
+server:dev: {"durationMs":166,"method":"GET","path":"/admin/events","requestId":"1cb4915c-7a56-4845-b7db-58eebc17414b","status":200}
+server:dev: {"durationMs":131,"method":"GET","path":"/api/console/auth/get-session","requestId":"8730669e-a7ba-4c62-99d5-532251449185","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/api/console/auth/get-session","requestId":"60a6a5d6-8375-4a4f-a6d0-e063079907ef","status":200}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/admin/draws/sync-thai-stock","requestId":"cadca632-0a2d-409d-b436-bae6c3094117","status":204}
+server:dev: {"durationMs":497,"method":"POST","path":"/admin/draws/sync-thai-stock","requestId":"cfaef12f-6972-4c8a-acc0-4a99be3c1389","status":200}
+server:dev: {"durationMs":264,"method":"GET","path":"/admin/draws","requestId":"780c1624-76cc-40b0-8eb4-71ef391c6f76","status":200}
+server:dev: {"durationMs":1,"method":"OPTIONS","path":"/admin/thai-stock/live","requestId":"cff0faa8-0d72-4178-a4da-c1702f5c007a","status":204}
+server:dev: {"durationMs":171,"method":"GET","path":"/admin/thai-stock/live","requestId":"d86774c2-cc84-45d7-8410-20ca9ce0fb07","status":200}
+server:dev: {"durationMs":55,"method":"GET","path":"/player/events","requestId":"680dcbc1-7159-4d80-917d-d470ae0bcc43","status":200}
+server:dev: {"durationMs":95,"method":"GET","path":"/admin/events","requestId":"7eb0061a-9280-4fdd-8882-244935bac539","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/api/player/auth/get-session","requestId":"2116ea93-b472-4deb-a71c-50a5e3de8cf9","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/api/player/auth/get-session","requestId":"c51d8f3e-92e1-40ac-ba5d-0c0a98deb1a9","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/api/player/auth/get-session","requestId":"98758285-9ec3-4fd7-aecf-2dbbcab347f2","status":200}
+server:dev: {"durationMs":101,"method":"GET","path":"/player/me","requestId":"959cbb04-9908-4a3f-a154-28e7c78bcadb","status":200}
+server:dev: {"durationMs":132,"method":"GET","path":"/player/thai-stock/live","requestId":"c652e28c-17ff-40c6-a718-9477e0c163a2","status":200}
+server:dev: {"durationMs":171,"method":"GET","path":"/player/draws","requestId":"ceb7355b-9463-4ab7-8f6c-61d622df05ae","status":200}
+server:dev: {"durationMs":404,"method":"GET","path":"/player/bets","requestId":"9a276b1b-0576-4554-baca-7717fe77169b","status":200}
+server:dev: {"durationMs":408,"method":"GET","path":"/player/bets","requestId":"6975a58c-2755-4eaa-af57-8efe6a509e33","status":200}
+server:dev: {"durationMs":404,"method":"GET","path":"/player/events","requestId":"03a03d48-16be-494b-853e-4cdbcb2506f0","status":200}
+server:dev: {"durationMs":113,"method":"GET","path":"/admin/events","requestId":"a583b427-c0df-48ce-a71a-5d10838990cf","status":200}
+server:dev: {"durationMs":57,"method":"GET","path":"/player/events","requestId":"c4fc162d-f71c-4581-9a8f-94a72e5b5755","status":200}
+server:dev: {"durationMs":205,"method":"GET","path":"/admin/events","requestId":"2012bfcd-0ff9-45b9-a637-2d023ad304d9","status":200}
+server:dev: {"durationMs":54,"method":"GET","path":"/player/events","requestId":"1567927d-b4fe-41e0-aec1-c98b1adc7cce","status":200}
+server:dev: {"durationMs":110,"method":"GET","path":"/admin/events","requestId":"0ef6bc2c-d80f-481e-a96d-b1086cbbefb2","status":200}
+server:dev: {"durationMs":130,"method":"GET","path":"/player/thai-stock/live","requestId":"07720358-34fa-450f-8b0a-cd4c12779b97","status":200}
+server:dev: {"durationMs":55,"method":"GET","path":"/player/events","requestId":"26343b51-a092-42b4-897d-3e503389145d","status":200}
+server:dev: {"durationMs":108,"method":"GET","path":"/admin/events","requestId":"1f1ced21-f2a1-4fda-a54c-3caff18878a1","status":200}
+server:dev: {"durationMs":109,"method":"GET","path":"/admin/events","requestId":"c5fb313a-9fea-469d-a22e-e4492531aade","status":200}
+server:dev: {"durationMs":153,"method":"GET","path":"/api/player/auth/get-session","requestId":"42d5ed1c-1ae2-44d7-8ff8-daf612b21983","status":200}
+server:dev: {"durationMs":110,"method":"GET","path":"/player/me","requestId":"8a678287-ecdf-458a-87c9-cc1f1fac77e5","status":200}
+server:dev: {"durationMs":55,"method":"GET","path":"/player/events","requestId":"acb4b604-149b-42da-9aa8-bb4b35f5e954","status":200}
+server:dev: {"durationMs":129,"method":"GET","path":"/player/thai-stock/live","requestId":"ac215339-f63b-4d29-a261-5709d6d5870e","status":200}
+server:dev: {"durationMs":960,"method":"GET","path":"/player/bets","requestId":"8d8f4161-dda8-4b92-97cc-8ac4b58f4f92","status":200}
+server:dev: {"durationMs":967,"method":"GET","path":"/player/bets","requestId":"098bd535-08f9-42e1-aef4-ec720a141e0d","status":200}
+server:dev: {"durationMs":1003,"method":"GET","path":"/player/draws","requestId":"aa83a898-b408-46de-9dcc-3a8dcbe3c643","status":200}
+server:dev: {"durationMs":204,"method":"GET","path":"/admin/events","requestId":"4b7e0c38-9cc3-4fc0-bce2-78e113df8f47","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"79fbe75a-4cf8-4085-87b7-1ae9ead80a68","status":200}
+server:dev: {"durationMs":171,"method":"GET","path":"/admin/events","requestId":"4fd60ccd-3e7c-4483-977f-6e7ebcb5c58d","status":200}
+server:dev: {"durationMs":131,"method":"GET","path":"/player/events","requestId":"09a71e06-b1bd-413e-b056-061e973f1f8f","status":200}
+server:dev: {"durationMs":95,"method":"GET","path":"/admin/events","requestId":"6799ed05-2ea3-4bde-96ca-3d00aef73fee","status":200}
+server:dev: {"durationMs":130,"method":"GET","path":"/player/thai-stock/live","requestId":"d42e5d1f-e1c6-4b64-a2ed-22751e08cb6e","status":200}
+server:dev: {"durationMs":51,"method":"GET","path":"/player/events","requestId":"ab128288-5429-4ed7-a12b-3ca3c879c664","status":200}
+server:dev: {"durationMs":95,"method":"GET","path":"/admin/events","requestId":"aaabbed3-793d-4407-9aa6-bf650b0dfb00","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"54faa6fc-9280-469d-9c09-6e6ac96cdce2","status":200}
+server:dev: {"durationMs":97,"method":"GET","path":"/admin/events","requestId":"0dee2ef7-7e4c-4ac2-93a6-cf57e279d777","status":200}
+server:dev: {"durationMs":120,"method":"GET","path":"/player/thai-stock/live","requestId":"909b99c7-e235-429e-bee8-1d6f3de226df","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"94046160-01ca-4082-a7be-dc7793c5b8b6","status":200}
+server:dev: {"durationMs":96,"method":"GET","path":"/admin/events","requestId":"4868d6c2-4d42-4b92-b6d5-f0947f5b4b10","status":200}
+server:dev: {"durationMs":55,"method":"GET","path":"/player/events","requestId":"c180d136-e1c7-4b81-9020-82671b3bcff1","status":200}
+server:dev: {"durationMs":102,"method":"GET","path":"/admin/events","requestId":"7b838e05-3bee-460b-ba72-77bae8b227c1","status":200}
+server:dev: {"durationMs":63,"method":"GET","path":"/player/events","requestId":"425840fa-b5ba-4b05-bc25-34297856684a","status":200}
+server:dev: {"durationMs":99,"method":"GET","path":"/admin/events","requestId":"847b507c-8f49-4ad3-b9d6-6896db07deeb","status":200}
+server:dev: {"durationMs":138,"method":"GET","path":"/player/thai-stock/live","requestId":"2b978d30-a5c6-45c2-a68d-25f61aa48864","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"719e376b-2381-466d-8c71-6d21403333c1","status":200}
+server:dev: {"durationMs":216,"method":"GET","path":"/admin/events","requestId":"88591054-0cdb-4200-9bb2-bcd43425b78c","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"7e08aee5-b252-45a8-bc66-91caed2b0a43","status":200}
+server:dev: {"durationMs":96,"method":"GET","path":"/admin/events","requestId":"4bdf91b6-f8f4-4296-bc9f-f09407424fbf","status":200}
+server:dev: {"durationMs":123,"method":"GET","path":"/player/thai-stock/live","requestId":"418dc3e5-c02c-4321-8fe5-a305695d652f","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"00bb9919-144b-496a-93e3-ece64a98c4cf","status":200}
+server:dev: {"durationMs":93,"method":"GET","path":"/admin/events","requestId":"6c204fce-650a-4e5c-a187-fca34465a953","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"ba897d85-d7d5-4228-9eb3-cc222f50f51c","status":200}
+server:dev: {"durationMs":100,"method":"GET","path":"/admin/events","requestId":"6649dfb4-47f5-40e1-89b0-f8e86eeb567b","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/api/console/auth/get-session","requestId":"a07e77ee-ab13-43b1-8e35-3d2bb02751bf","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/api/console/auth/get-session","requestId":"0b5657cd-d47c-45e9-906e-e09925515998","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/api/console/auth/get-session","requestId":"2190c650-1f58-411b-943b-6bbcd5db549b","status":200}
+server:dev: {"durationMs":143,"method":"GET","path":"/admin/me","requestId":"5a59d1d3-b4de-4de8-8e08-56ff36abf421","status":200}
+server:dev: {"durationMs":420,"method":"GET","path":"/admin/events","requestId":"cd09ae4a-8356-4e6d-b2eb-15436ce3f2d9","status":200}
+server:dev: {"durationMs":552,"method":"GET","path":"/admin/draws","requestId":"623755f5-b60e-4df7-ae56-428babfa7d63","status":200}
+server:dev: {"durationMs":890,"method":"GET","path":"/admin/thai-stock/live","requestId":"da4ce7db-9757-4d2b-99bc-753a100de380","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/api/player/auth/get-session","requestId":"530ecfc9-2a9c-4c25-8c36-c9fcea608a7a","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/api/player/auth/get-session","requestId":"bc364cbe-1e95-40d2-a0ef-b8224fcc8f30","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"3c0185d7-0989-4010-a529-a0dbfbaeac7f","status":200}
+server:dev: {"durationMs":171,"method":"GET","path":"/player/thai-stock/live","requestId":"8037fd15-0994-410f-b477-102022cc91b1","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/api/console/auth/get-session","requestId":"e1e3fbb0-ea99-4580-939e-9005c7348416","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/api/console/auth/get-session","requestId":"43ee93c9-cc63-4c0f-aa70-db463fe312dd","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/api/player/auth/get-session","requestId":"fd3081b6-d973-477c-90e0-04d14a561a63","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/api/player/auth/get-session","requestId":"babf1f05-a5df-4baf-90cd-5b55d21da353","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"8834b3be-d636-43b8-a0c0-d6723bb3fe49","status":200}
+server:dev: {"durationMs":96,"method":"GET","path":"/admin/events","requestId":"00f4c8c1-057d-47a9-b704-68f00470eda1","status":200}
+server:dev: {"durationMs":55,"method":"GET","path":"/player/events","requestId":"34bc703c-596b-462f-92da-a973a8b58ac0","status":200}
+server:dev: {"durationMs":95,"method":"GET","path":"/admin/events","requestId":"08362c68-015c-4968-9f79-5e7ef2a6a733","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/api/console/auth/get-session","requestId":"2ee04bdd-e361-4ccf-a6d5-f8de34105f39","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/api/console/auth/get-session","requestId":"d5725511-11fa-4cb2-8ef1-a582e3dea33b","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/api/player/auth/get-session","requestId":"f1e3c6b4-4785-4f23-9f2b-38134f560272","status":200}
+server:dev: {"durationMs":51,"method":"GET","path":"/api/player/auth/get-session","requestId":"75263391-ab89-49f4-b7ed-f2e2e5cab197","status":200}
+server:dev: {"durationMs":156,"method":"GET","path":"/player/thai-stock/live","requestId":"65b4cd1c-19d5-4388-901b-11c17ddeec71","status":200}
+server:dev: {"durationMs":428,"method":"GET","path":"/player/events","requestId":"c1b2af36-6bf6-4fb0-9512-ba1d9bce6023","status":200}
+server:dev: {"durationMs":735,"method":"GET","path":"/admin/events","requestId":"d3dfccdb-1b44-4784-b6ac-1babab42c760","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"bb378baf-69eb-4bff-b05f-e923111d5af6","status":200}
+server:dev: {"durationMs":97,"method":"GET","path":"/admin/events","requestId":"12a53796-b66e-4581-a6f9-cbf15c7dd5c9","status":200}
+server:dev: {"durationMs":64,"method":"GET","path":"/player/events","requestId":"ba69d898-90cb-4ca9-9c3a-1027f6811541","status":200}
+server:dev: {"durationMs":339,"method":"GET","path":"/admin/events","requestId":"c44c40c2-a323-4ceb-ac6c-cbb6b3a8ad59","status":200}
+server:dev: {"durationMs":174,"method":"GET","path":"/player/thai-stock/live","requestId":"991f20c5-5284-448c-9210-65e922ebca71","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"bfb5f7db-0a3f-4f69-9951-a0d76710ac2c","status":200}
+server:dev: {"durationMs":123,"method":"GET","path":"/admin/events","requestId":"3b6c527a-d29a-4737-a680-b559fc485ac3","status":200}
+server:dev: Started development server: http://localhost:3000
+server:dev: Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+server:dev: In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.
+server:dev: 
+server:dev: To prepare for this change:
+server:dev: - If you want the current behavior, explicitly use 'sslmode=verify-full'
+server:dev: - If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'
+server:dev: 
+server:dev: See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.
+server:dev:       at deprecatedSslModeWarning (D:\projects\OB\node_modules\pg-connection-string\index.js:216:13)
+server:dev:       at parse (D:\projects\OB\node_modules\pg-connection-string\index.js:143:11)
+server:dev:       at new ConnectionParameters (D:\projects\OB\node_modules\pg\lib\connection-parameters.js:60:42)
+server:dev:       at new Client (D:\projects\OB\node_modules\pg\lib\client.js:54:33)
+server:dev:       at newClient (D:\projects\OB\node_modules\pg-pool\index.js:241:20)
+server:dev:       at connect (D:\projects\OB\node_modules\pg-pool\index.js:235:10)
+server:dev:       at query (D:\projects\OB\node_modules\pg-pool\index.js:449:10)
+server:dev:       at <anonymous> (D:\projects\OB\node_modules\drizzle-orm\node-postgres\session.js:113:33)
+server:dev:       at queryWithCache (D:\projects\OB\node_modules\drizzle-orm\pg-core\session.js:39:22)
+server:dev:       at <anonymous> (D:\projects\OB\node_modules\drizzle-orm\node-postgres\session.js:112:23)
+server:dev:       at execute (D:\projects\OB\node_modules\drizzle-orm\node-postgres\session.js:101:19)
+server:dev:       at then (D:\projects\OB\node_modules\drizzle-orm\query-promise.js:21:17)
+server:dev: 
+server:dev: {"durationMs":608,"method":"GET","path":"/player/events","requestId":"657ae09f-d04e-4f11-a761-bb502e071766","status":200}
+server:dev: {"durationMs":665,"method":"GET","path":"/admin/events","requestId":"5287c2be-623f-4de8-aadb-e499c24c3444","status":200}
+server:dev: [Bun.serve]: request timed out after 10 seconds. Pass `idleTimeout` to configure.
+server:dev: {"durationMs":521,"method":"GET","path":"/player/thai-stock/live","requestId":"7265df25-2728-4f63-b855-4a5b63c65e85","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"68aeb14c-c9c1-4bea-aa9a-ab2b2f5a773a","status":200}
+server:dev: {"durationMs":217,"method":"GET","path":"/admin/events","requestId":"745f29c5-d464-4056-9894-eccf9538049a","status":200}
+server:dev: {"durationMs":189,"method":"GET","path":"/player/events","requestId":"35a9dbc1-c268-4c34-80ad-54dc3a52b3ac","status":200}
+server:dev: {"durationMs":247,"method":"GET","path":"/admin/events","requestId":"96edf87f-b9e4-4ec8-a415-c188fe433395","status":200}
+server:dev: {"durationMs":52,"method":"GET","path":"/player/events","requestId":"e30e6c6e-2c4a-4d46-857a-ea6c546634db","status":200}
+server:dev: {"durationMs":100,"method":"GET","path":"/admin/events","requestId":"b2c1f334-ec9a-430e-9340-fea9ed0f59a3","status":200}
+server:dev: {"durationMs":62,"method":"GET","path":"/api/console/auth/get-session","requestId":"6650488c-e05d-47e1-b56c-7e9f8182b142","status":200}
+server:dev: {"durationMs":75,"method":"GET","path":"/api/console/auth/get-session","requestId":"e299abe4-e6d8-47cf-8752-c77ed2c79104","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"53688319-5519-4bd7-8333-538ea3e3e739","status":200}
+server:dev: {"durationMs":101,"method":"GET","path":"/admin/events","requestId":"0f723020-798f-49c6-b8f5-68fff29b2ed4","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/api/player/auth/get-session","requestId":"f0cb31a1-f0b7-41b7-9323-3efbe7e60c00","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/api/player/auth/get-session","requestId":"5f755359-110f-4bfe-8c3f-a83bb496cb77","status":200}
+server:dev: {"durationMs":1,"method":"OPTIONS","path":"/player/me","requestId":"4aa5da0d-b570-43a4-8c66-e00bcff7434f","status":204}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/draws","requestId":"9708964e-bbb5-4603-af95-30d6f6f538dc","status":204}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/bets","requestId":"846a28b4-3280-476b-9eb0-dcde7f07034f","status":204}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/bet-limits/active","requestId":"18e551f4-402a-404d-8b37-32ba456f9535","status":204}
+server:dev: {"durationMs":139,"method":"GET","path":"/player/me","requestId":"f6d5b044-8e0f-4794-a04e-399955ddc32c","status":200}
+server:dev: {"durationMs":633,"method":"GET","path":"/player/draws","requestId":"758a45ed-60be-486b-8c28-37da9ab591ad","status":200}
+server:dev: {"durationMs":878,"method":"GET","path":"/player/bets","requestId":"03dc2487-a050-4667-8798-f82c3fe37a23","status":200}
+server:dev: {"durationMs":793,"method":"GET","path":"/player/events","requestId":"bc1a72ba-9faf-4573-b5a7-1c9f888059ce","status":200}
+server:dev: {"durationMs":880,"method":"GET","path":"/player/bet-limits/active","requestId":"6390ea17-2300-4901-bbc4-aa9f1903909e","status":200}
+server:dev: {"durationMs":134,"method":"GET","path":"/admin/events","requestId":"3d58e930-3f9a-41dc-b2cc-a869cc82b1fe","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"3ee2b466-d337-4c55-b69f-dbaf8dad3cd8","status":200}
+server:dev: {"durationMs":152,"method":"GET","path":"/admin/events","requestId":"2648ca7d-2f61-43cd-b072-149821ee6da9","status":200}
+server:dev: {"durationMs":68,"method":"GET","path":"/player/events","requestId":"b7c77d87-2602-4983-9dda-f2f46806c92b","status":200}
+server:dev: {"durationMs":108,"method":"GET","path":"/admin/events","requestId":"ad83dc33-e148-4c9b-adc2-685b8d04dc45","status":200}
+server:dev: {"durationMs":57,"method":"GET","path":"/api/player/auth/get-session","requestId":"0510f61c-d48a-4a85-95ea-620bacfe1594","status":200}
+server:dev: {"durationMs":239,"method":"GET","path":"/player/me","requestId":"72faae2d-ab06-4fe5-b971-0609a9bdbc43","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"97b41953-e41a-47f7-ab60-d38b0ec0c19f","status":200}
+server:dev: {"durationMs":98,"method":"GET","path":"/player/bets","requestId":"ffe77692-1d24-4120-bdd1-ee5e07d2e888","status":200}
+server:dev: {"durationMs":98,"method":"GET","path":"/player/bet-limits/active","requestId":"c1ef36e9-b7e5-4dd3-b81e-340148ae1c00","status":200}
+server:dev: {"durationMs":160,"method":"GET","path":"/player/draws","requestId":"067eb7b0-b22a-4786-8b9f-3533b06d2d29","status":200}
+server:dev: {"durationMs":247,"method":"GET","path":"/admin/events","requestId":"67c2d8ff-8eb5-41e8-9653-0a88e69de7ee","status":200}
+server:dev: {"durationMs":72,"method":"GET","path":"/player/events","requestId":"f1163842-4492-443e-9424-bcf8506020ec","status":200}
+server:dev: {"durationMs":200,"method":"GET","path":"/admin/events","requestId":"4811db43-1fba-43ab-a71e-7cdd1abde834","status":200}
+server:dev: {"durationMs":274,"method":"GET","path":"/player/events","requestId":"d149c7c3-87a7-401f-bc9b-9348d1a94db6","status":200}
+server:dev: {"durationMs":154,"method":"GET","path":"/admin/events","requestId":"5c499b26-536f-4ef5-93c6-9f7a6d55695c","status":200}
+server:dev: {"durationMs":55,"method":"GET","path":"/player/events","requestId":"5c46d2fe-9978-4e30-96ab-22ddd37e046c","status":200}
+server:dev: {"durationMs":136,"method":"GET","path":"/admin/events","requestId":"89dcc861-8b33-42ad-a419-216dc6d43282","status":200}
+server:dev: {"durationMs":55,"method":"GET","path":"/player/events","requestId":"5a21d2a2-d431-45cc-a7af-3e613ff55a3d","status":200}
+server:dev: {"durationMs":111,"method":"GET","path":"/admin/events","requestId":"b27807d8-fc0e-4fed-9e72-ef9f899499dc","status":200}
+server:dev: {"durationMs":55,"method":"GET","path":"/player/events","requestId":"4a45b83f-0f57-41dc-93de-1d6f501a973a","status":200}
+server:dev: {"durationMs":182,"method":"GET","path":"/admin/events","requestId":"2155a197-8d54-42f7-954b-733ec1b22a13","status":200}
+server:dev: {"durationMs":68,"method":"GET","path":"/player/events","requestId":"a58f16f8-5a5d-4f4b-b9b6-df562d655e26","status":200}
+server:dev: {"durationMs":112,"method":"GET","path":"/admin/events","requestId":"575e83da-3ce0-4134-bd43-f5da3401844a","status":200}
+server:dev: {"durationMs":75,"method":"GET","path":"/player/events","requestId":"af5c6acd-1dd2-4e65-b1c9-2b49ed142271","status":200}
+server:dev: {"durationMs":343,"method":"GET","path":"/admin/events","requestId":"15d24ed9-ef1a-4cf5-b0b8-25426102859a","status":200}
+server:dev: {"durationMs":221,"method":"GET","path":"/player/events","requestId":"73a423ff-8326-47f3-a4fa-d0c72c0f4753","status":200}
+server:dev: {"durationMs":110,"method":"GET","path":"/admin/events","requestId":"a45141ce-45e4-4dc6-b378-7adc1f19c0ac","status":200}
+server:dev: {"durationMs":67,"method":"GET","path":"/player/events","requestId":"b2b2be95-1d8a-4ce2-b9bb-4559ddef5fd9","status":200}
+server:dev: {"durationMs":107,"method":"GET","path":"/admin/events","requestId":"c05547bb-b6e4-4812-b7bc-d0e3d49daa1c","status":200}
+server:dev: {"durationMs":54,"method":"GET","path":"/player/events","requestId":"f1437e18-4268-48c8-8305-4e5ff74b26b6","status":200}
+server:dev: {"durationMs":126,"method":"GET","path":"/admin/events","requestId":"179815aa-b19f-4fb9-8d36-d5af840e7ab4","status":200}
+server:dev: {"durationMs":644,"method":"GET","path":"/admin/events","requestId":"1d18b0e0-7134-4f58-b698-22daf5151568","status":200}
+server:dev: {"durationMs":10858,"method":"GET","path":"/player/events","requestId":"26ae0da0-7d21-422f-a86b-9ccfaa692425","status":200}
+server:dev: {"durationMs":53,"method":"GET","path":"/player/events","requestId":"27d3ec35-b3ea-4e6a-8c52-ef34afe89933","status":200}
+server:dev: {"durationMs":110,"method":"GET","path":"/admin/events","requestId":"70d0ac19-6e07-4ed9-a82e-bfa026c5a25c","status":200}
+server:dev: {"durationMs":54,"method":"GET","path":"/player/events","requestId":"51dd6e0a-f930-4fd6-b7e6-35bd0a631ac6","status":200}
+server:dev: {"durationMs":159,"method":"GET","path":"/admin/events","requestId":"fd17470a-e197-4511-af4d-e3cffdcd2c25","status":200}
+server:dev: {"durationMs":58,"method":"GET","path":"/player/events","requestId":"ff75ce5a-0bf7-421a-8ed8-b313dea5e5b8","status":200}
+server:dev: {"durationMs":109,"method":"GET","path":"/admin/events","requestId":"8daac5c0-4746-41d4-bef2-67d7a2a83ec1","status":200}
+server:dev: {"durationMs":53,"method":"GET","path":"/player/events","requestId":"6cbef27b-8862-4cfb-a46d-cc9dcf2b69ee","status":200}
+server:dev: {"durationMs":113,"method":"GET","path":"/admin/events","requestId":"2b0f1f3b-f3cf-49b9-be6e-adf4271f7da6","status":200}
+server:dev: {"durationMs":79,"method":"GET","path":"/player/events","requestId":"5e5a82de-a560-48e6-9bb6-f7a37944f59e","status":200}
+server:dev: {"durationMs":787,"method":"GET","path":"/admin/events","requestId":"6a486282-b3d0-4be2-ac1d-f4db897ad01b","status":200}
+server:dev: {"durationMs":57,"method":"GET","path":"/player/events","requestId":"86850020-e3f7-4bb4-9dce-855fc1d07a00","status":200}
+server:dev: {"durationMs":112,"method":"GET","path":"/admin/events","requestId":"f7fc4c42-ecc1-4d33-ae39-8b05bb443fd1","status":200}
+server:dev: {"durationMs":54,"method":"GET","path":"/player/events","requestId":"f3d8dee2-de07-4346-858a-2da0c514c2ae","status":200}
+server:dev: {"durationMs":106,"method":"GET","path":"/admin/events","requestId":"14ff435c-1604-411c-a590-f156cbdaea43","status":200}
+server:dev: {"durationMs":102,"method":"GET","path":"/player/events","requestId":"2d03a1ad-9e90-4454-80aa-33b064a259b9","status":200}
+server:dev: {"durationMs":108,"method":"GET","path":"/admin/events","requestId":"3b361847-8979-4af1-b8c9-a13ecfacea62","status":200}
+server:dev: {"durationMs":54,"method":"GET","path":"/player/events","requestId":"6e17e98c-3b60-40a0-9f4f-f8bdd51070ac","status":200}
+server:dev: {"durationMs":108,"method":"GET","path":"/admin/events","requestId":"4020b606-ce94-4724-9b91-83822d380a10","status":200}
+server:dev: {"durationMs":59,"method":"GET","path":"/player/events","requestId":"d85a0718-f6da-4cb3-80af-d820d767e39d","status":200}
+server:dev: {"durationMs":114,"method":"GET","path":"/admin/events","requestId":"d866db71-e063-4e1e-a52c-5626e08f9f7b","status":200}
+server:dev: {"durationMs":53,"method":"GET","path":"/player/events","requestId":"e75c2c71-0a10-45d9-b37d-19f96b9a6faa","status":200}
+server:dev: {"durationMs":107,"method":"GET","path":"/admin/events","requestId":"00bfd6e5-1308-43ff-9a4d-b9b163af9b65","status":200}
+server:dev: {"durationMs":54,"method":"GET","path":"/player/events","requestId":"5115224b-c666-441a-b1e7-2456d7096f5a","status":200}
+server:dev: {"durationMs":126,"method":"GET","path":"/admin/events","requestId":"e9c48b33-597c-479b-ae16-22c12c2a7505","status":200}
+server:dev: {"durationMs":53,"method":"GET","path":"/player/events","requestId":"d152fb70-6b5c-48e3-911d-811aae90269d","status":200}
+server:dev: {"durationMs":118,"method":"GET","path":"/admin/events","requestId":"cc181c1f-1096-42cf-84ee-cac776c78528","status":200}
+server:dev: {"durationMs":57,"method":"GET","path":"/player/events","requestId":"4d5a653c-82a1-4dc4-84c2-143d2867ee3a","status":200}
+server:dev: {"durationMs":109,"method":"GET","path":"/admin/events","requestId":"ad93bc77-e703-418b-baad-1ba76b696a0d","status":200}
+server:dev: {"durationMs":81,"method":"GET","path":"/player/events","requestId":"7205b7e3-4443-4e18-bc10-be3687a1e03c","status":200}
+server:dev: {"durationMs":106,"method":"GET","path":"/admin/events","requestId":"27f8162a-421d-4f0f-bb22-b650419a771f","status":200}
+server:dev: {"durationMs":56,"method":"GET","path":"/player/events","requestId":"483b9a58-0e09-48d1-bb4b-d13d6758fa1f","status":200}
+server:dev: {"durationMs":128,"method":"GET","path":"/admin/events","requestId":"47f63e63-ceed-4171-9299-9c1de7fcd07f","status":200}
+server:dev: {"durationMs":59,"method":"GET","path":"/player/events","requestId":"78d464b6-e634-4dd5-a197-ce4d05928862","status":200}
+server:dev: {"durationMs":182,"method":"GET","path":"/admin/events","requestId":"ce39e3c4-3cc3-45a4-9d23-a71eb650c1a0","status":200}
+server:dev: {"durationMs":65,"method":"GET","path":"/player/events","requestId":"ee5f8f88-1d41-4502-9911-bbcd76d69550","status":200}
+server:dev: {"durationMs":117,"method":"GET","path":"/admin/events","requestId":"23152b83-632c-4a00-bd48-b9df2edbcc50","status":200}
+server:dev: {"durationMs":54,"method":"GET","path":"/player/events","requestId":"8a24bb99-ab7d-41cd-8830-5b3fdfd22673","status":200}
+server:dev: {"durationMs":115,"method":"GET","path":"/admin/events","requestId":"1a9aa8d8-58f6-4f33-971d-0f7874c6d75b","status":200}
+server:dev: {"durationMs":56,"method":"GET","path":"/player/events","requestId":"b0ad75da-c0ba-4183-8235-bf4565073424","status":200}
+server:dev: {"durationMs":108,"method":"GET","path":"/admin/events","requestId":"b195cfd1-4795-4115-870b-e7a73a87589b","status":200}
+server:dev: {"durationMs":57,"method":"GET","path":"/player/events","requestId":"e3126fb1-01e4-4ecb-b4a3-ec1772705142","status":200}
+server:dev: {"durationMs":120,"method":"GET","path":"/admin/events","requestId":"3ba7aa6e-363b-4e83-96ad-71613ada50ab","status":200}
+server:dev: {"durationMs":57,"method":"GET","path":"/player/events","requestId":"bae16bc5-f120-4b2a-a921-46de360951e8","status":200}
+server:dev: {"durationMs":746,"method":"GET","path":"/admin/events","requestId":"3962dc19-3fb2-47c0-b167-5e79c303b132","status":200}
+server:dev: {"durationMs":60,"method":"GET","path":"/player/events","requestId":"25b7202d-3d2c-41f7-9e78-bd12f821487d","status":200}
+server:dev: {"durationMs":107,"method":"GET","path":"/admin/events","requestId":"c2392db7-d30a-460a-8b93-dae7ae382616","status":200}
+server:dev: {"durationMs":67,"method":"GET","path":"/player/events","requestId":"9e626430-f9e2-4f95-9e63-fa6cea7f3690","status":200}
+server:dev: {"durationMs":145,"method":"GET","path":"/admin/events","requestId":"649c425d-158d-4eee-bd3e-354a086a356a","status":200}
+server:dev: {"durationMs":120,"method":"GET","path":"/player/events","requestId":"4f93f749-67d5-4b46-a76c-96a22f1d5e73","status":200}
+server:dev: {"durationMs":144,"method":"GET","path":"/admin/events","requestId":"91a907f8-7049-46fd-8493-3a2daabf5180","status":200}
+server:dev: {"durationMs":63,"method":"GET","path":"/player/events","requestId":"6ce87617-d9d6-433c-b581-a804e975370a","status":200}
+server:dev: {"durationMs":123,"method":"GET","path":"/admin/events","requestId":"4af00584-7dff-4284-b8a9-51ff9fd60207","status":200}
+server:dev: {"durationMs":62,"method":"GET","path":"/player/events","requestId":"45ca4985-bc81-43a6-b352-f8f1f87cba3d","status":200}
+server:dev: {"durationMs":129,"method":"GET","path":"/admin/events","requestId":"1df580b5-68ae-4345-8ea3-073df2c95d4d","status":200}
+server:dev: {"durationMs":60,"method":"GET","path":"/player/events","requestId":"2dca3c2e-79f7-46a2-b1e4-9387a208d2c9","status":200}
+server:dev: {"durationMs":128,"method":"GET","path":"/admin/events","requestId":"6c15801f-c36f-4dfc-b213-7548124f43c3","status":200}
+server:dev: {"durationMs":62,"method":"GET","path":"/player/events","requestId":"85043c91-8074-4e19-a050-a523f4001b18","status":200}
+server:dev: {"durationMs":123,"method":"GET","path":"/admin/events","requestId":"7757aaa8-8911-4295-8715-7aed5f4283a3","status":200}
+server:dev: {"durationMs":64,"method":"GET","path":"/player/events","requestId":"556fe09c-852b-4a20-843e-72647309be1a","status":200}
+server:dev: {"durationMs":456,"method":"GET","path":"/admin/events","requestId":"7b34a060-bb3c-4857-871d-02f6fc6fb647","status":200}
+server:dev: {"durationMs":62,"method":"GET","path":"/player/events","requestId":"3da5d558-810d-4177-ae67-ef646484049b","status":200}
+server:dev: {"durationMs":125,"method":"GET","path":"/admin/events","requestId":"4749a1d4-0962-42f4-a3e7-5ce88aa37c97","status":200}
+server:dev: {"durationMs":63,"method":"GET","path":"/player/events","requestId":"80dfde13-21ba-4b69-a9ce-7025b5708bbb","status":200}
+server:dev: {"durationMs":124,"method":"GET","path":"/admin/events","requestId":"ad5dd4f3-83ee-4bea-acb4-370005ef6bd8","status":200}
+server:dev: {"durationMs":63,"method":"GET","path":"/player/events","requestId":"bee5bce3-6801-4fb2-ba7f-539c3e4d158e","status":200}
+server:dev: {"durationMs":122,"method":"GET","path":"/admin/events","requestId":"a917024d-27ac-4b46-92b8-b55673843062","status":200}
+server:dev: {"durationMs":66,"method":"GET","path":"/player/events","requestId":"a8136439-e359-468f-8c03-8b00e5ac5eca","status":200}
+server:dev: {"durationMs":124,"method":"GET","path":"/admin/events","requestId":"53703e73-2254-4231-945e-c8c136d61144","status":200}
+server:dev: {"durationMs":72,"method":"GET","path":"/player/events","requestId":"78d6c585-923e-4958-b65d-94e48958acd1","status":200}
+server:dev: {"durationMs":125,"method":"GET","path":"/admin/events","requestId":"98381728-b53e-4952-b65e-df99d3eb76d2","status":200}
+server:dev: {"durationMs":65,"method":"GET","path":"/player/events","requestId":"a4cd7d8b-9eb3-4a46-b60c-60d54caefd58","status":200}
+server:dev: {"durationMs":317,"method":"GET","path":"/admin/events","requestId":"77f29ec9-1149-4e2e-9c8c-0f229c14b5e8","status":200}
+server:dev: {"durationMs":372,"method":"GET","path":"/player/events","requestId":"18c794eb-ebff-493f-8fe7-12795c60d445","status":200}
+server:dev: {"durationMs":467,"method":"GET","path":"/admin/events","requestId":"c34af376-08ef-4b6d-8c25-e72ffa290201","status":200}
+server:dev: {"durationMs":89,"method":"GET","path":"/player/events","requestId":"876e0a19-400b-40ca-a33e-7232fa69e07d","status":200}
+server:dev: {"durationMs":748,"method":"GET","path":"/admin/events","requestId":"ab4e56c2-603b-43cb-8431-dcd313b18387","status":200}
+server:dev: {"durationMs":63,"method":"GET","path":"/player/events","requestId":"0d4803b9-539c-4234-b48a-e8d723721692","status":200}
+server:dev: {"durationMs":747,"method":"GET","path":"/admin/events","requestId":"0f8af6d2-be02-4701-affd-eeb97c2bf167","status":200}
+server:dev: {"durationMs":64,"method":"GET","path":"/player/events","requestId":"c5802e57-62da-425a-9be2-8ad2757945c2","status":200}
+server:dev: {"durationMs":128,"method":"GET","path":"/admin/events","requestId":"b68876ff-042c-4271-9ce2-401966c4c24a","status":200}
+server:dev: {"durationMs":68,"method":"GET","path":"/player/events","requestId":"cea6e286-4eb2-4177-8c04-e731fb9017d1","status":200}
+server:dev: {"durationMs":800,"method":"GET","path":"/admin/events","requestId":"4939754d-899d-4db8-8e53-5ddbe439ea53","status":200}
+server:dev: {"durationMs":147,"method":"GET","path":"/player/events","requestId":"289722b6-b6b7-4f38-b808-092d1259158a","status":200}
+server:dev: {"durationMs":124,"method":"GET","path":"/admin/events","requestId":"f7cbf720-c63e-411a-838e-584bd8d4fc8b","status":200}
+server:dev: {"durationMs":385,"method":"GET","path":"/player/events","requestId":"825dbb3f-50e6-4d33-a776-8ed0527d0836","status":200}
+server:dev: {"durationMs":431,"method":"GET","path":"/admin/events","requestId":"fbfeb4c0-7102-4723-8303-7b66b9ebde00","status":200}
+server:dev: {"durationMs":63,"method":"GET","path":"/player/events","requestId":"65d08ea0-f2a7-4f0b-bed1-7ee798c038c1","status":200}
+server:dev: {"durationMs":128,"method":"GET","path":"/admin/events","requestId":"5b1499d3-1956-47cf-a4fd-535bf4667838","status":200}
+server:dev: {"durationMs":58,"method":"GET","path":"/player/events","requestId":"af8bd495-112b-48b4-b28f-3e0d4846a2b3","status":200}
+server:dev: {"durationMs":121,"method":"GET","path":"/admin/events","requestId":"a29c10b5-67f3-4497-a019-10c1dccb2c82","status":200}
+server:dev: {"durationMs":63,"method":"GET","path":"/player/events","requestId":"c6268be9-cac9-4bbd-b4dc-2b275702ac02","status":200}
+server:dev: {"durationMs":126,"method":"GET","path":"/admin/events","requestId":"e0c42221-4e3b-40ff-a12b-71bed06bbcd0","status":200}
+server:dev: {"durationMs":61,"method":"GET","path":"/player/events","requestId":"886ef8c9-7208-4f6e-9a78-0fc35d891168","status":200}
+server:dev: {"durationMs":65,"method":"GET","path":"/api/player/auth/get-session","requestId":"9ee08bd5-99b9-478b-800e-a666f6b3f3f8","status":200}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/me","requestId":"13f59f31-1daa-40f9-a82f-3d7f6319053c","status":204}
+server:dev: {"durationMs":596,"method":"GET","path":"/player/me","requestId":"9701486e-aee1-45f3-9293-9bd2f0a5e395","status":200}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/draws","requestId":"f95559ed-dff0-42a2-a464-f0df79c4eb29","status":204}
+server:dev: {"durationMs":1,"method":"OPTIONS","path":"/player/bets","requestId":"9f211cc9-9772-4e35-b48f-87988b8c011d","status":204}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/bet-limits/active","requestId":"94f23042-4d46-4334-92bb-019835080236","status":204}
+server:dev: {"durationMs":1139,"method":"GET","path":"/player/draws","requestId":"162df2d2-5dd1-4caf-b7a6-62239bb6f818","status":200}
+server:dev: {"durationMs":1220,"method":"GET","path":"/player/events","requestId":"559b162f-7b75-4ff9-ac2b-034953d35166","status":200}
+server:dev: {"durationMs":1447,"method":"GET","path":"/player/bets","requestId":"9cd43e0b-daaa-4ab8-bd24-8f58ec48302d","status":200}
+server:dev: {"durationMs":1649,"method":"GET","path":"/player/bet-limits/active","requestId":"c2defac8-b5b8-478c-a0d2-45ab3d3c99fc","status":200}
+server:dev: {"durationMs":428,"method":"GET","path":"/admin/events","requestId":"1dd0e396-6b79-43c8-9de5-764fa2238e1c","status":200}
+server:dev: {"durationMs":108,"method":"GET","path":"/player/events","requestId":"28f7f523-66ff-443c-afd1-1a2e65c5b540","status":200}
+server:dev: {"durationMs":412,"method":"GET","path":"/admin/events","requestId":"b3923450-c4eb-4e65-b2ae-5991dcb4412b","status":200}
+server:dev: {"durationMs":62,"method":"GET","path":"/player/events","requestId":"cad9b135-55aa-4bd2-a123-f6b3cd9034b4","status":200}
+server:dev: {"durationMs":127,"method":"GET","path":"/admin/events","requestId":"4f719b47-8d24-4a89-9fca-c9702235bdc1","status":200}
+server:dev: {"durationMs":62,"method":"GET","path":"/player/events","requestId":"988ce06b-b49d-492e-b3bd-f20a9b1789a8","status":200}
+server:dev: {"durationMs":139,"method":"GET","path":"/admin/events","requestId":"1bd28700-903c-4dd5-80dc-c2f28ffce1f6","status":200}
+server:dev: {"durationMs":69,"method":"GET","path":"/player/events","requestId":"7eaf4436-71ef-4c6c-a52c-63980de540cf","status":200}
+server:dev: {"durationMs":130,"method":"GET","path":"/admin/events","requestId":"87b08839-1aba-4dbf-88d4-432ddec0e29d","status":200}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/thai-stock/live","requestId":"eb8098b7-9f2b-46d6-ac7c-671b5ac16976","status":204}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/bets","requestId":"a5b7181c-4080-4d16-8755-4a1fb37927a5","status":204}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/bets","requestId":"5c41d94d-e7c0-484e-9e0c-68058ee0dc92","status":204}
+server:dev: {"durationMs":470,"method":"GET","path":"/player/me","requestId":"e79c909c-7a9a-46f9-89c1-5501e3ffe836","status":200}
+server:dev: {"durationMs":1128,"method":"GET","path":"/player/thai-stock/live","requestId":"9520b0cf-a5a0-4b81-b1ac-8245838ee229","status":200}
+server:dev: {"durationMs":449,"method":"GET","path":"/admin/events","requestId":"a4deaa4c-40e8-4bbe-8088-f770cfc26ec4","status":200}
+server:dev: {"durationMs":1344,"method":"GET","path":"/player/bets","requestId":"6a6ce07d-a13e-4b8b-a15f-9a2250147ca4","status":200}
+server:dev: {"durationMs":1339,"method":"GET","path":"/player/events","requestId":"4b613f41-006f-4e39-90f3-0798dd2e6e2e","status":200}
+server:dev: {"durationMs":1713,"method":"GET","path":"/player/bets","requestId":"c78f1965-8468-4f5e-acc7-d6bb90efd6fa","status":200}
+server:dev: {"durationMs":56,"method":"GET","path":"/player/events","requestId":"f0f52e1f-aa04-414a-8c17-23857a243d6b","status":200}
+server:dev: {"durationMs":100,"method":"GET","path":"/admin/events","requestId":"3d266a53-2f22-44fc-9a36-69903f0ec3cb","status":200}
+server:dev: {"durationMs":60,"method":"GET","path":"/player/events","requestId":"1290e64d-4c72-4cfa-94de-5e4d85f53518","status":200}
+server:dev: {"durationMs":409,"method":"GET","path":"/admin/events","requestId":"c76f9858-dd26-41d5-ab21-ed728a6b0589","status":200}
+server:dev: {"durationMs":71,"method":"GET","path":"/api/player/auth/get-session","requestId":"9bd356e8-9f69-4992-9ce2-e47fed082930","status":200}
+server:dev: {"durationMs":130,"method":"GET","path":"/player/me","requestId":"e3d5f0eb-65cb-488e-b82f-3538d4c05f75","status":200}
+server:dev: {"durationMs":121,"method":"GET","path":"/player/bets","requestId":"19be84da-541c-4bb4-94f1-ebf8d6beb11c","status":200}
+server:dev: {"durationMs":131,"method":"GET","path":"/player/bets","requestId":"412fbc30-6bb5-4d8c-892a-e11fd7e6cc12","status":200}
+server:dev: {"durationMs":159,"method":"GET","path":"/player/thai-stock/live","requestId":"9327868e-6552-4a93-8778-32482b452429","status":200}
+server:dev: {"durationMs":191,"method":"GET","path":"/player/draws","requestId":"71960544-cda3-4ab2-88ec-e0174cb161e9","status":200}
+server:dev: {"durationMs":436,"method":"GET","path":"/player/events","requestId":"9170dc1d-57e8-4407-855c-fd9927f2fa5e","status":200}
+server:dev: {"durationMs":0,"method":"GET","path":"/health","requestId":"28ec464b-9aa5-4559-811a-c3886ac03f37","status":200}
+server:dev: {"durationMs":111,"method":"GET","path":"/admin/events","requestId":"7b4b4c8d-7fc6-48d7-b7a5-ab90336d07d5","status":200}
+server:dev: {"durationMs":55,"method":"GET","path":"/player/events","requestId":"704a9a70-a468-4a9e-a094-a721b78dd911","status":200}
+server:dev: {"durationMs":283,"method":"GET","path":"/admin/events","requestId":"e408b8e9-0140-4bba-b88f-99562cdac84d","status":200}
+server:dev: {"durationMs":64,"method":"GET","path":"/player/events","requestId":"dfd52e23-c567-4435-98d5-93ac4b335897","status":200}
+server:dev: {"durationMs":140,"method":"GET","path":"/player/thai-stock/live","requestId":"4c70f2a2-0185-4737-82eb-d40eb9d0ffc2","status":200}
+server:dev: {"durationMs":131,"method":"GET","path":"/admin/events","requestId":"811b7dcd-56fc-4bfc-b0e9-4310e7bb9d9a","status":200}
+server:dev: {"durationMs":71,"method":"GET","path":"/player/events","requestId":"e0424ea3-eda3-446b-9d44-bdcddd0076dd","status":200}
+server:dev: {"durationMs":158,"method":"GET","path":"/admin/events","requestId":"194bb716-74ea-4dae-b4f4-73bae1cc6f18","status":200}
+server:dev: {"durationMs":57,"method":"GET","path":"/player/events","requestId":"a9644ced-317b-4e6a-a1af-1eba50298037","status":200}
+server:dev: {"durationMs":170,"method":"GET","path":"/admin/events","requestId":"9f66b2fb-b138-478b-8ba3-ff21caa7b913","status":200}
+server:dev: {"durationMs":427,"method":"GET","path":"/player/thai-stock/live","requestId":"3e753dc2-6e40-4a34-8dfe-9092627ac068","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"caa99445-921f-48a3-8edf-4282311fcfed","status":200}
+server:dev: {"durationMs":124,"method":"GET","path":"/admin/events","requestId":"2254e79d-ffca-493a-b118-450b93728a0b","status":200}
+server:dev: Started development server: http://localhost:3000
+server:dev: Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+server:dev: In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.
+server:dev: 
+server:dev: To prepare for this change:
+server:dev: - If you want the current behavior, explicitly use 'sslmode=verify-full'
+server:dev: - If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'
+server:dev: 
+server:dev: See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.
+server:dev:       at deprecatedSslModeWarning (D:\projects\OB\node_modules\pg-connection-string\index.js:216:13)
+server:dev:       at parse (D:\projects\OB\node_modules\pg-connection-string\index.js:143:11)
+server:dev:       at new ConnectionParameters (D:\projects\OB\node_modules\pg\lib\connection-parameters.js:60:42)
+server:dev:       at new Client (D:\projects\OB\node_modules\pg\lib\client.js:54:33)
+server:dev:       at newClient (D:\projects\OB\node_modules\pg-pool\index.js:241:20)
+server:dev:       at connect (D:\projects\OB\node_modules\pg-pool\index.js:235:10)
+server:dev:       at query (D:\projects\OB\node_modules\pg-pool\index.js:449:10)
+server:dev:       at <anonymous> (D:\projects\OB\node_modules\drizzle-orm\node-postgres\session.js:113:33)
+server:dev:       at queryWithCache (D:\projects\OB\node_modules\drizzle-orm\pg-core\session.js:39:22)
+server:dev:       at <anonymous> (D:\projects\OB\node_modules\drizzle-orm\node-postgres\session.js:112:23)
+server:dev:       at execute (D:\projects\OB\node_modules\drizzle-orm\node-postgres\session.js:101:19)
+server:dev:       at then (D:\projects\OB\node_modules\drizzle-orm\query-promise.js:21:17)
+server:dev: 
+server:dev: {"durationMs":754,"method":"GET","path":"/admin/events","requestId":"68107b48-c0b1-4dff-a731-b2d474abbe84","status":200}
+server:dev: {"durationMs":1124,"method":"GET","path":"/player/events","requestId":"fdde3974-ff55-4f5d-805f-d603b1709e2f","status":200}
+server:dev: [Bun.serve]: request timed out after 10 seconds. Pass `idleTimeout` to configure.
+server:dev: {"durationMs":73,"method":"GET","path":"/player/events","requestId":"67c20005-32f5-40ee-99a4-f6621abf0e64","status":200}
+server:dev: {"durationMs":139,"method":"GET","path":"/admin/events","requestId":"041f8410-7dec-4a0a-9e22-5c3eac9a7b29","status":200}
+server:dev: {"durationMs":610,"method":"GET","path":"/player/thai-stock/live","requestId":"9eff8c41-0453-4d8d-b6cc-057e9eea2a10","status":200}
+server:dev: {"durationMs":92,"method":"GET","path":"/player/events","requestId":"e721f08f-7c55-4cf8-9551-5755ab43f362","status":200}
+server:dev: {"durationMs":137,"method":"GET","path":"/admin/events","requestId":"7a3fcee2-1d47-45b4-a962-fa9d4e2b1ba1","status":200}
+server:dev: {"durationMs":214,"method":"GET","path":"/admin/events","requestId":"2d8e3654-20bc-4867-a48e-9d2c3d3bd8fe","status":200}
+server:dev: {"durationMs":388,"method":"GET","path":"/player/events","requestId":"35b5e0a4-331d-46aa-af3d-c23d76e6cd31","status":200}
+server:dev: {"durationMs":171,"method":"GET","path":"/player/thai-stock/live","requestId":"8ccc4ded-9717-40ea-a9f8-0fd18793fddb","status":200}
+server:dev: {"durationMs":53,"method":"GET","path":"/player/events","requestId":"80f066bf-a022-4b45-b42f-bd659a5ca4a6","status":200}
+server:dev: {"durationMs":115,"method":"GET","path":"/admin/events","requestId":"6ff4d822-a29a-4af2-8337-8e8096923b43","status":200}
+server:dev: {"durationMs":112,"method":"GET","path":"/player/me","requestId":"6ac0e918-30b0-4da5-9d02-44687f31fe6c","status":200}
+server:dev: {"durationMs":515,"method":"GET","path":"/player/events","requestId":"fd2a0f44-257a-4d02-b7ac-5ffdab660b5e","status":200}
+server:dev: {"durationMs":831,"method":"GET","path":"/player/draws","requestId":"4c1f388c-c459-4488-be8a-07cb4713680d","status":200}
+server:dev: {"durationMs":1065,"method":"GET","path":"/player/bets","requestId":"2a0ca380-e391-4512-ba0a-a21a3fe6bb1d","status":200}
+server:dev: {"durationMs":3742,"method":"GET","path":"/player/bet-limits/active","requestId":"460e466e-69c9-482d-9333-c0fd0b308ff2","status":200}
+server:dev: {"durationMs":1081,"method":"GET","path":"/admin/events","requestId":"dbadf4a1-b4e6-42e1-8c05-4976123a0e4d","status":200}
+server:dev: {"durationMs":66,"method":"GET","path":"/api/player/auth/get-session","requestId":"c9ec6b9e-5911-4eef-8e56-dc645c53227d","status":200}
+server:dev: {"durationMs":132,"method":"GET","path":"/player/me","requestId":"0bfd8523-c46c-4e0a-ac56-d011ad3e5386","status":200}
+server:dev: {"durationMs":62,"method":"GET","path":"/player/events","requestId":"f5c5dcf7-941e-4e0e-bc04-0d739c4e28ce","status":200}
+server:dev: {"durationMs":121,"method":"GET","path":"/player/bets","requestId":"c4d6f6c8-d9a2-4aae-bf16-af1fe0bf880c","status":200}
+server:dev: {"durationMs":126,"method":"GET","path":"/player/bet-limits/active","requestId":"daaa9103-e68d-467e-9182-b3c9a1538933","status":200}
+server:dev: {"durationMs":181,"method":"GET","path":"/player/draws","requestId":"c5ce1ba8-c16c-494a-92e6-6120751ea0ba","status":200}
+server:dev: {"durationMs":64,"method":"GET","path":"/player/events","requestId":"81aa6982-0f6f-42e8-8e78-af40d92ee4be","status":200}
+server:dev: {"durationMs":327,"method":"GET","path":"/player/thai-stock/live","requestId":"521462b9-6caa-49f4-9de5-5999dc57b8fe","status":200}
+server:dev: {"durationMs":386,"method":"GET","path":"/player/bets","requestId":"3461dbba-95f3-46c6-a300-a2de5e59a1a6","status":200}
+server:dev: {"durationMs":407,"method":"GET","path":"/player/bets","requestId":"b82461a3-9aca-4a31-a418-cc129ad513eb","status":200}
+server:dev: {"durationMs":133,"method":"GET","path":"/admin/events","requestId":"df03d8fa-c264-487f-b13d-de3efb77f45c","status":200}
+server:dev: {"durationMs":184,"method":"GET","path":"/player/events","requestId":"ac825ef2-9e2a-41a1-b23a-b57045430a55","status":200}
+server:dev: {"durationMs":324,"method":"GET","path":"/admin/events","requestId":"dabf82f8-d33c-41fe-a2d5-c9a43ebcd2d2","status":200}
+server:dev: {"durationMs":54,"method":"GET","path":"/player/events","requestId":"495925d0-ed2f-436c-815a-22e7d6b439ed","status":200}
+server:dev: {"durationMs":105,"method":"GET","path":"/admin/events","requestId":"e8658fd5-727a-478a-a179-be2b31e36597","status":200}
+server:dev: {"durationMs":149,"method":"GET","path":"/admin/events","requestId":"f612490b-c705-4b43-852b-c8e8fb3b68cf","status":200}
+server:dev: {"durationMs":434,"method":"GET","path":"/player/events","requestId":"8cefbafb-8a01-41fc-9b69-4dba9c1cc0a2","status":200}
+server:dev: {"durationMs":432,"method":"GET","path":"/api/player/auth/get-session","requestId":"a2d69fe2-7995-4598-ab06-a139ad0f88f0","status":200}
+server:dev: {"durationMs":63,"method":"GET","path":"/api/player/auth/get-session","requestId":"ca302b93-693f-40d6-be11-32cb90a3167a","status":200}
+server:dev: {"durationMs":694,"method":"GET","path":"/player/events","requestId":"60ca7801-fab1-4ef3-a756-a640659d2a29","status":200}
+server:dev: {"durationMs":3085,"method":"GET","path":"/admin/events","requestId":"8567a22a-7d8d-4660-935a-4aa48db5764c","status":200}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/admin/thai-stock/live","requestId":"7141fbb2-ec21-40e5-ab60-f55a0f7d0434","status":204}
+server:dev: {"durationMs":57,"method":"GET","path":"/api/console/auth/get-session","requestId":"0981ffe4-5147-43fe-882b-960a0b328375","status":200}
+server:dev: {"durationMs":615,"method":"GET","path":"/api/console/auth/get-session","requestId":"cf2a24ac-6ef4-45d6-bb69-ac2b9c3a7e99","status":200}
+server:dev: {"durationMs":895,"method":"GET","path":"/admin/thai-stock/live","requestId":"0fb2d6e9-8e87-47a3-ac60-09879cb01f28","status":200}
+server:dev: {"durationMs":386,"method":"GET","path":"/player/events","requestId":"643e0e73-bb8f-4d77-b43d-b02ee9aba18f","status":200}
+server:dev: {"durationMs":109,"method":"GET","path":"/admin/events","requestId":"bbe27c2d-3cd4-452f-ad2a-cb5836efdf39","status":200}
+server:dev: {"durationMs":327,"method":"GET","path":"/player/events","requestId":"e33eb037-96cf-4d2f-92ba-81f8a355a926","status":200}
+server:dev: {"durationMs":421,"method":"GET","path":"/admin/events","requestId":"adf8acc4-2a04-4ff3-a1c4-62f8c499cbbc","status":200}
+shared:dev: [2J[3J[H4:02:34 PM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 4:02:34 PM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H4:02:35 PM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 4:02:35 PM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H4:02:35 PM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 4:02:36 PM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H4:02:59 PM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 4:02:59 PM - Found 0 errors. Watching for file changes.
+server:dev: {"durationMs":1204,"method":"GET","path":"/api/player/auth/get-session","requestId":"32e85b80-287c-4bb4-92b1-b8cd003e254a","status":200}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/me","requestId":"0d011f2c-dd4d-4ffe-a7c4-7b2a6cfa1760","status":204}
+server:dev: {"durationMs":185,"method":"GET","path":"/player/me","requestId":"03ec9e97-8cf4-4408-bb78-f4e18f49adfa","status":200}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/thai-stock/live","requestId":"dc8c02a0-ef9d-489d-b255-dbc919b71d91","status":204}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/draws","requestId":"4fd91fc5-2050-4740-b159-f9336a032299","status":204}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/bets","requestId":"8980479f-f7cf-46ec-a0ae-48e742ea0b4c","status":204}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/bets","requestId":"88f5b6c0-fa99-4b97-b71a-78d534278a38","status":204}
+server:dev: {"durationMs":1261,"method":"GET","path":"/player/bets","requestId":"07383d86-52e6-4dac-8afa-5f0c1c29371c","status":200}
+server:dev: {"durationMs":1300,"method":"GET","path":"/player/events","requestId":"e5d7b67f-84a0-417a-8b71-f93def5d78b6","status":200}
+server:dev: {"durationMs":1359,"method":"GET","path":"/player/thai-stock/live","requestId":"c47be7a9-581c-4b65-b018-1f79a51f25a7","status":200}
+server:dev: {"durationMs":1421,"method":"GET","path":"/player/bets","requestId":"18fe497f-202d-4b02-9f6b-4f14e324b73b","status":200}
+server:dev: {"durationMs":2256,"method":"GET","path":"/player/draws","requestId":"f3b85b76-cabb-45b2-934f-e45b4af6ea81","status":200}
+server:dev: {"durationMs":94,"method":"GET","path":"/player/events","requestId":"8a2cb840-90a8-4ce1-aba9-3e75cdbe17fd","status":200}
+server:dev: {"durationMs":129,"method":"GET","path":"/player/events","requestId":"38b4fbfd-64fe-45ee-9e09-5f7b5771acff","status":200}
+server:dev: {"durationMs":60,"method":"GET","path":"/player/events","requestId":"f64d0c0d-33ed-40c9-98fd-792c54b538a8","status":200}
+server:dev: {"durationMs":8117,"method":"GET","path":"/player/thai-stock/live","requestId":"2f2f0939-cef0-4257-9846-f08ee963c21a","status":200}
+server:dev: {"durationMs":98,"method":"GET","path":"/player/events","requestId":"38dc369f-b687-44b8-9da0-f0123a095e72","status":200}
+server:dev: {"durationMs":359,"method":"GET","path":"/player/events","requestId":"ae874396-27cc-4f4a-bb7e-6105e00eef51","status":200}
+server:dev: {"durationMs":720,"method":"GET","path":"/player/thai-stock/live","requestId":"836d19c7-dcf0-420f-a1dd-e87d12f3a86e","status":200}
+server:dev: {"durationMs":57,"method":"GET","path":"/player/events","requestId":"97aa551b-4aeb-4f7f-9e8c-1c44d8ee1592","status":200}
+server:dev: Started development server: http://localhost:3000
+server:dev: Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+server:dev: In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.
+server:dev: 
+server:dev: To prepare for this change:
+server:dev: - If you want the current behavior, explicitly use 'sslmode=verify-full'
+server:dev: - If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'
+server:dev: 
+server:dev: See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.
+server:dev:       at deprecatedSslModeWarning (D:\projects\OB\node_modules\pg-connection-string\index.js:216:13)
+server:dev:       at parse (D:\projects\OB\node_modules\pg-connection-string\index.js:143:11)
+server:dev:       at new ConnectionParameters (D:\projects\OB\node_modules\pg\lib\connection-parameters.js:60:42)
+server:dev:       at new Client (D:\projects\OB\node_modules\pg\lib\client.js:54:33)
+server:dev:       at newClient (D:\projects\OB\node_modules\pg-pool\index.js:241:20)
+server:dev:       at connect (D:\projects\OB\node_modules\pg-pool\index.js:235:10)
+server:dev:       at query (D:\projects\OB\node_modules\pg-pool\index.js:449:10)
+server:dev:       at <anonymous> (D:\projects\OB\node_modules\drizzle-orm\node-postgres\session.js:113:33)
+server:dev:       at queryWithCache (D:\projects\OB\node_modules\drizzle-orm\pg-core\session.js:39:22)
+server:dev:       at <anonymous> (D:\projects\OB\node_modules\drizzle-orm\node-postgres\session.js:112:23)
+server:dev:       at execute (D:\projects\OB\node_modules\drizzle-orm\node-postgres\session.js:101:19)
+server:dev:       at then (D:\projects\OB\node_modules\drizzle-orm\query-promise.js:21:17)
+server:dev: 
+server:dev: {"durationMs":1505,"method":"GET","path":"/player/events","requestId":"123d9038-20fc-4864-8942-76bb9a154d42","status":200}
+server:dev: [Bun.serve]: request timed out after 10 seconds. Pass `idleTimeout` to configure.
+server:dev: {"durationMs":57,"method":"GET","path":"/player/events","requestId":"849dcf24-5acb-433e-b549-1207f15a41ee","status":200}
+server:dev: {"durationMs":1087,"method":"GET","path":"/player/thai-stock/live","requestId":"77c3a000-ba43-421e-80ea-5866eb352a1f","status":200}
+server:dev: {"durationMs":345,"method":"GET","path":"/player/events","requestId":"fe768fef-5715-4f60-ba9f-e37d65beaff2","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"4118a675-ff22-46c3-a507-f9156cbdb30c","status":200}
+server:dev: {"durationMs":53,"method":"GET","path":"/player/events","requestId":"b5a6f437-c5f5-4028-a3bc-ab6911b8c5c8","status":200}
+server:dev: {"durationMs":360,"method":"GET","path":"/player/events","requestId":"5d121d34-b3b3-482f-a089-4e8a18a49cf7","status":200}
+server:dev: {"durationMs":58,"method":"GET","path":"/player/events","requestId":"d8a281fd-7964-459a-8266-795970133eaa","status":200}
+server:dev: {"durationMs":53,"method":"GET","path":"/player/events","requestId":"9a26a577-cc3d-4028-b5aa-9b8faa3043e1","status":200}
+server:dev: {"durationMs":86,"method":"GET","path":"/player/events","requestId":"2e5a5ff7-593e-41cf-a7c4-8095043fc165","status":200}
+server:dev: {"durationMs":61,"method":"GET","path":"/player/events","requestId":"b205948e-8f1c-4edf-a544-6f882af2d269","status":200}
+server:dev: {"durationMs":658,"method":"GET","path":"/player/events","requestId":"4dc466d2-0d02-4c54-86ed-04742df758ad","status":200}
+server:dev: {"durationMs":171,"method":"GET","path":"/player/events","requestId":"28139207-40bb-4340-99b6-8d1b0206eac5","status":200}
+server:dev: {"durationMs":69,"method":"GET","path":"/player/events","requestId":"8e2a3f1c-6cb5-407a-934d-64dc805d62e9","status":200}
+server:dev: {"durationMs":397,"method":"GET","path":"/player/events","requestId":"344fc99e-bc15-45f0-9c48-37265e21ba3b","status":200}
+server:dev: {"durationMs":55,"method":"GET","path":"/player/events","requestId":"91b84299-4a66-4d74-98c6-00347da5d8bc","status":200}
+server:dev: {"durationMs":60,"method":"GET","path":"/player/events","requestId":"44dd71eb-d5b5-4a94-a938-891f9ba3bf64","status":200}
+server:dev: {"durationMs":59,"method":"GET","path":"/player/events","requestId":"e26d66b0-9a8f-43d4-b3e9-fc4688b93a2d","status":200}
+server:dev: {"durationMs":346,"method":"GET","path":"/player/events","requestId":"a84104e6-f960-4829-92a7-9f804e99ae0a","status":200}
+server:dev: {"durationMs":97,"method":"GET","path":"/player/events","requestId":"649af349-8515-4867-bb68-86dbea3f804e","status":200}
+server:dev: {"durationMs":57,"method":"GET","path":"/player/events","requestId":"bdeb176d-fd5e-4f92-bbac-af59a0ef6ad6","status":200}
+server:dev: {"durationMs":370,"method":"GET","path":"/player/events","requestId":"d5d4636c-e6c0-4928-84ec-e69498d90d63","status":200}
+server:dev: {"durationMs":58,"method":"GET","path":"/player/events","requestId":"d56e6eb9-71e4-48d6-9ad7-1d3f28095668","status":200}
+server:dev: {"durationMs":60,"method":"GET","path":"/player/events","requestId":"32223a07-f96a-4ded-9ba5-b7ee1a426a66","status":200}
+server:dev: {"durationMs":63,"method":"GET","path":"/player/events","requestId":"88954985-8ec5-4d80-90ab-f3c0ef17da20","status":200}
+server:dev: {"durationMs":209,"method":"GET","path":"/player/events","requestId":"b9713927-0394-4656-8b66-15c59e98f416","status":200}
+server:dev: {"durationMs":357,"method":"GET","path":"/player/events","requestId":"35a78eb7-b4a8-4d06-b629-ea30f2299b71","status":200}
+server:dev: {"durationMs":64,"method":"GET","path":"/player/events","requestId":"23a1da49-ce04-4a4f-94eb-d3bcdbd4d452","status":200}
+server:dev: {"durationMs":69,"method":"GET","path":"/player/events","requestId":"a633c686-88d6-47e1-a145-64cafd91c5de","status":200}
+server:dev: {"durationMs":59,"method":"GET","path":"/player/events","requestId":"25f1d0c7-4fba-46ae-a25a-e51a0743f1b5","status":200}
+server:dev: {"durationMs":58,"method":"GET","path":"/player/events","requestId":"674674e4-17da-4005-8070-eb46b8a7b61a","status":200}
+server:dev: {"durationMs":61,"method":"GET","path":"/player/events","requestId":"2b33c718-1bb5-4b8a-9fd6-22337781cca8","status":200}
+server:dev: {"durationMs":65,"method":"GET","path":"/player/events","requestId":"a26cfff3-2c10-4f06-9a80-787bae03e57a","status":200}
+server:dev: {"durationMs":60,"method":"GET","path":"/player/events","requestId":"c9677c04-729b-40db-826a-1a14d4158611","status":200}
+server:dev: {"durationMs":55,"method":"GET","path":"/player/events","requestId":"d8e84216-7503-4536-95e3-8360a48875a8","status":200}
+server:dev: {"durationMs":373,"method":"GET","path":"/player/events","requestId":"fea0791e-7b05-40b0-a0f2-0aa13ed7756c","status":200}
+server:dev: {"durationMs":87,"method":"GET","path":"/player/events","requestId":"a4d31f43-32aa-4439-934c-28d16be17f82","status":200}
+server:dev: {"durationMs":221,"method":"GET","path":"/player/events","requestId":"3d791fe7-79c2-4838-9146-6aa90bb49a2a","status":200}
+server:dev: {"durationMs":99,"method":"GET","path":"/player/events","requestId":"871909d8-992e-456a-97f0-9bf406f8365c","status":200}
+server:dev: {"durationMs":57,"method":"GET","path":"/player/events","requestId":"538b2933-8c57-4acf-a703-ee0921fc16c0","status":200}
+server:dev: {"durationMs":63,"method":"GET","path":"/player/events","requestId":"efae8c67-b9a7-4c55-ac5e-6d727565ae78","status":200}
+server:dev: {"durationMs":62,"method":"GET","path":"/player/events","requestId":"e8f70db0-066e-48bf-9a7c-3baf466f6b84","status":200}
+server:dev: {"durationMs":64,"method":"GET","path":"/player/events","requestId":"d9a75f85-878c-4517-832f-562e1ff4e502","status":200}
+server:dev: {"durationMs":56,"method":"GET","path":"/player/events","requestId":"c156460b-aafb-47b2-8c3c-66fa687f67dc","status":200}
+server:dev: {"durationMs":55,"method":"GET","path":"/player/events","requestId":"5e030820-403e-494c-af88-d776dee7d863","status":200}
+server:dev: {"durationMs":54,"method":"GET","path":"/player/events","requestId":"5f24bda1-27af-4b8b-8b5a-8369486b7c1a","status":200}
+server:dev: {"durationMs":58,"method":"GET","path":"/player/events","requestId":"100c140e-9f69-4d3e-be59-964b5abfe98f","status":200}
+server:dev: {"durationMs":475,"method":"GET","path":"/player/events","requestId":"4598f9bc-9e02-46d7-8e2d-7f5dfbfcd8cb","status":200}
+server:dev: {"durationMs":58,"method":"GET","path":"/player/events","requestId":"a9b422bc-24ac-4c29-a00f-262c0cc36062","status":200}
+server:dev: {"durationMs":58,"method":"GET","path":"/player/events","requestId":"2ba7b761-9efd-4a76-bf77-3bb0da8ced17","status":200}
+server:dev: {"durationMs":58,"method":"GET","path":"/player/events","requestId":"4bd718d5-1cc6-4dd3-acd2-96245a61dd03","status":200}
+server:dev: {"durationMs":111,"method":"GET","path":"/player/events","requestId":"ca112584-33c4-4f95-a013-2827017f201e","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"af3a1b90-2a81-4085-aab2-f732aa7273a2","status":200}
+server:dev: {"durationMs":85,"method":"GET","path":"/player/events","requestId":"cff9b032-4480-4dba-a724-479c2eb370e3","status":200}
+server:dev: {"durationMs":364,"method":"GET","path":"/player/events","requestId":"f0b8ff4d-40b9-4324-b84a-6e8b9026403b","status":200}
+server:dev: {"durationMs":304,"method":"GET","path":"/player/events","requestId":"19a27a43-ba7b-4819-9298-229b6c3264fd","status":200}
+server:dev: {"durationMs":62,"method":"GET","path":"/player/events","requestId":"5480b367-e34c-48ab-a481-3160da5fe744","status":200}
+server:dev: {"durationMs":63,"method":"GET","path":"/player/events","requestId":"e04f8422-8924-48ae-9ff2-1d212b4e285a","status":200}
+server:dev: {"durationMs":197,"method":"GET","path":"/player/events","requestId":"363ad523-394b-41da-8212-e126972ffa09","status":200}
+server:dev: {"durationMs":69,"method":"GET","path":"/player/events","requestId":"16091c5d-1574-4f0e-a517-d0caf55541b6","status":200}
+server:dev: {"durationMs":74,"method":"GET","path":"/player/events","requestId":"c2730f4c-d809-48d0-95e3-fd0618917e98","status":200}
+server:dev: {"durationMs":62,"method":"GET","path":"/player/events","requestId":"201417be-08a4-4450-a082-2b3c23a8052c","status":200}
+server:dev: {"durationMs":61,"method":"GET","path":"/player/events","requestId":"10243e80-c17e-4757-b0f4-bcccffce3406","status":200}
+server:dev: {"durationMs":102,"method":"GET","path":"/player/events","requestId":"0b205a5f-1aa0-4b89-8f10-6bdf4ce057a7","status":200}
+server:dev: {"durationMs":95,"method":"GET","path":"/player/events","requestId":"6e84de6a-1225-48c0-b63a-52a1fe7e677a","status":200}
+server:dev: {"durationMs":549,"method":"GET","path":"/player/events","requestId":"8d3a30a7-9b05-4c7f-a41c-efc8f0190050","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"7a2a6964-107d-4921-b212-f923ea876763","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"3c5547ce-f126-462c-8cde-e0ec2a6f1d10","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"8234e77b-072f-4fc7-a974-25f99dcbf3f8","status":200}
+server:dev: {"durationMs":55,"method":"GET","path":"/player/events","requestId":"b0eb2011-ee84-4502-8a06-be37edd6f147","status":200}
+server:dev: {"durationMs":56,"method":"GET","path":"/player/events","requestId":"b5095d97-1c82-49d6-9083-6d063288ec5a","status":200}
+server:dev: {"durationMs":53,"method":"GET","path":"/player/events","requestId":"abd92296-0f11-46bd-bce8-bf0e1be8aa99","status":200}
+server:dev: {"durationMs":92,"method":"GET","path":"/player/events","requestId":"ef3a30e3-f133-47a5-8b91-78ca766104d3","status":200}
+server:dev: {"durationMs":53,"method":"GET","path":"/player/events","requestId":"aceb0231-1822-411b-b19a-3f403b1d50e8","status":200}
+server:dev: {"durationMs":75,"method":"GET","path":"/player/events","requestId":"1f9b267c-4253-459e-85fe-c14f3e087ab7","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"c624e0c7-958d-41b1-8dd9-5e52530cf986","status":200}
+server:dev: {"durationMs":85,"method":"GET","path":"/player/events","requestId":"96cf43f5-0177-4b23-9c91-c126ce65a9c1","status":200}
+server:dev: {"durationMs":100,"method":"GET","path":"/player/events","requestId":"62887a73-7f37-43cc-b58f-00fd1c42e991","status":200}
+server:dev: {"durationMs":71,"method":"GET","path":"/player/events","requestId":"b6cf83bd-c44e-4c62-ae48-8142d1200eec","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"a51e592c-1dfa-44a6-82cf-15b7fc7436bc","status":200}
+server:dev: {"durationMs":52,"method":"GET","path":"/player/events","requestId":"59115eb4-ccf2-4cf6-9ca3-4e7d5942f855","status":200}
+server:dev: {"durationMs":52,"method":"GET","path":"/player/events","requestId":"ae93fac7-7936-4687-9329-9a359adfc483","status":200}
+server:dev: {"durationMs":51,"method":"GET","path":"/player/events","requestId":"1f08b0ec-f179-4313-9725-6c76c2f5d337","status":200}
+server:dev: {"durationMs":61,"method":"GET","path":"/player/events","requestId":"48b91a5d-7839-4291-a9d6-43caa25791e6","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"4ca5d63a-729a-460f-a0fb-0414294b384b","status":200}
+server:dev: {"durationMs":88,"method":"GET","path":"/player/events","requestId":"7f315609-4f17-4d19-81b1-a4a76dae7fa9","status":200}
+server:dev: {"durationMs":126,"method":"GET","path":"/player/events","requestId":"6f5db53e-cf16-4dae-9d37-77abbd911513","status":200}
+server:dev: {"durationMs":133,"method":"GET","path":"/player/events","requestId":"01cfc8d4-ae34-4cad-bcda-9b12b1527ad5","status":200}
+server:dev: {"durationMs":59,"method":"GET","path":"/player/events","requestId":"bb87c41e-39e3-4dd3-bcea-4fca20e8b652","status":200}
+server:dev: {"durationMs":62,"method":"GET","path":"/player/events","requestId":"2f97aeac-a43a-4d09-97f6-27867a849a7c","status":200}
+server:dev: {"durationMs":96,"method":"GET","path":"/player/events","requestId":"7f0ac5f2-e067-4837-8bf6-a04b70ade4b7","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"c30303da-c1aa-4f94-be01-2f68117c36cd","status":200}
+server:dev: {"durationMs":111,"method":"GET","path":"/player/events","requestId":"1b2c6518-0be5-4c49-9637-c19a6e50e0ce","status":200}
+server:dev: {"durationMs":53,"method":"GET","path":"/player/events","requestId":"90928bbb-c1a4-4304-a658-7c06d2573bcf","status":200}
+server:dev: {"durationMs":128,"method":"GET","path":"/player/events","requestId":"7d41a941-91e7-47ab-a07a-f1001eb5af29","status":200}
+server:dev: {"durationMs":51,"method":"GET","path":"/player/events","requestId":"40dad674-77ad-428e-a887-8a102a59453a","status":200}
+server:dev: {"durationMs":69,"method":"GET","path":"/player/events","requestId":"db4e010a-606a-48ce-b873-43f4e1dfb3de","status":200}
+server:dev: {"durationMs":109,"method":"GET","path":"/player/events","requestId":"d1433854-9c89-4192-834c-3be468701f00","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"6f9e8240-c27f-4aa6-bead-49dc6dece153","status":200}
+server:dev: {"durationMs":53,"method":"GET","path":"/player/events","requestId":"a77bdc9f-0775-4cd4-9edf-8c852e6cb178","status":200}
+server:dev: {"durationMs":51,"method":"GET","path":"/player/events","requestId":"86629944-2c03-4a8b-b51b-cc91c0fafb23","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"b784f4c2-bfc7-49b9-b08b-9974a9afe381","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"5aae2173-5e65-4f8f-9057-b9d4da934386","status":200}
+server:dev: {"durationMs":93,"method":"GET","path":"/player/events","requestId":"34900298-96ec-42d9-9ba4-61cba49645f5","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"10496a3e-e07c-4ddb-94b3-66c1bc978da3","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"4cc3ceaa-578c-441c-8eaa-86bf9eaa932b","status":200}
+server:dev: {"durationMs":51,"method":"GET","path":"/player/events","requestId":"10a2b993-5066-49c6-baf6-7ae7af748d4d","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"f64eef84-351f-4639-84cd-6c385df64b12","status":200}
+server:dev: {"durationMs":72,"method":"GET","path":"/player/events","requestId":"30988930-1c37-47b3-9b00-d29e870ec412","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"aafe5eb9-53d5-45e9-81b8-fe0f7cfbf4ba","status":200}
+server:dev: {"durationMs":70,"method":"GET","path":"/player/events","requestId":"6d053202-e232-468d-82ff-d39d2b62175a","status":200}
+server:dev: {"durationMs":58,"method":"GET","path":"/player/events","requestId":"3b8d3642-eb31-4c3f-a6fe-e5d455a9c44b","status":200}
+server:dev: {"durationMs":58,"method":"GET","path":"/player/events","requestId":"b48ebbe5-0339-4b12-9164-1d14006766a8","status":200}
+server:dev: {"durationMs":51,"method":"GET","path":"/player/events","requestId":"07bd630f-ae28-47e0-a3cd-faf007587c66","status":200}
+server:dev: {"durationMs":53,"method":"GET","path":"/player/events","requestId":"b786e136-039f-43dc-ba4b-ba3df5b73ea2","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"bb2ef89c-de56-4b67-a684-abc9ba8e177f","status":200}
+server:dev: {"durationMs":93,"method":"GET","path":"/player/events","requestId":"3472964e-56d4-4bdc-b327-5a5b992e4c26","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"2a4229f3-a619-4a27-a6b5-c10567f44687","status":200}
+server:dev: {"durationMs":53,"method":"GET","path":"/player/events","requestId":"b0ee272f-0b02-44c9-aed0-f06d36cbbfd8","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"36824006-0b7b-4e9c-9c8f-5b040a49f65c","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"27000a4d-2dc1-4b17-a109-07bb9189db0d","status":200}
+server:dev: {"durationMs":52,"method":"GET","path":"/player/events","requestId":"4fa7ed7a-389a-4b01-8254-b6b3e00c5461","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"448db3d5-05c3-4cea-96a9-7cd6e9223bbc","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"ea8bf4b6-cfe6-4aa2-9a9f-1621d7439e29","status":200}
+server:dev: {"durationMs":96,"method":"GET","path":"/player/events","requestId":"24dfa565-e279-4cb0-bc6e-3d13aa38e096","status":200}
+server:dev: {"durationMs":52,"method":"GET","path":"/player/events","requestId":"fd078512-037d-4190-be96-c2c767061ae5","status":200}
+server:dev: {"durationMs":118,"method":"GET","path":"/player/events","requestId":"ef8da1e0-7d8b-4ddf-be9d-009bf0ab6a05","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"ae604c10-cc42-40af-858d-1cc4a9450a77","status":200}
+server:dev: {"durationMs":127,"method":"GET","path":"/player/events","requestId":"69d9ce35-5b0e-4219-97f3-9859be0d7fe6","status":200}
+server:dev: {"durationMs":94,"method":"GET","path":"/player/events","requestId":"c5d9983a-55e2-4882-b372-619cf47be632","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"0bd3c37c-7916-4806-809b-b4dbc411f8b4","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"f686d7da-f34b-42b4-8e9b-167de82ed047","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"3c6f9f78-4922-49be-9f06-6ab2261e5691","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"63e8ba92-f3de-475a-b7ad-f59e021e3333","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"e664f697-2426-41f4-9a7b-53e7944be1a5","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"1c11e1f3-d64c-438a-a0f7-2bafd5c79678","status":200}
+server:dev: {"durationMs":63,"method":"GET","path":"/player/events","requestId":"add56f41-6581-4d1d-bbfd-154ed95273d6","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"a4ddf08b-dd25-4078-a12c-42da433773d5","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"bce690de-2ea9-4d70-a598-1f29c5dfb1ae","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"cfa5456d-315a-420d-ba54-088bf3fe1584","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"9a81a40d-60dc-457a-b117-4bae74714744","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"beb2a3c0-9021-44fc-94ef-b9e7f08f50aa","status":200}
+server:dev: {"durationMs":92,"method":"GET","path":"/player/events","requestId":"c9954eb5-a285-4c55-9a62-59ec87bd5613","status":200}
+server:dev: {"durationMs":51,"method":"GET","path":"/player/events","requestId":"b8357cdc-f3fb-47e4-9d9a-f3e88cd77c3b","status":200}
+server:dev: {"durationMs":153,"method":"GET","path":"/player/events","requestId":"0a36a4dd-ac1a-4a33-8916-b42ecc326865","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"3336214f-f0b5-4304-89ac-381261a960f6","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"b8394c7a-e7ba-4d88-8a17-8a1a80cfe4d0","status":200}
+server:dev: {"durationMs":159,"method":"GET","path":"/player/events","requestId":"5a5f98af-b6c9-4a60-9b21-41138a990c6f","status":200}
+server:dev: {"durationMs":51,"method":"GET","path":"/player/events","requestId":"7a4d4862-5336-421d-85cc-3c6d3cb43e75","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"d46a135f-d774-47fe-80e6-7c9bc51ddb03","status":200}
+server:dev: {"durationMs":52,"method":"GET","path":"/player/events","requestId":"8d0b6e25-4ac4-4b89-ab76-d23d569fcc11","status":200}
+server:dev: {"durationMs":52,"method":"GET","path":"/player/events","requestId":"beda5688-c507-4806-afcf-c50b58ec6755","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"2c18f0ac-f689-4e49-9f8e-3818711a7f57","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"da2fce38-3ae0-4130-8c41-2c21de8bc493","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"e6230c1c-bd80-4873-a48f-87a060d23183","status":200}
+server:dev: {"durationMs":55,"method":"GET","path":"/player/events","requestId":"9bad0a9e-fe21-45fc-bf34-6e6b3b1db1ac","status":200}
+server:dev: {"durationMs":119,"method":"GET","path":"/player/events","requestId":"9f157a32-1da5-4f81-957e-fbc40b39880b","status":200}
+server:dev: {"durationMs":108,"method":"GET","path":"/player/events","requestId":"b16853ed-45ee-4985-85d1-cc90f155010b","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"e278c011-ec4e-42e2-ae8d-d9888431214b","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"0ae7e4a7-d7cb-4c5c-8075-7e379fdb9210","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"f2df0652-a10f-4727-8acf-8c5434f755c7","status":200}
+server:dev: {"durationMs":56,"method":"GET","path":"/player/events","requestId":"c2047c77-6e68-41ab-963a-cc7c141cd0fc","status":200}
+server:dev: {"durationMs":113,"method":"GET","path":"/player/events","requestId":"0eb4868a-2f8f-401d-ad6a-c3e526010d88","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"f4128ffb-bbef-46c8-8ae3-8701ee16a621","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"3e2ee02c-9d98-404a-baaa-73ff2242a372","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"9a2da7f2-0ab9-4795-91e2-1d05d78049ae","status":200}
+server:dev: {"durationMs":154,"method":"GET","path":"/player/events","requestId":"b35ece49-6c3d-467e-bb5f-2459abaddc04","status":200}
+server:dev: {"durationMs":117,"method":"GET","path":"/player/events","requestId":"a716e863-ecf8-44d0-84ab-8290d1aac1da","status":200}
+server:dev: {"durationMs":53,"method":"GET","path":"/player/events","requestId":"6147cfa9-8648-4718-9d2d-b57e51f2601c","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"5b74e0f9-c1dc-432b-a6c8-f447aaf3ee18","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"66bbcbfe-2001-4e77-836e-fe26f0cc7af7","status":200}
+server:dev: {"durationMs":57,"method":"GET","path":"/player/events","requestId":"50dd7458-44e0-403d-9d0d-febc0de53438","status":200}
+server:dev: {"durationMs":49,"method":"GET","path":"/player/events","requestId":"b9359d15-4773-4730-9019-45874a47d59f","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"72eb5d1a-79ac-4bb7-8a46-09caea42a954","status":200}
+server:dev: {"durationMs":53,"method":"GET","path":"/player/events","requestId":"dcb84cac-2be6-45fb-a998-b42f35403dcd","status":200}
+server:dev: {"durationMs":85,"method":"GET","path":"/player/events","requestId":"2d036db2-9e02-4ba1-bf72-2e3be4df3533","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"fa5fe05a-4ec8-4315-8a20-47bb951c496e","status":200}
+server:dev: {"durationMs":51,"method":"GET","path":"/player/events","requestId":"3cfe98b1-34bc-49a2-898b-159c945ebbe6","status":200}
+server:dev: {"durationMs":52,"method":"GET","path":"/player/events","requestId":"adb9b2d9-84ea-4e96-b3d2-3b8029cc9aea","status":200}
+server:dev: {"durationMs":51,"method":"GET","path":"/player/events","requestId":"528a9a98-abb6-433d-b9c6-f8774dc6c0f0","status":200}
+server:dev: {"durationMs":51,"method":"GET","path":"/player/events","requestId":"b454e97b-7a26-4edd-9a5a-bedd0e57f8f3","status":200}
+server:dev: {"durationMs":52,"method":"GET","path":"/player/events","requestId":"0911f638-dbcb-4c7f-a785-44a90058a44c","status":200}
+server:dev: {"durationMs":59,"method":"GET","path":"/player/events","requestId":"864e04e5-56dd-479b-a159-6cc57a5b6c31","status":200}
+server:dev: {"durationMs":48,"method":"GET","path":"/player/events","requestId":"81ecd230-06cd-4d3b-bfe9-2b8325e91028","status":200}
+server:dev: {"durationMs":52,"method":"GET","path":"/player/events","requestId":"0bd8dbeb-2f45-4400-a99a-2c6a7739d68a","status":200}
+server:dev: {"durationMs":51,"method":"GET","path":"/player/events","requestId":"b37b3b18-ea80-47c1-96b3-2f03ecee337a","status":200}
+server:dev: {"durationMs":50,"method":"GET","path":"/player/events","requestId":"c8330981-866a-4025-a8c2-1b6ce1fb431d","status":200}
+server:dev: {"durationMs":51,"method":"GET","path":"/player/events","requestId":"a679bc4a-2f83-4d15-b197-6ce2e3c29617","status":200}
+server:dev: {"durationMs":52,"method":"GET","path":"/player/events","requestId":"bc860a04-9976-4abf-9af4-9ae2aa4de862","status":200}
+server:dev: {"durationMs":4302,"method":"GET","path":"/player/events","requestId":"9279e9f5-453b-43f1-abb8-0947dc68c162","status":200}
+server:dev: {"durationMs":3173,"method":"GET","path":"/api/player/auth/get-session","requestId":"6a581bfc-ebb2-4529-92fc-a4974ac4ecb7","status":200}
+server:dev: {"durationMs":74,"method":"GET","path":"/api/player/auth/get-session","requestId":"6807d3f1-09bb-4cd8-9558-a299e408f559","status":200}
+server:dev: {"durationMs":657,"method":"GET","path":"/player/events","requestId":"830c0ab3-a6d2-4ab5-beca-7a2c4dda9300","status":200}
+server:dev: {"durationMs":64,"method":"GET","path":"/player/events","requestId":"f56c475e-8a87-46d1-be8b-db1cb6a223e3","status":200}
+server:dev: {"durationMs":59,"method":"GET","path":"/player/events","requestId":"ff599ea2-ceb2-4592-841c-20db1fa3239c","status":200}
+server:dev: {"durationMs":55,"method":"GET","path":"/player/events","requestId":"aa25db8c-f951-4a65-9d17-cf747ba8f6d3","status":200}
+server:dev: {"durationMs":57,"method":"GET","path":"/player/events","requestId":"aa92b2dc-894b-4c76-bed2-745bc2c35622","status":200}
+server:dev: {"durationMs":57,"method":"GET","path":"/player/events","requestId":"7794cbfe-1726-4e9f-9c3f-b52599df733a","status":200}
+server:dev: {"durationMs":62,"method":"GET","path":"/player/events","requestId":"cebf8b29-ebaa-465c-90e9-a43caa8057f7","status":200}
+shared:dev: [2J[3J[H7:35:25 PM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 7:35:26 PM - Found 0 errors. Watching for file changes.
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/thai-stock/live","requestId":"551123cb-6ca6-44c3-87e7-10743dd87b46","status":204}
+server:dev: {"durationMs":57,"method":"GET","path":"/api/player/auth/get-session","requestId":"0d56671f-7260-4cab-83ab-b6815bcc7214","status":200}
+server:dev: {"durationMs":68,"method":"GET","path":"/api/player/auth/get-session","requestId":"135c38c3-9901-490a-9583-e6756afed800","status":200}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/me","requestId":"a20a0fc5-031e-4620-aead-0bc85b2b9aef","status":204}
+server:dev: {"durationMs":166,"method":"GET","path":"/player/me","requestId":"1e745636-c661-4fa8-a1b3-95640d63e63f","status":200}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/draws","requestId":"028c49d6-7307-4c9c-a507-a1e8aef0f63c","status":204}
+server:dev: {"durationMs":1,"method":"OPTIONS","path":"/player/bets","requestId":"d7f3c6b3-a73b-4801-8433-0d87f4e4be5a","status":204}
+server:dev: {"durationMs":0,"method":"OPTIONS","path":"/player/bets","requestId":"23560465-6b44-422a-a414-18d64001a3e2","status":204}
+server:dev: {"durationMs":906,"method":"GET","path":"/player/thai-stock/live","requestId":"c7c07b2b-952e-499a-94cd-d260576af9cd","status":200}
+server:dev: {"durationMs":308,"method":"GET","path":"/player/thai-stock/live","requestId":"08756d33-eef9-44f2-8d67-f1f38ce3c73f","status":200}
+server:dev: {"durationMs":377,"method":"GET","path":"/player/draws","requestId":"ed31b279-0dc8-4b3e-a516-21fb45bf6f3d","status":200}
+server:dev: {"durationMs":526,"method":"GET","path":"/player/events","requestId":"e07e9ea2-e1e0-40fd-959f-af7798a44995","status":200}
+server:dev: {"durationMs":576,"method":"GET","path":"/player/bets","requestId":"cd5b0492-8dfe-4117-b77e-f9669e6d9bb3","status":200}
+server:dev: {"durationMs":588,"method":"GET","path":"/player/bets","requestId":"b9809017-7fd5-4956-bb64-35274541e3b9","status":200}
+server:dev: {"durationMs":82,"method":"GET","path":"/player/events","requestId":"21775123-16fc-4a83-ad08-dfdf5de7c404","status":200}
+server:dev: 23 | } else if (isServerConfig(entryNamespace?.default)) {
+server:dev: 24 |    var server = globalThis[hmrSymbol];
+server:dev: 25 |    if (server) {
+server:dev: 26 |       server.reload(entryNamespace.default);
+server:dev: 27 |       console.debug(`Reloaded ${server.development ? 'development ' : ''}server: ${server.protocol}://${server.hostname}:${server.port}`);
+server:dev: 28 |       server = globalThis[hmrSymbol] = Bun.serve(entryNamespace.default);
+server:dev:                                                      ^
+server:dev: error: Failed to start server. Is port 3000 in use?
+server:dev:  syscall: "listen",
+server:dev:    errno: 0,
+server:dev:     code: "EADDRINUSE"
+server:dev: 
+server:dev:       at bun:main:28:49
+player:dev: [2m7:41:49 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/features/draws/draws-page.tsx[22m
+player:dev: [2m7:42:03 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/features/home/home-page.tsx[22m
+player:dev: [2m7:43:32 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/features/bets/bet-page.tsx[22m
+console:dev: [2m7:51:16 PM[22m [36m[1m[vite][22m[39m [32m.env changed, restarting server...[39m
+console:dev: [2m7:51:16 PM[22m [36m[1m[vite][22m[39m [32m.env changed, restarting server...[39m
+console:dev: [2m7:51:16 PM[22m [36m[1m[vite][22m[39m server restarted.
+player:dev: [2m7:51:29 PM[22m [36m[1m[vite][22m[39m [32m.env changed, restarting server...[39m
+player:dev: [2m7:51:30 PM[22m [36m[1m[vite][22m[39m server restarted.
+shared:dev: [2J[3J[H8:17:01 PM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 8:17:02 PM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H8:17:09 PM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 8:17:09 PM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H8:17:25 PM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 8:17:25 PM - Found 0 errors. Watching for file changes.
+player:dev: [2m7:59:59 AM[22m [36m[1m[vite][22m[39m [32m.env changed, restarting server...[39m
+player:dev: [2m7:59:59 AM[22m [36m[1m[vite][22m[39m server restarted.
+shared:dev: [2J[3J[H7:59:59 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 7:59:59 AM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H7:59:59 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 7:59:59 AM - Found 0 errors. Watching for file changes.
+console:dev: [2m8:00:05 AM[22m [36m[1m[vite][22m[39m [32m.env changed, restarting server...[39m
+console:dev: [2m8:00:05 AM[22m [36m[1m[vite][22m[39m server restarted.
+shared:dev: [2J[3J[H8:00:05 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 8:00:05 AM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H8:00:06 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 8:00:06 AM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H8:02:19 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 8:02:19 AM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H8:05:38 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 8:05:38 AM - Found 0 errors. Watching for file changes.
+server:dev: Started development server: http://localhost:3000
+server:dev: Started development server: http://localhost:3000
+server:dev: Started development server: http://localhost:3000
+server:dev: Started development server: http://localhost:3000
+server:dev: Started development server: http://localhost:3000
+server:dev: Started development server: http://localhost:3000
+shared:dev: [2J[3J[H8:33:07 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 8:33:07 AM - Found 0 errors. Watching for file changes.
+server:dev: Started development server: http://localhost:3000
+server:dev: Started development server: http://localhost:3000
+shared:dev: [2J[3J[H9:27:44 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 9:27:44 AM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H9:27:44 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 9:27:44 AM - Found 0 errors. Watching for file changes.
+server:dev: Started development server: http://localhost:3000
+shared:dev: [2J[3J[H9:27:45 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 9:27:45 AM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H9:31:36 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 9:31:36 AM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H10:41:07 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 10:41:07 AM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H10:41:07 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 10:41:07 AM - Found 0 errors. Watching for file changes.
+server:dev: Started development server: http://localhost:3000
+shared:dev: [2J[3J[H10:41:08 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 10:41:08 AM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H10:41:08 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 10:41:08 AM - Found 0 errors. Watching for file changes.
+server:dev: Started development server: http://localhost:3000
+server:dev: Started development server: http://localhost:3000
+shared:dev: [2J[3J[H10:59:50 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 10:59:51 AM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H11:03:38 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 11:03:38 AM - Found 0 errors. Watching for file changes.
+player:dev: [2m11:35:02 AM[22m [36m[1m[vite][22m[39m [32m.env changed, restarting server...[39m
+player:dev: [2m11:35:02 AM[22m [36m[1m[vite][22m[39m server restarted.
+shared:dev: [2J[3J[H11:37:22 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 11:37:22 AM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H11:37:28 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 11:37:28 AM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H11:37:42 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 11:37:42 AM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H11:41:41 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 11:41:41 AM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H11:41:42 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 11:41:42 AM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H11:41:42 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 11:41:43 AM - Found 0 errors. Watching for file changes.
+shared:dev: [2J[3J[H11:41:43 AM - File change detected. Starting incremental compilation...
+shared:dev: 
+shared:dev: 
+shared:dev: 11:41:43 AM - Found 0 errors. Watching for file changes.

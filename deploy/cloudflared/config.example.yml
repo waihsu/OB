@@ -1,0 +1,10 @@
+tunnel: ob-api
+credentials-file: /etc/cloudflared/ob-api.json
+
+ingress:
+  - hostname: obapi.hsuwai.space
+    service: http://127.0.0.1:3000
+    originRequest:
+      connectTimeout: 30s
+      noTLSVerify: false
+  - service: http_status:404

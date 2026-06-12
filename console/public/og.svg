@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="OB Console">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#070b12"/>
+      <stop offset=".6" stop-color="#0d1420"/>
+      <stop offset="1" stop-color="#102034"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" x2="1">
+      <stop offset="0" stop-color="#4f8cff" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#1ecb8f" stop-opacity=".18"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="url(#panel)" stroke="rgba(255,255,255,.14)"/>
+  <rect x="96" y="96" width="84" height="84" rx="16" fill="#4f8cff"/>
+  <circle cx="138" cy="138" r="24" fill="none" stroke="#ffffff" stroke-width="7"/>
+  <path d="M138 114v48M125 130c0-8 6-13 13-13 8 0 13 4 15 10M153 150c0 8-6 13-15 13-8 0-14-4-16-10M123 139h54" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <text x="96" y="288" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="82" font-weight="800">OB Console</text>
+  <text x="100" y="358" fill="#c7d4e6" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="500">Private operations dashboard for wallets, bets, reports, and audit trails.</text>
+  <text x="100" y="474" fill="#7bd0ff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30" font-weight="700">obadmin.hsuwai.space</text>
+</svg>

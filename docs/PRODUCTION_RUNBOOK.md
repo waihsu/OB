@@ -1,0 +1,144 @@
+# Production Runbook
+
+This runbook covers the operational path for OB after local/demo usage.
+
+## Deploy
+
+1. Install dependencies.
+
+```sh
+bun install
+```
+
+2. Configure `server/.env` from `server/.env.example`.
+
+3. Configure the player and console build environment.
+
+```sh
+VITE_SERVER_URL=https://obapi.hsuwai.space
+```
+
+4. Build shared/server/clients.
+
+```sh
+bun run build
+```
+
+5. Apply database migrations.
+
+```sh
+cd server
+bun run db:migrate
+```
+
+6. Start the server process.
+
+```sh
+bun run src/index.ts
+```
+
+7. Check readiness.
+
+```sh
+curl -f http://localhost:3000/health/ready \
+  -H "x-health-check-token: <HEALTH_CHECK_TOKEN>"
+```
+
+For Cloudflare Pages and Cloudflare Workers deployment, see [Cloudflare deployment](CLOUDFLARE_DEPLOYMENT.md).
+
+## Operational Readiness Check
+
+Run this before every production deploy and after changing environment variables.
+
+```sh
+bun run check:ops
+```
+
+The command fails on missing required env, unreachable database, or unsafe production auth/CORS settings. It warns if PostgreSQL client tools are not installed.
+
+Run integration tests with a disposable migrated database before release:
+
+```sh
+TEST_DATABASE_URL=postgres://... bun run --cwd server test:integration
+```
+
+## Backups
+
+Create a compressed custom-format PostgreSQL backup:
+
+```sh
+cd server
+bun run db:backup
+```
+
+Optional backup directory:
+
+```sh
+BACKUP_DIR=/var/backups/ob bun run db:backup
+```
+
+PowerShell:
+
+```powershell
+$env:BACKUP_DIR="D:\backups\ob"; bun run db:backup
+```
+
+The script uses `pg_dump`, so PostgreSQL client tools must be installed on the host.
+
+## Restore
+
+Restore is destructive and is blocked unless explicitly confirmed.
+
+Staging or local:
+
+```sh
+cd server
+RESTORE_CONFIRM=1 BACKUP_FILE=/path/to/ob-backup.dump bun run db:restore
+```
+
+PowerShell:
+
+```powershell
+$env:RESTORE_CONFIRM="1"; $env:BACKUP_FILE="D:\backups\ob\ob-backup.dump"; bun run db:restore
+```
+
+Production requires an additional incident-only confirmation:
+
+```sh
+RESTORE_CONFIRM=1 RESTORE_ALLOW_PRODUCTION=1 BACKUP_FILE=/path/to/ob-backup.dump bun run db:restore
+```
+
+After restore:
+
+```sh
+bun run db:migrate
+bun run check:ops
+```
+
+## Smoke Test
+
+Run this against staging after migrations and before promoting a release.
+
+```sh
+cd server
+SMOKE_CONFIRM=1 bun run smoke:admin-flow
+```
+
+The smoke flow exercises admin promotion assumptions, wallet request approval, bet placement, result entry, and settlement.
+
+## Rollback
+
+1. Stop the new server process.
+2. Start the previous application build.
+3. Check `GET /health/ready`.
+4. If database migration rollback is required, restore the pre-deploy backup into a non-production database first and verify it.
+5. Restore production only during an approved incident using the guarded restore command.
+
+## Incident Checks
+
+- If users cannot log in, verify the app-specific auth routes:
+  - Console: `/api/console/auth/*`
+  - Player: `/api/player/auth/*`
+- If list pages are slow, check database CPU, index usage, and `/health/ready` pool stats.
+- If settlement or cancellation was retried, verify ledger entries and audit logs before doing manual wallet adjustments.
+- If backup fails, verify `pg_dump` is installed and `DATABASE_URL` points to the intended database.

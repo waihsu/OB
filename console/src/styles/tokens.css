@@ -1,0 +1,167 @@
+/* Design tokens for Console - neutral financial operations theme
+   - Color tokens are defined in :root and .dark in index.css
+   - Typography, spacing, radii, motion, and density tokens live here
+*/
+:root {
+  /* Typeface stack optimized for readability and compactness */
+  --font-sans: Inter, "SF Pro Text", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: Inter, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+  --font-mono: "Roboto Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, "Segoe UI Mono", monospace;
+
+  /* Typographic scale for operators (dense, readable) */
+  --text-micro: 0.625rem; /* 10px */
+  --text-xs: 0.6875rem; /* 11px */
+  --text-sm: 0.8125rem; /* 13px */
+  --text-md: 0.875rem; /* 14px */
+  --text-lg: 1rem; /* 16px */
+  --text-xl: 1.125rem; /* 18px */
+  --text-2xl: 1.375rem; /* 22px */
+  --leading-tight: 1.1;
+  --leading-title: 1.2;
+  --leading-body: 1.42;
+
+  /* Container sizes (dense) */
+  --control-height-sm: 26px;
+  --control-height: 32px;
+  --control-height-lg: 40px;
+
+  /* Motion - slightly snappier for operator micro-interactions */
+  --motion-fast: 160ms;
+  --motion-medium: 200ms;
+  --motion-slow: 260ms;
+  --motion-ease: cubic-bezier(.2,.9,.15,1);
+
+  /* Shadow & elevation (subtle, professional) */
+  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --elevation-2: 0 18px 46px rgba(0, 0, 0, 0.3);
+
+  /* Density - compact spacing to maximize information per screen */
+  --space-xs: 4px;
+  --space-sm: 6px;
+  --space-md: 10px;
+  --space-lg: 12px;
+  --space-xl: 16px;
+
+  /* Table - trading/terminal density */
+  --table-row-height: 30px;
+  --table-font-size: var(--text-xs);
+
+  /* Borders */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+/* Dark overrides (body gets .dark from index.css) */
+.dark {
+  --font-sans: Inter, "SF Pro Text", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Utility: High density mode for trading-like tables */
+.html[data-density="compact"] {
+  --table-row-height: 30px;
+  --table-font-size: var(--text-xs);
+}
+
+/* Core layout helpers */
+:root {
+  --top-nav-height: 48px;
+  --sidebar-width: 224px;
+}
+
+/* Focus styles (high contrast, visible) */
+:root {
+  --focus-ring: 3px solid rgba(99, 102, 241, 0.14);
+}
+
+/* Small, reusable classes used across the app */
+.token-font-sans {
+  font-family: var(--font-sans);
+}
+.token-font-display {
+  font-family: var(--font-display);
+}
+.token-font-mono {
+  font-family: var(--font-mono);
+}
+.token-transition {
+  transition: all var(--motion-fast) var(--motion-ease);
+}
+
+/* Table polish */
+.table-sticky {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--table-font-size);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.table-sticky thead th {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: blur(6px);
+  background: rgba(13, 20, 32, 0.94);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+.table-sticky tbody tr {
+  height: var(--table-row-height);
+}
+.table-sticky tbody tr:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+.table-sticky tbody td {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+/* Sticky left column variant */
+.sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 20;
+  background: rgba(13, 20, 32, 0.96);
+}
+
+/* Dense controls */
+.control-dense {
+  height: var(--control-height-sm);
+  padding: 0 8px;
+  font-size: var(--text-sm);
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.font-mono {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* Toast timing defaults - controlled by JS but tokens help keep consistent */
+:root {
+  --toast-duration: 4500ms;
+}
+
+/* Motion helpers used by micro-interactions */
+.fade-in {
+  opacity: 0;
+  transform: translateY(4px);
+  animation: fadeIn var(--motion-fast) var(--motion-ease) forwards;
+}
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

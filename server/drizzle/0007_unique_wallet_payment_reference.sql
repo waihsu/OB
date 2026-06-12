@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "wallet_requests_unique_payment_reference_idx" ON "wallet_requests" USING btree ("payment_method","payment_reference") WHERE "payment_reference" IS NOT NULL AND "payment_method" <> 'cash';
