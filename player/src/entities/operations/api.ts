@@ -21,6 +21,7 @@ import type {
 	ThaiStockLive,
 	WalletRequest,
 	WalletRequestFilters,
+	BetNumberLimitConfig,
 } from "./types";
 
 const toQueryString = (
@@ -42,6 +43,7 @@ export const operationsApi = {
 	cancelBet: (betId: string) =>
 		api<BetWriteResult>(`/player/bets/${betId}/cancel`, { method: "POST" }),
 	getBetLimit: () => api<BetLimitConfig>("/player/bet-limits/active"),
+	getNumberLimit: (number: string) => api<BetNumberLimitConfig>(`/player/bet-limits/numbers/${number}`),
 	getMe: () => api<PlayerProfile>("/player/me"),
 	getPaymentAccounts: () => api<PaymentAccounts>("/player/payment-accounts"),
 	getHomeDashboard: () => api<PlayerHomeDashboard>("/player/dashboard"),

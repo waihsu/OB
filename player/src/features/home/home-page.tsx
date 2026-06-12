@@ -82,7 +82,7 @@ function SummaryTile({
 	value: string;
 }) {
 	return (
-		<div className="market-strip min-w-0 p-3">
+		<div className="market-strip summary-tile min-w-0 p-3">
 			<div className="truncate text-xs text-white/60">{label}</div>
 			<div className="type-title numeric mt-1 font-semibold">{value}</div>
 		</div>
@@ -157,7 +157,7 @@ function DrawSpotlight({
 
 	return (
 		<div className="premium-card overflow-hidden">
-			<div className="border-b border-white/10 bg-white/5 px-5 py-4">
+			<div className="premium-card-header px-5 py-4">
 				<div className="flex flex-wrap items-start justify-between gap-4">
 					<div>
 						<div className="section-eyebrow">Live draw</div>
@@ -221,7 +221,7 @@ function PendingTicketList({
 
 				return (
 					<div
-						className="rounded-lg border border-white/10 bg-white/6 p-4 transition-colors hover:border-emerald-300/40 hover:bg-white/8"
+						className="ticket-card p-4 transition-colors"
 						key={bet.id}
 					>
 						<div className="flex items-start justify-between gap-3">
@@ -262,7 +262,7 @@ function RecentResults({ rows }: { rows: Draw[] }) {
 		<div className="space-y-2">
 			{rows.map((draw) => (
 				<div
-					className="flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-white/5 px-4 py-3"
+					className="result-row flex items-center justify-between gap-4 px-4 py-3"
 					key={draw.id}
 				>
 					<div className="min-w-0">
@@ -303,14 +303,14 @@ export function HomePage() {
 
 	return (
 		<div className="space-y-5">
-			<section className="premium-hero p-5 sm:p-6">
+			<section className="premium-hero home-balance-hero p-5 sm:p-6">
 				<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.52fr)] lg:items-end">
 					<div className="min-w-0">
 						<div className="flex items-center gap-2 text-sm font-medium text-white/70">
 							<Wallet className="size-4 text-emerald-200" />
 							<span>Available balance</span>
 						</div>
-						<div className="type-display numeric mt-2 font-semibold">
+						<div className="home-balance-amount type-display numeric mt-2 font-semibold">
 							{formatAmount(player?.walletBalance)}
 						</div>
 						<div className="mt-4 flex flex-col gap-3 sm:flex-row">
@@ -330,7 +330,7 @@ export function HomePage() {
 						</div>
 					</div>
 
-					<div className="grid grid-cols-3 gap-2">
+					<div className="grid gap-2 sm:grid-cols-3">
 						<SummaryTile label="Live" value={String(openDraws.length)} />
 						<SummaryTile label="Pending" value={String(pendingBets.length)} />
 						<SummaryTile label="Won" value={String(wonBets)} />

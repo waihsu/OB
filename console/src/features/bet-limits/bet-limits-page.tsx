@@ -18,10 +18,89 @@ import { operationsApi } from "@/entities/operations/api";
 import type {
 	BetLimitConfig,
 	BetLimitUpdateInput,
+	BetNumberLimitUpdateInput,
 	CurrentAdminProfile,
 } from "@/entities/operations/types";
 import { ApiError } from "@/shared/api/http";
 import { queryKeys } from "@/shared/api/query-keys";
+
+function PerNumberForm({ canManage }: { canManage: boolean }) {
+	const { showToast } = useToast();
+	const [number, setNumber] = useState("");
+	const [form, setForm] = useState<BetNumberLimitUpdateInput>({
+		maxBet: undefined,
+		perNumberCap: undefined,
+	});
+	const [loading, setLoading] = useState(false);
+
+	const fetch = async () => {
+		if (!number) return;
+		setLoading(true);
+		try {
+			const data = await operationsApi.getNumberLimit(number);
+			setForm({ maxBet: data.maxBet ?? undefined, perNumberCap: data.perNumberCap ?? undefined });
+		} catch (err) {
+			showToast({ title: "Fetch failed", message: String(err), tone: "error" });
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	const save = async () => {
+		if (!number) return;
+		setLoading(true);
+		try {
+			await operationsApi.updateNumberLimit(number, form);
+			showToast({ title: "Saved", message: `${number} limits updated`, tone: "success" });
+		} catch (err) {
+			showToast({ title: "Save failed", message: String(err), tone: "error" });
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	return (
+		<form className="ops-card overflow-hidden p-4">
+			<div className="flex gap-2">
+				<input
+					className="ops-input"
+					placeholder="Enter two-digit number"
+					value={number}
+					onChange={(e) => setNumber(e.target.value)}
+				/>
+				<button type="button" onClick={fetch} className="ops-button" disabled={loading}>
+					{loading ? "…" : "Fetch"}
+				</button>
+			</div>
+			<div className="grid gap-3 mt-3 grid-cols-2">
+				<label className="space-y-2">
+					<div className="text-sm font-medium">Per-number cap</div>
+					<input
+						className="ops-input"
+						type="number"
+						value={form.perNumberCap ?? ""}
+						onChange={(e) => setForm((s) => ({ ...s, perNumberCap: e.target.value ? Number(e.target.value) : undefined }))}
+					/>
+				</label>
+				<label className="space-y-2">
+					<div className="text-sm font-medium">One-time max</div>
+					<input
+						className="ops-input"
+						type="number"
+						value={form.maxBet ?? ""}
+						onChange={(e) => setForm((s) => ({ ...s, maxBet: e.target.value ? Number(e.target.value) : undefined }))}
+					/>
+				</label>
+			</div>
+			<div className="flex justify-end mt-3">
+				<Button disabled={!canManage || loading} type="button" onClick={save}>
+					<Save className="size-4" />
+					<span>Save number limits</span>
+				</Button>
+			</div>
+		</form>
+	);
+}
 
 const formatAmount = (value: number) =>
 	new Intl.NumberFormat("en-US").format(value);
@@ -407,6 +486,9 @@ export function BetLimitsPage() {
 					</div>
 
 					<BetLimitForm canManage={canManage} initialValue={betLimit.data} />
+					<div className="mt-4">
+						<PerNumberForm canManage={canManage} />
+					</div>
 				</>
 			) : null}
 		</div>

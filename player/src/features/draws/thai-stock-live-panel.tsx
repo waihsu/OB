@@ -1,9 +1,12 @@
 import { Activity, Clock3 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
 import { operationsApi } from "@/entities/operations/api";
 import { ApiError } from "@/shared/api/http";
 import { queryKeys } from "@/shared/api/query-keys";
-import { ThaiStockLive } from "@/entities/operations/types";
+import type { ThaiStockLive } from "@/entities/operations/types";
+
+const LIVE_REFRESH_MS = 30_000;
 
 const getErrorMessage = (error: unknown) => {
 	if (error instanceof ApiError) {
@@ -19,59 +22,105 @@ const getErrorMessage = (error: unknown) => {
 
 function LiveStat({ label, value }: { label: string; value: string }) {
 	return (
-		<div className="rounded-lg border border-white/10 bg-slate-950/24 px-3 py-2">
+		<div className="live-stat-card px-4 py-3">
 			<div className="text-xs text-muted-foreground">{label}</div>
 			<div className="numeric mt-1 font-semibold">{value}</div>
 		</div>
 	);
 }
 
+const formatClockTime = (value: number) =>
+	new Intl.DateTimeFormat("en", {
+		hour: "2-digit",
+		minute: "2-digit",
+		second: "2-digit",
+	}).format(value);
+
 export function ThaiStockLivePanel({
 	initialData,
 }: {
 	initialData?: ThaiStockLive;
 }) {
+	const [now, setNow] = useState(Date.now());
 	const live = useQuery({
 		queryFn: operationsApi.getThaiStockLive,
 		queryKey: queryKeys.thaiStockLive(),
 		initialData,
-		refetchInterval: 30_000,
-		staleTime: 30_000,
+		refetchInterval: LIVE_REFRESH_MS,
+		staleTime: LIVE_REFRESH_MS,
 	});
 	const payload = live.data;
+	const refreshProgress = useMemo(() => {
+		if (!live.dataUpdatedAt) {
+			return 0;
+		}
+
+		return Math.min(100, Math.max(0, ((now - live.dataUpdatedAt) / LIVE_REFRESH_MS) * 100));
+	}, [live.dataUpdatedAt, now]);
+	const timeKey = payload?.live.time || "loading";
+	const twodKey = `${payload?.live.twod ?? "--"}-${timeKey}`;
+
+	useEffect(() => {
+		const timer = window.setInterval(() => setNow(Date.now()), 1_000);
+
+		return () => window.clearInterval(timer);
+	}, []);
 
 	return (
-		<section className="premium-card overflow-hidden">
-			<div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+		<section className="live-market-card overflow-hidden">
+			<div className="live-market-header flex items-center justify-between gap-3 px-4 py-3">
 				<div className="flex items-center gap-2 text-sm font-semibold">
 					<Activity className="size-4 text-emerald-200" />
 					<span>Thai SET live</span>
 				</div>
 				<div className="flex items-center gap-2 text-xs text-muted-foreground">
 					<Clock3 className="size-3" />
-					<span>{payload?.live.time || "Loading"}</span>
+					<span className="numeric" key={timeKey}>
+						{payload?.live.time || "Loading"}
+					</span>
 				</div>
 			</div>
-			<div className="grid gap-3 p-3 sm:grid-cols-4">
-				<LiveStat label="2D" value={payload?.live.twod ?? "--"} />
-				<LiveStat label="SET" value={payload?.live.set ?? "--"} />
-				<LiveStat label="Value" value={payload?.live.value ?? "--"} />
-				<LiveStat
-					label="Updated"
-					value={live.isFetching && payload ? "Refreshing" : "Live"}
+			<div className="live-refresh-track">
+				<div
+					className="live-refresh-fill"
+					style={{ width: `${100 - refreshProgress}%` }}
 				/>
 			</div>
+			<div className="live-market-grid grid gap-3 p-4 lg:grid-cols-[1.08fr_0.82fr]">
+				<div className="live-primary-tile">
+					<div className="flex items-center justify-between gap-3">
+						<div className="text-xs text-muted-foreground">2D</div>
+						<div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-100">
+							<span className={["size-2 rounded-full bg-emerald-300", live.isFetching ? "animate-ping" : ""].join(" ")} />
+							<span>{live.isFetching && payload ? "Refreshing" : "Live"}</span>
+						</div>
+					</div>
+					<div className="live-twod-number numeric mt-2 font-semibold" key={twodKey}>
+						{payload?.live.twod ?? "--"}
+					</div>
+					<div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+						<span>SET {payload?.live.set ?? "--"}</span>
+						<span className="text-white/20">/</span>
+						<span>Value {payload?.live.value ?? "--"}</span>
+					</div>
+				</div>
+				<div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+					<LiveStat label="SET" value={payload?.live.set ?? "--"} />
+					<LiveStat label="Value" value={payload?.live.value ?? "--"} />
+					<LiveStat label="Checked" value={formatClockTime(now)} />
+				</div>
+			</div>
 			{payload?.result.length ? (
-				<div className="grid gap-2 border-t border-white/10 p-3 sm:grid-cols-4">
+				<div className="live-result-strip grid gap-2 p-4 pt-0 sm:grid-cols-4">
 					{payload.result.map((result) => (
 						<div
-							className="rounded-lg border border-white/10 bg-slate-950/24 px-3 py-2"
+							className="live-result-tile px-3 py-2"
 							key={result.open_time}
 						>
 							<div className="text-xs text-muted-foreground">
 								{result.open_time}
 							</div>
-							<div className="numeric mt-1 text-lg font-semibold">
+							<div className="live-result-number numeric mt-1 text-lg font-semibold" key={`${result.open_time}-${result.twod}`}>
 								{result.twod}
 							</div>
 						</div>

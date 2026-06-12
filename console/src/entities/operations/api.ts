@@ -6,6 +6,8 @@ import type {
 	BetFilters,
 	BetLimitConfig,
 	BetLimitUpdateInput,
+	BetNumberLimitConfig,
+	BetNumberLimitUpdateInput,
 	BetWriteResult,
 	CreateUserInput,
 	CreateDrawInput,
@@ -150,6 +152,12 @@ export const operationsApi = {
 		}),
 	updateBetLimit: (input: BetLimitUpdateInput) =>
 		api<BetLimitConfig>("/admin/bet-limits/active", {
+			body: JSON.stringify(input),
+			method: "PUT",
+		}),
+	getNumberLimit: (number: string) => api<BetNumberLimitConfig>(`/admin/bet-limits/numbers/${number}`),
+	updateNumberLimit: (number: string, input: BetNumberLimitUpdateInput) =>
+		api<BetNumberLimitConfig>(`/admin/bet-limits/numbers/${number}`, {
 			body: JSON.stringify(input),
 			method: "PUT",
 		}),

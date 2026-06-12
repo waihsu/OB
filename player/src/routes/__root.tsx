@@ -5,7 +5,10 @@ export const Route = createRootRoute({
 	component: () => (
 		<>
 			<Outlet />
-			{import.meta.env.DEV ? <TanStackRouterDevtools /> : null}
+			{import.meta.env.DEV &&
+			import.meta.env.VITE_ENABLE_ROUTER_DEVTOOLS === "true" ? (
+				<TanStackRouterDevtools />
+			) : null}
 		</>
 	),
 });

@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmActionButton } from "@/components/confirm-action";
 import { useToast } from "@/components/toast-context";
@@ -63,6 +63,8 @@ const statusFilters: Array<{ label: string; value: DrawStatus | "all" }> = [
 	{ label: "Settled", value: "settled" },
 ];
 
+const LIVE_REFRESH_MS = 30_000;
+
 const getErrorMessage = (error: unknown) => {
 	if (error instanceof ApiError) {
 		return error.message;
@@ -84,16 +86,18 @@ function StatusBadge({ status }: { status: DrawStatus }) {
 }
 
 function MetricCard({
+	className = "",
 	icon: Icon,
 	label,
 	value,
 }: {
+	className?: string;
 	icon?: typeof Clock3;
 	label: string;
 	value: string;
 }) {
 	return (
-		<div className="ops-metric">
+		<div className={["ops-metric", className].join(" ")}>
 			<div className="flex items-center justify-between gap-3">
 				<div className="text-xs text-muted-foreground">{label}</div>
 				{Icon ? <Icon className="size-4 text-muted-foreground" /> : null}
@@ -103,13 +107,21 @@ function MetricCard({
 	);
 }
 
+const formatClockTime = (value: number) =>
+	new Intl.DateTimeFormat("en", {
+		hour: "2-digit",
+		minute: "2-digit",
+		second: "2-digit",
+	}).format(value);
+
 function ThaiStockPanel({ canOperate }: { canOperate: boolean }) {
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
+	const [now, setNow] = useState(Date.now());
 	const live = useQuery({
 		queryFn: operationsApi.getThaiStockLive,
 		queryKey: queryKeys.thaiStockLive(),
-		refetchInterval: 30_000,
+		refetchInterval: LIVE_REFRESH_MS,
 	});
 	const syncDraws = useMutation({
 		mutationFn: operationsApi.syncThaiStockDraws,
@@ -132,6 +144,20 @@ function ThaiStockPanel({ canOperate }: { canOperate: boolean }) {
 		},
 	});
 	const payload = live.data;
+	const refreshProgress = useMemo(() => {
+		if (!live.dataUpdatedAt) {
+			return 0;
+		}
+
+		return Math.min(100, Math.max(0, ((now - live.dataUpdatedAt) / LIVE_REFRESH_MS) * 100));
+	}, [live.dataUpdatedAt, now]);
+	const twodKey = `${payload?.live.twod ?? "--"}-${payload?.live.time ?? "loading"}`;
+
+	useEffect(() => {
+		const timer = window.setInterval(() => setNow(Date.now()), 1_000);
+
+		return () => window.clearInterval(timer);
+	}, []);
 
 	return (
 		<section className="ops-card">
@@ -157,8 +183,17 @@ function ThaiStockPanel({ canOperate }: { canOperate: boolean }) {
 					<span>Sync</span>
 				</Button>
 			</div>
-			<div className="grid gap-3 p-3 sm:grid-cols-2 xl:grid-cols-4">
-				<MetricCard icon={Activity} label="Live 2D" value={payload?.live.twod ?? "--"} />
+			<div className="h-1 origin-left bg-secondary transition-[width] duration-1000 ease-linear" style={{ width: `${100 - refreshProgress}%` }} />
+			<div className="grid gap-3 p-3 sm:grid-cols-2 xl:grid-cols-5">
+				<div className="ops-metric border-secondary/30 bg-secondary/10">
+					<div className="flex items-center justify-between gap-3">
+						<div className="text-xs text-muted-foreground">Live 2D</div>
+						<Activity className={["size-4 text-secondary", live.isFetching ? "animate-pulse" : ""].join(" ")} />
+					</div>
+					<div className="ops-live-value mt-1" key={twodKey}>
+						{payload?.live.twod ?? "--"}
+					</div>
+				</div>
 				<MetricCard label="SET" value={payload?.live.set ?? "--"} />
 				<MetricCard label="Value" value={payload?.live.value ?? "--"} />
 				<MetricCard
@@ -166,6 +201,7 @@ function ThaiStockPanel({ canOperate }: { canOperate: boolean }) {
 					label="Feed time"
 					value={payload?.live.time || "Loading"}
 				/>
+				<MetricCard label="Checked" value={formatClockTime(now)} />
 			</div>
 			{payload?.result.length ? (
 				<div className="grid gap-2 border-t border-white/10 p-3 sm:grid-cols-4">
@@ -427,8 +463,20 @@ function DrawActions({ canOperate, draw }: { canOperate: boolean; draw: Draw }) 
 			});
 		},
 	});
-	const settleDraw = useMutation({
-		mutationFn: operationsApi.settleDraw,
+	const normalizedResult = result.trim();
+	const hasTwoDigitResult = /^\d{2}$/.test(normalizedResult);
+	const settleResult = status === "closed" ? normalizedResult : draw.result ?? normalizedResult;
+	const settleDrawWithResult = useMutation({
+		mutationFn: async () => {
+			if (status === "closed") {
+				await operationsApi.setDrawResult({
+					drawId: draw.id,
+					result: normalizedResult,
+				});
+			}
+
+			return operationsApi.settleDraw(draw.id);
+		},
 		onSuccess: async (settlement) => {
 			await invalidate();
 			showToast({
@@ -448,11 +496,19 @@ function DrawActions({ canOperate, draw }: { canOperate: boolean; draw: Draw }) 
 		},
 	});
 	const isBusy =
-		closeDraw.isPending || setDrawResult.isPending || settleDraw.isPending;
+		closeDraw.isPending ||
+		setDrawResult.isPending ||
+		settleDrawWithResult.isPending;
 	const canClose = canOperate && ["draft", "open"].includes(status);
 	const canSetResult = canOperate && ["closed", "resulted"].includes(status);
-	const canSettle = canOperate && status === "resulted";
-	const error = closeDraw.error ?? setDrawResult.error ?? settleDraw.error;
+	const canSettle =
+		canOperate &&
+		((status === "resulted" && Boolean(draw.result)) ||
+			(status === "closed" && hasTwoDigitResult));
+	const error =
+		closeDraw.error ??
+		setDrawResult.error ??
+		settleDrawWithResult.error;
 
 	return (
 		<div className="space-y-2">
@@ -498,18 +554,18 @@ function DrawActions({ canOperate, draw }: { canOperate: boolean; draw: Draw }) 
 							<span className="font-medium text-foreground">{draw.name}</span>{" "}
 							with result{" "}
 							<span className="font-medium text-foreground">
-								{draw.result ?? "--"}
+								{settleResult || "--"}
 							</span>
 							. Winning bets will be credited and pending bets will be finalized.
 						</span>
 					}
 					disabled={!canSettle || isBusy}
-					isBusy={settleDraw.isPending}
-					onConfirm={() => settleDraw.mutate(draw.id)}
+					isBusy={settleDrawWithResult.isPending}
+					onConfirm={() => settleDrawWithResult.mutate()}
 					size="sm"
 					title="Confirm draw settlement"
 				>
-					{settleDraw.isPending ? (
+					{settleDrawWithResult.isPending ? (
 						<Loader2 className="size-4 animate-spin" />
 					) : (
 						<CheckCircle2 className="size-4" />
@@ -520,11 +576,11 @@ function DrawActions({ canOperate, draw }: { canOperate: boolean; draw: Draw }) 
 			{error ? (
 				<div className="text-xs text-destructive">{getErrorMessage(error)}</div>
 			) : null}
-			{settleDraw.data ? (
+			{settleDrawWithResult.data ? (
 				<div className="text-xs text-muted-foreground">
-					{settleDraw.data.idempotent
+					{settleDrawWithResult.data.idempotent
 						? "Already settled."
-						: `Winners ${settleDraw.data.winningBets}, losers ${settleDraw.data.losingBets}, payout ${formatAmount(settleDraw.data.totalPayout)}.`}
+						: `Winners ${settleDrawWithResult.data.winningBets}, losers ${settleDrawWithResult.data.losingBets}, payout ${formatAmount(settleDrawWithResult.data.totalPayout)}.`}
 				</div>
 			) : null}
 		</div>

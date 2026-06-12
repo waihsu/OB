@@ -285,6 +285,21 @@ export type BetLimitUpdateInput = {
 	perNumberCap: number;
 };
 
+export type BetNumberLimitConfig = {
+	createdAt: string | null;
+	id: string | null;
+	isActive: boolean;
+	maxBet?: number | null;
+	perNumberCap?: number | null;
+	number: string;
+	updatedAt: string | null;
+};
+
+export type BetNumberLimitUpdateInput = {
+	maxBet?: number | null;
+	perNumberCap?: number | null;
+};
+
 export type WalletRequestStatus =
 	| "approved"
 	| "cancelled"

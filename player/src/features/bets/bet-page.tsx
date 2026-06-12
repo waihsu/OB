@@ -373,12 +373,30 @@ export function BetPage() {
 			return;
 		}
 
-		placeManyBets.mutate({
-			amount: Number(amount),
-			drawId: selectedDrawId,
-			idempotencyKey: createClientIdempotencyKey(),
-			numbers: selectedNumbers,
-		});
+		// Client-side check for per-number overrides to provide faster feedback
+		(async () => {
+			try {
+				for (const number of selectedNumbers) {
+					const data = await operationsApi.getNumberLimit(number);
+					const effectiveMax = data?.maxBet ?? limits?.maxBet ?? Infinity;
+					if (Number(amount) > effectiveMax) {
+						const message = `Amount exceeds per-number max for ${number}. Max ${formatAmount(effectiveMax)}.`;
+						setFeedback(message);
+						showToast({ message, title: "Limit exceeded", tone: "error" });
+						return;
+					}
+				}
+
+				placeManyBets.mutate({
+					amount: Number(amount),
+					drawId: selectedDrawId,
+					idempotencyKey: createClientIdempotencyKey(),
+					numbers: selectedNumbers,
+				});
+			} catch (err) {
+				showToast({ message: getErrorMessage(err), title: "Could not validate limits", tone: "error" });
+			}
+		})();
 	};
 
 	return (

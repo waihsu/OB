@@ -232,7 +232,31 @@
     letter-spacing: 0;
   }
 
+  .ops-live-value {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    animation: ops-live-number-flip 680ms cubic-bezier(0.2, 0.86, 0.2, 1);
+  }
+
   .status-pill {
     @apply inline-flex items-center rounded-md px-2 py-1 text-xs font-medium leading-none ring-1 ring-inset;
+  }
+}
+
+@keyframes ops-live-number-flip {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) rotateX(-62deg) scale(0.94);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(-1px) rotateX(7deg) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotateX(0deg) scale(1);
   }
 }

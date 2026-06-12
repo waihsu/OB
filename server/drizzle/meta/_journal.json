@@ -78,6 +78,13 @@
       "when": 1780455600000,
       "tag": "0010_support_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1781232000000,
+      "tag": "0011_add_bet_number_limits",
+      "breakpoints": true
     }
   ]
 }

@@ -15,6 +15,35 @@ type RequestMeta = {
 	userAgent?: string | null;
 };
 
+type AutoSettleConfig = {
+	dryRun: boolean;
+	enabled: boolean;
+};
+
+const defaultAutoSettleConfig: AutoSettleConfig = {
+	dryRun: false,
+	enabled: true,
+};
+
+const getAutoSettleConfig = (value: unknown): AutoSettleConfig => {
+	if (!value || typeof value !== "object" || Array.isArray(value)) {
+		return defaultAutoSettleConfig;
+	}
+
+	const config = value as Partial<Record<keyof AutoSettleConfig, unknown>>;
+
+	return {
+		dryRun:
+			typeof config.dryRun === "boolean"
+				? config.dryRun
+				: defaultAutoSettleConfig.dryRun,
+		enabled:
+			typeof config.enabled === "boolean"
+				? config.enabled
+				: defaultAutoSettleConfig.enabled,
+	};
+};
+
 export const createDraw = async (
 	input: {
 		closeAt: Date;
@@ -214,7 +243,7 @@ export const autoSettleResultedDraws = async (meta: RequestMeta = {
 		.where(eq(settings.key, "auto_settle"))
 		.limit(1);
 
-	const cfg = cfgRow?.value ?? { enabled: true, dryRun: false };
+	const cfg = getAutoSettleConfig(cfgRow?.value);
 
 	if (!cfg.enabled) {
 		await writeAuditLog({
@@ -254,7 +283,7 @@ export const autoSettleResultedDraws = async (meta: RequestMeta = {
 				continue;
 			}
 
-			const res = await settleDraw(d.id, meta as any);
+			const res = await settleDraw(d.id, meta);
 			results.push({ id: d.id, settled: !res.idempotent, detail: res });
 		} catch (err) {
 			await writeAuditLog({

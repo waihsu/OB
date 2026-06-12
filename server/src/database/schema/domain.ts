@@ -129,6 +129,19 @@ export const betLimits = pgTable("bet_limits", {
 		.notNull(),
 });
 
+export const betNumberLimits = pgTable("bet_number_limits", {
+	id: text("id").primaryKey(),
+	number: text("number").notNull(),
+	maxBet: integer("max_bet"),
+	perNumberCap: integer("per_number_cap"),
+	isActive: boolean("is_active").default(true).notNull(),
+	createdAt: timestamp("created_at").defaultNow().notNull(),
+	updatedAt: timestamp("updated_at").defaultNow().$onUpdate(() => new Date()).notNull(),
+}, (table) => [
+	index("bet_number_limits_number_idx").on(table.number),
+	uniqueIndex("bet_number_limits_active_number_idx").on(table.number).where(sql`${table.isActive} = true`),
+]);
+
 export const settings = pgTable("settings", {
 	key: text("key").primaryKey(),
 	value: jsonb("value").notNull(),

@@ -2,6 +2,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "../../database/postgres";
 import {
 	betLimits,
+	betNumberLimits,
 	bets,
 	draws,
 	ledgerEntries,
@@ -85,8 +86,8 @@ export const placeBet = async (
 	const limit = await getActiveBetLimit();
 	const odds = input.odds ?? limit.defaultOdds;
 
-	if (input.amount < limit.minBet || input.amount > limit.maxBet) {
-		throw badRequest(`Bet amount must be between ${limit.minBet} and ${limit.maxBet}`);
+	if (input.amount < limit.minBet) {
+		throw badRequest(`Bet amount must be at least ${limit.minBet}`);
 	}
 
 	await ensureWallet(input.userId);
@@ -172,7 +173,22 @@ export const placeBet = async (
 				),
 			);
 
-		if ((Number(numberTotal?.total ?? 0) + input.amount) > limit.perNumberCap) {
+		// Check per-number overrides (one-time max and per-number cap)
+		const [numberLimit] = await tx
+			.select()
+			.from(betNumberLimits)
+			.where(and(eq(betNumberLimits.number, input.number), eq(betNumberLimits.isActive, true)))
+			.orderBy(desc(betNumberLimits.updatedAt))
+			.limit(1);
+
+		const effectiveMaxBet = numberLimit?.maxBet ?? limit.maxBet;
+		const effectivePerNumberCap = numberLimit?.perNumberCap ?? limit.perNumberCap;
+
+		if (input.amount > effectiveMaxBet) {
+			throw badRequest(`Bet amount must be between ${limit.minBet} and ${effectiveMaxBet}`);
+		}
+
+		if ((Number(numberTotal?.total ?? 0) + input.amount) > effectivePerNumberCap) {
 			throw conflict("Per-number cap exceeded");
 		}
 
@@ -285,8 +301,8 @@ export const placeBets = async (
 	const limit = await getActiveBetLimit();
 	const odds = input.odds ?? limit.defaultOdds;
 
-	if (input.amount < limit.minBet || input.amount > limit.maxBet) {
-		throw badRequest(`Bet amount must be between ${limit.minBet} and ${limit.maxBet}`);
+	if (input.amount < limit.minBet) {
+		throw badRequest(`Bet amount must be at least ${limit.minBet}`);
 	}
 
 	const totalStake = input.amount * numbers.length;
@@ -359,7 +375,21 @@ export const placeBets = async (
 					),
 				);
 
-			if ((Number(numberTotal?.total ?? 0) + input.amount) > limit.perNumberCap) {
+			const [numberLimit] = await tx
+				.select()
+				.from(betNumberLimits)
+				.where(and(eq(betNumberLimits.number, number), eq(betNumberLimits.isActive, true)))
+				.orderBy(desc(betNumberLimits.updatedAt))
+				.limit(1);
+
+			const effectivePerNumberCap = numberLimit?.perNumberCap ?? limit.perNumberCap;
+			const effectiveMaxBet = numberLimit?.maxBet ?? limit.maxBet;
+
+			if (input.amount > effectiveMaxBet) {
+				throw badRequest(`Bet amount must be between ${limit.minBet} and ${effectiveMaxBet} for ${number}`);
+			}
+
+			if ((Number(numberTotal?.total ?? 0) + input.amount) > effectivePerNumberCap) {
 				throw conflict(`Per-number cap exceeded for ${number}`);
 			}
 		}

@@ -21,6 +21,7 @@ import {
 	placePlayerBet,
 	placePlayerBets,
 } from "./service";
+import { getActiveNumberLimit } from "../bet-number-limit/service";
 import { subscribePlayerEvents } from "./events";
 import { getPlayerActor } from "./utils";
 import { fetchThaiStockLive } from "../thai-stock/service";
@@ -153,5 +154,10 @@ export const registerPlayerRoutes = (app: Hono) => {
 
 	app.get("/player/bet-limits/active", requirePlayerSession, async (c) => {
 		return ok(c, await getPlayerBetLimit());
+	});
+
+	app.get("/player/bet-limits/numbers/:number", requirePlayerSession, async (c) => {
+		const number = twoDigitNumberSchema.parse(c.req.param("number"));
+		return ok(c, await getActiveNumberLimit(number));
 	});
 };

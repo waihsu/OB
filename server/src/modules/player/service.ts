@@ -183,14 +183,14 @@ export const getPlayerHomeDashboard = async (userId: string) => {
 			// Prefer the next open Thai 2D draw (closest upcoming close time).
 			const openDraw = drawsCopy
 				.filter((d) => d.name.startsWith("Thai 2D") && d.status === "open")
-				.sort((a, b) => Date.parse(a.closeAt) - Date.parse(b.closeAt))[0];
+				.sort((a, b) => a.closeAt.getTime() - b.closeAt.getTime())[0];
 
 			if (openDraw) {
 				openDraw.result = liveTwod;
 			} else {
 				// Fallback: any Thai 2D draw within ~45 minutes of now.
 				const nearby = drawsCopy.find((d) =>
-					d.name.startsWith("Thai 2D") && Math.abs(Date.parse(d.closeAt) - now) < 45 * 60_000,
+					d.name.startsWith("Thai 2D") && Math.abs(d.closeAt.getTime() - now) < 45 * 60_000,
 				);
 
 				if (nearby) {
