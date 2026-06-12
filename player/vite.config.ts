@@ -4,15 +4,15 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 
-const disableCloudflareRocketLoader = () => ({
-	name: "disable-cloudflare-rocket-loader",
-	transformIndexHtml(html: string) {
-		return html.replaceAll(
-			"<script type=\"module\"",
-			"<script data-cfasync=\"false\" type=\"module\"",
-		);
-	},
-});
+// const disableCloudflareRocketLoader = () => ({
+// 	name: "disable-cloudflare-rocket-loader",
+// 	transformIndexHtml(html: string) {
+// 		return html.replaceAll(
+// 			"<script type=\"module\"",
+// 			"<script data-cfasync=\"false\" type=\"module\"",
+// 		);
+// 	},
+// });
 
 export default defineConfig({
 	plugins: [
@@ -23,7 +23,7 @@ export default defineConfig({
 		}),
 		react(),
 		tailwindcss(),
-		disableCloudflareRocketLoader(),
+		// disableCloudflareRocketLoader(),
 	],
 	resolve: {
 		alias: {
