@@ -6,6 +6,7 @@ import type {
 	BetFilters,
 	BetLimitConfig,
 	BetLimitUpdateInput,
+	BetNumberLimitBatchInput,
 	BetNumberLimitConfig,
 	BetNumberLimitUpdateInput,
 	BetWriteResult,
@@ -90,6 +91,8 @@ export const operationsApi = {
 		api<SupportChatDetail>(`/admin/support-chat/threads/${threadId}`),
 	getPaymentAccounts: () => api<PaymentAccounts>("/admin/payment-accounts"),
 	getBetLimit: () => api<BetLimitConfig>("/admin/bet-limits/active"),
+	listNumberLimits: () =>
+		api<BetNumberLimitConfig[]>("/admin/bet-limits/numbers"),
 	getThaiStockLive: () => api<ThaiStockLive>("/admin/thai-stock/live"),
 	listAudit: (filters: AuditFilters = {}) =>
 		api<AuditLog[]>(`/admin/audit${toQueryString(filters)}`),
@@ -155,7 +158,22 @@ export const operationsApi = {
 			body: JSON.stringify(input),
 			method: "PUT",
 		}),
-	getNumberLimit: (number: string) => api<BetNumberLimitConfig>(`/admin/bet-limits/numbers/${number}`),
+	deleteNumberLimit: (number: string) =>
+		api<BetNumberLimitConfig>(`/admin/bet-limits/numbers/${number}`, {
+			method: "DELETE",
+		}),
+	getNumberLimit: (number: string) =>
+		api<BetNumberLimitConfig>(`/admin/bet-limits/numbers/${number}`),
+	updateNumberLimitsBatch: (input: BetNumberLimitBatchInput) =>
+		Promise.all(
+			input.numbers.map((number) =>
+				operationsApi.updateNumberLimit(number, {
+					isBlocked: input.isBlocked,
+					maxBet: input.maxBet,
+					perNumberCap: input.perNumberCap,
+				}),
+			),
+		),
 	updateNumberLimit: (number: string, input: BetNumberLimitUpdateInput) =>
 		api<BetNumberLimitConfig>(`/admin/bet-limits/numbers/${number}`, {
 			body: JSON.stringify(input),

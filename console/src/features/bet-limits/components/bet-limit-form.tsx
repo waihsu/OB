@@ -1,0 +1,179 @@
+import { Loader2, Save } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { ChangeEvent, FormEvent } from "react";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/toast-context";
+import { operationsApi } from "@/entities/operations/api";
+import type { BetLimitConfig, BetLimitUpdateInput } from "@/entities/operations/types";
+import { queryKeys } from "@/shared/api/query-keys";
+import { formatAmount, getErrorMessage } from "../utils/limit-formatters";
+
+export function BetLimitForm({
+	canManage,
+	initialValue,
+}: {
+	canManage: boolean;
+	initialValue: BetLimitConfig;
+}) {
+	const queryClient = useQueryClient();
+	const { showToast } = useToast();
+	const [form, setForm] = useState<BetLimitUpdateInput>({
+		defaultOdds: initialValue.defaultOdds,
+		maxBet: initialValue.maxBet,
+		minBet: initialValue.minBet,
+		perNumberCap: initialValue.perNumberCap,
+	});
+
+	useEffect(() => {
+		setForm({
+			defaultOdds: initialValue.defaultOdds,
+			maxBet: initialValue.maxBet,
+			minBet: initialValue.minBet,
+			perNumberCap: initialValue.perNumberCap,
+		});
+	}, [
+		initialValue.defaultOdds,
+		initialValue.maxBet,
+		initialValue.minBet,
+		initialValue.perNumberCap,
+	]);
+
+	const updateLimit = useMutation({
+		mutationFn: operationsApi.updateBetLimit,
+		onSuccess: async () => {
+			await queryClient.invalidateQueries({ queryKey: queryKeys.betLimits() });
+			showToast({
+				message: `Min ${formatAmount(form.minBet)}, max ${formatAmount(form.maxBet)}.`,
+				title: "Bet limits saved",
+				tone: "success",
+			});
+		},
+		onError: (error) => {
+			showToast({
+				message: getErrorMessage(error),
+				title: "Bet limits failed",
+				tone: "error",
+			});
+		},
+	});
+
+	const submit = (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		updateLimit.mutate(form);
+	};
+
+	const onNumberChange =
+		(field: keyof BetLimitUpdateInput) =>
+		(event: ChangeEvent<HTMLInputElement>) => {
+			const value = Number(event.target.value);
+			setForm((current) => ({
+				...current,
+				[field]: Number.isFinite(value) ? value : 0,
+			}));
+		};
+
+	const hasInvalidRange = form.maxBet < form.minBet;
+	const projectedMaxPayout = form.maxBet * form.defaultOdds;
+
+	return (
+		<form className="ops-card overflow-hidden" onSubmit={submit}>
+			<div className="flex flex-col gap-3 border-b border-white/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+				<div>
+					<div className="ops-eyebrow">Control desk</div>
+					<h2 className="text-sm font-semibold">Active bet limits</h2>
+					<p className="mt-1 text-xs text-muted-foreground">
+						Update these guardrails only after reviewing current exposure and business rules.
+					</p>
+				</div>
+				<div className="rounded-sm border border-white/10 bg-white/5 px-3 py-2 text-xs text-muted-foreground">
+					Projected max payout{" "}
+					<span className="font-semibold text-foreground">
+						{formatAmount(projectedMaxPayout)}
+					</span>
+				</div>
+			</div>
+			<div className="grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-4">
+				<label className="space-y-2">
+					<span className="text-sm font-medium">Minimum bet</span>
+					<input
+						className="ops-input"
+						disabled={!canManage || updateLimit.isPending}
+						min={1}
+						onChange={onNumberChange("minBet")}
+						required
+						type="number"
+						value={form.minBet}
+					/>
+				</label>
+				<label className="space-y-2">
+					<span className="text-sm font-medium">Maximum bet</span>
+					<input
+						className="ops-input"
+						disabled={!canManage || updateLimit.isPending}
+						min={form.minBet}
+						onChange={onNumberChange("maxBet")}
+						required
+						type="number"
+						value={form.maxBet}
+					/>
+				</label>
+				<label className="space-y-2">
+					<span className="text-sm font-medium">Per-number cap</span>
+					<input
+						className="ops-input"
+						disabled={!canManage || updateLimit.isPending}
+						min={1}
+						onChange={onNumberChange("perNumberCap")}
+						required
+						type="number"
+						value={form.perNumberCap}
+					/>
+				</label>
+				<label className="space-y-2">
+					<span className="text-sm font-medium">Default odds</span>
+					<input
+						className="ops-input"
+						disabled={!canManage || updateLimit.isPending}
+						min={1}
+						onChange={onNumberChange("defaultOdds")}
+						required
+						type="number"
+						value={form.defaultOdds}
+					/>
+				</label>
+			</div>
+
+			{hasInvalidRange ? (
+				<div className="border-t border-amber-300/20 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">
+					Maximum bet must be greater than or equal to minimum bet.
+				</div>
+			) : null}
+
+			<div className="flex flex-col gap-3 border-t border-white/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+				<div className="text-sm text-muted-foreground">
+					{canManage
+						? "Changes apply to new bets immediately."
+						: "Viewing only. Admin role is required to update limits."}
+				</div>
+				<Button
+					disabled={!canManage || updateLimit.isPending || hasInvalidRange}
+					type="submit"
+				>
+					{updateLimit.isPending ? (
+						<Loader2 className="size-4 animate-spin" />
+					) : (
+						<Save className="size-4" />
+					)}
+					<span>Save limits</span>
+				</Button>
+			</div>
+
+			{updateLimit.isError ? (
+				<div className="border-t border-white/10 px-4 py-3 text-sm text-destructive">
+					{getErrorMessage(updateLimit.error)}
+				</div>
+			) : null}
+		</form>
+	);
+}

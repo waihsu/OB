@@ -288,16 +288,23 @@ export type BetLimitUpdateInput = {
 export type BetNumberLimitConfig = {
 	createdAt: string | null;
 	id: string | null;
+	isBlocked: boolean;
 	isActive: boolean;
 	maxBet?: number | null;
+	openPendingStake?: number;
 	perNumberCap?: number | null;
 	number: string;
 	updatedAt: string | null;
 };
 
 export type BetNumberLimitUpdateInput = {
+	isBlocked?: boolean;
 	maxBet?: number | null;
 	perNumberCap?: number | null;
+};
+
+export type BetNumberLimitBatchInput = BetNumberLimitUpdateInput & {
+	numbers: string[];
 };
 
 export type WalletRequestStatus =

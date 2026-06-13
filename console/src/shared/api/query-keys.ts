@@ -4,6 +4,7 @@ export const queryKeys = {
 	bets: (filters?: unknown) =>
 		filters ? (["bets", filters] as const) : (["bets"] as const),
 	betLimits: () => ["bet-limits"] as const,
+	betNumberLimits: () => ["bet-number-limits"] as const,
 	chat: (filters?: unknown) =>
 		filters ? (["support-chat", filters] as const) : (["support-chat"] as const),
 	dashboard: () => ["dashboard"] as const,
