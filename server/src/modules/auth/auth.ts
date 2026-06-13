@@ -4,9 +4,15 @@ import { env } from "../../config/env";
 import { db } from "../../database/postgres";
 import * as authSchema from "../../database/schema/auth";
 import { ensureWallet } from "../wallet/service";
+import { sendResetPasswordEmail, sendVerificationEmail } from "./email";
 import { hashPassword, verifyPassword } from "./password";
 
-const createScopedAuth = (input: { basePath: string; cookiePrefix: string }) =>
+const createScopedAuth = (input: {
+	basePath: string;
+	cookiePrefix: string;
+	requireEmailVerification: boolean;
+	sendVerificationOnSignUp: boolean;
+}) =>
 	betterAuth({
 	appName: env.APP_NAME,
 	basePath: input.basePath,
@@ -30,6 +36,17 @@ const createScopedAuth = (input: { basePath: string; cookiePrefix: string }) =>
 			hash: hashPassword,
 			verify: verifyPassword,
 		},
+		requireEmailVerification: input.requireEmailVerification,
+		resetPasswordTokenExpiresIn: 60 * 60,
+		revokeSessionsOnPasswordReset: true,
+		sendResetPassword: sendResetPasswordEmail,
+	},
+	emailVerification: {
+		autoSignInAfterVerification: true,
+		expiresIn: 60 * 60 * 24,
+		sendOnSignIn: input.requireEmailVerification,
+		sendOnSignUp: input.sendVerificationOnSignUp,
+		sendVerificationEmail,
 	},
 	advanced: {
 		cookiePrefix: input.cookiePrefix,
@@ -41,11 +58,15 @@ const createScopedAuth = (input: { basePath: string; cookiePrefix: string }) =>
 export const consoleAuth = createScopedAuth({
 	basePath: "/api/console/auth",
 	cookiePrefix: "ob-console",
+	requireEmailVerification: false,
+	sendVerificationOnSignUp: false,
 });
 
 export const playerAuth = createScopedAuth({
 	basePath: "/api/player/auth",
 	cookiePrefix: "ob-player",
+	requireEmailVerification: true,
+	sendVerificationOnSignUp: true,
 });
 
 export const auth = consoleAuth;

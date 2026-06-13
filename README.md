@@ -95,7 +95,11 @@ Server အတွက် environment variables လိုသည်။ `server/.env.
 DATABASE_URL=postgres://postgres:postgres@localhost:5432/ob
 BETTER_AUTH_SECRET=replace-with-at-least-32-characters
 BETTER_AUTH_URL=http://localhost:3000
-CORS_ORIGINS=http://localhost:5173,http://localhost:3000
+CORS_ORIGINS=http://localhost:5173,http://localhost:5174,http://localhost:3000
+PLAYER_APP_URL=http://localhost:5173
+CONSOLE_APP_URL=http://localhost:5174
+RESEND_API_KEY=replace-with-resend-api-key
+RESEND_FROM_EMAIL=OB <onboarding@resend.dev>
 PORT=3000
 ```
 

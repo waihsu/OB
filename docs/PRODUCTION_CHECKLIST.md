@@ -10,6 +10,8 @@ Use this before promoting OB beyond demo usage.
 - Generate a fresh `BETTER_AUTH_SECRET` with `bun run auth:secret`.
 - Set `BETTER_AUTH_URL=https://obapi.hsuwai.space`.
 - Set `CORS_ORIGINS=https://player.hsuwai.space,https://obadmin.hsuwai.space,https://obapi.hsuwai.space`.
+- Set `PLAYER_APP_URL=https://player.hsuwai.space` and `CONSOLE_APP_URL=https://obadmin.hsuwai.space`.
+- Configure Resend with a verified sending domain, then set `RESEND_API_KEY` and `RESEND_FROM_EMAIL`.
 - Set `UPLOADTHING_TOKEN` if wallet proof uploads are enabled.
 - Set `HEALTH_CHECK_TOKEN` and use it for `/health/db` and `/health/ready`.
 - Review the app rate limit defaults in `server/wrangler.jsonc`.

@@ -100,6 +100,9 @@ if (betterAuthSecret.length < 32) {
 
 const betterAuthUrl = optionalEnv("BETTER_AUTH_URL", "http://localhost:3000");
 const betterAuthOrigin = new URL(betterAuthUrl).origin;
+const playerAppUrl = optionalEnv("PLAYER_APP_URL", "http://localhost:5173");
+const consoleAppUrl = optionalEnv("CONSOLE_APP_URL", "http://localhost:5174");
+const resendApiKey = readEnv("RESEND_API_KEY")?.trim();
 const corsOrigins = parseOrigins(
 	optionalEnv("CORS_ORIGINS", "http://localhost:5173,http://localhost:3000"),
 );
@@ -114,12 +117,28 @@ if (nodeEnv === "production" && corsOrigins.some(isLocalOrigin)) {
 	throw new Error("CORS_ORIGINS must not include localhost values in production");
 }
 
+if (nodeEnv === "production" && resendApiKey && isLocalOrigin(playerAppUrl)) {
+	throw new Error("PLAYER_APP_URL must not point to localhost when email is enabled");
+}
+
+if (nodeEnv === "production" && resendApiKey && isLocalOrigin(consoleAppUrl)) {
+	throw new Error("CONSOLE_APP_URL must not point to localhost when email is enabled");
+}
+
 if (nodeEnv === "production" && !healthCheckToken) {
 	throw new Error("HEALTH_CHECK_TOKEN is required in production");
 }
 
 if (!corsOrigins.includes(betterAuthOrigin)) {
 	corsOrigins.push(betterAuthOrigin);
+}
+
+for (const appUrl of [playerAppUrl, consoleAppUrl]) {
+	const appOrigin = new URL(appUrl).origin;
+
+	if (!corsOrigins.includes(appOrigin)) {
+		corsOrigins.push(appOrigin);
+	}
 }
 
 if (nodeEnv === "development") {
@@ -136,6 +155,7 @@ export const env = {
 	APP_NAME: optionalEnv("APP_NAME", "OB"),
 	BETTER_AUTH_SECRET: betterAuthSecret,
 	BETTER_AUTH_URL: betterAuthUrl,
+	CONSOLE_APP_URL: consoleAppUrl.replace(/\/$/, ""),
 	CORS_ORIGINS: corsOrigins,
 	DATABASE_CONNECTION_TIMEOUT_MS: numberEnv(
 		"DATABASE_CONNECTION_TIMEOUT_MS",
@@ -147,6 +167,7 @@ export const env = {
 	DATABASE_URL: requireEnv("DATABASE_URL"),
 	HEALTH_CHECK_TOKEN: healthCheckToken,
 	NODE_ENV: nodeEnv,
+	PLAYER_APP_URL: playerAppUrl.replace(/\/$/, ""),
 	PORT: numberEnv("PORT", 3_000),
 	RATE_LIMIT_ADMIN_WRITE_MAX: numberEnv("RATE_LIMIT_ADMIN_WRITE_MAX", 120),
 	RATE_LIMIT_AUTH_MAX: numberEnv("RATE_LIMIT_AUTH_MAX", 20),
@@ -155,4 +176,6 @@ export const env = {
 	RATE_LIMIT_PLAYER_WRITE_MAX: numberEnv("RATE_LIMIT_PLAYER_WRITE_MAX", 120),
 	RATE_LIMIT_UPLOAD_MAX: numberEnv("RATE_LIMIT_UPLOAD_MAX", 30),
 	RATE_LIMIT_WINDOW_MS: numberEnv("RATE_LIMIT_WINDOW_MS", 60_000),
+	RESEND_API_KEY: resendApiKey,
+	RESEND_FROM_EMAIL: optionalEnv("RESEND_FROM_EMAIL", "OB <onboarding@resend.dev>"),
 } as const;

@@ -7,6 +7,7 @@ import { useToast } from "@/components/toast-context";
 import { queryClient } from "@/app/query-client";
 import { authClient } from "@/entities/auth/auth-client";
 import { queryKeys } from "@/shared/api/query-keys";
+import { getEmailVerificationCallbackUrl } from "./auth-api";
 
 export type LoginSearch = {
 	redirect?: string;
@@ -28,6 +29,7 @@ export function LoginPage() {
 		setSubmitting(true);
 
 		const result = await authClient.signIn.email({
+			callbackURL: getEmailVerificationCallbackUrl(),
 			email: email.trim(),
 			password,
 		});
@@ -146,6 +148,15 @@ export function LoginPage() {
 							)}
 							<span>Sign in</span>
 						</Button>
+
+						<div className="text-center text-sm text-muted-foreground">
+							<Link
+								className="font-medium text-foreground underline"
+								to="/forgot-password"
+							>
+								Forgot password?
+							</Link>
+						</div>
 
 						<div className="text-center text-sm text-muted-foreground">
 							No account yet?{" "}

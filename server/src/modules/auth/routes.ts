@@ -10,11 +10,13 @@ import {
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 type ScopedAuth = typeof consoleAuth;
 type SignupEmailPayload = {
+	callbackURL?: string;
 	email: string;
 	name: string;
 	password: string;
 };
 type SigninEmailPayload = {
+	callbackURL?: string;
 	email: string;
 	password: string;
 	rememberMe?: boolean;
@@ -65,6 +67,13 @@ const getSignupEmailValidationError = (payload: Record<string, unknown>) => {
 		return "Password must be at least 8 characters.";
 	}
 
+	if (
+		payload.callbackURL !== undefined &&
+		typeof payload.callbackURL !== "string"
+	) {
+		return "Invalid callback URL.";
+	}
+
 	return null;
 };
 
@@ -80,12 +89,21 @@ const getSigninEmailValidationError = (payload: Record<string, unknown>) => {
 		return "Password is required.";
 	}
 
+	if (
+		payload.callbackURL !== undefined &&
+		typeof payload.callbackURL !== "string"
+	) {
+		return "Invalid callback URL.";
+	}
+
 	return null;
 };
 
 const toSignupEmailPayload = (
 	payload: Record<string, unknown>,
 ): SignupEmailPayload => ({
+	callbackURL:
+		typeof payload.callbackURL === "string" ? payload.callbackURL : undefined,
 	email: (payload.email as string).trim(),
 	name: (payload.name as string).trim(),
 	password: payload.password as string,
@@ -94,6 +112,8 @@ const toSignupEmailPayload = (
 const toSigninEmailPayload = (
 	payload: Record<string, unknown>,
 ): SigninEmailPayload => ({
+	callbackURL:
+		typeof payload.callbackURL === "string" ? payload.callbackURL : undefined,
 	email: (payload.email as string).trim(),
 	password: payload.password as string,
 	rememberMe:

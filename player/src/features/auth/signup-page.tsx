@@ -7,6 +7,7 @@ import { useToast } from "@/components/toast-context";
 import { queryClient } from "@/app/query-client";
 import { authClient } from "@/entities/auth/auth-client";
 import { queryKeys } from "@/shared/api/query-keys";
+import { getEmailVerificationCallbackUrl } from "./auth-api";
 
 type SignupSearch = {
 	redirect?: string;
@@ -29,6 +30,7 @@ export function SignupPage() {
 		setSubmitting(true);
 
 		const result = await authClient.signUp.email({
+			callbackURL: getEmailVerificationCallbackUrl(),
 			email: email.trim(),
 			name: name.trim(),
 			password,
@@ -50,11 +52,20 @@ export function SignupPage() {
 		await session.refetch();
 		await queryClient.invalidateQueries({ queryKey: queryKeys.me() });
 		showToast({
-			message: "Your player account is ready.",
+			message: "Check your inbox to verify your email.",
 			title: "Account created",
 			tone: "success",
 		});
-		await navigate({ replace: true, to: search.redirect ?? "/" });
+		await navigate({
+			replace: true,
+			search: {
+				email: email.trim(),
+				error: undefined,
+				redirect: search.redirect,
+				status: undefined,
+			},
+			to: "/verify-email",
+		});
 	};
 
 	if (session.isPending) {

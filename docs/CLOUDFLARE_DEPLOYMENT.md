@@ -46,6 +46,10 @@ wrangler secret put DATABASE_URL
 wrangler secret put BETTER_AUTH_SECRET
 wrangler secret put BETTER_AUTH_URL
 wrangler secret put CORS_ORIGINS
+wrangler secret put PLAYER_APP_URL
+wrangler secret put CONSOLE_APP_URL
+wrangler secret put RESEND_API_KEY
+wrangler secret put RESEND_FROM_EMAIL
 wrangler secret put UPLOADTHING_TOKEN
 wrangler secret put HEALTH_CHECK_TOKEN
 ```
@@ -63,6 +67,10 @@ PGSSLMODE=require
 BETTER_AUTH_SECRET=replace-with-a-fresh-32-plus-character-secret
 BETTER_AUTH_URL=https://obapi.hsuwai.space
 CORS_ORIGINS=https://player.hsuwai.space,https://obadmin.hsuwai.space,https://obapi.hsuwai.space
+PLAYER_APP_URL=https://player.hsuwai.space
+CONSOLE_APP_URL=https://obadmin.hsuwai.space
+RESEND_API_KEY=...
+RESEND_FROM_EMAIL=OB <no-reply@your-domain.com>
 UPLOADTHING_TOKEN=...
 HEALTH_CHECK_TOKEN=replace-with-a-random-health-check-token
 RATE_LIMIT_ENABLED=true

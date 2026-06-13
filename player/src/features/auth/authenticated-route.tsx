@@ -18,7 +18,7 @@ export function AuthenticatedRoute({
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 	const session = authClient.useSession();
 	const player = useQuery({
-		enabled: Boolean(session.data?.user),
+		enabled: Boolean(session.data?.user?.emailVerified),
 		queryFn: operationsApi.getMe,
 		queryKey: queryKeys.me(),
 		retry: false,
@@ -39,6 +39,20 @@ export function AuthenticatedRoute({
 
 	if (!session.data?.user) {
 		return <Navigate search={{ redirect: pathname }} to="/login" />;
+	}
+
+	if (!session.data.user.emailVerified) {
+		return (
+			<Navigate
+				search={{
+					email: session.data.user.email,
+					error: undefined,
+					redirect: pathname,
+					status: undefined,
+				}}
+				to="/verify-email"
+			/>
+		);
 	}
 
 	if (player.isError || !player.data) {
