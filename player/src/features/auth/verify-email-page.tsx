@@ -27,6 +27,7 @@ export function VerifyEmailPage() {
 	const navigate = useNavigate();
 	const search = useSearch({ from: "/verify-email" }) as VerifyEmailSearch;
 	const session = authClient.useSession();
+	const refetchSession = session.refetch;
 	const { showToast } = useToast();
 	const initialEmail = search.email ?? session.data?.user.email ?? "";
 	const [email, setEmail] = useState(initialEmail);
@@ -35,6 +36,7 @@ export function VerifyEmailPage() {
 	);
 	const [isSending, setSending] = useState(false);
 	const [isSigningOut, setSigningOut] = useState(false);
+	const [hasSyncedVerification, setSyncedVerification] = useState(false);
 	const isVerified = search.status === "success" || session.data?.user.emailVerified;
 	const redirectTo = useMemo(
 		() => (search.redirect?.startsWith("/") ? search.redirect : "/"),
@@ -42,13 +44,14 @@ export function VerifyEmailPage() {
 	);
 
 	useEffect(() => {
-		if (search.status !== "success") {
+		if (search.status !== "success" || hasSyncedVerification) {
 			return;
 		}
 
-		void session.refetch();
+		setSyncedVerification(true);
+		void refetchSession();
 		void queryClient.invalidateQueries({ queryKey: queryKeys.me() });
-	}, [search.status, session]);
+	}, [hasSyncedVerification, refetchSession, search.status]);
 
 	const submit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -88,7 +91,7 @@ export function VerifyEmailPage() {
 	const signOutAndReturnToLogin = async () => {
 		setSigningOut(true);
 		await authClient.signOut();
-		await session.refetch();
+		await refetchSession();
 		queryClient.clear();
 		await navigate({
 			replace: true,

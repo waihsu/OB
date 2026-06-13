@@ -46,7 +46,7 @@ const createScopedAuth = (input: {
 	emailVerification: {
 		autoSignInAfterVerification: true,
 		expiresIn: 60 * 60 * 24,
-		sendOnSignIn: input.requireEmailVerification,
+		sendOnSignIn: false,
 		sendOnSignUp: input.sendVerificationOnSignUp,
 		sendVerificationEmail,
 	},

@@ -7,10 +7,7 @@ import { useToast } from "@/components/toast-context";
 import { queryClient } from "@/app/query-client";
 import { authClient } from "@/entities/auth/auth-client";
 import { queryKeys } from "@/shared/api/query-keys";
-import {
-	getEmailVerificationCallbackUrl,
-	sendVerificationEmail,
-} from "./auth-api";
+import { sendVerificationEmail } from "./auth-api";
 
 export type LoginSearch = {
 	redirect?: string;
@@ -36,7 +33,6 @@ export function LoginPage() {
 		const trimmedEmail = email.trim();
 
 		const result = await authClient.signIn.email({
-			callbackURL: getEmailVerificationCallbackUrl(),
 			email: trimmedEmail,
 			password,
 		});
