@@ -8,6 +8,7 @@ import { sendResetPasswordEmail, sendVerificationEmail } from "./email";
 import { hashPassword, verifyPassword } from "./password";
 
 const createScopedAuth = (input: {
+	autoSignIn: boolean;
 	basePath: string;
 	cookiePrefix: string;
 	requireEmailVerification: boolean;
@@ -31,6 +32,7 @@ const createScopedAuth = (input: {
 		},
 	},
 	emailAndPassword: {
+		autoSignIn: input.autoSignIn,
 		enabled: true,
 		password: {
 			hash: hashPassword,
@@ -56,6 +58,7 @@ const createScopedAuth = (input: {
 });
 
 export const consoleAuth = createScopedAuth({
+	autoSignIn: true,
 	basePath: "/api/console/auth",
 	cookiePrefix: "ob-console",
 	requireEmailVerification: false,
@@ -63,6 +66,7 @@ export const consoleAuth = createScopedAuth({
 });
 
 export const playerAuth = createScopedAuth({
+	autoSignIn: false,
 	basePath: "/api/player/auth",
 	cookiePrefix: "ob-player",
 	requireEmailVerification: true,

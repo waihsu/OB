@@ -1,5 +1,5 @@
 import { Link, Navigate, useNavigate, useSearch } from "@tanstack/react-router";
-import { AlertTriangle, Loader2, LogIn } from "lucide-react";
+import { AlertTriangle, Loader2, LogIn, MailCheck, Send } from "lucide-react";
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,10 @@ import { useToast } from "@/components/toast-context";
 import { queryClient } from "@/app/query-client";
 import { authClient } from "@/entities/auth/auth-client";
 import { queryKeys } from "@/shared/api/query-keys";
-import { getEmailVerificationCallbackUrl } from "./auth-api";
+import {
+	getEmailVerificationCallbackUrl,
+	sendVerificationEmail,
+} from "./auth-api";
 
 export type LoginSearch = {
 	redirect?: string;
@@ -21,16 +24,20 @@ export function LoginPage() {
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState<string | null>(null);
+	const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
+	const [isSendingVerification, setSendingVerification] = useState(false);
 	const [isSubmitting, setSubmitting] = useState(false);
 
 	const submit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		setError(null);
+		setVerificationEmail(null);
 		setSubmitting(true);
+		const trimmedEmail = email.trim();
 
 		const result = await authClient.signIn.email({
 			callbackURL: getEmailVerificationCallbackUrl(),
-			email: email.trim(),
+			email: trimmedEmail,
 			password,
 		});
 
@@ -43,20 +50,11 @@ export function LoginPage() {
 				result.error.code === "EMAIL_NOT_VERIFIED" ||
 				message.toLowerCase().includes("email not verified")
 			) {
+				setVerificationEmail(trimmedEmail);
 				showToast({
-					message: "Check your inbox for the verification link.",
+					message: "Check your inbox, or resend the verification email below.",
 					title: "Email verification required",
 					tone: "info",
-				});
-				await navigate({
-					replace: true,
-					search: {
-						email: email.trim(),
-						error: undefined,
-						redirect: search.redirect,
-						status: undefined,
-					},
-					to: "/verify-email",
 				});
 				return;
 			}
@@ -78,6 +76,36 @@ export function LoginPage() {
 			tone: "success",
 		});
 		await navigate({ replace: true, to: search.redirect ?? "/" });
+	};
+
+	const resendVerification = async () => {
+		if (!verificationEmail) {
+			return;
+		}
+
+		setSendingVerification(true);
+
+		try {
+			await sendVerificationEmail(verificationEmail);
+			showToast({
+				message: "Check your inbox for the verification link.",
+				title: "Verification sent",
+				tone: "success",
+			});
+		} catch (caught) {
+			const message =
+				caught instanceof Error
+					? caught.message
+					: "Could not send verification email";
+			setError(message);
+			showToast({
+				message,
+				title: "Send failed",
+				tone: "error",
+			});
+		} finally {
+			setSendingVerification(false);
+		}
 	};
 
 	if (session.isPending) {
@@ -150,6 +178,34 @@ export function LoginPage() {
 							<div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
 								<AlertTriangle className="size-4" />
 								<span>{error}</span>
+							</div>
+						) : null}
+
+						{verificationEmail ? (
+							<div className="space-y-3 rounded-lg border border-sky-300/25 bg-sky-300/10 p-3 text-sm text-sky-100">
+								<div className="flex items-start gap-2">
+									<MailCheck className="mt-0.5 size-4 shrink-0" />
+									<div>
+										<div className="font-medium">Email verification required</div>
+										<div className="mt-1 text-sky-100/78">
+											Check the inbox for {verificationEmail}.
+										</div>
+									</div>
+								</div>
+								<Button
+									className="w-full"
+									disabled={isSendingVerification}
+									onClick={() => void resendVerification()}
+									type="button"
+									variant="outline"
+								>
+									{isSendingVerification ? (
+										<Loader2 className="size-4 animate-spin" />
+									) : (
+										<Send className="size-4" />
+									)}
+									<span>Resend verification</span>
+								</Button>
 							</div>
 						) : null}
 
