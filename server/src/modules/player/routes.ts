@@ -21,7 +21,7 @@ import {
 	placePlayerBet,
 	placePlayerBets,
 } from "./service";
-import { getActiveNumberLimit } from "../bet-number-limit/service";
+import { getPlayerNumberLimit } from "../bet-number-limit/service";
 import { subscribePlayerEvents } from "./events";
 import { getPlayerActor } from "./utils";
 import { fetchThaiStockLive } from "../thai-stock/service";
@@ -46,6 +46,10 @@ const playerBetQuerySchema = paginationQuerySchema.extend({
 });
 
 const playerListQuerySchema = paginationQuerySchema;
+
+const playerNumberLimitQuerySchema = z.object({
+	drawId: z.string().min(1).optional(),
+});
 
 export const registerPlayerRoutes = (app: Hono) => {
 	app.get("/player/events", requirePlayerSession, (c) => {
@@ -158,6 +162,7 @@ export const registerPlayerRoutes = (app: Hono) => {
 
 	app.get("/player/bet-limits/numbers/:number", requirePlayerSession, async (c) => {
 		const number = twoDigitNumberSchema.parse(c.req.param("number"));
-		return ok(c, await getActiveNumberLimit(number));
+		const query = parseQuery(c, playerNumberLimitQuerySchema);
+		return ok(c, await getPlayerNumberLimit(number, query.drawId));
 	});
 };

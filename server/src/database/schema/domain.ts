@@ -134,6 +134,7 @@ export const betNumberLimits = pgTable("bet_number_limits", {
 	number: text("number").notNull(),
 	maxBet: integer("max_bet"),
 	perNumberCap: integer("per_number_cap"),
+	isBlocked: boolean("is_blocked").default(false).notNull(),
 	isActive: boolean("is_active").default(true).notNull(),
 	createdAt: timestamp("created_at").defaultNow().notNull(),
 	updatedAt: timestamp("updated_at").defaultNow().$onUpdate(() => new Date()).notNull(),

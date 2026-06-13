@@ -1,8 +1,6 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "../../database/postgres";
 import {
-	betLimits,
-	betNumberLimits,
 	bets,
 	draws,
 	ledgerEntries,
@@ -24,47 +22,17 @@ import {
 } from "../idempotency/service";
 import { publishPlayerResources } from "../player/events";
 import { ensureWallet } from "../wallet/service";
-
-type RequestMeta = {
-	actorUserId: string;
-	ipAddress?: string | null;
-	userAgent?: string | null;
-};
-
-type BetWriteResult = {
-	bet: typeof bets.$inferSelect;
-	ledgerEntry: typeof ledgerEntries.$inferSelect;
-	wallet: typeof wallets.$inferSelect;
-};
-
-const formatAmount = (value: number) => new Intl.NumberFormat("en-US").format(value);
-
-const getActiveBetLimit = async () => {
-	const [limit] = await db
-		.select()
-		.from(betLimits)
-		.where(eq(betLimits.isActive, true))
-		.limit(1);
-
-	return (
-		limit ?? {
-			defaultOdds: 80,
-			maxBet: 100_000,
-			minBet: 100,
-			perNumberCap: 1_000_000,
-		}
-	);
-};
+import { formatAmount } from "./formatters";
+import {
+	getActiveBetLimit,
+	validateMinimumBetAmount,
+	validateNumberStakeLimit,
+} from "./limits";
+export { listBets } from "./queries";
+import type { BetWriteResult, PlaceBetInput, PlaceBetsInput, RequestMeta } from "./types";
 
 export const placeBet = async (
-	input: {
-		amount: number;
-		drawId: string;
-		idempotencyKey?: string;
-		number: string;
-		odds?: number;
-		userId: string;
-	},
+	input: PlaceBetInput,
 	meta: RequestMeta,
 ) => {
 	await closeExpiredOpenDraws();
@@ -85,10 +53,7 @@ export const placeBet = async (
 
 	const limit = await getActiveBetLimit();
 	const odds = input.odds ?? limit.defaultOdds;
-
-	if (input.amount < limit.minBet) {
-		throw badRequest(`Bet amount must be at least ${limit.minBet}`);
-	}
+	validateMinimumBetAmount(input.amount, limit);
 
 	await ensureWallet(input.userId);
 	const betId = input.idempotencyKey?.trim() || createId();
@@ -160,37 +125,12 @@ export const placeBet = async (
 			throw conflict("Betting is closed for this draw");
 		}
 
-		const [numberTotal] = await tx
-			.select({
-				total: sql<number>`coalesce(sum(${bets.amount}), 0)`,
-			})
-			.from(bets)
-			.where(
-				and(
-					eq(bets.drawId, input.drawId),
-					eq(bets.number, input.number),
-					eq(bets.status, "pending"),
-				),
-			);
-
-		// Check per-number overrides (one-time max and per-number cap)
-		const [numberLimit] = await tx
-			.select()
-			.from(betNumberLimits)
-			.where(and(eq(betNumberLimits.number, input.number), eq(betNumberLimits.isActive, true)))
-			.orderBy(desc(betNumberLimits.updatedAt))
-			.limit(1);
-
-		const effectiveMaxBet = numberLimit?.maxBet ?? limit.maxBet;
-		const effectivePerNumberCap = numberLimit?.perNumberCap ?? limit.perNumberCap;
-
-		if (input.amount > effectiveMaxBet) {
-			throw badRequest(`Bet amount must be between ${limit.minBet} and ${effectiveMaxBet}`);
-		}
-
-		if ((Number(numberTotal?.total ?? 0) + input.amount) > effectivePerNumberCap) {
-			throw conflict("Per-number cap exceeded");
-		}
+		await validateNumberStakeLimit(tx, {
+			amount: input.amount,
+			drawId: input.drawId,
+			limit,
+			number: input.number,
+		});
 
 		const [updatedWallet] = await tx
 			.update(wallets)
@@ -266,14 +206,7 @@ export const placeBet = async (
 };
 
 export const placeBets = async (
-	input: {
-		amount: number;
-		drawId: string;
-		idempotencyKey?: string;
-		numbers: string[];
-		odds?: number;
-		userId: string;
-	},
+	input: PlaceBetsInput,
 	meta: RequestMeta,
 ) => {
 	await closeExpiredOpenDraws();
@@ -300,10 +233,7 @@ export const placeBets = async (
 
 	const limit = await getActiveBetLimit();
 	const odds = input.odds ?? limit.defaultOdds;
-
-	if (input.amount < limit.minBet) {
-		throw badRequest(`Bet amount must be at least ${limit.minBet}`);
-	}
+	validateMinimumBetAmount(input.amount, limit);
 
 	const totalStake = input.amount * numbers.length;
 	const idempotencyScope = "player.bets.batch";
@@ -362,36 +292,13 @@ export const placeBets = async (
 		}
 
 		for (const number of numbers) {
-			const [numberTotal] = await tx
-				.select({
-					total: sql<number>`coalesce(sum(${bets.amount}), 0)`,
-				})
-				.from(bets)
-				.where(
-					and(
-						eq(bets.drawId, input.drawId),
-						eq(bets.number, number),
-						eq(bets.status, "pending"),
-					),
-				);
-
-			const [numberLimit] = await tx
-				.select()
-				.from(betNumberLimits)
-				.where(and(eq(betNumberLimits.number, number), eq(betNumberLimits.isActive, true)))
-				.orderBy(desc(betNumberLimits.updatedAt))
-				.limit(1);
-
-			const effectivePerNumberCap = numberLimit?.perNumberCap ?? limit.perNumberCap;
-			const effectiveMaxBet = numberLimit?.maxBet ?? limit.maxBet;
-
-			if (input.amount > effectiveMaxBet) {
-				throw badRequest(`Bet amount must be between ${limit.minBet} and ${effectiveMaxBet} for ${number}`);
-			}
-
-			if ((Number(numberTotal?.total ?? 0) + input.amount) > effectivePerNumberCap) {
-				throw conflict(`Per-number cap exceeded for ${number}`);
-			}
+			await validateNumberStakeLimit(tx, {
+				amount: input.amount,
+				drawId: input.drawId,
+				includeNumberInMessage: true,
+				limit,
+				number,
+			});
 		}
 
 		const [walletBeforeDebit] = await tx
@@ -599,28 +506,4 @@ export const cancelBet = async (betId: string, meta: RequestMeta) => {
 	});
 
 	return result;
-};
-
-export const listBets = async (filters: {
-	drawId?: string;
-	status?: "pending" | "cancelled" | "won" | "lost";
-	userId?: string;
-	limit?: number;
-	number?: string;
-	offset?: number;
-}) => {
-	const conditions = [
-		filters.drawId ? eq(bets.drawId, filters.drawId) : undefined,
-		filters.number ? eq(bets.number, filters.number) : undefined,
-		filters.userId ? eq(bets.userId, filters.userId) : undefined,
-		filters.status ? eq(bets.status, filters.status) : undefined,
-	].filter(Boolean);
-
-	return db
-		.select()
-		.from(bets)
-		.where(conditions.length ? and(...conditions) : undefined)
-		.orderBy(desc(bets.createdAt))
-		.limit(filters.limit ?? 100)
-		.offset(filters.offset ?? 0);
 };

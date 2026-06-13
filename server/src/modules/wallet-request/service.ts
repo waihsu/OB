@@ -1,6 +1,5 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "../../database/postgres";
-import { user } from "../../database/schema/auth";
 import {
 	ledgerEntries,
 	walletRequests,
@@ -17,37 +16,17 @@ import { publishPlayerResources } from "../player/events";
 import { writeAuditLog } from "../audit/service";
 import { getPaymentAccounts } from "../payment-account/service";
 import { ensureWallet } from "../wallet/service";
-
-type RequestMeta = {
-	actorUserId: string;
-	ipAddress?: string | null;
-	userAgent?: string | null;
-};
-
-const isDuplicatePaymentReferenceError = (error: unknown) =>
-	typeof error === "object" &&
-	error !== null &&
-	"code" in error &&
-	error.code === "23505" &&
-	"constraint" in error &&
-	error.constraint === "wallet_requests_unique_payment_reference_idx";
+import { walletRequestAuditMetadata } from "./audit-metadata";
+import { isDuplicatePaymentReferenceError } from "./duplicate-reference";
+export { listPlayerWalletRequests, listWalletRequests } from "./queries";
+import type {
+	CreateWalletRequestInput,
+	RequestMeta,
+	ReviewWalletRequestInput,
+} from "./types";
 
 export const createWalletRequest = async (
-	input: {
-		amount: number;
-		idempotencyKey?: string;
-		note?: string;
-		paymentAccountId?: string;
-		paymentAccountName?: string;
-		paymentMethod?: "cash" | "kpay" | "wavepay";
-		paymentPhone?: string;
-		paymentProofUrl?: string;
-		paymentReference?: string;
-		senderAccountName?: string;
-		senderPhone?: string;
-		type: "deposit" | "withdrawal";
-		userId: string;
-	},
+	input: CreateWalletRequestInput,
 	meta: RequestMeta,
 ) => {
 	const paymentMethod = input.paymentMethod ?? "cash";
@@ -197,19 +176,7 @@ export const createWalletRequest = async (
 					entityId: request.id,
 					entityType: "wallet_request",
 					ipAddress: meta.ipAddress,
-					metadata: {
-						amount: request.amount,
-						paymentAccountId: request.paymentAccountId,
-						paymentAccountName: request.paymentAccountName,
-						paymentMethod: request.paymentMethod,
-						paymentPhone: request.paymentPhone,
-						paymentProofUrl: request.paymentProofUrl,
-						paymentReference: request.paymentReference,
-						senderAccountName: request.senderAccountName,
-						senderPhone: request.senderPhone,
-						type: request.type,
-						userId: request.userId,
-					},
+					metadata: walletRequestAuditMetadata(request),
 					userAgent: meta.userAgent,
 				},
 				tx,
@@ -244,68 +211,6 @@ export const createWalletRequest = async (
 		...result.request,
 		idempotent: result.idempotent,
 	};
-};
-
-export const listWalletRequests = async (filters: {
-	limit?: number;
-	offset?: number;
-	paymentReference?: string;
-	status?: "pending" | "approved" | "rejected" | "cancelled";
-	type?: "deposit" | "withdrawal";
-	userId?: string;
-}) => {
-	const conditions = [
-		filters.userId ? eq(walletRequests.userId, filters.userId) : undefined,
-		filters.status ? eq(walletRequests.status, filters.status) : undefined,
-		filters.type ? eq(walletRequests.type, filters.type) : undefined,
-		filters.paymentReference
-			? eq(walletRequests.paymentReference, filters.paymentReference)
-			: undefined,
-	].filter(Boolean);
-
-	return db
-		.select({
-			amount: walletRequests.amount,
-			createdAt: walletRequests.createdAt,
-			id: walletRequests.id,
-			note: walletRequests.note,
-			paymentAccountId: walletRequests.paymentAccountId,
-			paymentAccountName: walletRequests.paymentAccountName,
-			paymentMethod: walletRequests.paymentMethod,
-			paymentPhone: walletRequests.paymentPhone,
-			paymentProofUrl: walletRequests.paymentProofUrl,
-			paymentReference: walletRequests.paymentReference,
-			reviewNote: walletRequests.reviewNote,
-			reviewedAt: walletRequests.reviewedAt,
-			reviewedByUserId: walletRequests.reviewedByUserId,
-			senderAccountName: walletRequests.senderAccountName,
-			senderPhone: walletRequests.senderPhone,
-			status: walletRequests.status,
-			type: walletRequests.type,
-			updatedAt: walletRequests.updatedAt,
-			userEmail: user.email,
-			userId: walletRequests.userId,
-			userName: user.name,
-		})
-		.from(walletRequests)
-		.innerJoin(user, eq(user.id, walletRequests.userId))
-		.where(conditions.length ? and(...conditions) : undefined)
-		.orderBy(desc(walletRequests.createdAt))
-		.limit(filters.limit ?? 100)
-		.offset(filters.offset ?? 0);
-};
-
-export const listPlayerWalletRequests = async (
-	userId: string,
-	filters: { limit?: number; offset?: number } = {},
-) => {
-	return db
-		.select()
-		.from(walletRequests)
-		.where(eq(walletRequests.userId, userId))
-		.orderBy(desc(walletRequests.createdAt))
-		.limit(filters.limit ?? 100)
-		.offset(filters.offset ?? 0);
 };
 
 export const cancelWalletRequest = async (
@@ -354,18 +259,7 @@ export const cancelWalletRequest = async (
 				entityId: requestId,
 				entityType: "wallet_request",
 				ipAddress: meta.ipAddress,
-				metadata: {
-					amount: cancelled.amount,
-					paymentAccountId: cancelled.paymentAccountId,
-					paymentAccountName: cancelled.paymentAccountName,
-					paymentMethod: cancelled.paymentMethod,
-					paymentPhone: cancelled.paymentPhone,
-					paymentProofUrl: cancelled.paymentProofUrl,
-					paymentReference: cancelled.paymentReference,
-					senderAccountName: cancelled.senderAccountName,
-					senderPhone: cancelled.senderPhone,
-					type: cancelled.type,
-				},
+				metadata: walletRequestAuditMetadata(cancelled),
 				userAgent: meta.userAgent,
 			},
 			tx,
@@ -381,10 +275,7 @@ export const cancelWalletRequest = async (
 
 export const reviewWalletRequest = async (
 	requestId: string,
-	input: {
-		decision: "approve" | "reject";
-		reviewNote?: string;
-	},
+	input: ReviewWalletRequestInput,
 	meta: RequestMeta,
 ) => {
 	const result = await db.transaction(async (tx) => {
@@ -435,18 +326,8 @@ export const reviewWalletRequest = async (
 					entityType: "wallet_request",
 					ipAddress: meta.ipAddress,
 					metadata: {
-						amount: existing.amount,
-						paymentAccountId: existing.paymentAccountId,
-						paymentAccountName: existing.paymentAccountName,
-						paymentMethod: existing.paymentMethod,
-						paymentPhone: existing.paymentPhone,
-						paymentProofUrl: existing.paymentProofUrl,
-						paymentReference: existing.paymentReference,
+						...walletRequestAuditMetadata(existing),
 						reviewNote: input.reviewNote,
-						senderAccountName: existing.senderAccountName,
-						senderPhone: existing.senderPhone,
-						type: existing.type,
-						userId: existing.userId,
 					},
 					userAgent: meta.userAgent,
 				},
@@ -526,18 +407,8 @@ export const reviewWalletRequest = async (
 				entityType: "wallet_request",
 				ipAddress: meta.ipAddress,
 				metadata: {
-					amount: existing.amount,
-					paymentAccountId: existing.paymentAccountId,
-					paymentAccountName: existing.paymentAccountName,
-					paymentMethod: existing.paymentMethod,
-					paymentPhone: existing.paymentPhone,
-					paymentProofUrl: existing.paymentProofUrl,
-					paymentReference: existing.paymentReference,
+					...walletRequestAuditMetadata(existing),
 					reviewNote: input.reviewNote,
-					senderAccountName: existing.senderAccountName,
-					senderPhone: existing.senderPhone,
-					type: existing.type,
-					userId: existing.userId,
 				},
 				userAgent: meta.userAgent,
 			},

@@ -85,6 +85,13 @@
       "when": 1781232000000,
       "tag": "0011_add_bet_number_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1781312400000,
+      "tag": "0012_add_blocked_bet_numbers",
+      "breakpoints": true
     }
   ]
 }
