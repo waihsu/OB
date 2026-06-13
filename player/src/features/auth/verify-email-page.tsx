@@ -21,7 +21,7 @@ export function VerifyEmailPage() {
 	const search = useSearch({ from: "/verify-email" }) as VerifyEmailSearch;
 	const session = authClient.useSession();
 	const { showToast } = useToast();
-	const initialEmail = session.data?.user.email ?? search.email ?? "";
+	const initialEmail = search.email ?? session.data?.user.email ?? "";
 	const [email, setEmail] = useState(initialEmail);
 	const [error, setError] = useState<string | null>(
 		search.error ? "This verification link is invalid or expired." : null,
@@ -32,12 +32,6 @@ export function VerifyEmailPage() {
 		() => (search.redirect?.startsWith("/") ? search.redirect : "/"),
 		[search.redirect],
 	);
-
-	useEffect(() => {
-		if (session.data?.user.email && !email) {
-			setEmail(session.data.user.email);
-		}
-	}, [email, session.data?.user.email]);
 
 	useEffect(() => {
 		if (search.status !== "success") {
@@ -51,10 +45,17 @@ export function VerifyEmailPage() {
 	const submit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		setError(null);
+		const trimmedEmail = email.trim();
+
+		if (!trimmedEmail) {
+			setError("Email is required.");
+			return;
+		}
+
 		setSending(true);
 
 		try {
-			await sendVerificationEmail(email.trim());
+			await sendVerificationEmail(trimmedEmail);
 			showToast({
 				message: "Check your inbox for the verification link.",
 				title: "Verification sent",
@@ -163,7 +164,11 @@ export function VerifyEmailPage() {
 								<span>Continue</span>
 							</Button>
 						) : (
-							<Button className="w-full" disabled={isSending} type="submit">
+							<Button
+								className="w-full"
+								disabled={isSending || !email.trim()}
+								type="submit"
+							>
 								{isSending ? (
 									<Loader2 className="size-4 animate-spin" />
 								) : (
