@@ -26,7 +26,10 @@ export function AuthenticatedRoute({
 
 	usePlayerEventStream(Boolean(session.data?.user && player.data));
 
-	if (session.isPending || (session.data?.user && player.isPending)) {
+	if (
+		session.isPending ||
+		(session.data?.user?.emailVerified && player.isPending)
+	) {
 		return (
 			<div className="flex min-h-screen items-center justify-center bg-background">
 				<div className="flex items-center gap-3 text-sm text-muted-foreground">
