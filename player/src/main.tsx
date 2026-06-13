@@ -3,6 +3,23 @@ import ReactDOM from "react-dom/client";
 import { AppProviders } from "./app/providers";
 import "./index.css";
 
+const staleAssetReloadKey = "ob-player-stale-asset-reload";
+
+window.addEventListener("vite:preloadError", (event) => {
+	event.preventDefault();
+
+	if (sessionStorage.getItem(staleAssetReloadKey) === "1") {
+		return;
+	}
+
+	sessionStorage.setItem(staleAssetReloadKey, "1");
+	window.location.reload();
+});
+
+window.addEventListener("load", () => {
+	sessionStorage.removeItem(staleAssetReloadKey);
+});
+
 const rootElement = document.getElementById("root");
 
 if (!rootElement) {
