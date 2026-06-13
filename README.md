@@ -1,38 +1,41 @@
 # OB
 
-OB သည် betting operation ကို admin console ကနေ စီမံရန်ရေးထားသော TypeScript monorepo ဖြစ်သည်။ Backend ကို Bun + Hono + Drizzle + PostgreSQL ဖြင့်ရေးထားပြီး authentication အတွက် Better Auth ကိုသုံးထားသည်။ Frontend console ကို React + Vite + TanStack Router + TanStack Query + Tailwind CSS ဖြင့်တည်ဆောက်ထားသည်။
+OB သည် betting operation ကို admin console နှင့် player app နှစ်ခုကနေ စီမံ/အသုံးပြုရန်ရေးထားသော TypeScript monorepo ဖြစ်သည်။ Backend ကို Bun + Hono + Drizzle + PostgreSQL ဖြင့်ရေးထားပြီး authentication အတွက် Better Auth ကိုသုံးထားသည်။ Frontend apps နှစ်ခုလုံးကို React + Vite + TanStack Router + TanStack Query + Tailwind CSS ဖြင့်တည်ဆောက်ထားသည်။
 
 ## လက်ရှိအခြေအနေ
 
 Backend core flow အများစု ရှိပြီးသားဖြစ်သည်။
 
 - App-scoped Better Auth session routes: `/api/console/auth/*`, `/api/player/auth/*`
+- Player email verification and forgot/reset password email flow via Resend
 - Admin profile နှင့် role control: `admin`, `operator`, `viewer`
 - Draw lifecycle: create, list, close, result set, settle
 - Wallet adjustment နှင့် ledger
 - Wallet deposit/withdrawal request နှင့် admin review flow
 - Bet placement, cancellation, list
-- Bet limit configuration
+- Global bet limit and per-number block/limit configuration
+- Payment account management for wallet deposits
 - Audit log
-- Admin/player realtime refresh via SSE
+- Support chat
+- Admin/player realtime refresh via SSE/WebSocket fallback
 - Health/readiness checks: `/health`, `/health/db`, `/health/ready`
 - Unit test အချို့နှင့် database integration test အချို့
 
-Console side တွင် login, dashboard, users, draws, bets, wallets/request review, bet limits screen များရှိသည်။ Player side တွင် login, bet slip, draw results, my bets, wallet request screen များရှိသည်။
+Console side တွင် login, dashboard, users, draws, bets, wallets/request review, bet limits, ledger, audit, reports, risk, support screen များရှိသည်။ Player side တွင် login/signup, email verification, forgot/reset password, home, bet slip, draw results, my bets, wallet request, profile, support screen များရှိသည်။
 
 ## ဘယ်အပိုင်းကို ဆက်သွားသင့်လဲ
 
-အကြံပြုရမည်ဆိုရင် အခုချက်ချင်း feature အသစ်ကြီးမထည့်ခင် money-flow test coverage နှင့် ledger/audit visibility ကိုပိုပြီးခိုင်အောင်လုပ်သင့်သည်။
+အကြံပြုရမည်ဆိုရင် အခုချက်ချင်း feature အသစ်ကြီးမထည့်ခင် money-flow test coverage, auth email smoke test, production deployment checklist ကိုပိုပြီးခိုင်အောင်လုပ်သင့်သည်။
 
 1. **Money flow ကိုခိုင်အောင်လုပ်ရန်**
    - Wallet request approve/reject အတွက် integration tests ထပ်ထည့်ရန်။
    - Bet placement/cancel/settlement tests ကို edge cases ပိုဖုံးရန်။
    - Admin smoke flow ကို wallet request flow ပါအောင်တိုးရန်။
 
-2. **Console visibility ကိုဆက်ဖြည့်ရန်**
-   - Dedicated ledger route နှင့် audit route ကို sidebar မှာဖွင့်ရန်။
-   - Search/filter/pagination ကို users, bets, ledger, audit, wallet requests တွင်တိုးချဲ့ရန်။
-   - Admin action confirmation and error UX ကိုပိုတိကျအောင်လုပ်ရန်။
+2. **Auth email flow ကိုစမ်းသပ်/ခိုင်မာအောင်လုပ်ရန်**
+   - Resend verified domain, SPF/DKIM/DMARC setup ကို production မတင်ခင်စစ်ရန်။
+   - Signup email verification, resend verification, forgot/reset password ကို staging မှာ smoke test လုပ်ရန်။
+   - Console admin forgot password UI လို/မလို production policy ဆုံးဖြတ်ရန်။
 
 3. **နောက်တစ်ဆင့်တွင် production hardening**
    - More integration tests
@@ -45,8 +48,9 @@ Console side တွင် login, dashboard, users, draws, bets, wallets/request 
 ```txt
 .
 ├── console/              # React admin console
+├── player/               # React player app
 ├── server/               # Hono API server
-├── shared/               # Server/console ကြား shared TypeScript code
+├── shared/               # Apps/server ကြား shared TypeScript code
 ├── package.json          # Bun workspaces + Turbo scripts
 ├── turbo.json            # Monorepo task orchestration
 └── tsconfig.json         # Root TypeScript aliases
@@ -68,11 +72,16 @@ server/src/
     ├── auth/             # Better Auth config/routes
     ├── bet/              # Bet placement/list/cancel
     ├── bet-limit/        # Bet amount caps/default odds
+    ├── bet-number-limit/ # Per-number block/limit controls
     ├── draw/             # Draw lifecycle
     ├── health/           # Health checks
+    ├── payment-account/  # Deposit receiver accounts
     ├── player/           # Player API/session helpers
     ├── realtime/         # Admin/player SSE events
+    ├── report/           # Daily/operational reports
     ├── settlement/       # Draw settlement
+    ├── support-chat/     # Player/admin support messages
+    ├── upload/           # Wallet proof upload integration
     ├── wallet/           # Wallet and ledger
     └── wallet-request/   # Deposit/withdrawal requests
 ```
@@ -100,8 +109,11 @@ PLAYER_APP_URL=http://localhost:5173
 CONSOLE_APP_URL=http://localhost:5174
 RESEND_API_KEY=replace-with-resend-api-key
 RESEND_FROM_EMAIL=OB <onboarding@resend.dev>
+UPLOADTHING_TOKEN=replace-if-wallet-proof-uploads-are-enabled
 PORT=3000
 ```
+
+Local testing အတွက် `RESEND_FROM_EMAIL=OB <onboarding@resend.dev>` သုံးနိုင်သည်။ Production တွင် Resend verified domain email, ဥပမာ `OB <no-reply@your-domain.com>`, ကိုသုံးပါ။
 
 Better Auth secret ထုတ်ရန်:
 
@@ -136,7 +148,7 @@ bun run db:studio
 
 ## Development
 
-Root ကနေ server + console ကိုတပြိုင်နက် run ရန်:
+Root ကနေ server + console + player ကိုတပြိုင်နက် run ရန်:
 
 ```sh
 bun run dev
@@ -147,6 +159,7 @@ bun run dev
 ```sh
 bun run dev:server
 bun run dev:console
+bun run dev:player
 ```
 
 Direct folder ကနေ run ချင်ပါက:
@@ -161,10 +174,16 @@ cd console
 bun run dev
 ```
 
+```sh
+cd player
+bun run dev
+```
+
 Default URLs:
 
 - Server: `http://localhost:3000`
-- Console: `http://localhost:5173`
+- Player: `http://localhost:5173`
+- Console: `http://localhost:5174` or the next free Vite port
 
 ## Admin Setup
 
@@ -193,6 +212,13 @@ Public/system:
 - `GET /health/ready`
 - `GET|POST /api/console/auth/*`
 - `GET|POST /api/player/auth/*`
+
+Player auth includes:
+
+- Signup email verification
+- Resend verification email
+- Forgot password email
+- Reset password by token
 
 Admin profile:
 
@@ -227,10 +253,14 @@ Bet limits:
 
 - `GET /admin/bet-limits/active` - `viewer`
 - `PUT /admin/bet-limits/active` - `admin`
+- `GET /admin/bet-number-limits` - `viewer`
+- `POST /admin/bet-number-limits` - `admin`
+- `DELETE /admin/bet-number-limits/:id` - `admin`
 
 Realtime:
 
 - `GET /admin/events` - `viewer`
+- `GET /admin/ws` - `viewer`
 
 Player:
 
@@ -245,6 +275,14 @@ Player:
 - `POST /player/wallet-requests`
 - `POST /player/wallet-requests/:id/cancel`
 - `GET /player/events`
+- `GET /player/ws`
+
+Support:
+
+- `GET /player/support/conversations`
+- `POST /player/support/conversations`
+- `GET /admin/support/conversations` - `viewer`
+- `POST /admin/support/conversations/:id/messages` - `operator`
 
 Audit:
 
@@ -308,6 +346,7 @@ $env:DATABASE_URL="postgres://postgres:postgres@localhost:5432/ob_test"; bun run
 bun run build
 bun run build:server
 bun run build:console
+bun run build:player
 bun run type-check
 bun run test
 ```
@@ -353,7 +392,7 @@ $env:SMOKE_CONFIRM="1"; bun run smoke:admin-flow
 အနီးဆုံးအဆင့်အတွက် အကောင်းဆုံး path သည်:
 
 1. Wallet request approve/reject integration tests ထပ်ထည့်ရန်။
-2. Dedicated console Ledger/Audit pages ဖွင့်ရန်။
+2. Signup verification and forgot/reset password smoke test ထည့်ရန်။
 3. Users/Bets/Ledger/Audit pagination/search/filter တိုးရန်။
 4. Smoke flow ထဲတွင် player wallet request flow ထည့်ရန်။
 5. Rate limiting, 2FA, payment reconciliation, monitoring/alerting ကို production policy အဖြစ်ဆုံးဖြတ်ရန်။
