@@ -1,5 +1,12 @@
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { AlertTriangle, CheckCircle2, Loader2, MailCheck, Send } from "lucide-react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import {
+	AlertTriangle,
+	CheckCircle2,
+	Loader2,
+	LogOut,
+	MailCheck,
+	Send,
+} from "lucide-react";
 import type { FormEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -27,6 +34,7 @@ export function VerifyEmailPage() {
 		search.error ? "This verification link is invalid or expired." : null,
 	);
 	const [isSending, setSending] = useState(false);
+	const [isSigningOut, setSigningOut] = useState(false);
 	const isVerified = search.status === "success" || session.data?.user.emailVerified;
 	const redirectTo = useMemo(
 		() => (search.redirect?.startsWith("/") ? search.redirect : "/"),
@@ -75,6 +83,18 @@ export function VerifyEmailPage() {
 		} finally {
 			setSending(false);
 		}
+	};
+
+	const signOutAndReturnToLogin = async () => {
+		setSigningOut(true);
+		await authClient.signOut();
+		await session.refetch();
+		queryClient.clear();
+		await navigate({
+			replace: true,
+			search: { redirect: undefined },
+			to: "/login",
+		});
 	};
 
 	if (session.isPending) {
@@ -179,13 +199,20 @@ export function VerifyEmailPage() {
 						)}
 
 						<div className="text-center text-sm text-muted-foreground">
-							<Link
-								className="font-medium text-foreground underline"
-								search={{ redirect: undefined }}
-								to="/login"
+							<Button
+								className="h-auto px-0 py-0 text-sm font-medium underline"
+								disabled={isSigningOut}
+								onClick={() => void signOutAndReturnToLogin()}
+								type="button"
+								variant="link"
 							>
-								Back to sign in
-							</Link>
+								{isSigningOut ? (
+									<Loader2 className="size-4 animate-spin" />
+								) : (
+									<LogOut className="size-4" />
+								)}
+								<span>Back to sign in</span>
+							</Button>
 						</div>
 					</form>
 				</main>

@@ -38,6 +38,29 @@ export function LoginPage() {
 
 		if (result.error) {
 			const message = result.error.message ?? "Sign in failed";
+
+			if (
+				result.error.code === "EMAIL_NOT_VERIFIED" ||
+				message.toLowerCase().includes("email not verified")
+			) {
+				showToast({
+					message: "Check your inbox for the verification link.",
+					title: "Email verification required",
+					tone: "info",
+				});
+				await navigate({
+					replace: true,
+					search: {
+						email: email.trim(),
+						error: undefined,
+						redirect: search.redirect,
+						status: undefined,
+					},
+					to: "/verify-email",
+				});
+				return;
+			}
+
 			setError(message);
 			showToast({
 				message,
@@ -65,6 +88,20 @@ export function LoginPage() {
 					<span>Checking session</span>
 				</div>
 			</div>
+		);
+	}
+
+	if (session.data?.user && !session.data.user.emailVerified) {
+		return (
+			<Navigate
+				search={{
+					email: session.data.user.email,
+					error: undefined,
+					redirect: search.redirect,
+					status: undefined,
+				}}
+				to="/verify-email"
+			/>
 		);
 	}
 

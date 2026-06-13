@@ -79,6 +79,20 @@ export function SignupPage() {
 		);
 	}
 
+	if (session.data?.user && !session.data.user.emailVerified) {
+		return (
+			<Navigate
+				search={{
+					email: session.data.user.email,
+					error: undefined,
+					redirect: search.redirect,
+					status: undefined,
+				}}
+				to="/verify-email"
+			/>
+		);
+	}
+
 	if (session.data?.user) {
 		return <Navigate to={search.redirect ?? "/"} />;
 	}
