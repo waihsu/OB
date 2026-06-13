@@ -1,0 +1,274 @@
+import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
+import type { FormEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useToast } from "@/components/toast-context";
+import { operationsApi } from "@/entities/operations/api";
+import type {
+	BetNumberLimitConfig,
+	PlayerProfile,
+} from "@/entities/operations/types";
+import { queryKeys } from "@/shared/api/query-keys";
+import type { SelectedNumberLimitInfo } from "../types";
+import {
+	createClientIdempotencyKey,
+	formatAmount,
+	getErrorMessage,
+	isBettableDraw,
+} from "../utils/bet-formatters";
+
+export const useBetSlip = () => {
+	const queryClient = useQueryClient();
+	const { showToast } = useToast();
+	const [meQuery, drawsQuery, betsQuery, limitQuery] = useQueries({
+		queries: [
+			{
+				queryFn: operationsApi.getMe,
+				queryKey: queryKeys.me(),
+			},
+			{
+				queryFn: () => operationsApi.listDraws({ limit: 30 }),
+				queryKey: queryKeys.draws({ limit: 30 }),
+			},
+			{
+				queryFn: () => operationsApi.listBets({ limit: 8, status: "pending" }),
+				queryKey: queryKeys.bets({ limit: 8, status: "pending" }),
+			},
+			{
+				queryFn: operationsApi.getBetLimit,
+				queryKey: queryKeys.betLimit(),
+			},
+		],
+	});
+	const player = meQuery.data as PlayerProfile | undefined;
+	const draws = useMemo(() => drawsQuery.data ?? [], [drawsQuery.data]);
+	const pendingBets = useMemo(() => betsQuery.data ?? [], [betsQuery.data]);
+	const limits = limitQuery.data;
+	const openDraws = useMemo(
+		() =>
+			draws
+				.filter((draw) => isBettableDraw(draw))
+				.sort((left, right) => Date.parse(left.closeAt) - Date.parse(right.closeAt)),
+		[draws],
+	);
+	const drawsById = useMemo(
+		() => new Map(draws.map((draw) => [draw.id, draw])),
+		[draws],
+	);
+	const [selectedDrawId, setSelectedDrawId] = useState("");
+	const [amount, setAmount] = useState("100");
+	const [selectedNumbers, setSelectedNumbers] = useState<string[]>([]);
+	const [feedback, setFeedback] = useState<string | null>(null);
+	const selectedDraw = selectedDrawId ? drawsById.get(selectedDrawId) : undefined;
+	const recentNumbers = useMemo(
+		() => [...new Set(pendingBets.map((bet) => bet.number))].slice(0, 6),
+		[pendingBets],
+	);
+	const totalStake = Number(amount || 0) * selectedNumbers.length;
+	const amountValue = Number(amount || 0);
+	const walletBalance = player?.walletBalance ?? 0;
+	const hasInsufficientBalance = selectedNumbers.length > 0 && totalStake > walletBalance;
+	const slipWarning = hasInsufficientBalance
+		? `Wallet balance is insufficient. Balance ${formatAmount(walletBalance)}, needed ${formatAmount(totalStake)}.`
+		: null;
+	const removeNumber = (value: string) =>
+		setSelectedNumbers((current) => current.filter((item) => item !== value));
+	const numberLimitQueries = useQueries({
+		queries: selectedNumbers.map((number) => ({
+			enabled: Boolean(selectedDrawId),
+			queryFn: () => operationsApi.getNumberLimit(number, selectedDrawId),
+			queryKey: queryKeys.numberLimit(number, selectedDrawId),
+			staleTime: 15_000,
+		})),
+	});
+	const selectedNumberLimits: SelectedNumberLimitInfo[] = selectedNumbers.map(
+		(number, index) => {
+			const query = numberLimitQueries[index];
+			const data = query?.data as BetNumberLimitConfig | undefined;
+			const effectiveMaxBet =
+				data?.effectiveMaxBet ?? data?.maxBet ?? limits?.maxBet ?? 0;
+			const effectivePerNumberCap =
+				data?.effectivePerNumberCap ??
+				data?.perNumberCap ??
+				limits?.perNumberCap ??
+				0;
+
+			return {
+				effectiveMaxBet,
+				effectivePerNumberCap,
+				isBlocked: Boolean(data?.isBlocked),
+				isCustom: Boolean(data?.isBlocked || data?.maxBet || data?.perNumberCap),
+				isLoading: Boolean(query?.isLoading || query?.isFetching || !limits),
+				number,
+				pendingStake: data?.pendingStake ?? 0,
+				remainingStake:
+					data?.remainingStake ?? Math.max(0, effectivePerNumberCap),
+			};
+		},
+	);
+	const limitWarnings =
+		amountValue > 0
+			? selectedNumberLimits.flatMap((limit) => {
+					if (limit.isLoading) {
+						return [];
+					}
+
+					if (limit.isBlocked) {
+						return [`${limit.number} is closed for betting right now.`];
+					}
+
+					if (amountValue > limit.effectiveMaxBet) {
+						return [
+							`${limit.number} can accept up to ${formatAmount(limit.effectiveMaxBet)} per bet.`,
+						];
+					}
+
+					if (amountValue > limit.remainingStake) {
+						return [
+							`${limit.number} has ${formatAmount(limit.remainingStake)} remaining for this draw.`,
+						];
+					}
+
+					return [];
+				})
+			: [];
+	const isCheckingNumberLimits = selectedNumberLimits.some(
+		(limit) => limit.isLoading,
+	);
+
+	useEffect(() => {
+		if (!selectedDrawId && openDraws[0]) {
+			setSelectedDrawId(openDraws[0].id);
+		}
+
+		if (selectedDrawId && !openDraws.some((draw) => draw.id === selectedDrawId)) {
+			setSelectedDrawId(openDraws[0]?.id ?? "");
+		}
+	}, [openDraws, selectedDrawId]);
+
+	const placeManyBets = useMutation({
+		mutationFn: async (input: {
+			amount: number;
+			drawId: string;
+			idempotencyKey?: string;
+			numbers: string[];
+		}) => operationsApi.placeBets(input),
+		onSuccess: async (result) => {
+			await Promise.all([
+				queryClient.invalidateQueries({ queryKey: queryKeys.me() }),
+				queryClient.invalidateQueries({ queryKey: queryKeys.bets() }),
+				queryClient.invalidateQueries({ queryKey: queryKeys.ledger() }),
+				queryClient.invalidateQueries({ queryKey: ["number-limit"] }),
+			]);
+			const placedNumbers = new Set(result.entries.map((entry) => entry.bet.number));
+			setSelectedNumbers((current) =>
+				current.filter((number) => !placedNumbers.has(number)),
+			);
+
+			const count = result.entries.length;
+			setFeedback(`Placed ${count} bet${count === 1 ? "" : "s"} successfully.`);
+			showToast({
+				message: `${count} ticket${count === 1 ? "" : "s"} submitted for ${formatAmount(totalStake)}.`,
+				title: "Bets placed",
+				tone: "success",
+			});
+		},
+		onError: (error) => {
+			showToast({
+				message: getErrorMessage(error),
+				title: "Bets could not be placed",
+				tone: "error",
+			});
+		},
+	});
+	const submitDisabled =
+		placeManyBets.isPending ||
+		!selectedDrawId ||
+		selectedNumbers.length === 0 ||
+		Number(amount) < (limits?.minBet ?? 1) ||
+		hasInsufficientBalance ||
+		isCheckingNumberLimits ||
+		limitWarnings.length > 0;
+
+	const toggleNumber = (value: string) => {
+		setSelectedNumbers((current) =>
+			current.includes(value)
+				? current.filter((item) => item !== value)
+				: [...current, value],
+		);
+	};
+
+	const submit = (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		setFeedback(null);
+
+		if (!selectedDrawId || selectedNumbers.length === 0) {
+			setFeedback("Select an open draw and at least one number.");
+			showToast({
+				message: "Choose an open draw and at least one number first.",
+				title: "Bet slip incomplete",
+				tone: "info",
+			});
+			return;
+		}
+
+		if (hasInsufficientBalance) {
+			const message =
+				slipWarning ?? "Wallet balance is insufficient for this bet slip.";
+			setFeedback(message);
+			showToast({
+				message,
+				title: "Insufficient balance",
+				tone: "error",
+			});
+			return;
+		}
+
+		if (limitWarnings.length > 0) {
+			const message = limitWarnings[0];
+			setFeedback(message);
+			showToast({ message, title: "Limit exceeded", tone: "error" });
+			return;
+		}
+
+		placeManyBets.mutate({
+			amount: Number(amount),
+			drawId: selectedDrawId,
+			idempotencyKey: createClientIdempotencyKey(),
+			numbers: selectedNumbers,
+		});
+	};
+
+	const refreshBetSlipData = () =>
+		Promise.all([
+			queryClient.invalidateQueries({ queryKey: queryKeys.draws() }),
+			queryClient.invalidateQueries({ queryKey: queryKeys.bets() }),
+			queryClient.invalidateQueries({ queryKey: queryKeys.me() }),
+		]);
+
+	return {
+		amount,
+		amountValue,
+		drawsById,
+		feedback,
+		limitWarnings,
+		limits,
+		openDraws,
+		pendingBets,
+		placeManyBets,
+		player,
+		recentNumbers,
+		refreshBetSlipData,
+		removeNumber,
+		selectedDraw,
+		selectedDrawId,
+		selectedNumberLimits,
+		selectedNumbers,
+		setAmount,
+		setSelectedDrawId,
+		slipWarning,
+		submit,
+		submitDisabled,
+		toggleNumber,
+		totalStake,
+	};
+};

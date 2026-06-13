@@ -1,0 +1,38 @@
+import { useQuery } from "@tanstack/react-query";
+import { operationsApi } from "@/entities/operations/api";
+import type { PlayerHomeDashboard } from "@/entities/operations/types";
+import { queryKeys } from "@/shared/api/query-keys";
+import { getWonBetCount, isBettableDraw } from "../utils/home-formatters";
+
+export function useHomePage() {
+	const dashboardQuery = useQuery<PlayerHomeDashboard>({
+		queryFn: operationsApi.getHomeDashboard,
+		queryKey: queryKeys.dashboard(),
+	});
+	const player = dashboardQuery.data?.player;
+	const draws = dashboardQuery.data?.draws ?? [];
+	const pendingBets = dashboardQuery.data?.pendingBets ?? [];
+	const allBets = dashboardQuery.data?.recentBets ?? [];
+	const now = Date.now();
+	const openDraws = draws
+		.filter((draw) => isBettableDraw(draw, now))
+		.sort((left, right) => Date.parse(left.closeAt) - Date.parse(right.closeAt));
+	const nextDraw = openDraws[0];
+	const latestVisibleDraw = draws[0];
+	const drawsById = new Map(draws.map((draw) => [draw.id, draw]));
+	const recentResults = draws
+		.filter((draw) => ["resulted", "settled"].includes(draw.status))
+		.slice(0, 4);
+
+	return {
+		dashboardQuery,
+		drawsById,
+		latestVisibleDraw,
+		nextDraw,
+		openDraws,
+		pendingBets,
+		player,
+		recentResults,
+		wonBetCount: getWonBetCount(allBets),
+	};
+}

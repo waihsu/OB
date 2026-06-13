@@ -43,7 +43,10 @@ export const operationsApi = {
 	cancelBet: (betId: string) =>
 		api<BetWriteResult>(`/player/bets/${betId}/cancel`, { method: "POST" }),
 	getBetLimit: () => api<BetLimitConfig>("/player/bet-limits/active"),
-	getNumberLimit: (number: string) => api<BetNumberLimitConfig>(`/player/bet-limits/numbers/${number}`),
+	getNumberLimit: (number: string, drawId?: string) =>
+		api<BetNumberLimitConfig>(
+			`/player/bet-limits/numbers/${number}${toQueryString({ drawId })}`,
+		),
 	getMe: () => api<PlayerProfile>("/player/me"),
 	getPaymentAccounts: () => api<PaymentAccounts>("/player/payment-accounts"),
 	getHomeDashboard: () => api<PlayerHomeDashboard>("/player/dashboard"),

@@ -9,6 +9,8 @@ export const queryKeys = {
 	ledger: (filters?: unknown) =>
 		filters ? (["ledger", filters] as const) : (["ledger"] as const),
 	me: () => ["me"] as const,
+	numberLimit: (number: string, drawId?: string) =>
+		["number-limit", number, drawId] as const,
 	paymentAccounts: () => ["payment-accounts"] as const,
 	thaiStockLive: () => ["thai-stock-live"] as const,
 	walletRequests: (filters?: unknown) =>

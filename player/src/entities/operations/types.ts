@@ -147,11 +147,16 @@ export type BetLimitConfig = {
 
 export type BetNumberLimitConfig = {
 	createdAt: string | null;
+	effectiveMaxBet?: number;
+	effectivePerNumberCap?: number;
 	id: string | null;
+	isBlocked: boolean;
 	isActive: boolean;
 	maxBet?: number | null;
+	pendingStake?: number;
 	perNumberCap?: number | null;
 	number: string;
+	remainingStake?: number;
 	updatedAt: string | null;
 };
 
