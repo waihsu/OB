@@ -22,16 +22,14 @@ export function HomePage() {
 
 	return (
 		<div className="space-y-4 sm:space-y-5 xl:space-y-6">
-			<BalanceHero
-				openDrawCount={openDraws.length}
-				pendingBetCount={pendingBets.length}
-				walletBalance={player?.walletBalance}
-				wonBetCount={wonBetCount}
-			/>
-
-			<section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-5">
+			<section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start xl:gap-5">
 				<div className="min-w-0 space-y-4 xl:space-y-5">
-					<DrawSpotlight draw={nextDraw} latestDraw={latestVisibleDraw} />
+					<BalanceHero
+						openDrawCount={openDraws.length}
+						pendingBetCount={pendingBets.length}
+						walletBalance={player?.walletBalance}
+						wonBetCount={wonBetCount}
+					/>
 
 					<ThaiStockLivePanel initialData={dashboardQuery.data?.thaiStockLive} />
 
@@ -57,11 +55,14 @@ export function HomePage() {
 					</div>
 				</div>
 
-				<HomeSidePanels
-					drawsById={drawsById}
-					pendingBets={pendingBets}
-					recentResults={recentResults}
-				/>
+				<aside className="space-y-4 xl:space-y-5">
+					<DrawSpotlight draw={nextDraw} latestDraw={latestVisibleDraw} />
+					<HomeSidePanels
+						drawsById={drawsById}
+						pendingBets={pendingBets}
+						recentResults={recentResults}
+					/>
+				</aside>
 			</section>
 		</div>
 	);

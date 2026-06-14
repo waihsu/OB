@@ -17,7 +17,7 @@ export function BalanceHero({
 }) {
 	return (
 		<section className="premium-hero home-balance-hero p-4 sm:p-6 xl:p-7">
-			<div className="grid gap-5 xl:grid-cols-[minmax(0,0.95fr)_minmax(360px,0.62fr)] xl:items-center">
+			<div className="grid gap-5">
 				<div className="min-w-0 space-y-5">
 					<div className="flex items-start justify-between gap-3">
 						<div className="min-w-0">
