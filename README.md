@@ -1,6 +1,10 @@
 # OB
 
-OB သည် betting operation ကို admin console နှင့် player app နှစ်ခုကနေ စီမံ/အသုံးပြုရန်ရေးထားသော TypeScript monorepo ဖြစ်သည်။ Backend ကို Bun + Hono + Drizzle + PostgreSQL ဖြင့်ရေးထားပြီး authentication အတွက် Better Auth ကိုသုံးထားသည်။ Frontend apps နှစ်ခုလုံးကို React + Vite + TanStack Router + TanStack Query + Tailwind CSS ဖြင့်တည်ဆောက်ထားသည်။
+OB သည် betting operation များကို **Admin Console** နှင့် **Player App** နှစ်ခုမှတစ်ဆင့် စီမံခန့်ခွဲနိုင်ရန် တည်ဆောက်ထားသော TypeScript monorepo ဖြစ်သည်။
+
+Backend ကို **Bun**, **Hono**, **Drizzle ORM** နှင့် **PostgreSQL** တို့ဖြင့် တည်ဆောက်ထားပြီး authentication အတွက် **Better Auth** ကို အသုံးပြုထားသည်။
+
+Frontend **app နှစ်ခုလုံး**ကို **React**, **Vite**, **TanStack Router**, **TanStack Query** နှင့် **Tailwind CSS** တို့ဖြင့် တည်ဆောက်ထားသည်။
 
 > Public demo/portfolio note: This repository is intended to demonstrate a production-style full-stack workflow. Before using it for any real-money or regulated betting operation, review local laws, security controls, payment compliance, age restrictions, audit requirements, and responsible-use policies.
 
