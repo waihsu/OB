@@ -1,5 +1,13 @@
 import { Link, Navigate, useNavigate, useSearch } from "@tanstack/react-router";
-import { AlertTriangle, Loader2, LogIn, MailCheck, Send } from "lucide-react";
+import {
+	AlertTriangle,
+	KeyRound,
+	Loader2,
+	LogIn,
+	MailCheck,
+	Send,
+	UserRound,
+} from "lucide-react";
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,6 +21,11 @@ export type LoginSearch = {
 	redirect?: string;
 };
 
+const demoPlayerCredentials = {
+	email: import.meta.env.VITE_DEMO_PLAYER_EMAIL ?? "demo.player@mail.hsuwai.space",
+	password: import.meta.env.VITE_DEMO_PLAYER_PASSWORD ?? "demoPlayer1234",
+};
+
 export function LoginPage() {
 	const navigate = useNavigate();
 	const search = useSearch({ from: "/login" }) as LoginSearch;
@@ -24,6 +37,13 @@ export function LoginPage() {
 	const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
 	const [isSendingVerification, setSendingVerification] = useState(false);
 	const [isSubmitting, setSubmitting] = useState(false);
+
+	const useDemoAccount = () => {
+		setEmail(demoPlayerCredentials.email);
+		setPassword(demoPlayerCredentials.password);
+		setError(null);
+		setVerificationEmail(null);
+	};
 
 	const submit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -204,6 +224,31 @@ export function LoginPage() {
 								</Button>
 							</div>
 						) : null}
+
+						<div className="space-y-3 rounded-lg border border-emerald-300/25 bg-emerald-300/10 p-3 text-sm">
+							<div className="flex items-center justify-between gap-3">
+								<div className="font-medium text-emerald-100">Demo player</div>
+								<Button
+									className="h-8 px-3 text-xs"
+									onClick={useDemoAccount}
+									type="button"
+									variant="outline"
+								>
+									<UserRound className="size-3.5" />
+									<span>Use demo</span>
+								</Button>
+							</div>
+							<div className="grid gap-2 text-emerald-100/85">
+								<div className="flex min-w-0 items-center gap-2">
+									<MailCheck className="size-4 shrink-0" />
+									<span className="truncate">{demoPlayerCredentials.email}</span>
+								</div>
+								<div className="flex min-w-0 items-center gap-2">
+									<KeyRound className="size-4 shrink-0" />
+									<span className="truncate">{demoPlayerCredentials.password}</span>
+								</div>
+							</div>
+						</div>
 
 						<label className="block space-y-2">
 							<span className="text-sm font-medium">Email</span>
