@@ -35,10 +35,10 @@ export function ChatWindow({
 	sendDisabled: boolean;
 }) {
 	return (
-		<section className="ops-card flex min-h-[680px] flex-col overflow-hidden">
+		<section className="ops-card flex min-h-[460px] flex-col overflow-hidden md:min-h-[680px]">
 			<div className="border-b border-white/10 px-4 py-3">
 				{detailThread ? (
-					<div className="flex items-center justify-between gap-3">
+					<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 						<div className="min-w-0">
 							<div className="truncate font-semibold">
 								{detailThread.playerName}
@@ -90,7 +90,7 @@ export function ChatWindow({
 			</div>
 
 			<form className="border-t border-white/10 p-3" onSubmit={onSubmit}>
-				<div className="flex gap-2">
+				<div className="flex flex-col gap-2 sm:flex-row">
 					<textarea
 						className="ops-input min-h-10 flex-1 resize-none py-2"
 						disabled={!selectedId || !isOpen || sendDisabled}
@@ -101,6 +101,7 @@ export function ChatWindow({
 					/>
 					<Button
 						disabled={!selectedId || !body.trim() || !isOpen || sendDisabled}
+						className="w-full sm:w-auto"
 						type="submit"
 					>
 						<Send className="size-4" />

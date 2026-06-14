@@ -22,7 +22,7 @@ export function ConversationList({
 					</div>
 				</div>
 			</div>
-			<div className="max-h-[680px] space-y-2 overflow-y-auto p-3">
+			<div className="max-h-[360px] space-y-2 overflow-y-auto p-3 md:max-h-[680px]">
 				{isLoading ? (
 					<div className="py-12 text-center text-sm text-muted-foreground">
 						Loading conversations

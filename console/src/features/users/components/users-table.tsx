@@ -41,7 +41,7 @@ export function UsersTable({
 				</div>
 			</div>
 			<div className="overflow-x-auto">
-				<table className="table-sticky w-full text-left text-sm">
+				<table className="table-sticky w-full min-w-[920px] text-left text-sm">
 					<thead className="text-xs uppercase text-muted-foreground">
 						<tr>
 							<th className="px-4 py-3 font-medium">User</th>

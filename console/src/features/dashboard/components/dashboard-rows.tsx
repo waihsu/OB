@@ -11,7 +11,7 @@ export function DrawRows({ rows }: { rows: Draw[] }) {
 
 	return (
 		<div className="overflow-x-auto">
-			<table className="table-sticky w-full text-left text-sm">
+			<table className="table-sticky w-full min-w-[520px] text-left text-sm">
 				<thead className="text-xs uppercase text-muted-foreground">
 					<tr>
 						<th className="py-2 pr-4 font-medium sticky-col">Draw</th>

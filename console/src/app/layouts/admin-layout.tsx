@@ -8,6 +8,7 @@ import {
 	Gauge,
 	LayoutDashboard,
 	LogOut,
+	Menu,
 	MessageCircle,
 	ReceiptText,
 	Search,
@@ -76,6 +77,7 @@ export function AdminLayout({
 	const queryClient = useQueryClient();
 	const [commandOpen, setCommandOpen] = useState(false);
 	const [commandQuery, setCommandQuery] = useState("");
+	const [mobileNavOpen, setMobileNavOpen] = useState(false);
 	const [notificationOpen, setNotificationOpen] = useState(false);
 	const commandItems = useMemo(
 		() =>
@@ -106,6 +108,8 @@ export function AdminLayout({
 
 			if (event.key === "Escape") {
 				setCommandOpen(false);
+				setMobileNavOpen(false);
+				setNotificationOpen(false);
 			}
 		};
 
@@ -118,6 +122,43 @@ export function AdminLayout({
 		queryClient.removeQueries({ queryKey: queryKeys.me() });
 		await navigate({ search: { redirect: undefined }, to: "/login" });
 	};
+
+	const renderNavGroups = (onSelect?: () => void) => (
+		<nav className="space-y-4">
+			{navGroups.map((group) => (
+				<div key={group.label}>
+					<div className="ops-eyebrow px-2 text-muted-foreground">
+						{group.label}
+					</div>
+					<div className="mt-1 space-y-0.5">
+						{group.items.map((item) => {
+							const Icon = item.icon;
+							const active =
+								item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+							const className = [
+								"flex h-9 w-full items-center gap-2 rounded-sm px-2 text-sm transition-all",
+								active
+									? "bg-primary text-primary-foreground shadow-[0_10px_24px_rgba(79,140,255,0.2)]"
+									: "text-sidebar-foreground/76 hover:bg-white/8 hover:text-sidebar-accent-foreground",
+							].join(" ");
+
+							return (
+								<Link
+									className={className}
+									key={item.label}
+									onClick={onSelect}
+									to={item.to}
+								>
+									<Icon className="size-4" />
+									<span className="truncate">{item.label}</span>
+								</Link>
+							);
+						})}
+					</div>
+				</div>
+			))}
+		</nav>
+	);
 
 	return (
 		<div className="min-h-screen text-foreground">
@@ -137,37 +178,7 @@ export function AdminLayout({
 					</div>
 				</div>
 
-				<nav className="mt-5 space-y-4">
-					{navGroups.map((group) => (
-						<div key={group.label}>
-							<div className="ops-eyebrow px-2 text-muted-foreground">
-								{group.label}
-							</div>
-							<div className="mt-1 space-y-0.5">
-								{group.items.map((item) => {
-									const Icon = item.icon;
-									const active =
-										item.to === "/"
-											? pathname === "/"
-											: pathname.startsWith(item.to);
-									const className = [
-										"flex h-8 w-full items-center gap-2 rounded-sm px-2 text-sm transition-all",
-										active
-											? "bg-primary text-primary-foreground shadow-[0_10px_24px_rgba(79,140,255,0.2)]"
-											: "text-sidebar-foreground/76 hover:bg-white/8 hover:text-sidebar-accent-foreground",
-									].join(" ");
-
-									return (
-										<Link className={className} key={item.label} to={item.to}>
-											<Icon className="size-4" />
-											<span className="truncate">{item.label}</span>
-										</Link>
-									);
-								})}
-							</div>
-						</div>
-					))}
-				</nav>
+				<div className="mt-5">{renderNavGroups()}</div>
 			</aside>
 
 			<div className="lg:pl-[var(--sidebar-width)]">
@@ -177,10 +188,26 @@ export function AdminLayout({
 						style={{ height: "var(--top-nav-height)" }}
 					>
 						<div className="min-w-0">
-							<div className="ops-eyebrow text-muted-foreground">
-								Operations
+							<div className="flex min-w-0 items-center gap-2">
+								<Button
+									className="lg:hidden"
+									onClick={() => setMobileNavOpen(true)}
+									size="icon"
+									title="Open navigation"
+									type="button"
+									variant="outline"
+								>
+									<Menu className="size-4" />
+								</Button>
+								<div className="min-w-0">
+									<div className="ops-eyebrow text-muted-foreground">
+										Operations
+									</div>
+									<h1 className="truncate text-base font-semibold leading-tight">
+										{title}
+									</h1>
+								</div>
 							</div>
-							<h1 className="truncate text-base font-semibold leading-tight">{title}</h1>
 						</div>
 
 						<div className="flex flex-1 items-center justify-end gap-2 text-sm">
@@ -210,7 +237,7 @@ export function AdminLayout({
 									<Bell className="size-4" />
 								</Button>
 								{notificationOpen ? (
-									<div className="absolute right-0 top-10 z-30 w-80 overflow-hidden rounded-md border border-white/10 bg-card/96 shadow-[0_24px_70px_rgba(0,0,0,0.34)] backdrop-blur-xl">
+									<div className="absolute right-0 top-10 z-30 w-[min(20rem,calc(100vw-1rem))] overflow-hidden rounded-md border border-white/10 bg-card/96 shadow-[0_24px_70px_rgba(0,0,0,0.34)] backdrop-blur-xl">
 										<div className="border-b border-white/10 px-3 py-2">
 											<div className="text-sm font-semibold">Notifications</div>
 											<div className="text-xs text-muted-foreground">
@@ -271,6 +298,60 @@ export function AdminLayout({
 
 				<main className="px-4 py-4 sm:px-5">{children}</main>
 			</div>
+
+			{mobileNavOpen ? (
+				<div
+					aria-modal="true"
+					className="fixed inset-0 z-50 lg:hidden"
+					role="dialog"
+				>
+					<button
+						aria-label="Close navigation"
+						className="absolute inset-0 size-full cursor-default bg-black/62 backdrop-blur-sm"
+						onClick={() => setMobileNavOpen(false)}
+						type="button"
+					/>
+					<aside className="relative flex h-full w-[min(20rem,88vw)] flex-col border-r border-white/10 bg-sidebar/96 px-3 py-3 shadow-[18px_0_60px_rgba(0,0,0,0.34)]">
+						<div className="flex h-10 items-center justify-between gap-3 px-1">
+							<div className="flex min-w-0 items-center gap-2.5">
+								<div className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-primary text-primary-foreground shadow-[0_10px_28px_rgba(79,140,255,0.22)]">
+									<CircleDollarSign className="size-5" />
+								</div>
+								<div className="min-w-0">
+									<div className="truncate text-sm font-semibold leading-5">
+										OB Console
+									</div>
+									<div className="truncate text-xs text-muted-foreground">
+										{profile?.role ?? "viewer"} / {user?.email ?? "admin"}
+									</div>
+								</div>
+							</div>
+							<Button
+								onClick={() => setMobileNavOpen(false)}
+								size="icon"
+								title="Close navigation"
+								type="button"
+								variant="ghost"
+							>
+								<X className="size-4" />
+							</Button>
+						</div>
+						<div className="mt-5 min-h-0 flex-1 overflow-y-auto pb-3">
+							{renderNavGroups(() => setMobileNavOpen(false))}
+						</div>
+						<div className="border-t border-white/10 pt-3">
+							<div className="mb-2 flex items-center gap-2 rounded-sm border border-white/10 bg-white/7 px-2.5 py-2 text-xs text-muted-foreground">
+								<Activity className="size-4 text-emerald-300" />
+								<span>{realtime.label}</span>
+							</div>
+							<Button className="w-full" onClick={signOut} variant="outline">
+								<LogOut className="size-4" />
+								<span>Sign out</span>
+							</Button>
+						</div>
+					</aside>
+				</div>
+			) : null}
 
 			{commandOpen ? (
 				<div
