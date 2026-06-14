@@ -2,9 +2,9 @@
 
 OB သည် betting operation ကို admin console နှင့် player app နှစ်ခုကနေ စီမံ/အသုံးပြုရန်ရေးထားသော TypeScript monorepo ဖြစ်သည်။ Backend ကို Bun + Hono + Drizzle + PostgreSQL ဖြင့်ရေးထားပြီး authentication အတွက် Better Auth ကိုသုံးထားသည်။ Frontend apps နှစ်ခုလုံးကို React + Vite + TanStack Router + TanStack Query + Tailwind CSS ဖြင့်တည်ဆောက်ထားသည်။
 
-## လက်ရှိအခြေအနေ
+## Features
 
-Backend core flow အများစု ရှိပြီးသားဖြစ်သည်။
+OB တွင် production-facing betting operation flow အတွက် အောက်ပါ core features များပါဝင်သည်။
 
 - App-scoped Better Auth session routes: `/api/console/auth/*`, `/api/player/auth/*`
 - Player email verification and forgot/reset password email flow via Resend
@@ -22,26 +22,6 @@ Backend core flow အများစု ရှိပြီးသားဖြစ�
 - Unit test အချို့နှင့် database integration test အချို့
 
 Console side တွင် login, dashboard, users, draws, bets, wallets/request review, bet limits, ledger, audit, reports, risk, support screen များရှိသည်။ Player side တွင် login/signup, email verification, forgot/reset password, home, bet slip, draw results, my bets, wallet request, profile, support screen များရှိသည်။
-
-## ဘယ်အပိုင်းကို ဆက်သွားသင့်လဲ
-
-အကြံပြုရမည်ဆိုရင် အခုချက်ချင်း feature အသစ်ကြီးမထည့်ခင် money-flow test coverage, auth email smoke test, production deployment checklist ကိုပိုပြီးခိုင်အောင်လုပ်သင့်သည်။
-
-1. **Money flow ကိုခိုင်အောင်လုပ်ရန်**
-   - Wallet request approve/reject အတွက် integration tests ထပ်ထည့်ရန်။
-   - Bet placement/cancel/settlement tests ကို edge cases ပိုဖုံးရန်။
-   - Admin smoke flow ကို wallet request flow ပါအောင်တိုးရန်။
-
-2. **Auth email flow ကိုစမ်းသပ်/ခိုင်မာအောင်လုပ်ရန်**
-   - Resend verified domain, SPF/DKIM/DMARC setup ကို production မတင်ခင်စစ်ရန်။
-   - Signup email verification, resend verification, forgot/reset password ကို staging မှာ smoke test လုပ်ရန်။
-   - Console admin forgot password UI လို/မလို production policy ဆုံးဖြတ်ရန်။
-
-3. **နောက်တစ်ဆင့်တွင် production hardening**
-   - More integration tests
-   - Environment/deployment docs
-   - Database backup/restore runbook
-   - Rate limits/session security review
 
 ## Project Structure
 
@@ -121,6 +101,35 @@ Better Auth secret ထုတ်ရန်:
 cd server
 bun run auth:secret
 ```
+
+## Authentication And Email
+
+Console နှင့် player app သည် Better Auth scope ခွဲထားသည်။ Cookie prefix မတူသောကြောင့် console session နှင့် player session မရောပါ။
+
+- Console auth: `/api/console/auth/*`
+- Player auth: `/api/player/auth/*`
+- Legacy/server CLI compatibility: `/api/auth/*`
+
+Player signup flow:
+
+1. Player creates an account.
+2. Server sends a verification email through Resend.
+3. Player verifies the email from the link.
+4. Verified players can sign in and use protected player pages.
+
+Forgot password flow:
+
+1. Player requests a reset link from the login page.
+2. Server sends a short-lived reset link through Resend.
+3. Player sets a new password from `/reset-password`.
+4. Existing sessions are revoked after password reset.
+
+Production email requirements:
+
+- Verify the sending domain in Resend.
+- Configure SPF, DKIM, and DMARC DNS records.
+- Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in the API runtime.
+- Set `PLAYER_APP_URL`, `CONSOLE_APP_URL`, `BETTER_AUTH_URL`, and `CORS_ORIGINS` to public HTTPS origins.
 
 ## Database
 
@@ -387,17 +396,8 @@ $env:SMOKE_CONFIRM="1"; bun run smoke:admin-flow
 - Reusable infrastructure belongs in `server/src/http`, `server/src/lib`, or `server/src/database` only when multiple modules use it.
 - New admin features should write audit logs when they change operational data.
 
-## Recommended Next Work
-
-အနီးဆုံးအဆင့်အတွက် အကောင်းဆုံး path သည်:
-
-1. Wallet request approve/reject integration tests ထပ်ထည့်ရန်။
-2. Signup verification and forgot/reset password smoke test ထည့်ရန်။
-3. Users/Bets/Ledger/Audit pagination/search/filter တိုးရန်။
-4. Smoke flow ထဲတွင် player wallet request flow ထည့်ရန်။
-5. Rate limiting, 2FA, payment reconciliation, monitoring/alerting ကို production policy အဖြစ်ဆုံးဖြတ်ရန်။
-
-## Production Docs
+## Production And Operations
 
 - [Production checklist](docs/PRODUCTION_CHECKLIST.md)
 - [Production runbook](docs/PRODUCTION_RUNBOOK.md)
+- [Cloudflare deployment guide](docs/CLOUDFLARE_DEPLOYMENT.md)
