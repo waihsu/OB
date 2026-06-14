@@ -171,41 +171,9 @@ export const getPlayerHomeDashboard = async (userId: string) => {
 		fetchThaiStockLive(),
 	]);
 
-	// Do not persist live values to the DB. Overlay live `twod` into the
-	// returned draws array so the UI can display the live 2D number in
-	// real-time without changing draw status.
-	const drawsCopy = draws.map((d) => ({ ...d }));
-	try {
-		const liveTwod = thaiStockLive?.live?.twod;
-		if (typeof liveTwod === "string" && /^[0-9]{2}$/.test(liveTwod)) {
-			const now = Date.now();
-
-			// Prefer the next open Thai 2D draw (closest upcoming close time).
-			const openDraw = drawsCopy
-				.filter((d) => d.name.startsWith("Thai 2D") && d.status === "open")
-				.sort((a, b) => a.closeAt.getTime() - b.closeAt.getTime())[0];
-
-			if (openDraw) {
-				openDraw.result = liveTwod;
-			} else {
-				// Fallback: any Thai 2D draw within ~45 minutes of now.
-				const nearby = drawsCopy.find((d) =>
-					d.name.startsWith("Thai 2D") && Math.abs(d.closeAt.getTime() - now) < 45 * 60_000,
-				);
-
-				if (nearby) {
-					nearby.result = liveTwod;
-				}
-			}
-		}
-	} catch (err) {
-		// Overlay is best-effort; swallow errors so dashboard still returns.
-		// (No DB writes here.)
-	}
-
 	return {
 		player,
-		draws: drawsCopy,
+		draws,
 		pendingBets,
 		recentBets,
 		thaiStockLive,

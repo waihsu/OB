@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { getMyanmarDateKey, isMyanmarWeekend } from "./calendar";
+import { getThaiStockDrawSyncState } from "./service";
 
 describe("thai stock Myanmar calendar", () => {
 	test("uses Asia/Yangon date when building date keys", () => {
@@ -12,5 +13,54 @@ describe("thai stock Myanmar calendar", () => {
 		expect(isMyanmarWeekend(new Date("2026-06-13T03:30:00.000Z"))).toBe(true);
 		expect(isMyanmarWeekend(new Date("2026-06-14T03:30:00.000Z"))).toBe(true);
 		expect(isMyanmarWeekend(new Date("2026-06-15T03:30:00.000Z"))).toBe(false);
+	});
+
+	test("keeps an already resulted draw immutable when live results are absent", () => {
+		const state = getThaiStockDrawSyncState({
+			closeAt: new Date("2026-06-15T04:00:00.000Z"),
+			existingResult: "42",
+			existingStatus: "resulted",
+			hasResult: false,
+			now: new Date("2026-06-15T05:00:00.000Z"),
+		});
+
+		expect(state).toEqual({
+			result: "42",
+			shouldSkip: true,
+			status: "resulted",
+		});
+	});
+
+	test("clears stale result values from unresolved draws", () => {
+		const state = getThaiStockDrawSyncState({
+			closeAt: new Date("2026-06-15T04:00:00.000Z"),
+			existingResult: "42",
+			existingStatus: "closed",
+			hasResult: false,
+			now: new Date("2026-06-15T05:00:00.000Z"),
+		});
+
+		expect(state).toEqual({
+			result: null,
+			shouldSkip: false,
+			status: "closed",
+		});
+	});
+
+	test("marks a draw resulted only when an official two digit result exists", () => {
+		const state = getThaiStockDrawSyncState({
+			closeAt: new Date("2026-06-15T04:00:00.000Z"),
+			existingResult: null,
+			existingStatus: "closed",
+			hasResult: true,
+			now: new Date("2026-06-15T05:00:00.000Z"),
+			twod: "24",
+		});
+
+		expect(state).toEqual({
+			result: "24",
+			shouldSkip: false,
+			status: "resulted",
+		});
 	});
 });

@@ -1,6 +1,6 @@
-import { and, desc, eq, gte, lt } from "drizzle-orm";
+import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { db } from "../../database/postgres";
-import { draws } from "../../database/schema/domain";
+import { bets, draws } from "../../database/schema/domain";
 import { badRequest } from "../../lib/errors";
 import { createId } from "../../lib/ids";
 import { publishPlayerResources } from "../player/events";
@@ -82,19 +82,66 @@ const normalizeTime = (value: string) =>
 const parseMyanmarDateTime = (dateKey: string, time: string) =>
 	new Date(`${dateKey}T${normalizeTime(time)}${MYANMAR_UTC_OFFSET}`);
 
+type DrawStatus = (typeof draws.$inferSelect)["status"];
+type ThaiStockDrawSyncState = {
+	result: string | null;
+	shouldSkip: boolean;
+	status: DrawStatus;
+};
+
+export const getThaiStockDrawSyncState = ({
+	closeAt,
+	existingResult,
+	existingStatus,
+	hasResult,
+	now,
+	twod,
+}: {
+	closeAt: Date;
+	existingResult: string | null;
+	existingStatus: (typeof draws.$inferSelect)["status"];
+	hasResult: boolean;
+	now: Date;
+	twod?: string;
+}): ThaiStockDrawSyncState => {
+	if (["cancelled", "settled"].includes(existingStatus)) {
+		return {
+			result: existingResult,
+			shouldSkip: true,
+			status: existingStatus,
+		};
+	}
+
+	if (existingStatus === "resulted" && existingResult) {
+		return {
+			result: existingResult,
+			shouldSkip: true,
+			status: existingStatus,
+		};
+	}
+
+	return {
+		result: hasResult ? (twod ?? null) : null,
+		shouldSkip: false,
+		status: hasResult ? "resulted" : closeAt <= now ? "closed" : "open",
+	};
+};
+
 const getLiveDateKey = (live: ThaiStockLive) => {
 	const datePart = live.live.time.split(" ")[0] ?? "";
 
 	return /^\d{4}-\d{2}-\d{2}$/.test(datePart) ? datePart : getMyanmarDateKey();
 };
 
-const weekendSkipResult = () =>
+const weekendSkipResult = (
+	cancelledDraws: Array<typeof draws.$inferSelect> = [],
+) =>
 	({
 		created: 0,
-		draws: [],
+		draws: cancelledDraws,
 		resulted: 0,
 		skipped: defaultDrawSlots.length,
-		updated: 0,
+		updated: cancelledDraws.length,
 	}) satisfies ThaiStockSyncResult;
 
 const toThaiStockLive = (payload: ThaiStockLivePayload): ThaiStockLive => ({
@@ -111,6 +158,58 @@ const toThaiStockLive = (payload: ThaiStockLivePayload): ThaiStockLive => ({
 		value: String(item.value ?? "--"),
 	})),
 });
+
+export const cancelWeekendThaiStockDraws = async (
+	dateKey: string,
+	meta: SyncMeta = {},
+) => {
+	const now = new Date();
+	const dayStart = parseMyanmarDateTime(dateKey, "00:00:00");
+	const nextDayStart = new Date(dayStart.getTime() + 24 * 60 * 60_000);
+	const namePrefix = `Thai 2D ${dateKey}%`;
+	const cancelledDraws = await db
+		.update(draws)
+		.set({
+			result: null,
+			status: "cancelled",
+			updatedAt: now,
+		})
+		.where(
+			sql`${draws.name} like ${namePrefix}
+				and ${draws.closeAt} >= ${dayStart}
+				and ${draws.closeAt} < ${nextDayStart}
+				and ${draws.status} not in ('cancelled', 'settled')
+				and not exists (
+					select 1 from ${bets}
+					where ${bets.drawId} = ${draws.id}
+				)`,
+		)
+		.returning();
+
+	if (cancelledDraws.length === 0) {
+		return cancelledDraws;
+	}
+
+	await writeAuditLog({
+		action: "draw.thai_stock_weekend_cancel",
+		actorUserId: meta.actorUserId ?? null,
+		entityId: dateKey,
+		entityType: "draw",
+		ipAddress: meta.ipAddress,
+		metadata: {
+			cancelled: cancelledDraws.map((draw) => ({
+				id: draw.id,
+				name: draw.name,
+			})),
+			date: dateKey,
+		},
+		userAgent: meta.userAgent,
+	});
+
+	publishPlayerResources(["draws"]);
+
+	return cancelledDraws;
+};
 
 export const fetchThaiStockLive = async (): Promise<ThaiStockLive> => {
 	const response = await fetch(`${THAI_STOCK_API_BASE}/live`, {
@@ -166,7 +265,14 @@ const upsertThaiStockDrawSchedule = async ({
 		const closeAt = parseMyanmarDateTime(dateKey, slot.closeTime);
 		const twod = slot.result?.twod;
 		const hasResult = isTwoDigitResult(twod);
-		const nextStatus = hasResult ? "resulted" : closeAt <= now ? "closed" : "open";
+		const insertState = getThaiStockDrawSyncState({
+			closeAt,
+			existingResult: null,
+			existingStatus: "draft",
+			hasResult,
+			now,
+			twod,
+		});
 		const existing = existingByName.get(name);
 
 		if (!existing) {
@@ -178,8 +284,8 @@ const upsertThaiStockDrawSchedule = async ({
 					id: createId(),
 					name,
 					openAt,
-					result: hasResult ? twod : null,
-					status: nextStatus,
+					result: insertState.result,
+					status: insertState.status,
 				})
 				.returning();
 
@@ -194,19 +300,26 @@ const upsertThaiStockDrawSchedule = async ({
 			continue;
 		}
 
-		if (["cancelled", "settled"].includes(existing.status)) {
+		const nextState = getThaiStockDrawSyncState({
+			closeAt,
+			existingResult: existing.result,
+			existingStatus: existing.status,
+			hasResult,
+			now,
+			twod,
+		});
+
+		if (nextState.shouldSkip) {
 			skipped += 1;
 			syncedDraws.push(existing);
 			continue;
 		}
 
-		const nextResult = hasResult ? twod : existing.result;
-		const targetStatus = hasResult ? "resulted" : nextStatus;
 		const hasChanges =
 			existing.openAt.getTime() !== openAt.getTime() ||
 			existing.closeAt.getTime() !== closeAt.getTime() ||
-			existing.result !== nextResult ||
-			existing.status !== targetStatus;
+			existing.result !== nextState.result ||
+			existing.status !== nextState.status;
 
 		if (!hasChanges) {
 			skipped += 1;
@@ -219,8 +332,8 @@ const upsertThaiStockDrawSchedule = async ({
 			.set({
 				closeAt,
 				openAt,
-				result: nextResult,
-				status: targetStatus,
+				result: nextState.result,
+				status: nextState.status,
 				updatedAt: now,
 			})
 			.where(eq(draws.id, existing.id))
@@ -268,7 +381,7 @@ const upsertThaiStockDrawSchedule = async ({
 
 export const ensureThaiStockDailyDrawSchedule = async () => {
 	if (isMyanmarWeekend()) {
-		return weekendSkipResult();
+		return weekendSkipResult(await cancelWeekendThaiStockDraws(getMyanmarDateKey()));
 	}
 
 	return upsertThaiStockDrawSchedule({
@@ -279,7 +392,9 @@ export const ensureThaiStockDailyDrawSchedule = async () => {
 
 export const syncThaiStockDraws = async (meta: SyncMeta = {}) => {
 	if (isMyanmarWeekend()) {
-		return weekendSkipResult();
+		return weekendSkipResult(
+			await cancelWeekendThaiStockDraws(getMyanmarDateKey(), meta),
+		);
 	}
 
 	let live: ThaiStockLive | null = null;
