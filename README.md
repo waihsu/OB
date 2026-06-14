@@ -216,7 +216,7 @@ Admin route များအားလုံးသည် active profile လို�
 
 Controlled demo setup အတွက် `cd server && bun run seed` သုံးနိုင်သည်။ Seed script သည်:
 
-- `hsuw647@gmail.com` ကို active `admin` အဖြစ်ပြင်/ဖန်တီးသည်။
+- `SEED_ADMIN_EMAIL` ကို active `admin` အဖြစ်ပြင်/ဖန်တီးသည်။
 - `demo.admin@mail.hsuwai.space` ကို read-only `viewer` အဖြစ်ပြင်/ဖန်တီးသည်။
 - `demo.player@mail.hsuwai.space` ကို verified player account အဖြစ်ပြင်/ဖန်တီးသည်။
 

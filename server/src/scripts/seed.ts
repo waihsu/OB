@@ -68,11 +68,11 @@ const isUnsafeProductionPassword = (password: string | undefined) =>
 const seedAccounts: SeedAccount[] = [
 	{
 		email: normalizeEmail(
-			readEnv("SEED_ADMIN_EMAIL") ?? readEnv("ADMIN_EMAIL") ?? "hsuw647@gmail.com",
+			readEnv("SEED_ADMIN_EMAIL") ?? readEnv("ADMIN_EMAIL") ?? "admin@example.com",
 		),
 		emailVerified: true,
 		kind: "real_admin",
-		name: readEnv("SEED_ADMIN_NAME") ?? readEnv("ADMIN_NAME") ?? "Hsu Wai Admin",
+		name: readEnv("SEED_ADMIN_NAME") ?? readEnv("ADMIN_NAME") ?? "Admin",
 		password: passwordFromEnv(
 			["SEED_ADMIN_PASSWORD", "ADMIN_PASSWORD"],
 			"admin1234",

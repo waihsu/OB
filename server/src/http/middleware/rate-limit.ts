@@ -21,7 +21,10 @@ const getPolicy = (method: string, pathname: string) => {
 		return null;
 	}
 
-	if (pathname.startsWith("/api/uploadthing")) {
+	if (
+		pathname.startsWith("/api/uploadthing") ||
+		pathname === "/player/wallet-proof"
+	) {
 		return { limit: env.RATE_LIMIT_UPLOAD_MAX, name: "upload" };
 	}
 

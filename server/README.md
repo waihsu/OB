@@ -33,7 +33,7 @@ bun run seed
 
 The seed script is idempotent. It creates or updates:
 
-- `hsuw647@gmail.com` as the real `admin` account.
+- `SEED_ADMIN_EMAIL` as the active `admin` account.
 - `demo.admin@mail.hsuwai.space` as an active read-only `viewer`.
 - `demo.player@mail.hsuwai.space` as a verified player account with demo wallet balance.
 
