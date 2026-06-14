@@ -17,7 +17,7 @@ bun run db:generate
 bun run db:migrate
 ```
 
-After the first admin signs up through Better Auth, promote that user:
+After the first admin signs up through Better Auth, promote that user manually when needed:
 ```sh
 ADMIN_EMAIL=admin@example.com bun run admin:promote
 ```
@@ -26,18 +26,24 @@ PowerShell:
 $env:ADMIN_EMAIL="admin@example.com"; bun run admin:promote
 ```
 
-For local development, seed a default admin account:
+For local development or controlled demo setup, seed the standard accounts:
 ```sh
 bun run seed
 ```
-Default login:
-```txt
-email: admin@gmail.com
-password: admin1234
-```
-Override it when needed:
+
+The seed script is idempotent. It creates or updates:
+
+- `hsuw647@gmail.com` as the real `admin` account.
+- `demo.admin@mail.hsuwai.space` as an active read-only `viewer`.
+- `demo.player@mail.hsuwai.space` as a verified player account with demo wallet balance.
+
+For production or public demos, set explicit passwords before running the seed. The script refuses missing passwords when `NODE_ENV=production`.
+
 ```powershell
-$env:SEED_ADMIN_EMAIL="admin@example.com"; $env:SEED_ADMIN_PASSWORD="strong-password"; bun run seed
+$env:SEED_ADMIN_PASSWORD="strong-admin-password"
+$env:DEMO_ADMIN_PASSWORD="strong-demo-admin-password"
+$env:DEMO_PLAYER_PASSWORD="strong-demo-player-password"
+bun run seed
 ```
 
 To run:

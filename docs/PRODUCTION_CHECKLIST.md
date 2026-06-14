@@ -25,8 +25,8 @@ Use this before promoting OB beyond demo usage.
   - `obadmin.hsuwai.space` for the admin console.
 - Confirm console auth uses `/api/console/auth/*`.
 - Confirm player auth uses `/api/player/auth/*`.
-- Promote the first real admin with `bun run admin:promote`.
-- Disable or avoid `bun run seed` in production.
+- Promote the first real admin with `bun run admin:promote`, or run `bun run seed` only after setting strong seed passwords for the real admin and demo accounts.
+- Never run `bun run seed` in production with default development passwords.
 - Run `bun run check:ops` from the repo root.
 - Run `TEST_DATABASE_URL=postgres://... bun run --cwd server test:integration` against a disposable migrated database.
 - Run `SMOKE_CONFIRM=1 bun run smoke:admin-flow` against a staging database first.

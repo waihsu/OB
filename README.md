@@ -212,6 +212,14 @@ $env:ADMIN_EMAIL="admin@example.com"; bun run admin:promote
 
 Admin route များအားလုံးသည် active profile လိုအပ်သည်။ Role အဆင့်သည် `admin > operator > viewer` ဖြစ်သည်။
 
+Controlled demo setup အတွက် `cd server && bun run seed` သုံးနိုင်သည်။ Seed script သည်:
+
+- `hsuw647@gmail.com` ကို active `admin` အဖြစ်ပြင်/ဖန်တီးသည်။
+- `demo.admin@mail.hsuwai.space` ကို read-only `viewer` အဖြစ်ပြင်/ဖန်တီးသည်။
+- `demo.player@mail.hsuwai.space` ကို verified player account အဖြစ်ပြင်/ဖန်တီးသည်။
+
+Production တွင် seed မ run ခင် `SEED_ADMIN_PASSWORD`, `DEMO_ADMIN_PASSWORD`, `DEMO_PLAYER_PASSWORD` ကို strong values ဖြင့်သတ်မှတ်ထားရမည်။
+
 ## API Summary
 
 Public/system:
