@@ -1,4 +1,0 @@
-$ turbo dev --filter=server
-turbo 2.6.3
-
-error: script "dev:server" exited with code 4

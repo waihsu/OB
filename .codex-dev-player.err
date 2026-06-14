@@ -1,7 +1,0 @@
-$ turbo dev --filter=player
-turbo 2.6.3
-
-player:dev: ERROR: command finished with error: command (D:\projects\OB\player) C:\Users\darius\.bun\bin\bun.exe run dev exited (1)
-player#dev: command (D:\projects\OB\player) C:\Users\darius\.bun\bin\bun.exe run dev exited (1)
- ERROR  run failed: command  exited (1)
-error: script "dev:player" exited with code 1
