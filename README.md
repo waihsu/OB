@@ -1,10 +1,10 @@
 # OB
 
-OB သည် betting operation များကို **Admin Console** နှင့် **Player App** နှစ်ခုမှတစ်ဆင့် စီမံခန့်ခွဲနိုင်ရန် တည်ဆောက်ထားသော TypeScript monorepo ဖြစ်သည်။
+OB သည် **2D draw operation** များအတွက် **Admin Console**, **Player App**, နှင့် **API server** ကို monorepo တစ်ခုတည်းအတွင်း စုစည်းတည်ဆောက်ထားသော production-style TypeScript project ဖြစ်သည်။
 
-Backend ကို **Bun**, **Hono**, **Drizzle ORM** နှင့် **PostgreSQL** တို့ဖြင့် တည်ဆောက်ထားပြီး authentication အတွက် **Better Auth** ကို အသုံးပြုထားသည်။
+Backend တွင် **Bun**, **Hono**, **Drizzle ORM**, **PostgreSQL**, နှင့် **Better Auth** ကို အသုံးပြုထားပြီး authentication, RBAC, wallet workflow, draw lifecycle, settlement, audit log, realtime refresh, နှင့် email verification/reset password flow များကို module-based structure ဖြင့် ခွဲရေးထားသည်။
 
-Frontend **app နှစ်ခုလုံး**ကို **React**, **Vite**, **TanStack Router**, **TanStack Query** နှင့် **Tailwind CSS** တို့ဖြင့် တည်ဆောက်ထားသည်။
+Frontend app နှစ်ခုလုံးကို **React**, **Vite**, **TanStack Router**, **TanStack Query**, နှင့် **Tailwind CSS** တို့ဖြင့် တည်ဆောက်ထားပြီး player-facing mobile experience နှင့် admin-facing operational dashboard ကို သီးသန့် app များအဖြစ် ခွဲထားသည်။
 
 > Public demo/portfolio note: This repository is intended to demonstrate a production-style full-stack workflow. Before using it for any real-money or regulated betting operation, review local laws, security controls, payment compliance, age restrictions, audit requirements, and responsible-use policies.
 
