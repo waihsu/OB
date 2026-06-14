@@ -88,12 +88,12 @@ CORS_ORIGINS=http://localhost:5173,http://localhost:5174,http://localhost:3000
 PLAYER_APP_URL=http://localhost:5173
 CONSOLE_APP_URL=http://localhost:5174
 RESEND_API_KEY=replace-with-resend-api-key
-RESEND_FROM_EMAIL=OB <onboarding@resend.dev>
+RESEND_FROM_EMAIL=OB <no-reply@mail.hsuwai.space>
 UPLOADTHING_TOKEN=replace-if-wallet-proof-uploads-are-enabled
 PORT=3000
 ```
 
-Local testing အတွက် `RESEND_FROM_EMAIL=OB <onboarding@resend.dev>` သုံးနိုင်သည်။ Production တွင် Resend verified domain email, ဥပမာ `OB <no-reply@your-domain.com>`, ကိုသုံးပါ။
+Production email အတွက် Resend တွင် verified ဖြစ်ထားသော `mail.hsuwai.space` domain ကိုသုံးပါ။ Recommended sender value သည် `RESEND_FROM_EMAIL=OB <no-reply@mail.hsuwai.space>` ဖြစ်သည်။
 
 Better Auth secret ထုတ်ရန်:
 
