@@ -5,6 +5,7 @@ import { badRequest } from "../../lib/errors";
 import { createId } from "../../lib/ids";
 import { publishPlayerResources } from "../player/events";
 import { writeAuditLog } from "../audit/service";
+import { getMyanmarDateKey, isMyanmarWeekend } from "./calendar";
 
 const THAI_STOCK_API_BASE = "https://api.thaistock2d.com";
 const MYANMAR_UTC_OFFSET = "+06:30";
@@ -81,23 +82,20 @@ const normalizeTime = (value: string) =>
 const parseMyanmarDateTime = (dateKey: string, time: string) =>
 	new Date(`${dateKey}T${normalizeTime(time)}${MYANMAR_UTC_OFFSET}`);
 
-const getMyanmarDateKey = (date = new Date()) => {
-	const parts = new Intl.DateTimeFormat("en", {
-		day: "2-digit",
-		month: "2-digit",
-		timeZone: "Asia/Yangon",
-		year: "numeric",
-	}).formatToParts(date);
-	const byType = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-
-	return `${byType.year ?? "1970"}-${byType.month ?? "01"}-${byType.day ?? "01"}`;
-};
-
 const getLiveDateKey = (live: ThaiStockLive) => {
 	const datePart = live.live.time.split(" ")[0] ?? "";
 
 	return /^\d{4}-\d{2}-\d{2}$/.test(datePart) ? datePart : getMyanmarDateKey();
 };
+
+const weekendSkipResult = () =>
+	({
+		created: 0,
+		draws: [],
+		resulted: 0,
+		skipped: defaultDrawSlots.length,
+		updated: 0,
+	}) satisfies ThaiStockSyncResult;
 
 const toThaiStockLive = (payload: ThaiStockLivePayload): ThaiStockLive => ({
 	live: {
@@ -268,13 +266,22 @@ const upsertThaiStockDrawSchedule = async ({
 	} satisfies ThaiStockSyncResult;
 };
 
-export const ensureThaiStockDailyDrawSchedule = async () =>
-	upsertThaiStockDrawSchedule({
+export const ensureThaiStockDailyDrawSchedule = async () => {
+	if (isMyanmarWeekend()) {
+		return weekendSkipResult();
+	}
+
+	return upsertThaiStockDrawSchedule({
 		dateKey: getMyanmarDateKey(),
 		live: null,
 	});
+};
 
 export const syncThaiStockDraws = async (meta: SyncMeta = {}) => {
+	if (isMyanmarWeekend()) {
+		return weekendSkipResult();
+	}
+
 	let live: ThaiStockLive | null = null;
 	let liveError: string | null = null;
 
