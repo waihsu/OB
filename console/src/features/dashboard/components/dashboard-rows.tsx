@@ -9,34 +9,61 @@ export function DrawRows({ rows }: { rows: Draw[] }) {
 		return <div className="text-sm text-muted-foreground">No draws yet.</div>;
 	}
 
+	const visibleRows = rows.slice(0, 6);
+
 	return (
-		<div className="overflow-x-auto">
-			<table className="table-sticky w-full min-w-[520px] text-left text-sm">
-				<thead className="text-xs uppercase text-muted-foreground">
-					<tr>
-						<th className="py-2 pr-4 font-medium sticky-col">Draw</th>
-						<th className="py-2 pr-4 font-medium">Status</th>
-						<th className="py-2 pr-4 font-medium">Close</th>
-						<th className="py-2 font-medium">Result</th>
-					</tr>
-				</thead>
-				<tbody>
-					{rows.slice(0, 6).map((draw) => (
-						<tr className="border-t" key={draw.id}>
-							<td className="min-w-[150px] py-2 pr-4 font-medium sticky-col">
-								{draw.name}
-							</td>
-							<td className="py-2 pr-4">
-								<StatusBadge status={displayDrawStatus(draw)} />
-							</td>
-							<td className="min-w-[150px] py-2 pr-4 text-muted-foreground">
-								{formatTime(draw.closeAt)}
-							</td>
-							<td className="py-2 font-semibold">{draw.result ?? "-"}</td>
+		<div>
+			<div className="space-y-2 sm:hidden">
+				{visibleRows.map((draw) => (
+					<div
+						className="rounded-sm border border-white/8 bg-white/[0.035] px-3 py-2.5"
+						key={draw.id}
+					>
+						<div className="flex items-start justify-between gap-3">
+							<div className="min-w-0">
+								<div className="truncate font-semibold">{draw.name}</div>
+								<div className="mt-1 text-xs text-muted-foreground">
+									Close {formatTime(draw.closeAt)}
+								</div>
+							</div>
+							<StatusBadge status={displayDrawStatus(draw)} />
+						</div>
+						<div className="mt-2 flex items-center justify-between border-t border-white/8 pt-2 text-xs">
+							<span className="text-muted-foreground">Result</span>
+							<span className="font-semibold">{draw.result ?? "-"}</span>
+						</div>
+					</div>
+				))}
+			</div>
+
+			<div className="hidden overflow-x-auto sm:block">
+				<table className="table-sticky w-full min-w-[520px] text-left text-sm">
+					<thead className="text-xs uppercase text-muted-foreground">
+						<tr>
+							<th className="py-2 pr-4 font-medium sticky-col">Draw</th>
+							<th className="py-2 pr-4 font-medium">Status</th>
+							<th className="py-2 pr-4 font-medium">Close</th>
+							<th className="py-2 font-medium">Result</th>
 						</tr>
-					))}
-				</tbody>
-			</table>
+					</thead>
+					<tbody>
+						{visibleRows.map((draw) => (
+							<tr className="border-t" key={draw.id}>
+								<td className="min-w-[150px] py-2 pr-4 font-medium sticky-col">
+									{draw.name}
+								</td>
+								<td className="py-2 pr-4">
+									<StatusBadge status={displayDrawStatus(draw)} />
+								</td>
+								<td className="min-w-[150px] py-2 pr-4 text-muted-foreground">
+									{formatTime(draw.closeAt)}
+								</td>
+								<td className="py-2 font-semibold">{draw.result ?? "-"}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
 		</div>
 	);
 }

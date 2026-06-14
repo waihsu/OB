@@ -15,19 +15,19 @@ export function SummaryStrip({
 	const calm = alertCount === 0;
 
 	return (
-		<div className="grid gap-3 p-3 lg:grid-cols-[minmax(0,1fr)_360px]">
-			<div className="rounded-sm border border-white/10 bg-[linear-gradient(135deg,rgba(79,140,255,0.16),rgba(30,203,143,0.08)_52%,rgba(255,255,255,0.04))] p-4">
+		<div className="grid min-w-0 gap-3 p-3 lg:grid-cols-[minmax(0,1fr)_360px]">
+			<div className="min-w-0 rounded-sm border border-white/10 bg-[linear-gradient(135deg,rgba(79,140,255,0.16),rgba(30,203,143,0.08)_52%,rgba(255,255,255,0.04))] p-4">
 				<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-					<div>
+					<div className="min-w-0">
 						<div className="ops-eyebrow">Live operations</div>
-						<div className="mt-2 text-3xl font-semibold leading-none tracking-normal">
+						<div className="mt-2 text-2xl font-semibold leading-tight tracking-normal sm:text-3xl sm:leading-none">
 							{calm ? "Queues clear" : `${alertCount} queues need review`}
 						</div>
 						<div className="mt-2 max-w-xl text-sm text-muted-foreground">
 							Monitor draw state, live exposure, wallet reconciliation, and settlement from one desk.
 						</div>
 					</div>
-					<div className="grid min-w-[260px] grid-cols-3 gap-2">
+					<div className="grid w-full min-w-0 grid-cols-3 gap-2 sm:w-auto sm:min-w-[260px]">
 						<div className="rounded-sm border border-white/10 bg-black/18 px-3 py-2">
 							<div className="text-xs text-muted-foreground">Open</div>
 							<div className="ops-value mt-1">{openDraws}</div>
@@ -38,7 +38,7 @@ export function SummaryStrip({
 						</div>
 						<div className="rounded-sm border border-white/10 bg-black/18 px-3 py-2">
 							<div className="text-xs text-muted-foreground">Exposure</div>
-							<div className="ops-value mt-1">{formatAmount(exposure)}</div>
+							<div className="ops-value mt-1 truncate">{formatAmount(exposure)}</div>
 						</div>
 					</div>
 				</div>

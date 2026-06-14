@@ -145,6 +145,10 @@ Deploy the admin console:
 bun run deploy:console:pages
 ```
 
+The repository deploy scripts publish both Pages projects with `--branch production`.
+Keep the Cloudflare Pages production branch for both `ob-player` and `ob-console`
+set to `production` so manual deploys and dashboard deploys behave the same way.
+
 For Git-connected Cloudflare Pages projects, set these build settings in Cloudflare:
 
 ```txt

@@ -107,6 +107,10 @@ wrangler secret put DATABASE_URL
 wrangler secret put BETTER_AUTH_SECRET
 wrangler secret put BETTER_AUTH_URL
 wrangler secret put CORS_ORIGINS
+wrangler secret put PLAYER_APP_URL
+wrangler secret put CONSOLE_APP_URL
+wrangler secret put RESEND_API_KEY
+wrangler secret put RESEND_FROM_EMAIL
 wrangler secret put UPLOADTHING_TOKEN
 wrangler secret put HEALTH_CHECK_TOKEN
 ```

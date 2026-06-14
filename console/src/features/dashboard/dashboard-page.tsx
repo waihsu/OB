@@ -34,8 +34,8 @@ export function DashboardPage() {
 	} = useDashboardData();
 
 	return (
-		<div className="space-y-4">
-			<section className="ops-card overflow-hidden">
+		<div className="min-w-0 space-y-4">
+			<section className="ops-card min-w-0 overflow-hidden">
 				<div className="flex flex-col gap-3 border-b border-white/10 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
 					<div>
 						<div className="ops-eyebrow">Operations command</div>
@@ -122,8 +122,8 @@ export function DashboardPage() {
 				<ErrorState message="Admin data could not be loaded. Sign in with an active admin profile and check the server." />
 			) : null}
 
-			<div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
-				<div className="grid gap-4 xl:grid-cols-2">
+			<div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+				<div className="grid min-w-0 gap-4 xl:grid-cols-2">
 					<Panel title="Operations overview">
 						<DrawRows rows={draws} />
 					</Panel>
@@ -136,7 +136,7 @@ export function DashboardPage() {
 				<OperationalAlerts bets={bets} draws={draws} walletRequests={walletRequests} />
 			</div>
 
-			<div className="grid gap-4 xl:grid-cols-2">
+			<div className="grid min-w-0 gap-4 xl:grid-cols-2">
 				<Panel subtitle="Most recent wallet and bet ledger movements." title="Financial summary">
 					<LedgerRows rows={ledger} />
 				</Panel>

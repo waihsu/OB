@@ -20,13 +20,13 @@ export function AlertItem({
 }) {
 	return (
 		<div
-			className={`rounded-sm border px-3 py-3 ${
+			className={`min-w-0 rounded-sm border px-3 py-3 ${
 				severity === "warning"
 					? "border-amber-300/30 bg-amber-300/12"
 					: "border-white/10 bg-white/5"
 			}`}
 		>
-			<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+			<div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex min-w-0 items-start gap-3">
 					<div
 						className={`flex size-8 shrink-0 items-center justify-center rounded-sm border text-sm font-semibold ${
@@ -38,13 +38,15 @@ export function AlertItem({
 						{count}
 					</div>
 					<div className="min-w-0">
-						<div className="text-sm font-medium">{title}</div>
+						<div className="truncate text-sm font-medium">{title}</div>
 						<div className="mt-0.5 text-xs text-muted-foreground">
 							{description}
 						</div>
 					</div>
 				</div>
-				{action}
+				<div className="[&>a]:w-full [&>button]:w-full sm:[&>a]:w-auto sm:[&>button]:w-auto">
+					{action}
+				</div>
 			</div>
 		</div>
 	);
