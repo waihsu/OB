@@ -106,7 +106,11 @@ export function LoginPage() {
 			</section>
 
 			<main className="flex flex-1 items-center justify-center px-4 py-10">
-				<form className="ops-card w-full max-w-sm space-y-5 p-5" onSubmit={submit}>
+				<form
+					autoComplete="off"
+					className="ops-card w-full max-w-sm space-y-5 p-5"
+					onSubmit={submit}
+				>
 					<div>
 						<h1 className="ops-title-sm font-semibold">Sign in</h1>
 						<p className="mt-2 text-sm text-muted-foreground">
@@ -154,8 +158,9 @@ export function LoginPage() {
 					<label className="block space-y-2">
 						<span className="text-sm font-medium">Email</span>
 						<input
-							autoComplete="email"
+							autoComplete="off"
 							className="ops-input h-10"
+							name="ob-console-login-email"
 							onChange={(event) => setEmail(event.target.value)}
 							required
 							type="email"
@@ -166,8 +171,9 @@ export function LoginPage() {
 					<label className="block space-y-2">
 						<span className="text-sm font-medium">Password</span>
 						<input
-							autoComplete="current-password"
+							autoComplete="new-password"
 							className="ops-input h-10"
+							name="ob-console-login-passcode"
 							onChange={(event) => setPassword(event.target.value)}
 							required
 							type="password"
