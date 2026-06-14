@@ -92,15 +92,17 @@ export function SupportPage() {
 
 	return (
 		<div className="space-y-4">
-			<section className="surface-header flex items-start gap-3">
-				<div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-emerald-400 text-slate-950">
+			<section className="surface-header flex items-start gap-3 p-4 sm:p-5">
+				<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-400 text-slate-950 sm:size-11">
 					<MessageCircle className="size-5" />
 				</div>
 				<div className="min-w-0">
 					<div className="text-xs font-bold uppercase tracking-[0.12em] text-emerald-300">
 						Support
 					</div>
-					<h1 className="mt-1 text-2xl font-semibold">Live support chat</h1>
+					<h1 className="mt-1 text-xl font-semibold sm:text-2xl">
+						Live support chat
+					</h1>
 					<p className="mt-1 text-sm text-muted-foreground">
 						Send wallet, bet, or account questions to the operations team.
 					</p>
@@ -109,21 +111,21 @@ export function SupportPage() {
 
 			<section className="premium-card overflow-hidden">
 				<div className="border-b border-white/10 px-4 py-3">
-					<div className="flex items-center justify-between gap-3">
+					<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
 						<div>
 							<div className="font-semibold">Support desk</div>
 							<div className="text-xs text-muted-foreground">
 								{chat.data?.thread ? "Conversation is open" : "Start a new conversation"}
 							</div>
 						</div>
-						<div className="inline-flex items-center gap-2 rounded-lg border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-xs font-semibold text-emerald-200">
+						<div className="inline-flex w-fit items-center gap-2 rounded-lg border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-xs font-semibold text-emerald-200">
 							<ShieldCheck className="size-4" />
 							Operator monitored
 						</div>
 					</div>
 				</div>
 
-				<div className="min-h-[420px] space-y-3 px-4 py-4">
+				<div className="min-h-[300px] space-y-3 px-3 py-3 sm:min-h-[420px] sm:px-4 sm:py-4">
 					{chat.isLoading ? (
 						<div className="py-16 text-center text-sm text-muted-foreground">
 							Loading messages
@@ -160,12 +162,12 @@ export function SupportPage() {
 							value={body}
 						/>
 						<Button
-							className="h-11 shrink-0"
+							className="h-11 shrink-0 px-3 sm:px-4"
 							disabled={!body.trim() || !open || sendMessage.isPending}
 							type="submit"
 						>
 							<Send className="size-4" />
-							Send
+							<span className="hidden sm:inline">Send</span>
 						</Button>
 					</div>
 				</form>

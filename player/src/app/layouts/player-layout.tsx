@@ -109,7 +109,7 @@ export function PlayerLayout({
 				</div>
 			</header>
 
-			<main className="mx-auto max-w-6xl px-4 pb-28 pt-4 sm:px-6 md:pb-10 lg:px-8">
+			<main className="mx-auto max-w-6xl px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 md:pb-10 lg:px-8">
 				{children}
 			</main>
 

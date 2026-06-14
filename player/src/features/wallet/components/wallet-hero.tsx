@@ -4,11 +4,11 @@ import { formatAmount } from "../utils/wallet-formatters";
 
 export function WalletHero({ player, requests }: { player?: PlayerProfile; requests: WalletRequest[] }) {
 	return (
-		<section className="premium-hero p-5">
+		<section className="premium-hero p-4 sm:p-5">
 			<div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-				<div>
+				<div className="min-w-0">
 					<div className="text-sm font-medium text-white/70">Wallet balance</div>
-					<div className="type-display numeric mt-2 font-semibold">
+					<div className="numeric mt-1 text-[2.35rem] font-semibold leading-tight sm:mt-2 sm:text-[var(--type-display)]">
 						{formatAmount(player?.walletBalance ?? 0)}
 					</div>
 					<div className="mt-2 text-sm font-medium text-white/70">

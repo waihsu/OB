@@ -11,7 +11,7 @@ export function WalletPage() {
 	const requestRows = requests.data ?? [];
 
 	return (
-		<div className="space-y-5">
+		<div className="space-y-4 sm:space-y-5">
 			<WalletHero player={player.data} requests={requestRows} />
 
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -22,7 +22,12 @@ export function WalletPage() {
 						Request deposits or withdrawals and track status clearly.
 					</p>
 				</div>
-				<Button onClick={() => void refreshRequests()} type="button" variant="outline">
+				<Button
+					className="w-full sm:w-auto"
+					onClick={() => void refreshRequests()}
+					type="button"
+					variant="outline"
+				>
 					<RefreshCcw className="size-4" />
 					<span>Refresh</span>
 				</Button>

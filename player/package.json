@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --port 5173",
     "build": "tsc -b && vite build",
-    "deploy:pages": "bun run build && bunx wrangler pages deploy dist --project-name ob-player",
+    "deploy:pages": "bun run build && bunx wrangler pages deploy dist --project-name ob-player --branch production",
     "lint": "eslint .",
     "preview": "vite preview",
     "preview:pages": "bun run build && bunx wrangler pages dev dist",

@@ -29,14 +29,14 @@ function ProfileRow({
 	value: string;
 }) {
 	return (
-		<div className="rounded-lg border border-white/10 bg-white/6 p-4">
-			<div className="flex items-center gap-3">
-				<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/8 text-muted-foreground ring-1 ring-white/10">
-					<Icon className="size-5" />
+		<div className="rounded-lg border border-white/10 bg-white/6 px-3 py-2.5 sm:p-4">
+			<div className="flex items-center gap-2.5 sm:gap-3">
+				<div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-white/8 text-muted-foreground ring-1 ring-white/10 sm:size-10 sm:rounded-lg">
+					<Icon className="size-4 sm:size-5" />
 				</div>
 				<div className="min-w-0">
-					<div className="text-sm font-medium">{label}</div>
-					<div className="mt-0.5 truncate text-sm text-muted-foreground">
+					<div className="text-sm font-semibold leading-tight">{label}</div>
+					<div className="mt-0.5 truncate text-sm leading-tight text-muted-foreground">
 						{value}
 					</div>
 				</div>
@@ -61,12 +61,12 @@ export function ProfilePage() {
 	};
 
 	return (
-		<div className="space-y-5">
-			<section className="premium-hero p-5">
-				<div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.42fr)] lg:items-center">
+		<div className="space-y-4 pb-3 sm:space-y-5 sm:pb-0">
+			<section className="premium-hero p-4 sm:p-5">
+				<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.42fr)] lg:items-center">
 					<div className="flex min-w-0 items-start gap-3">
-						<div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-white/12 ring-1 ring-white/18">
-							<UserCircle className="size-7" />
+						<div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-white/12 ring-1 ring-white/18 sm:size-12">
+							<UserCircle className="size-6 sm:size-7" />
 						</div>
 						<div className="min-w-0">
 							<div className="text-sm font-medium text-white/70">Profile</div>
@@ -79,7 +79,7 @@ export function ProfilePage() {
 						</div>
 					</div>
 
-					<div className="rounded-lg bg-white/10 p-4 ring-1 ring-white/12">
+					<div className="rounded-lg bg-white/10 p-3.5 ring-1 ring-white/12 sm:p-4">
 						<div className="flex items-center justify-between gap-3">
 							<div>
 								<div className="text-sm font-medium text-white/70">
@@ -101,7 +101,7 @@ export function ProfilePage() {
 						<div className="section-eyebrow">Account</div>
 						<h2 className="text-base font-semibold">Player details</h2>
 					</div>
-					<div className="grid gap-3 p-4 sm:grid-cols-2">
+					<div className="grid gap-2 p-3 sm:grid-cols-2 sm:gap-3 sm:p-4">
 						<ProfileRow
 							icon={Mail}
 							label="Email"

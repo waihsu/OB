@@ -47,9 +47,9 @@ const displayStatus = (draw: Draw): DrawStatus =>
 
 function DrawStat({ label, value }: { label: string; value: string }) {
 	return (
-		<div className="rounded-lg border border-white/10 bg-slate-950/24 px-3 py-2">
+		<div className="min-w-0 rounded-lg border border-white/10 bg-slate-950/24 px-3 py-2">
 			<div className="text-xs text-muted-foreground">{label}</div>
-			<div className="numeric mt-1 font-semibold">{value}</div>
+			<div className="numeric mt-1 truncate font-semibold">{value}</div>
 		</div>
 	);
 }
@@ -59,8 +59,8 @@ function DrawCard({ draw }: { draw: Draw }) {
 	const hasResult = Boolean(draw.result);
 
 	return (
-		<div className="rounded-lg border border-white/10 bg-white/6 p-4 transition-colors hover:border-emerald-300/35 hover:bg-white/8">
-			<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(220px,0.35fr)] lg:items-center">
+		<div className="rounded-lg border border-white/10 bg-white/6 p-3 transition-colors hover:border-emerald-300/35 hover:bg-white/8 sm:p-4">
+			<div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(220px,0.35fr)] lg:items-center">
 				<div className="min-w-0">
 					<div className="flex flex-wrap items-center gap-2">
 						<div className="truncate font-semibold">{draw.name}</div>
@@ -75,7 +75,7 @@ function DrawCard({ draw }: { draw: Draw }) {
 				</div>
 				<div
 					className={[
-						"flex min-h-24 items-center justify-between gap-4 rounded-lg border px-4 py-3",
+						"flex min-h-20 items-center justify-between gap-3 rounded-lg border px-3 py-2.5 sm:min-h-24 sm:px-4 sm:py-3",
 						hasResult
 							? "border-emerald-300/25 bg-emerald-300/10"
 							: "border-white/10 bg-slate-950/24",
@@ -89,7 +89,7 @@ function DrawCard({ draw }: { draw: Draw }) {
 							{hasResult ? "Official outcome" : "Awaiting result"}
 						</div>
 					</div>
-					<div className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-white/8 text-xl font-semibold ring-1 ring-white/10">
+					<div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-white/8 text-xl font-semibold ring-1 ring-white/10 sm:size-14">
 						<span className="numeric">{draw.result ?? "--"}</span>
 					</div>
 				</div>
@@ -112,7 +112,7 @@ export function DrawsPage() {
 	const latestResult = rows.find((draw) => draw.result);
 
 	return (
-		<div className="space-y-5">
+		<div className="space-y-4 sm:space-y-5">
 			<ThaiStockLivePanel />
 
 			<section className="surface-header">
@@ -124,7 +124,7 @@ export function DrawsPage() {
 							Track live rounds and confirmed outcomes.
 						</p>
 					</div>
-					<div className="grid grid-cols-3 gap-2 sm:min-w-96">
+					<div className="grid min-w-0 grid-cols-3 gap-2 sm:min-w-96">
 						<DrawStat label="Live" value={String(liveCount)} />
 						<DrawStat label="Resulted" value={String(resultedCount)} />
 						<DrawStat label="Latest" value={latestResult?.result ?? "--"} />
@@ -132,6 +132,7 @@ export function DrawsPage() {
 				</div>
 				<div className="mt-4 flex justify-end">
 					<Button
+						className="w-full sm:w-auto"
 						onClick={() =>
 							void queryClient.invalidateQueries({ queryKey: queryKeys.draws() })
 						}
