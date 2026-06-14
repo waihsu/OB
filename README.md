@@ -2,6 +2,8 @@
 
 OB သည် betting operation ကို admin console နှင့် player app နှစ်ခုကနေ စီမံ/အသုံးပြုရန်ရေးထားသော TypeScript monorepo ဖြစ်သည်။ Backend ကို Bun + Hono + Drizzle + PostgreSQL ဖြင့်ရေးထားပြီး authentication အတွက် Better Auth ကိုသုံးထားသည်။ Frontend apps နှစ်ခုလုံးကို React + Vite + TanStack Router + TanStack Query + Tailwind CSS ဖြင့်တည်ဆောက်ထားသည်။
 
+> Public demo/portfolio note: This repository is intended to demonstrate a production-style full-stack workflow. Before using it for any real-money or regulated betting operation, review local laws, security controls, payment compliance, age restrictions, audit requirements, and responsible-use policies.
+
 ## Features
 
 OB တွင် production-facing betting operation flow အတွက် အောက်ပါ core features များပါဝင်သည်။
@@ -220,6 +222,17 @@ Controlled demo setup အတွက် `cd server && bun run seed` သုံး�
 
 Production တွင် seed မ run ခင် `SEED_ADMIN_PASSWORD`, `DEMO_ADMIN_PASSWORD`, `DEMO_PLAYER_PASSWORD` ကို strong values ဖြင့်သတ်မှတ်ထားရမည်။
 
+Frontend demo credential hints are controlled by public Vite variables:
+
+```env
+VITE_DEMO_PLAYER_EMAIL=demo.player@mail.hsuwai.space
+VITE_DEMO_PLAYER_PASSWORD=replace-with-demo-player-password
+VITE_DEMO_ADMIN_EMAIL=demo.admin@mail.hsuwai.space
+VITE_DEMO_ADMIN_PASSWORD=replace-with-demo-admin-password
+```
+
+Only expose demo credentials for controlled accounts. The demo admin account should remain read-only (`viewer` role), and demo passwords should not be reused for private/admin accounts.
+
 ## API Summary
 
 Public/system:
@@ -399,10 +412,22 @@ $env:SMOKE_CONFIRM="1"; bun run smoke:admin-flow
 
 - Amounts are stored as integer minor units.
 - Odds are integer multipliers.
+- Thai 2D weekend days in Myanmar time do not auto-create active draw results; weekend rows without bets are cancelled.
+- Open/closed draws must keep `result` empty until an official two-digit result is synced or manually entered.
 - Business logic should stay in `server/src/modules/<feature>/service.ts`.
 - HTTP validation should stay near route registration.
 - Reusable infrastructure belongs in `server/src/http`, `server/src/lib`, or `server/src/database` only when multiple modules use it.
 - New admin features should write audit logs when they change operational data.
+
+## Public Repository Safety
+
+Before making this repository public:
+
+- Keep `.env`, `.dev.vars`, database backups, dump files, Cloudflare config secrets, private keys, and local logs out of Git.
+- Use `.env.example` files for placeholders only.
+- Rotate any secret that was ever committed, pasted into an issue, or shared in screenshots.
+- Keep production secrets in Cloudflare/hosting secret storage, not in source files.
+- If public demo credentials are enabled, use demo-only accounts and keep the console demo account read-only.
 
 ## Production And Operations
 
