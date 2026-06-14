@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, Loader2, LockKeyhole } from "lucide-react"
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useToast } from "@/components/toast-context";
 import { resetPassword } from "./auth-api";
 
@@ -114,26 +115,24 @@ export function ResetPasswordPage() {
 
 						<label className="block space-y-2">
 							<span className="text-sm font-medium">New password</span>
-							<input
+							<PasswordInput
 								autoComplete="new-password"
 								className="input-premium"
 								minLength={8}
 								onChange={(event) => setPassword(event.target.value)}
 								required
-								type="password"
 								value={password}
 							/>
 						</label>
 
 						<label className="block space-y-2">
 							<span className="text-sm font-medium">Confirm password</span>
-							<input
+							<PasswordInput
 								autoComplete="new-password"
 								className="input-premium"
 								minLength={8}
 								onChange={(event) => setConfirmPassword(event.target.value)}
 								required
-								type="password"
 								value={confirmPassword}
 							/>
 						</label>

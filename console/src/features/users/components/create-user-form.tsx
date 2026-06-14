@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import { useToast } from "@/components/toast-context";
 import { Button } from "@/components/ui/button";
+import { PasswordInput } from "@/components/ui/password-input";
 import { operationsApi } from "@/entities/operations/api";
 import { queryKeys } from "@/shared/api/query-keys";
 import { getErrorMessage } from "../utils/user-formatters";
@@ -75,13 +76,12 @@ export function CreateUserForm({ canManage }: { canManage: boolean }) {
 				</label>
 				<label className="space-y-2">
 					<span className="text-sm font-medium">Password</span>
-					<input
+					<PasswordInput
 						className="ops-input"
 						disabled={!canManage || createUser.isPending}
 						minLength={8}
 						onChange={(event) => setPassword(event.target.value)}
 						required
-						type="text"
 						value={password}
 					/>
 				</label>

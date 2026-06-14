@@ -11,6 +11,7 @@ import {
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useToast } from "@/components/toast-context";
 import { queryClient } from "@/app/query-client";
 import { authClient } from "@/entities/auth/auth-client";
@@ -269,13 +270,12 @@ export function LoginPage() {
 
 						<label className="block space-y-2">
 							<span className="text-sm font-medium">Password</span>
-							<input
+							<PasswordInput
 								autoComplete="new-password"
 								className="input-premium"
 								name="ob-player-login-passcode"
 								onChange={(event) => setPassword(event.target.value)}
 								required
-								type="password"
 								value={password}
 							/>
 						</label>

@@ -3,6 +3,7 @@ import { AlertTriangle, KeyRound, Loader2, LogIn, MailCheck, UserRound } from "l
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useToast } from "@/components/toast-context";
 import { authClient } from "@/entities/auth/auth-client";
 import { queryClient } from "@/app/query-client";
@@ -170,13 +171,12 @@ export function LoginPage() {
 
 					<label className="block space-y-2">
 						<span className="text-sm font-medium">Password</span>
-						<input
+						<PasswordInput
 							autoComplete="new-password"
 							className="ops-input h-10"
 							name="ob-console-login-passcode"
 							onChange={(event) => setPassword(event.target.value)}
 							required
-							type="password"
 							value={password}
 						/>
 					</label>
