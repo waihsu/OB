@@ -16,18 +16,30 @@ export function BalanceHero({
 	wonBetCount: number;
 }) {
 	return (
-		<section className="premium-hero home-balance-hero p-5 sm:p-6">
-			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.52fr)] lg:items-end">
-				<div className="min-w-0">
-					<div className="flex items-center gap-2 text-sm font-medium text-white/70">
-						<Wallet className="size-4 text-emerald-200" />
-						<span>Available balance</span>
+		<section className="premium-hero home-balance-hero p-4 sm:p-6">
+			<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.52fr)] lg:items-end">
+				<div className="min-w-0 space-y-4">
+					<div className="flex items-start justify-between gap-3">
+						<div className="min-w-0">
+							<div className="flex items-center gap-2 text-sm font-semibold text-white/74">
+								<Wallet className="size-4 text-emerald-200" />
+								<span>Available balance</span>
+							</div>
+							<div className="home-balance-amount numeric mt-2 font-semibold">
+								{formatAmount(walletBalance)}
+							</div>
+						</div>
+						<Link
+							aria-label="Open wallet"
+							className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition hover:bg-white/14"
+							to="/wallet"
+						>
+							<WalletCards className="size-5" />
+						</Link>
 					</div>
-					<div className="home-balance-amount type-display numeric mt-2 font-semibold">
-						{formatAmount(walletBalance)}
-					</div>
-					<div className="mt-4 flex flex-col gap-3 sm:flex-row">
-						<Button asChild className="h-12 w-full sm:w-auto">
+
+					<div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+						<Button asChild className="h-12 min-w-0 justify-center">
 							<Link to="/bet">
 								<Receipt className="size-4" />
 								<span>Place bet</span>
@@ -36,18 +48,18 @@ export function BalanceHero({
 						</Button>
 						<Button
 							asChild
-							className="h-12 w-full border-white/15 bg-white/8 text-white hover:bg-white/12 sm:w-auto"
+							className="h-12 min-w-12 border-white/15 bg-white/8 px-3 text-white hover:bg-white/12 sm:min-w-36"
 							variant="outline"
 						>
 							<Link to="/wallet">
 								<WalletCards className="size-4" />
-								<span>Wallet</span>
+								<span className="hidden sm:inline">Wallet</span>
 							</Link>
 						</Button>
 					</div>
 				</div>
 
-				<div className="grid gap-2 sm:grid-cols-3">
+				<div className="grid grid-cols-3 gap-2">
 					<SummaryTile label="Live" value={String(openDrawCount)} />
 					<SummaryTile label="Pending" value={String(pendingBetCount)} />
 					<SummaryTile label="Won" value={String(wonBetCount)} />

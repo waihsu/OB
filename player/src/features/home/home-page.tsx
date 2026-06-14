@@ -21,7 +21,7 @@ export function HomePage() {
 	} = useHomePage();
 
 	return (
-		<div className="space-y-5">
+		<div className="space-y-4 sm:space-y-5">
 			<BalanceHero
 				openDrawCount={openDraws.length}
 				pendingBetCount={pendingBets.length}
@@ -29,11 +29,11 @@ export function HomePage() {
 				wonBetCount={wonBetCount}
 			/>
 
-			<ThaiStockLivePanel initialData={dashboardQuery.data?.thaiStockLive} />
-
 			<section className="grid gap-4 lg:grid-cols-[minmax(0,1.22fr)_minmax(320px,0.78fr)]">
 				<div className="space-y-4">
 					<DrawSpotlight draw={nextDraw} latestDraw={latestVisibleDraw} />
+
+					<ThaiStockLivePanel initialData={dashboardQuery.data?.thaiStockLive} />
 
 					<div className="grid gap-3 sm:grid-cols-2">
 						<Button asChild className="h-12 justify-between" variant="outline">
