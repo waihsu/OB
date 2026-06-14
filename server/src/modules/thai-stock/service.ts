@@ -20,12 +20,14 @@ export type ThaiStockResult = {
 	set: string;
 	twod: string;
 	value: string;
+	stock_date: string;
 };
 
 export type ThaiStockLive = {
 	live: {
 		set: string;
 		time: string;
+		date:string;
 		twod: string;
 		value: string;
 	};
@@ -128,9 +130,15 @@ export const getThaiStockDrawSyncState = ({
 };
 
 const getLiveDateKey = (live: ThaiStockLive) => {
+	if (/^\d{4}-\d{2}-\d{2}$/.test(live.live.date)) {
+		return live.live.date;
+	}
+
 	const datePart = live.live.time.split(" ")[0] ?? "";
 
-	return /^\d{4}-\d{2}-\d{2}$/.test(datePart) ? datePart : getMyanmarDateKey();
+	return /^\d{4}-\d{2}-\d{2}$/.test(datePart)
+		? datePart
+		: null;
 };
 
 const weekendSkipResult = (
@@ -148,6 +156,7 @@ const toThaiStockLive = (payload: ThaiStockLivePayload): ThaiStockLive => ({
 	live: {
 		set: String(payload.live?.set ?? "--"),
 		time: String(payload.live?.time ?? ""),
+		date: String((payload.live as any)?.date ?? ""),
 		twod: String(payload.live?.twod ?? "--"),
 		value: String(payload.live?.value ?? "--"),
 	},
@@ -156,6 +165,7 @@ const toThaiStockLive = (payload: ThaiStockLivePayload): ThaiStockLive => ({
 		set: String(item.set ?? "--"),
 		twod: String(item.twod ?? "--"),
 		value: String(item.value ?? "--"),
+		stock_date: String((item as any).stock_date ?? ""),
 	})),
 });
 
@@ -264,7 +274,10 @@ const upsertThaiStockDrawSchedule = async ({
 		const openAt = parseMyanmarDateTime(dateKey, slot.openTime);
 		const closeAt = parseMyanmarDateTime(dateKey, slot.closeTime);
 		const twod = slot.result?.twod;
-		const hasResult = isTwoDigitResult(twod);
+		const hasResult = isTwoDigitResult(twod) &&
+    slot.result?.stock_date === dateKey &&
+    closeAt <= now;
+	
 		const insertState = getThaiStockDrawSyncState({
 			closeAt,
 			existingResult: null,
@@ -308,7 +321,6 @@ const upsertThaiStockDrawSchedule = async ({
 			now,
 			twod,
 		});
-
 		if (nextState.shouldSkip) {
 			skipped += 1;
 			syncedDraws.push(existing);
@@ -326,7 +338,13 @@ const upsertThaiStockDrawSchedule = async ({
 			syncedDraws.push(existing);
 			continue;
 		}
-
+console.log({
+  draw: existing?.name,
+  oldStatus: existing?.status,
+  newStatus: nextState.status,
+  now,
+  closeAt,
+});
 		const [draw] = await db
 			.update(draws)
 			.set({
