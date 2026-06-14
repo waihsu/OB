@@ -103,6 +103,10 @@ const seedAccounts: SeedAccount[] = [
 		kind: "demo_player",
 		name: readEnv("DEMO_PLAYER_NAME") ?? "Demo Player",
 		password: passwordFromEnv(["DEMO_PLAYER_PASSWORD"], "demoPlayer1234"),
+		profile: {
+			role: "viewer",
+			status: "active",
+		},
 		walletBalance: positiveIntegerEnv("DEMO_PLAYER_BALANCE", 100_000),
 	},
 ];
