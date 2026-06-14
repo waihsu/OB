@@ -20,15 +20,15 @@ export function DrawSpotlight({
 }) {
 	if (!draw) {
 		return (
-			<div className="premium-card p-4 sm:p-5">
+			<div className="premium-card p-4 sm:p-5 xl:p-6">
 				<div className="flex items-start justify-between gap-4">
 					<div>
 						<div className="section-eyebrow">Market</div>
 						<h2 className="mt-1 text-lg font-semibold sm:text-xl">
-							No live draw right now
+							Market closed right now
 						</h2>
 						<p className="mt-2 max-w-xl text-sm text-muted-foreground">
-							New rounds will appear here as soon as betting is open.
+							New rounds appear automatically on trading days when betting opens.
 						</p>
 					</div>
 					<div className="rounded-lg border border-white/10 bg-white/7 p-2 text-muted-foreground">
@@ -42,7 +42,7 @@ export function DrawSpotlight({
 							<div>
 								<div className="text-sm font-semibold">{latestDraw.name}</div>
 								<div className="mt-1 text-xs text-muted-foreground">
-									Last close {formatDateTime(latestDraw.closeAt)}
+									Latest tracked draw closed {formatDateTime(latestDraw.closeAt)}
 								</div>
 							</div>
 							<StatusBadge

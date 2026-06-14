@@ -86,7 +86,7 @@ export function ThaiStockLivePanel({
 					style={{ width: `${100 - refreshProgress}%` }}
 				/>
 			</div>
-			<div className="live-market-grid grid gap-3 p-4 lg:grid-cols-[1.08fr_0.82fr]">
+			<div className="live-market-grid grid gap-3 p-4 xl:grid-cols-[minmax(0,1fr)_minmax(230px,0.62fr)]">
 				<div className="live-primary-tile">
 					<div className="flex items-center justify-between gap-3">
 						<div className="text-xs text-muted-foreground">2D</div>
@@ -104,7 +104,7 @@ export function ThaiStockLivePanel({
 						<span>Value {payload?.live.value ?? "--"}</span>
 					</div>
 				</div>
-				<div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+				<div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
 					<LiveStat label="SET" value={payload?.live.set ?? "--"} />
 					<LiveStat label="Value" value={payload?.live.value ?? "--"} />
 					<LiveStat label="Checked" value={formatClockTime(now)} />

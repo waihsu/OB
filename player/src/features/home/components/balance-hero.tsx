@@ -16,9 +16,9 @@ export function BalanceHero({
 	wonBetCount: number;
 }) {
 	return (
-		<section className="premium-hero home-balance-hero p-4 sm:p-6">
-			<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.52fr)] lg:items-end">
-				<div className="min-w-0 space-y-4">
+		<section className="premium-hero home-balance-hero p-4 sm:p-6 xl:p-7">
+			<div className="grid gap-5 xl:grid-cols-[minmax(0,0.95fr)_minmax(360px,0.62fr)] xl:items-center">
+				<div className="min-w-0 space-y-5">
 					<div className="flex items-start justify-between gap-3">
 						<div className="min-w-0">
 							<div className="flex items-center gap-2 text-sm font-semibold text-white/74">
@@ -38,7 +38,7 @@ export function BalanceHero({
 						</Link>
 					</div>
 
-					<div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+					<div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(150px,0.28fr)]">
 						<Button asChild className="h-12 min-w-0 justify-center">
 							<Link to="/bet">
 								<Receipt className="size-4" />
@@ -59,7 +59,7 @@ export function BalanceHero({
 					</div>
 				</div>
 
-				<div className="grid grid-cols-3 gap-2">
+				<div className="grid grid-cols-3 gap-2 xl:gap-3">
 					<SummaryTile label="Live" value={String(openDrawCount)} />
 					<SummaryTile label="Pending" value={String(pendingBetCount)} />
 					<SummaryTile label="Won" value={String(wonBetCount)} />

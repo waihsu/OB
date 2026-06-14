@@ -13,8 +13,8 @@ export function HomeSidePanels({
 	recentResults: Draw[];
 }) {
 	return (
-		<div className="space-y-4">
-			<section className="premium-card p-5">
+		<div className="space-y-4 xl:space-y-5">
+			<section className="premium-card p-4 sm:p-5">
 				<div className="flex items-start justify-between gap-3">
 					<div>
 						<div className="section-eyebrow">Tickets</div>
@@ -32,7 +32,7 @@ export function HomeSidePanels({
 				</div>
 			</section>
 
-			<section className="premium-card p-5">
+			<section className="premium-card p-4 sm:p-5">
 				<div className="flex items-start justify-between gap-3">
 					<div>
 						<div className="section-eyebrow">Results</div>
