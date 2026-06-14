@@ -8,6 +8,12 @@ Frontend app နှစ်ခုလုံးကို **React**, **Vite**, **TanS
 
 > Public demo/portfolio note: This repository is intended to demonstrate a production-style full-stack workflow. Before using it for any real-money or regulated betting operation, review local laws, security controls, payment compliance, age restrictions, audit requirements, and responsible-use policies.
 
+## Live Demo
+
+- Player App: https://player.hsuwai.space
+- Admin Console: https://obadmin.hsuwai.space
+- API Health: https://obapi.hsuwai.space/health
+
 ## Features
 
 OB တွင် production-facing betting operation flow အတွက် အောက်ပါ core features များပါဝင်သည်။
