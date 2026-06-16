@@ -33,7 +33,7 @@ export function WalletPage() {
 				</Button>
 			</div>
 
-			<RequestForm />
+			<RequestForm walletBalance={player.data?.walletBalance ?? 0} />
 
 			{requests.isError ? (
 				<div className="text-sm text-destructive">

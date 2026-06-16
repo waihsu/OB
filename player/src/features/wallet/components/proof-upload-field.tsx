@@ -31,7 +31,7 @@ export function ProofUploadField({
 					}}
 					type="file"
 				/>
-				<div className="flex items-center gap-3">
+				<div className="flex items-center gap-3 sm:gap-4">
 					<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/10">
 						{isUploading ? (
 							<Loader2 className="size-5 animate-spin text-emerald-200" />

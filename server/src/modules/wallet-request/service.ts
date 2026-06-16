@@ -47,37 +47,52 @@ export const createWalletRequest = async (
 		paymentAccountName = account.accountName;
 		paymentPhone = account.phone;
 
-		if (!input.senderAccountName?.trim()) {
-			throw conflict("Sender account name is required");
+		// For deposits we require sender details, transaction id and proof.
+		if (input.type === "deposit") {
+			if (!input.senderAccountName?.trim()) {
+				throw conflict("Sender account name is required");
+			}
+
+			if (!input.senderPhone?.trim()) {
+				throw conflict("Sender phone is required");
+			}
+
+			if (!input.paymentReference?.trim()) {
+				throw conflict("Transaction ID is required");
+			}
+
+			if (!input.paymentProofUrl?.trim()) {
+				throw conflict("Screenshot proof is required");
+			}
+
+			const [duplicateRequest] = await db
+				.select({
+					id: walletRequests.id,
+				})
+				.from(walletRequests)
+				.where(
+					and(
+						eq(walletRequests.paymentMethod, paymentMethod),
+						eq(walletRequests.paymentReference, input.paymentReference.trim()),
+					),
+				)
+				.limit(1);
+
+			if (duplicateRequest) {
+				throw conflict("Transaction ID has already been submitted");
+			}
 		}
 
-		if (!input.senderPhone?.trim()) {
-			throw conflict("Sender phone is required");
-		}
+		// For withdrawals we only require recipient name + phone (re-using sender fields),
+		// but not a transaction id or proof.
+		if (input.type === "withdrawal") {
+			if (!input.senderAccountName?.trim()) {
+				throw conflict("Recipient account name is required");
+			}
 
-		if (!input.paymentReference?.trim()) {
-			throw conflict("Transaction ID is required");
-		}
-
-		if (!input.paymentProofUrl?.trim()) {
-			throw conflict("Screenshot proof is required");
-		}
-
-		const [duplicateRequest] = await db
-			.select({
-				id: walletRequests.id,
-			})
-			.from(walletRequests)
-			.where(
-				and(
-					eq(walletRequests.paymentMethod, paymentMethod),
-					eq(walletRequests.paymentReference, input.paymentReference.trim()),
-				),
-			)
-			.limit(1);
-
-		if (duplicateRequest) {
-			throw conflict("Transaction ID has already been submitted");
+			if (!input.senderPhone?.trim()) {
+				throw conflict("Recipient phone is required");
+			}
 		}
 	}
 

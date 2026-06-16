@@ -27,6 +27,7 @@ export function useWalletRequestForm() {
 	});
 	const [type, setType] = useState<WalletRequestType>("deposit");
 	const [paymentAccountId, setPaymentAccountId] = useState("");
+	const [paymentMethodState, setPaymentMethod] = useState<WalletPaymentMethod>("kpay");
 	const [senderAccountName, setSenderAccountName] = useState("");
 	const [senderPhone, setSenderPhone] = useState("");
 	const [paymentReference, setPaymentReference] = useState("");
@@ -43,16 +44,19 @@ export function useWalletRequestForm() {
 	const receiver = availableAccounts.find(
 		(account) => account.id === paymentAccountId,
 	);
-	const paymentMethod: WalletPaymentMethod = receiver?.method ?? "cash";
+	const paymentMethod: WalletPaymentMethod =
+		type === "deposit" ? receiver?.method ?? "cash" : paymentMethodState;
 	const receiverReady = Boolean(receiver);
 	const numericAmount = Number(amount);
-	const canSubmit =
-		numericAmount > 0 &&
-		receiverReady &&
-		Boolean(senderAccountName.trim()) &&
-		Boolean(senderPhone.trim()) &&
-		Boolean(paymentReference.trim()) &&
-		Boolean(paymentProofUrl.trim());
+		const canSubmit =
+				numericAmount > 0 &&
+				(type === "deposit"
+					? receiverReady &&
+						Boolean(senderAccountName.trim()) &&
+						Boolean(senderPhone.trim()) &&
+						Boolean(paymentReference.trim()) &&
+						Boolean(paymentProofUrl.trim())
+					: Boolean(paymentMethodState) && Boolean(senderAccountName.trim()) && Boolean(senderPhone.trim()));
 	const groupedAccounts = useMemo(() => {
 		const groups = new Map<Exclude<WalletPaymentMethod, "cash">, PaymentAccount[]>();
 
@@ -130,45 +134,65 @@ export function useWalletRequestForm() {
 		}
 	};
 
-	const submit = (event: FormEvent<HTMLFormElement>) => {
-		event.preventDefault();
+	const submitRequest = () => {
 		setFeedback(null);
 
-		if (!receiver) {
-			const message = "Select an official payment account configured by admin.";
-			setFeedback(message);
-			showToast({
-				message,
-				title: "Payment account unavailable",
-				tone: "error",
-			});
-			return;
-		}
+		if (type === "deposit") {
+			if (!receiver) {
+				const message = "Select an official payment account configured by admin.";
+				setFeedback(message);
+				showToast({
+					message,
+					title: "Payment account unavailable",
+					tone: "error",
+				});
+				return;
+			}
 
-		if (!canSubmit) {
-			const message =
-				"Sender name, sender phone, transaction ID, and screenshot proof are required.";
-			setFeedback(message);
-			showToast({
-				message,
-				title: "Transfer details incomplete",
-				tone: "error",
-			});
-			return;
+			if (!canSubmit) {
+				const message =
+					"Sender name, sender phone, transaction ID, and screenshot proof are required.";
+				setFeedback(message);
+				showToast({
+					message,
+					title: "Transfer details incomplete",
+					tone: "error",
+				});
+				return;
+			}
+		} else {
+			if (!senderAccountName.trim() || !senderPhone.trim()) {
+				const message = "Recipient name and phone are required for withdrawals.";
+				setFeedback(message);
+				showToast({ message, title: "Recipient details required", tone: "error" });
+				return;
+			}
+
+			if (!numericAmount || numericAmount <= 0) {
+				const message = "Enter a valid withdrawal amount.";
+				setFeedback(message);
+				showToast({ message, title: "Invalid amount", tone: "error" });
+				return;
+			}
 		}
 
 		createRequest.mutate({
 			amount: Number(amount),
 			idempotencyKey: createClientIdempotencyKey(),
 			note: note.trim() || undefined,
-			paymentAccountId: receiver.id,
-			paymentMethod,
+			paymentAccountId: receiver?.id ?? undefined,
+			paymentMethod: paymentMethod,
 			paymentProofUrl: paymentProofUrl.trim() || undefined,
 			paymentReference: paymentReference.trim() || undefined,
 			senderAccountName: senderAccountName.trim() || undefined,
 			senderPhone: senderPhone.trim() || undefined,
 			type,
 		});
+	};
+
+	const submit = (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		submitRequest();
 	};
 
 	return {
@@ -191,11 +215,14 @@ export function useWalletRequestForm() {
 		setAmount,
 		setNote,
 		setPaymentAccountId,
+		setPaymentMethod,
+		selectedPaymentMethod: paymentMethodState,
 		setPaymentReference,
 		setSenderAccountName,
 		setSenderPhone,
 		setType,
 		submit,
+		submitRequest,
 		type,
 		uploadProgress,
 		uploadProof,

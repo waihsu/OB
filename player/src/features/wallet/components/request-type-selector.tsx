@@ -12,7 +12,7 @@ export function RequestTypeSelector({
 	return (
 		<div className="space-y-2">
 			<span className="text-sm font-medium">Type</span>
-			<div className="grid grid-cols-2 gap-2 sm:grid-cols-1">
+			<div className="grid w-full grid-cols-2 gap-3">
 				{(["deposit", "withdrawal"] as WalletRequestType[]).map(
 					(requestType) => (
 						<button

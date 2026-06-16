@@ -27,7 +27,7 @@ export function AmountField({
 				{[1000, 5000, 10_000, 50_000].map((quickAmount) => (
 					<button
 						className={[
-							"inline-flex h-9 items-center rounded-lg border px-3 text-sm font-semibold transition",
+							"inline-flex h-9 min-w-[84px] items-center rounded-lg border px-3 text-sm font-semibold transition justify-center",
 							amount === String(quickAmount)
 								? "border-emerald-300 bg-emerald-400 text-slate-950"
 								: "border-white/10 bg-white/7 hover:border-emerald-300/80 hover:bg-emerald-400/14 hover:text-emerald-100",
