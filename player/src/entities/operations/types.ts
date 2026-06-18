@@ -23,6 +23,41 @@ export type PlayerProfile = {
 	walletBalance: number | null;
 };
 
+export type PlayerSecuritySummary = {
+	email: string;
+	emailVerified: boolean;
+	hasPassword: boolean;
+	linkedProviders: string[];
+	updatedAt: string;
+};
+
+export type UpdatePlayerProfileInput = {
+	name: string;
+};
+
+export type ChangePlayerPasswordInput = {
+	currentPassword: string;
+	newPassword: string;
+};
+
+export type ChangePlayerPasswordResult = {
+	changed: boolean;
+};
+
+export type PlayerSession = {
+	createdAt: string;
+	expiresAt: string;
+	id: string;
+	ipAddress: string | null;
+	isCurrent: boolean;
+	updatedAt: string;
+	userAgent: string | null;
+};
+
+export type RevokeOtherSessionsResult = {
+	revokedCount: number;
+};
+
 export type Draw = {
 	closeAt: string;
 	createdAt: string;

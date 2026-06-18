@@ -1,12 +1,25 @@
-import { CalendarDays, RefreshCcw } from "lucide-react";
+import { CalendarDays, CheckCircle2, Loader2, RefreshCcw } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ReportSection } from "./components/report-section";
 import { useDailyReportPage } from "./hooks/use-daily-report-page";
 import { getErrorMessage } from "./utils/report-formatters";
 
 export function DailyReportPage() {
-	const { date, refreshReports, report, reportDate, setDate } =
+	const [signoffNote, setSignoffNote] = useState("");
+	const {
+		date,
+		profile,
+		refreshReports,
+		report,
+		reportDate,
+		setDate,
+		signOffReport,
+		signoff,
+	} =
 		useDailyReportPage();
+	const canSignOff = profile.data?.role === "admin";
+	const isSignedOff = Boolean(signoff.data);
 
 	return (
 		<div className="space-y-4">
@@ -52,7 +65,86 @@ export function DailyReportPage() {
 					{getErrorMessage(report.error)}
 				</div>
 			) : (
-				<ReportSection date={reportDate} report={report.data} />
+				<>
+					<section className="ops-card">
+						<div className="flex flex-col gap-3 border-b border-white/10 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
+							<div>
+								<h2 className="text-sm font-semibold">Daily close sign-off</h2>
+								<p className="mt-1 text-xs text-muted-foreground">
+									Save a snapshot after ledger, wallet, payout, and pending queue
+									review.
+								</p>
+							</div>
+							<div className="flex items-center gap-2 text-sm">
+								{signoff.isPending ? (
+									<>
+										<Loader2 className="size-4 animate-spin text-muted-foreground" />
+										<span className="text-muted-foreground">Checking</span>
+									</>
+								) : isSignedOff ? (
+									<>
+										<CheckCircle2 className="size-4 text-emerald-300" />
+										<span className="text-emerald-200">
+											Signed {new Date(signoff.data?.signedAt ?? "").toLocaleString()}
+										</span>
+									</>
+								) : (
+									<span className="text-amber-200">Not signed</span>
+								)}
+							</div>
+						</div>
+
+						<div className="grid gap-3 p-4 lg:grid-cols-[1fr_auto] lg:items-end">
+							<label className="space-y-2">
+								<span className="text-sm font-medium">Sign-off note</span>
+								<input
+									className="ops-input"
+									disabled={!canSignOff || isSignedOff || signOffReport.isPending}
+									maxLength={500}
+									onChange={(event) => setSignoffNote(event.target.value)}
+									placeholder="Optional daily close note"
+									value={signoff.data?.note ?? signoffNote}
+								/>
+							</label>
+							<Button
+								disabled={
+									!canSignOff ||
+									isSignedOff ||
+									signOffReport.isPending ||
+									signoff.isPending
+								}
+								onClick={() =>
+									signOffReport.mutate({
+										endAt: report.data.range.endAt,
+										note: signoffNote,
+										reportDate,
+										startAt: report.data.range.startAt,
+									})
+								}
+								type="button"
+							>
+								{signOffReport.isPending ? (
+									<Loader2 className="size-4 animate-spin" />
+								) : (
+									<CheckCircle2 className="size-4" />
+								)}
+								<span>Sign off</span>
+							</Button>
+							{!canSignOff ? (
+								<div className="text-xs text-muted-foreground lg:col-span-2">
+									Admin role required to sign off daily reports.
+								</div>
+							) : null}
+							{signOffReport.isError ? (
+								<div className="text-sm text-destructive lg:col-span-2">
+									{getErrorMessage(signOffReport.error)}
+								</div>
+							) : null}
+						</div>
+					</section>
+
+					<ReportSection date={reportDate} report={report.data} />
+				</>
 			)}
 		</div>
 	);

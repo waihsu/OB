@@ -16,6 +16,8 @@ import type {
 	CurrentAdminProfile,
 	DailyReport,
 	DailyReportFilters,
+	DailyReportSignoff,
+	DailyReportSignoffInput,
 	Draw,
 	DrawFilters,
 	LedgerEntry,
@@ -86,6 +88,10 @@ export const operationsApi = {
 	getMe: () => api<CurrentAdminProfile>("/admin/me"),
 	getDailyReport: (filters: DailyReportFilters) =>
 		api<DailyReport>(`/admin/reports/daily${toQueryString(filters)}`),
+	getDailyReportSignoff: (reportDate: string) =>
+		api<DailyReportSignoff | null>(
+			`/admin/reports/daily/signoff${toQueryString({ reportDate })}`,
+		),
 	getUser: (userId: string) => api<AdminUser>(`/admin/users/${userId}`),
 	getSupportThread: (threadId: string) =>
 		api<SupportChatDetail>(`/admin/support-chat/threads/${threadId}`),
@@ -151,6 +157,11 @@ export const operationsApi = {
 		}),
 	syncThaiStockDraws: () =>
 		api<ThaiStockSyncResult>("/admin/draws/sync-thai-stock", {
+			method: "POST",
+		}),
+	signOffDailyReport: (input: DailyReportSignoffInput) =>
+		api<DailyReportSignoff>("/admin/reports/daily/signoff", {
+			body: JSON.stringify(input),
 			method: "POST",
 		}),
 	updateBetLimit: (input: BetLimitUpdateInput) =>

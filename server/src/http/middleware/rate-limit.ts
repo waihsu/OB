@@ -1,15 +1,15 @@
 import type { MiddlewareHandler } from "hono";
 import { env } from "../../config/env";
 import { tooManyRequests } from "../../lib/errors";
+import {
+	createMemoryRateLimitStore,
+	type RateLimitStore,
+} from "./rate-limit-store";
 
-type Bucket = {
-	count: number;
-	resetAt: number;
-};
-
-const buckets = new Map<string, Bucket>();
 const cleanupEveryMs = 60_000;
 let lastCleanupAt = 0;
+const memoryStore = createMemoryRateLimitStore();
+let databaseStorePromise: Promise<RateLimitStore> | undefined;
 
 const getClientIp = (headers: Headers) => {
 	const forwarded = headers.get("cf-connecting-ip") ?? headers.get("x-forwarded-for");
@@ -50,11 +50,18 @@ const cleanupExpiredBuckets = (now: number) => {
 
 	lastCleanupAt = now;
 
-	for (const [key, bucket] of buckets) {
-		if (bucket.resetAt <= now) {
-			buckets.delete(key);
-		}
+	return getRateLimitStore().then((store) => store.cleanupExpired?.(now));
+};
+
+const getRateLimitStore = async () => {
+	if (env.RATE_LIMIT_STORE === "memory") {
+		return memoryStore;
 	}
+
+	databaseStorePromise ??= import("./database-rate-limit-store").then(
+		(module) => module.createDatabaseRateLimitStore(),
+	);
+	return databaseStorePromise;
 };
 
 export const rateLimitMiddleware: MiddlewareHandler = async (c, next) => {
@@ -73,20 +80,14 @@ export const rateLimitMiddleware: MiddlewareHandler = async (c, next) => {
 
 	const now = Date.now();
 	const key = `${policy.name}:${getClientIp(c.req.raw.headers)}`;
-	const current = buckets.get(key);
 
-	cleanupExpiredBuckets(now);
-
-	if (!current || current.resetAt <= now) {
-		buckets.set(key, {
-			count: 1,
-			resetAt: now + env.RATE_LIMIT_WINDOW_MS,
-		});
-		await next();
-		return;
-	}
-
-	current.count += 1;
+	await cleanupExpiredBuckets(now);
+	const store = await getRateLimitStore();
+	const current = await store.increment({
+		key,
+		now,
+		windowMs: env.RATE_LIMIT_WINDOW_MS,
+	});
 
 	if (current.count > policy.limit) {
 		c.header("Retry-After", String(Math.ceil((current.resetAt - now) / 1000)));

@@ -20,6 +20,34 @@ const hasLocalOrigin = (value: string) =>
 const hasEnvValue = (key: string) =>
 	Boolean((Bun.env[key] ?? process.env[key])?.trim());
 
+const hasTable = async (
+	databaseModule: typeof import("../database/postgres"),
+	tableName: string,
+) => {
+	const result = (await databaseModule.pool.query(
+		"select to_regclass($1) as table_name",
+		[`public.${tableName}`],
+	)) as { rows?: Array<{ table_name?: string | null }> };
+
+	return Boolean(result.rows?.[0]?.table_name);
+};
+
+const checkRequiredTable = async (
+	databaseModule: typeof import("../database/postgres"),
+	tableName: string,
+) => {
+	if (await hasTable(databaseModule, tableName)) {
+		addCheck(tableName, "pass", `${tableName} table is present`);
+		return;
+	}
+
+	addCheck(
+		tableName,
+		"fail",
+		`${tableName} table is missing; run database migrations`,
+	);
+};
+
 const checkCliTool = async (command: string) => {
 	try {
 		const child = Bun.spawn([command, "--version"], {
@@ -124,6 +152,22 @@ const main = async () => {
 		);
 	}
 
+	if (!env.RATE_LIMIT_ENABLED) {
+		addCheck(
+			"rate_limit",
+			env.NODE_ENV === "production" ? "fail" : "warn",
+			"RATE_LIMIT_ENABLED is false",
+		);
+	} else if (env.NODE_ENV === "production" && env.RATE_LIMIT_STORE !== "database") {
+		addCheck(
+			"rate_limit",
+			"fail",
+			"RATE_LIMIT_STORE must be database in production",
+		);
+	} else {
+		addCheck("rate_limit", "pass", `RATE_LIMIT_STORE is ${env.RATE_LIMIT_STORE}`);
+	}
+
 	await Promise.all([checkCliTool("pg_dump"), checkCliTool("pg_restore")]);
 
 	const databaseModule = await import("../database/postgres");
@@ -137,6 +181,12 @@ const main = async () => {
 				databaseModule.getDatabasePoolStats(),
 			)}`,
 		);
+
+		if (env.RATE_LIMIT_ENABLED && env.RATE_LIMIT_STORE === "database") {
+			await checkRequiredTable(databaseModule, "rate_limit_buckets");
+		}
+
+		await checkRequiredTable(databaseModule, "daily_report_signoffs");
 	} catch (error) {
 		addCheck(
 			"database",

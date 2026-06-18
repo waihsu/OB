@@ -87,7 +87,7 @@ export function RequestForm({ walletBalance }: { walletBalance?: number }) {
 												<span className="inline-flex items-center justify-center w-5 h-5 rounded bg-white/8 text-xs mr-2">
 													{method === "kpay" ? "K" : "W"}
 												</span>
-												{paymentMethodLabel(method as any)}
+												{paymentMethodLabel(method)}
 											</button>
 										))}
 									</div>

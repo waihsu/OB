@@ -8,6 +8,23 @@ export function exportDailyReport(date: string, report: DailyReport) {
 		[
 			["range", "startAt", report.range.startAt],
 			["range", "endAt", report.range.endAt],
+			["accounting", "walletLiability", report.accounting.walletLiability],
+			["accounting", "ledgerCredits", report.accounting.ledgerCredits],
+			["accounting", "ledgerDebits", report.accounting.ledgerDebits],
+			[
+				"accounting",
+				"netLedgerMovement",
+				report.accounting.netLedgerMovement,
+			],
+			["accounting", "manualCredits", report.accounting.manualCredits],
+			["accounting", "manualDebits", report.accounting.manualDebits],
+			["accounting", "betDebits", report.accounting.betDebits],
+			["accounting", "betRefunds", report.accounting.betRefunds],
+			[
+				"accounting",
+				"settlementCredits",
+				report.accounting.settlementCredits,
+			],
 			["bets", "total", report.bets.total],
 			["bets", "pending", report.bets.pending],
 			["bets", "won", report.bets.won],

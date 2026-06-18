@@ -81,6 +81,15 @@ PowerShell:
 $env:SMOKE_CONFIRM="1"; bun run smoke:admin-flow
 ```
 
+To run a lightweight API capacity check against the configured server:
+```sh
+bun run load:test
+```
+PowerShell with custom levels:
+```powershell
+$env:LOAD_TEST_CONCURRENCY_LEVELS="10,25,50,100,150,200"; bun run load:test
+```
+
 Auth routes are app-scoped so console and player sessions do not share cookies:
 
 - Console: `/api/console/auth/*`
@@ -92,6 +101,8 @@ Operational readiness:
 ```sh
 bun run check:ops
 ```
+
+For production, keep `RATE_LIMIT_ENABLED=true`, set `RATE_LIMIT_STORE=database`, and run migrations so the `rate_limit_buckets` table exists before deploy. Local development can keep `RATE_LIMIT_STORE=memory`.
 
 Cloudflare Worker deployment:
 

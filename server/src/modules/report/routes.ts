@@ -1,18 +1,50 @@
 import type { Hono } from "hono";
 import { z } from "zod";
 import { ok } from "../../http/response";
-import { parseQuery } from "../../lib/validation";
+import { parseJson, parseQuery } from "../../lib/validation";
 import { requireRole } from "../admin/middleware";
-import { getDailyReport } from "./service";
+import { getActor } from "../admin/utils";
+import {
+	getDailyReport,
+	getDailyReportSignoff,
+	signOffDailyReport,
+} from "./service";
 
 const dailyReportQuerySchema = z.object({
 	endAt: z.coerce.date(),
 	startAt: z.coerce.date(),
+});
+const reportDateSchema = z.object({
+	reportDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+const dailyReportSignoffSchema = dailyReportQuerySchema.extend({
+	note: z.string().max(500).optional(),
+	reportDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 
 export const registerReportRoutes = (app: Hono) => {
 	app.get("/admin/reports/daily", requireRole("viewer"), async (c) => {
 		const query = parseQuery(c, dailyReportQuerySchema);
 		return ok(c, await getDailyReport(query));
+	});
+
+	app.get("/admin/reports/daily/signoff", requireRole("viewer"), async (c) => {
+		const query = parseQuery(c, reportDateSchema);
+		return ok(c, await getDailyReportSignoff(query.reportDate));
+	});
+
+	app.post("/admin/reports/daily/signoff", requireRole("admin"), async (c) => {
+		const actor = getActor(c);
+		const body = await parseJson(c, dailyReportSignoffSchema);
+
+		return ok(
+			c,
+			await signOffDailyReport(body, {
+				actorUserId: actor.userId,
+				ipAddress: c.req.header("x-forwarded-for"),
+				userAgent: c.req.header("user-agent"),
+			}),
+			201,
+		);
 	});
 };

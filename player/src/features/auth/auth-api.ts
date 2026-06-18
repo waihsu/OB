@@ -32,6 +32,23 @@ const authRequest = async (
 export const getEmailVerificationCallbackUrl = () =>
 	`${window.location.origin}/verify-email?status=success`;
 
+export const getAuthCallbackUrl = (redirect?: string) => {
+	const fallbackPath = redirect?.startsWith("/") ? redirect : "/";
+
+	return `${window.location.origin}${fallbackPath}`;
+};
+
+export const signUpWithEmail = async (input: {
+	acceptTerms: boolean;
+	callbackURL: string;
+	confirmAge: boolean;
+	email: string;
+	name: string;
+	password: string;
+}) => {
+	await authRequest("/sign-up/email", input);
+};
+
 export const requestPasswordReset = async (email: string) => {
 	await authRequest("/request-password-reset", {
 		email,

@@ -12,6 +12,8 @@ export const queryKeys = {
 	numberLimit: (number: string, drawId?: string) =>
 		["number-limit", number, drawId] as const,
 	paymentAccounts: () => ["payment-accounts"] as const,
+	security: () => ["security"] as const,
+	sessions: () => ["sessions"] as const,
 	thaiStockLive: () => ["thai-stock-live"] as const,
 	walletRequests: (filters?: unknown) =>
 		filters

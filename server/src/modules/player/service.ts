@@ -1,8 +1,10 @@
-import { and, desc, eq, or } from "drizzle-orm";
+import { and, desc, eq, ne, or } from "drizzle-orm";
 import { db } from "../../database/postgres";
-import { user } from "../../database/schema/auth";
+import { account, session, user } from "../../database/schema/auth";
 import { bets, draws, wallets } from "../../database/schema/domain";
-import { notFound } from "../../lib/errors";
+import { badRequest, conflict, notFound, unauthorized } from "../../lib/errors";
+import { writeAuditLog } from "../audit/service";
+import { hashPassword, verifyPassword } from "../auth/password";
 import { getActiveBetLimitConfig } from "../bet-limit/service";
 import { cancelBet, listBets, placeBet, placeBets } from "../bet/service";
 import { closeExpiredOpenDraws } from "../draw/service";
@@ -41,6 +43,177 @@ export const getPlayerMe = async (userId: string) => {
 	}
 
 	return player;
+};
+
+export const updatePlayerProfile = async (
+	userId: string,
+	input: {
+		name: string;
+	},
+	meta: Pick<RequestMeta, "ipAddress" | "userAgent"> = {},
+) => {
+	const name = input.name.trim();
+
+	if (name.length < 2) {
+		throw badRequest("Name must be at least 2 characters");
+	}
+
+	const [updatedUser] = await db
+		.update(user)
+		.set({
+			name,
+			updatedAt: new Date(),
+		})
+		.where(eq(user.id, userId))
+		.returning({ id: user.id });
+
+	if (!updatedUser) {
+		throw notFound("Player not found");
+	}
+
+	await writeAuditLog({
+		action: "player.profile.update",
+		actorUserId: userId,
+		entityId: userId,
+		entityType: "player_account",
+		ipAddress: meta.ipAddress,
+		metadata: { fields: ["name"] },
+		userAgent: meta.userAgent,
+	});
+
+	return getPlayerMe(userId);
+};
+
+export const getPlayerSecuritySummary = async (userId: string) => {
+	const player = await getPlayerMe(userId);
+	const accounts = await db
+		.select({
+			providerId: account.providerId,
+		})
+		.from(account)
+		.where(eq(account.userId, userId));
+
+	return {
+		email: player.email,
+		emailVerified: player.emailVerified,
+		hasPassword: accounts.some((row) => row.providerId === "credential"),
+		linkedProviders: accounts
+			.map((row) => row.providerId)
+			.filter((provider, index, providers) => providers.indexOf(provider) === index),
+		updatedAt: player.updatedAt,
+	};
+};
+
+export const changePlayerPassword = async (
+	userId: string,
+	input: {
+		currentPassword: string;
+		newPassword: string;
+	},
+	meta: Pick<RequestMeta, "ipAddress" | "userAgent"> = {},
+) => {
+	if (input.newPassword.length < 8) {
+		throw badRequest("New password must be at least 8 characters");
+	}
+
+	if (input.currentPassword === input.newPassword) {
+		throw badRequest("New password must be different from the current password");
+	}
+
+	const [credentialAccount] = await db
+		.select({
+			id: account.id,
+			password: account.password,
+		})
+		.from(account)
+		.where(and(eq(account.userId, userId), eq(account.providerId, "credential")))
+		.limit(1);
+
+	if (!credentialAccount?.password) {
+		throw conflict("Password sign-in is not enabled for this account");
+	}
+
+	const isCurrentPasswordValid = await verifyPassword({
+		hash: credentialAccount.password,
+		password: input.currentPassword,
+	});
+
+	if (!isCurrentPasswordValid) {
+		throw unauthorized("Current password is incorrect");
+	}
+
+	const passwordHash = await hashPassword(input.newPassword);
+
+	await db
+		.update(account)
+		.set({
+			password: passwordHash,
+			updatedAt: new Date(),
+		})
+		.where(eq(account.id, credentialAccount.id));
+
+	await writeAuditLog({
+		action: "player.password.change",
+		actorUserId: userId,
+		entityId: userId,
+		entityType: "player_account",
+		ipAddress: meta.ipAddress,
+		userAgent: meta.userAgent,
+	});
+
+	return {
+		changed: true,
+	};
+};
+
+export const listPlayerSessions = async (
+	userId: string,
+	currentSessionId: string,
+) => {
+	const sessions = await db
+		.select({
+			createdAt: session.createdAt,
+			expiresAt: session.expiresAt,
+			id: session.id,
+			ipAddress: session.ipAddress,
+			updatedAt: session.updatedAt,
+			userAgent: session.userAgent,
+		})
+		.from(session)
+		.where(eq(session.userId, userId))
+		.orderBy(desc(session.updatedAt));
+
+	return sessions.map((row) => ({
+		...row,
+		isCurrent: row.id === currentSessionId,
+	}));
+};
+
+export const revokeOtherPlayerSessions = async (
+	userId: string,
+	currentSessionId: string,
+	meta: Pick<RequestMeta, "ipAddress" | "userAgent"> = {},
+) => {
+	const revokedSessions = await db
+		.delete(session)
+		.where(and(eq(session.userId, userId), ne(session.id, currentSessionId)))
+		.returning({ id: session.id });
+
+	await writeAuditLog({
+		action: "player.sessions.revoke_other",
+		actorUserId: userId,
+		entityId: userId,
+		entityType: "player_account",
+		ipAddress: meta.ipAddress,
+		metadata: {
+			revokedCount: revokedSessions.length,
+		},
+		userAgent: meta.userAgent,
+	});
+
+	return {
+		revokedCount: revokedSessions.length,
+	};
 };
 
 export const listPlayerDraws = async (filters: {

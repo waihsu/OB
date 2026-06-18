@@ -14,13 +14,13 @@ export function CreateUserForm({ canManage }: { canManage: boolean }) {
 	const { showToast } = useToast();
 	const [name, setName] = useState("");
 	const [email, setEmail] = useState("");
-	const [password, setPassword] = useState("player1234");
+	const [password, setPassword] = useState("");
 	const createUser = useMutation({
 		mutationFn: operationsApi.createUser,
 		onSuccess: async () => {
 			setName("");
 			setEmail("");
-			setPassword("player1234");
+			setPassword("");
 			await queryClient.invalidateQueries({ queryKey: queryKeys.users() });
 			showToast({
 				message: email,
@@ -39,7 +39,23 @@ export function CreateUserForm({ canManage }: { canManage: boolean }) {
 
 	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		createUser.mutate({ email, name, password });
+		const trimmedName = name.trim();
+		const trimmedEmail = email.trim();
+
+		if (password.trim().length < 8) {
+			showToast({
+				message: "Use at least 8 characters.",
+				title: "Password is too short",
+				tone: "error",
+			});
+			return;
+		}
+
+		createUser.mutate({
+			email: trimmedEmail,
+			name: trimmedName,
+			password,
+		});
 	};
 
 	return (
@@ -77,9 +93,11 @@ export function CreateUserForm({ canManage }: { canManage: boolean }) {
 				<label className="space-y-2">
 					<span className="text-sm font-medium">Password</span>
 					<PasswordInput
+						autoComplete="new-password"
 						className="ops-input"
 						disabled={!canManage || createUser.isPending}
 						minLength={8}
+						placeholder="At least 8 characters"
 						onChange={(event) => setPassword(event.target.value)}
 						required
 						value={password}

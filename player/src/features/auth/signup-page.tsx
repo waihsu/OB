@@ -8,11 +8,17 @@ import { useToast } from "@/components/toast-context";
 import { queryClient } from "@/app/query-client";
 import { authClient } from "@/entities/auth/auth-client";
 import { queryKeys } from "@/shared/api/query-keys";
-import { getEmailVerificationCallbackUrl } from "./auth-api";
+import {
+	getAuthCallbackUrl,
+	getEmailVerificationCallbackUrl,
+	signUpWithEmail,
+} from "./auth-api";
 
 type SignupSearch = {
 	redirect?: string;
 };
+
+const googleLoginEnabled = import.meta.env.VITE_ENABLE_GOOGLE_LOGIN === "true";
 
 export function SignupPage() {
 	const navigate = useNavigate();
@@ -22,25 +28,43 @@ export function SignupPage() {
 	const [name, setName] = useState("");
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
+	const [acceptTerms, setAcceptTerms] = useState(false);
+	const [confirmAge, setConfirmAge] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const [isGoogleSubmitting, setGoogleSubmitting] = useState(false);
 	const [isSubmitting, setSubmitting] = useState(false);
 
 	const submit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		setError(null);
+
+		if (!confirmAge || !acceptTerms) {
+			const message =
+				"Confirm the age requirement and accept the Terms and Privacy Policy.";
+			setError(message);
+			showToast({
+				message,
+				title: "Confirmation required",
+				tone: "error",
+			});
+			return;
+		}
+
 		setSubmitting(true);
 
-		const result = await authClient.signUp.email({
-			callbackURL: getEmailVerificationCallbackUrl(),
-			email: email.trim(),
-			name: name.trim(),
-			password,
-		});
-
-		setSubmitting(false);
-
-		if (result.error) {
-			const message = result.error.message ?? "Sign up failed";
+		try {
+			await signUpWithEmail({
+				acceptTerms,
+				callbackURL: getEmailVerificationCallbackUrl(),
+				confirmAge,
+				email: email.trim(),
+				name: name.trim(),
+				password,
+			});
+		} catch (caught) {
+			const message =
+				caught instanceof Error ? caught.message : "Sign up failed";
+			setSubmitting(false);
 			setError(message);
 			showToast({
 				message,
@@ -50,6 +74,7 @@ export function SignupPage() {
 			return;
 		}
 
+		setSubmitting(false);
 		await session.refetch();
 		await queryClient.invalidateQueries({ queryKey: queryKeys.me() });
 		showToast({
@@ -67,6 +92,40 @@ export function SignupPage() {
 			},
 			to: "/verify-email",
 		});
+	};
+
+	const signUpWithGoogle = async () => {
+		setError(null);
+
+		if (!confirmAge || !acceptTerms) {
+			const message =
+				"Confirm the age requirement and accept the Terms and Privacy Policy.";
+			setError(message);
+			showToast({
+				message,
+				title: "Confirmation required",
+				tone: "error",
+			});
+			return;
+		}
+
+		setGoogleSubmitting(true);
+
+		const result = await authClient.signIn.social({
+			callbackURL: getAuthCallbackUrl(search.redirect),
+			provider: "google",
+		});
+
+		if (result.error) {
+			const message = result.error.message ?? "Google sign up failed";
+			setGoogleSubmitting(false);
+			setError(message);
+			showToast({
+				message,
+				title: "Google sign up failed",
+				tone: "error",
+			});
+		}
 	};
 
 	if (session.isPending) {
@@ -142,6 +201,31 @@ export function SignupPage() {
 							</div>
 						) : null}
 
+						{googleLoginEnabled ? (
+							<>
+								<Button
+									className="w-full"
+									disabled={isGoogleSubmitting || isSubmitting}
+									onClick={() => void signUpWithGoogle()}
+									type="button"
+									variant="outline"
+								>
+									{isGoogleSubmitting ? (
+										<Loader2 className="size-4 animate-spin" />
+									) : (
+										<span className="font-semibold">G</span>
+									)}
+									<span>Continue with Google</span>
+								</Button>
+
+								<div className="flex items-center gap-3 text-xs text-muted-foreground">
+									<div className="h-px flex-1 bg-border" />
+									<span>or</span>
+									<div className="h-px flex-1 bg-border" />
+								</div>
+							</>
+						) : null}
+
 						<label className="block space-y-2">
 							<span className="text-sm font-medium">Name</span>
 							<input
@@ -176,6 +260,43 @@ export function SignupPage() {
 								value={password}
 							/>
 						</label>
+
+						<div className="space-y-3 rounded-lg border border-white/10 bg-white/5 p-3 text-sm">
+							<label className="flex items-start gap-3">
+								<input
+									checked={confirmAge}
+									className="mt-1"
+									onChange={(event) => setConfirmAge(event.target.checked)}
+									type="checkbox"
+								/>
+								<span className="leading-5 text-muted-foreground">
+									I confirm that I meet the age requirement for using this
+									service.
+								</span>
+							</label>
+							<label className="flex items-start gap-3">
+								<input
+									checked={acceptTerms}
+									className="mt-1"
+									onChange={(event) => setAcceptTerms(event.target.checked)}
+									type="checkbox"
+								/>
+								<span className="leading-5 text-muted-foreground">
+									I accept the{" "}
+									<Link className="font-medium text-foreground underline" to="/terms">
+										Terms
+									</Link>{" "}
+									and{" "}
+									<Link
+										className="font-medium text-foreground underline"
+										to="/privacy"
+									>
+										Privacy Policy
+									</Link>
+									.
+								</span>
+							</label>
+						</div>
 
 						<Button className="w-full" disabled={isSubmitting} type="submit">
 							{isSubmitting ? (

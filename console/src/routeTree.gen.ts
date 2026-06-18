@@ -11,9 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WalletsRouteImport } from './routes/wallets'
 import { Route as UsersRouteImport } from './routes/users'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as RiskRouteImport } from './routes/risk'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LedgerRouteImport } from './routes/ledger'
 import { Route as DrawsRouteImport } from './routes/draws'
@@ -33,6 +35,11 @@ const UsersRoute = UsersRouteImport.update({
   path: '/users',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SupportRoute = SupportRouteImport.update({
   id: '/support',
   path: '/support',
@@ -46,6 +53,11 @@ const RiskRoute = RiskRouteImport.update({
 const ReportsRoute = ReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -97,9 +109,11 @@ export interface FileRoutesByFullPath {
   '/draws': typeof DrawsRoute
   '/ledger': typeof LedgerRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/reports': typeof ReportsRoute
   '/risk': typeof RiskRoute
   '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/users': typeof UsersRoute
   '/wallets': typeof WalletsRoute
   '/users/$userId': typeof UsersUserIdRoute
@@ -112,9 +126,11 @@ export interface FileRoutesByTo {
   '/draws': typeof DrawsRoute
   '/ledger': typeof LedgerRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/reports': typeof ReportsRoute
   '/risk': typeof RiskRoute
   '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/users': typeof UsersRoute
   '/wallets': typeof WalletsRoute
   '/users/$userId': typeof UsersUserIdRoute
@@ -128,9 +144,11 @@ export interface FileRoutesById {
   '/draws': typeof DrawsRoute
   '/ledger': typeof LedgerRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/reports': typeof ReportsRoute
   '/risk': typeof RiskRoute
   '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/users': typeof UsersRoute
   '/wallets': typeof WalletsRoute
   '/users_/$userId': typeof UsersUserIdRoute
@@ -145,9 +163,11 @@ export interface FileRouteTypes {
     | '/draws'
     | '/ledger'
     | '/login'
+    | '/privacy'
     | '/reports'
     | '/risk'
     | '/support'
+    | '/terms'
     | '/users'
     | '/wallets'
     | '/users/$userId'
@@ -160,9 +180,11 @@ export interface FileRouteTypes {
     | '/draws'
     | '/ledger'
     | '/login'
+    | '/privacy'
     | '/reports'
     | '/risk'
     | '/support'
+    | '/terms'
     | '/users'
     | '/wallets'
     | '/users/$userId'
@@ -175,9 +197,11 @@ export interface FileRouteTypes {
     | '/draws'
     | '/ledger'
     | '/login'
+    | '/privacy'
     | '/reports'
     | '/risk'
     | '/support'
+    | '/terms'
     | '/users'
     | '/wallets'
     | '/users_/$userId'
@@ -191,9 +215,11 @@ export interface RootRouteChildren {
   DrawsRoute: typeof DrawsRoute
   LedgerRoute: typeof LedgerRoute
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
   ReportsRoute: typeof ReportsRoute
   RiskRoute: typeof RiskRoute
   SupportRoute: typeof SupportRoute
+  TermsRoute: typeof TermsRoute
   UsersRoute: typeof UsersRoute
   WalletsRoute: typeof WalletsRoute
   UsersUserIdRoute: typeof UsersUserIdRoute
@@ -215,6 +241,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UsersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/support': {
       id: '/support'
       path: '/support'
@@ -234,6 +267,13 @@ declare module '@tanstack/react-router' {
       path: '/reports'
       fullPath: '/reports'
       preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -303,9 +343,11 @@ const rootRouteChildren: RootRouteChildren = {
   DrawsRoute: DrawsRoute,
   LedgerRoute: LedgerRoute,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
   ReportsRoute: ReportsRoute,
   RiskRoute: RiskRoute,
   SupportRoute: SupportRoute,
+  TermsRoute: TermsRoute,
   UsersRoute: UsersRoute,
   WalletsRoute: WalletsRoute,
   UsersUserIdRoute: UsersUserIdRoute,

@@ -22,7 +22,7 @@ type DatabaseState = {
 	close: () => Promise<void>;
 	db: AppDatabase;
 	getStats: () => DatabasePoolStats;
-	pool: { query: (queryText: string) => Promise<unknown> };
+	pool: { query: (queryText: string, values?: unknown[]) => Promise<unknown> };
 };
 
 const isCloudflareWorkerBuild =

@@ -16,16 +16,24 @@ import { useToast } from "@/components/toast-context";
 import { queryClient } from "@/app/query-client";
 import { authClient } from "@/entities/auth/auth-client";
 import { queryKeys } from "@/shared/api/query-keys";
-import { sendVerificationEmail } from "./auth-api";
+import { getAuthCallbackUrl, sendVerificationEmail } from "./auth-api";
 
 export type LoginSearch = {
 	redirect?: string;
 };
 
-const demoPlayerCredentials = {
-	email: import.meta.env.VITE_DEMO_PLAYER_EMAIL ?? "demo.player@mail.hsuwai.space",
-	password: import.meta.env.VITE_DEMO_PLAYER_PASSWORD ?? "demoPlayer1234",
-};
+const demoLoginEnabled =
+	import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_LOGIN === "true";
+const demoPlayerCredentials =
+	demoLoginEnabled &&
+	import.meta.env.VITE_DEMO_PLAYER_EMAIL &&
+	import.meta.env.VITE_DEMO_PLAYER_PASSWORD
+		? {
+				email: import.meta.env.VITE_DEMO_PLAYER_EMAIL,
+				password: import.meta.env.VITE_DEMO_PLAYER_PASSWORD,
+		}
+		: null;
+const googleLoginEnabled = import.meta.env.VITE_ENABLE_GOOGLE_LOGIN === "true";
 
 export function LoginPage() {
 	const navigate = useNavigate();
@@ -36,10 +44,15 @@ export function LoginPage() {
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
+	const [isGoogleSubmitting, setGoogleSubmitting] = useState(false);
 	const [isSendingVerification, setSendingVerification] = useState(false);
 	const [isSubmitting, setSubmitting] = useState(false);
 
 	const useDemoAccount = () => {
+		if (!demoPlayerCredentials) {
+			return;
+		}
+
 		setEmail(demoPlayerCredentials.email);
 		setPassword(demoPlayerCredentials.password);
 		setError(null);
@@ -93,6 +106,28 @@ export function LoginPage() {
 			tone: "success",
 		});
 		await navigate({ replace: true, to: search.redirect ?? "/" });
+	};
+
+	const signInWithGoogle = async () => {
+		setError(null);
+		setVerificationEmail(null);
+		setGoogleSubmitting(true);
+
+		const result = await authClient.signIn.social({
+			callbackURL: getAuthCallbackUrl(search.redirect),
+			provider: "google",
+		});
+
+		if (result.error) {
+			const message = result.error.message ?? "Google sign in failed";
+			setGoogleSubmitting(false);
+			setError(message);
+			showToast({
+				message,
+				title: "Google sign in failed",
+				tone: "error",
+			});
+		}
 	};
 
 	const resendVerification = async () => {
@@ -230,30 +265,61 @@ export function LoginPage() {
 							</div>
 						) : null}
 
-						<div className="space-y-3 rounded-lg border border-emerald-300/25 bg-emerald-300/10 p-3 text-sm">
-							<div className="flex items-center justify-between gap-3">
-								<div className="font-medium text-emerald-100">Demo player</div>
+						{demoPlayerCredentials ? (
+							<div className="space-y-3 rounded-lg border border-emerald-300/25 bg-emerald-300/10 p-3 text-sm">
+								<div className="flex items-center justify-between gap-3">
+									<div className="font-medium text-emerald-100">Demo player</div>
+									<Button
+										className="h-8 px-3 text-xs"
+										onClick={useDemoAccount}
+										type="button"
+										variant="outline"
+									>
+										<UserRound className="size-3.5" />
+										<span>Use demo</span>
+									</Button>
+								</div>
+								<div className="grid gap-2 text-emerald-100/85">
+									<div className="flex min-w-0 items-center gap-2">
+										<MailCheck className="size-4 shrink-0" />
+										<span className="truncate">
+											{demoPlayerCredentials.email}
+										</span>
+									</div>
+									<div className="flex min-w-0 items-center gap-2">
+										<KeyRound className="size-4 shrink-0" />
+										<span className="truncate">
+											{demoPlayerCredentials.password}
+										</span>
+									</div>
+								</div>
+							</div>
+						) : null}
+
+						{googleLoginEnabled ? (
+							<>
 								<Button
-									className="h-8 px-3 text-xs"
-									onClick={useDemoAccount}
+									className="w-full"
+									disabled={isGoogleSubmitting || isSubmitting}
+									onClick={() => void signInWithGoogle()}
 									type="button"
 									variant="outline"
 								>
-									<UserRound className="size-3.5" />
-									<span>Use demo</span>
+									{isGoogleSubmitting ? (
+										<Loader2 className="size-4 animate-spin" />
+									) : (
+										<span className="font-semibold">G</span>
+									)}
+									<span>Continue with Google</span>
 								</Button>
-							</div>
-							<div className="grid gap-2 text-emerald-100/85">
-								<div className="flex min-w-0 items-center gap-2">
-									<MailCheck className="size-4 shrink-0" />
-									<span className="truncate">{demoPlayerCredentials.email}</span>
+
+								<div className="flex items-center gap-3 text-xs text-muted-foreground">
+									<div className="h-px flex-1 bg-border" />
+									<span>or</span>
+									<div className="h-px flex-1 bg-border" />
 								</div>
-								<div className="flex min-w-0 items-center gap-2">
-									<KeyRound className="size-4 shrink-0" />
-									<span className="truncate">{demoPlayerCredentials.password}</span>
-								</div>
-							</div>
-						</div>
+							</>
+						) : null}
 
 						<label className="block space-y-2">
 							<span className="text-sm font-medium">Email</span>
@@ -306,6 +372,15 @@ export function LoginPage() {
 								to="/signup"
 							>
 								Sign up
+							</Link>
+						</div>
+
+						<div className="flex justify-center gap-3 text-xs text-muted-foreground">
+							<Link className="underline" to="/terms">
+								Terms
+							</Link>
+							<Link className="underline" to="/privacy">
+								Privacy
 							</Link>
 						</div>
 					</form>

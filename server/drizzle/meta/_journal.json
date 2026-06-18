@@ -92,6 +92,20 @@
       "when": 1781312400000,
       "tag": "0012_add_blocked_bet_numbers",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1781752421984,
+      "tag": "0013_rate_limit_buckets",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1781758183268,
+      "tag": "0014_daily_report_signoffs",
+      "breakpoints": true
     }
   ]
 }

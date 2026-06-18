@@ -13,6 +13,12 @@ const createScopedAuth = (input: {
 	cookiePrefix: string;
 	requireEmailVerification: boolean;
 	sendVerificationOnSignUp: boolean;
+	socialProviders?: {
+		google?: {
+			clientId: string;
+			clientSecret: string;
+		};
+	};
 }) =>
 	betterAuth({
 	appName: env.APP_NAME,
@@ -50,6 +56,7 @@ const createScopedAuth = (input: {
 		sendOnSignUp: input.sendVerificationOnSignUp,
 		sendVerificationEmail,
 	},
+	socialProviders: input.socialProviders,
 	advanced: {
 		cookiePrefix: input.cookiePrefix,
 	},
@@ -71,6 +78,15 @@ export const playerAuth = createScopedAuth({
 	cookiePrefix: "ob-player",
 	requireEmailVerification: true,
 	sendVerificationOnSignUp: true,
+	socialProviders:
+		env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+			? {
+					google: {
+						clientId: env.GOOGLE_CLIENT_ID,
+						clientSecret: env.GOOGLE_CLIENT_SECRET,
+					},
+				}
+			: undefined,
 });
 
 export const auth = consoleAuth;

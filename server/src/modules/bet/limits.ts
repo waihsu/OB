@@ -36,7 +36,9 @@ export const validateMinimumBetAmount = (
 	limit: ActiveBetLimit,
 ) => {
 	if (amount < limit.minBet) {
-		throw badRequest(`Bet amount must be at least ${limit.minBet}`);
+		throw badRequest(
+			`Bet amount must be between ${limit.minBet} and ${limit.maxBet}`,
+		);
 	}
 };
 

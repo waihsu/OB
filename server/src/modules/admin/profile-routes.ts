@@ -19,8 +19,8 @@ const profileUpsertSchema = z.object({
 });
 
 const userCreateSchema = z.object({
-	email: z.email(),
-	name: z.string().min(1).max(120),
+	email: z.email().transform((email) => email.trim().toLowerCase()),
+	name: z.string().trim().min(1).max(120),
 	password: z.string().min(8).max(120),
 });
 

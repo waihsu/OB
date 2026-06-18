@@ -6,6 +6,7 @@ Use this before promoting OB beyond demo usage.
 
 - Run PostgreSQL on a managed or monitored host.
 - Apply all migrations with `bun run db:migrate`.
+- Confirm `bun run check:ops` sees `rate_limit_buckets` and `daily_report_signoffs`.
 - Set `NODE_ENV=production`.
 - Generate a fresh `BETTER_AUTH_SECRET` with `bun run auth:secret`.
 - Set `BETTER_AUTH_URL=https://obapi.hsuwai.space`.
@@ -29,7 +30,8 @@ Use this before promoting OB beyond demo usage.
 - Never run `bun run seed` in production with default development passwords.
 - Run `bun run check:ops` from the repo root.
 - Run `TEST_DATABASE_URL=postgres://... bun run --cwd server test:integration` against a disposable migrated database.
-- Run `SMOKE_CONFIRM=1 bun run smoke:admin-flow` against a staging database first.
+- Run `SMOKE_CONFIRM=1 bun run smoke:admin-flow` against a staging database first; confirm the output includes daily report sign-off details.
+- Run `bun run load:test` from `server` against staging or a production-like local server, and record the recommended concurrent-user result.
 - Configure database backups and test restore on a non-production database.
 
 ## Operational Minimums
@@ -40,6 +42,7 @@ Use this before promoting OB beyond demo usage.
 - Backup command: `cd server && bun run db:backup`
 - Restore command: `cd server && RESTORE_CONFIRM=1 BACKUP_FILE=... bun run db:restore`
 - Production restore also requires `RESTORE_ALLOW_PRODUCTION=1`.
+- Daily close sign-off is stored in `daily_report_signoffs` and should have a matching `report.daily.signoff` audit log.
 
 ## Security Review
 
@@ -48,16 +51,19 @@ Use this before promoting OB beyond demo usage.
 - Wallet request approval/rejection should be done through the console, not direct database writes.
 - Manual wallet credit/debit should be restricted to trusted operators.
 - Audit log should be reviewed for manual balance changes and settlement actions.
+- Daily report sign-off should be reviewed after each business day close.
 - Public client builds must not contain backend secrets.
 
 ## Performance Review
 
+- Load test command: `cd server && bun run load:test`
 - Keep list API calls paginated.
 - Watch `/health/ready` pool stats:
   - `waitingCount > 0` means requests are waiting for DB connections.
   - `totalCount` near `DATABASE_POOL_MAX` for long periods means the DB or query load needs attention.
 - Keep indexes in sync with new list filters.
 - Run integration tests after changing wallet, bet, draw, settlement, or ledger logic.
+- Re-run the load test after changing hosting, database pool size, rate limit settings, or heavy API logic.
 
 ## Not Production Ready Until These Are Decided
 

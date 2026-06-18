@@ -12,6 +12,7 @@ export const requirePlayerSession: MiddlewareHandler = async (c, next) => {
 	c.set("playerActor", {
 		email: session.user.email,
 		name: session.user.name,
+		sessionId: session.session.id,
 		userId: session.user.id,
 	});
 

@@ -152,6 +152,28 @@ export const settings = pgTable("settings", {
 		.notNull(),
 });
 
+export const rateLimitBuckets = pgTable("rate_limit_buckets", {
+	bucketKey: text("bucket_key").primaryKey(),
+	count: integer("count").default(1).notNull(),
+	resetAt: timestamp("reset_at").notNull(),
+	updatedAt: timestamp("updated_at")
+		.defaultNow()
+		.$onUpdate(() => new Date())
+		.notNull(),
+});
+
+export const dailyReportSignoffs = pgTable("daily_report_signoffs", {
+	reportDate: text("report_date").primaryKey(),
+	startAt: timestamp("start_at").notNull(),
+	endAt: timestamp("end_at").notNull(),
+	snapshot: jsonb("snapshot").notNull(),
+	note: text("note"),
+	signedByUserId: text("signed_by_user_id").references(() => user.id, {
+		onDelete: "set null",
+	}),
+	signedAt: timestamp("signed_at").defaultNow().notNull(),
+});
+
 export const idempotencyKeys = pgTable(
 	"idempotency_keys",
 	{

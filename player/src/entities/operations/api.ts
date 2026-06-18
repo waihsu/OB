@@ -5,6 +5,8 @@ import type {
 	BetFilters,
 	BetLimitConfig,
 	BetWriteResult,
+	ChangePlayerPasswordInput,
+	ChangePlayerPasswordResult,
 	CreateWalletRequestInput,
 	Draw,
 	DrawFilters,
@@ -15,10 +17,14 @@ import type {
 	PlaceBetsInput,
 	PlayerHomeDashboard,
 	PlayerProfile,
+	PlayerSecuritySummary,
+	PlayerSession,
+	RevokeOtherSessionsResult,
 	PlayerSupportChat,
 	SendSupportMessageInput,
 	SendSupportMessageResult,
 	ThaiStockLive,
+	UpdatePlayerProfileInput,
 	WalletRequest,
 	WalletRequestFilters,
 	BetNumberLimitConfig,
@@ -48,6 +54,23 @@ export const operationsApi = {
 			`/player/bet-limits/numbers/${number}${toQueryString({ drawId })}`,
 		),
 	getMe: () => api<PlayerProfile>("/player/me"),
+	getSecuritySummary: () =>
+		api<PlayerSecuritySummary>("/player/me/security"),
+	listSessions: () => api<PlayerSession[]>("/player/me/sessions"),
+	revokeOtherSessions: () =>
+		api<RevokeOtherSessionsResult>("/player/me/sessions/revoke-others", {
+			method: "POST",
+		}),
+	updateProfile: (input: UpdatePlayerProfileInput) =>
+		api<PlayerProfile>("/player/me", {
+			body: JSON.stringify(input),
+			method: "PATCH",
+		}),
+	changePassword: (input: ChangePlayerPasswordInput) =>
+		api<ChangePlayerPasswordResult>("/player/me/password", {
+			body: JSON.stringify(input),
+			method: "POST",
+		}),
 	getPaymentAccounts: () => api<PaymentAccounts>("/player/payment-accounts"),
 	getHomeDashboard: () => api<PlayerHomeDashboard>("/player/dashboard"),
 	getThaiStockLive: () => api<ThaiStockLive>("/player/thai-stock/live"),

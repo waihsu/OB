@@ -11,6 +11,7 @@ export const getPlayerActor = (c: Context) => {
 	return actor as {
 		email: string;
 		name: string;
+		sessionId: string;
 		userId: string;
 	};
 };

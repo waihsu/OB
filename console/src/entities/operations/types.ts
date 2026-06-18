@@ -209,6 +209,17 @@ export type AdminUser = {
 };
 
 export type DailyReport = {
+	accounting: {
+		betDebits: number;
+		betRefunds: number;
+		ledgerCredits: number;
+		ledgerDebits: number;
+		manualCredits: number;
+		manualDebits: number;
+		netLedgerMovement: number;
+		settlementCredits: number;
+		walletLiability: number;
+	};
 	bets: {
 		cancelled: number;
 		lost: number;
@@ -247,6 +258,21 @@ export type DailyReport = {
 export type DailyReportFilters = {
 	endAt: string;
 	startAt: string;
+};
+
+export type DailyReportSignoff = {
+	endAt: string;
+	note: string | null;
+	reportDate: string;
+	signedAt: string;
+	signedByUserId: string | null;
+	snapshot: DailyReport;
+	startAt: string;
+};
+
+export type DailyReportSignoffInput = DailyReportFilters & {
+	note?: string;
+	reportDate: string;
 };
 
 export type CreateUserInput = {

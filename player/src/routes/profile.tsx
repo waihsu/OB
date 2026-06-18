@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { AuthenticatedRoute } from "@/features/auth/authenticated-route";
 import { ProfilePage } from "@/features/profile/profile-page";
 
@@ -7,6 +7,12 @@ export const Route = createFileRoute("/profile")({
 });
 
 function ProfileRoute() {
+	const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+	if (pathname !== "/profile") {
+		return <Outlet />;
+	}
+
 	return (
 		<AuthenticatedRoute title="Profile">
 			<ProfilePage />

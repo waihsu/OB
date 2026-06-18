@@ -50,7 +50,10 @@ const readJsonBody = async (request: Request) => {
 	};
 };
 
-const getSignupEmailValidationError = (payload: Record<string, unknown>) => {
+const getSignupEmailValidationError = (
+	payload: Record<string, unknown>,
+	scope: AuthScope,
+) => {
 	const name = payload.name;
 	const email = payload.email;
 	const password = payload.password;
@@ -65,6 +68,16 @@ const getSignupEmailValidationError = (payload: Record<string, unknown>) => {
 
 	if (typeof password !== "string" || password.length < 8) {
 		return "Password must be at least 8 characters.";
+	}
+
+	if (scope.cookiePrefix === playerAuthScope.cookiePrefix) {
+		if (payload.confirmAge !== true) {
+			return "You must confirm that you meet the age requirement.";
+		}
+
+		if (payload.acceptTerms !== true) {
+			return "You must accept the Terms of Service and Privacy Policy.";
+		}
 	}
 
 	if (
@@ -120,14 +133,18 @@ const toSigninEmailPayload = (
 		typeof payload.rememberMe === "boolean" ? payload.rememberMe : undefined,
 });
 
-const handleSignupEmail = async (c: Context, scopedAuth: ScopedAuth) => {
+const handleSignupEmail = async (
+	c: Context,
+	scope: AuthScope,
+	scopedAuth: ScopedAuth,
+) => {
 	const { message, payload } = await readJsonBody(c.req.raw);
 
 	if (message || !payload) {
 		return c.json({ code: "INVALID_SIGNUP_PAYLOAD", message }, 400);
 	}
 
-	const validationMessage = getSignupEmailValidationError(payload);
+	const validationMessage = getSignupEmailValidationError(payload, scope);
 
 	if (validationMessage) {
 		return c.json(
@@ -183,7 +200,7 @@ const handleAuthRequest = async (
 	handler: (request: Request) => Promise<Response>,
 ) => {
 	if (c.req.method === "POST" && c.req.path.endsWith("/sign-up/email")) {
-		return handleSignupEmail(c, scopedAuth);
+		return handleSignupEmail(c, scope, scopedAuth);
 	}
 
 	if (c.req.method === "POST" && c.req.path.endsWith("/sign-in/email")) {

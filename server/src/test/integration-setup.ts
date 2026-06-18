@@ -12,6 +12,8 @@ if (integrationEnabled) {
 	Bun.env.DATABASE_URL = testDatabaseUrl;
 	Bun.env.BETTER_AUTH_SECRET ??= "test-secret-at-least-32-characters-long";
 	Bun.env.BETTER_AUTH_URL ??= "http://localhost:3000";
+	Bun.env.GOOGLE_CLIENT_ID ??= "test-google-client-id";
+	Bun.env.GOOGLE_CLIENT_SECRET ??= "test-google-client-secret";
 }
 
 export const expectRejectsWithMessage = async (
@@ -48,6 +50,7 @@ const resetDatabase = async () => {
 	await pool.query(`
 		truncate table
 			audit_logs,
+			daily_report_signoffs,
 			ledger_entries,
 			wallet_requests,
 			bets,
@@ -55,6 +58,7 @@ const resetDatabase = async () => {
 			wallets,
 			profiles,
 			bet_limits,
+			rate_limit_buckets,
 			settings,
 			support_chat_messages,
 			support_chat_threads,

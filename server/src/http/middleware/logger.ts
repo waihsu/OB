@@ -1,9 +1,14 @@
 import type { MiddlewareHandler } from "hono";
+import { env } from "../../config/env";
 
 export const loggerMiddleware: MiddlewareHandler = async (c, next) => {
 	const startedAt = Date.now();
 
 	await next();
+
+	if (!env.REQUEST_LOGGING_ENABLED) {
+		return;
+	}
 
 	console.info(
 		JSON.stringify({

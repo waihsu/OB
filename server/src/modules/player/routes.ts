@@ -12,14 +12,19 @@ import {
 import { requirePlayerSession } from "./middleware";
 import {
 	cancelPlayerBet,
+	changePlayerPassword,
 	getPlayerBetLimit,
 	getPlayerHomeDashboard,
 	getPlayerMe,
+	getPlayerSecuritySummary,
+	listPlayerSessions,
 	listPlayerBets,
 	listPlayerDraws,
 	listPlayerLedger,
 	placePlayerBet,
 	placePlayerBets,
+	revokeOtherPlayerSessions,
+	updatePlayerProfile,
 } from "./service";
 import { getPlayerNumberLimit } from "../bet-number-limit/service";
 import { subscribePlayerEvents } from "./events";
@@ -49,6 +54,15 @@ const playerListQuerySchema = paginationQuerySchema;
 
 const playerNumberLimitQuerySchema = z.object({
 	drawId: z.string().min(1).optional(),
+});
+
+const updatePlayerProfileSchema = z.object({
+	name: z.string().min(2).max(80),
+});
+
+const changePlayerPasswordSchema = z.object({
+	currentPassword: z.string().min(1).max(120),
+	newPassword: z.string().min(8).max(120),
 });
 
 export const registerPlayerRoutes = (app: Hono) => {
@@ -93,6 +107,54 @@ export const registerPlayerRoutes = (app: Hono) => {
 	app.get("/player/me", requirePlayerSession, async (c) => {
 		const actor = getPlayerActor(c);
 		return ok(c, await getPlayerMe(actor.userId));
+	});
+
+	app.patch("/player/me", requirePlayerSession, async (c) => {
+		const actor = getPlayerActor(c);
+		const body = await parseJson(c, updatePlayerProfileSchema);
+
+		return ok(
+			c,
+			await updatePlayerProfile(actor.userId, body, {
+				ipAddress: c.req.header("x-forwarded-for"),
+				userAgent: c.req.header("user-agent"),
+			}),
+		);
+	});
+
+	app.get("/player/me/security", requirePlayerSession, async (c) => {
+		const actor = getPlayerActor(c);
+		return ok(c, await getPlayerSecuritySummary(actor.userId));
+	});
+
+	app.post("/player/me/password", requirePlayerSession, async (c) => {
+		const actor = getPlayerActor(c);
+		const body = await parseJson(c, changePlayerPasswordSchema);
+
+		return ok(
+			c,
+			await changePlayerPassword(actor.userId, body, {
+				ipAddress: c.req.header("x-forwarded-for"),
+				userAgent: c.req.header("user-agent"),
+			}),
+		);
+	});
+
+	app.get("/player/me/sessions", requirePlayerSession, async (c) => {
+		const actor = getPlayerActor(c);
+		return ok(c, await listPlayerSessions(actor.userId, actor.sessionId));
+	});
+
+	app.post("/player/me/sessions/revoke-others", requirePlayerSession, async (c) => {
+		const actor = getPlayerActor(c);
+
+		return ok(
+			c,
+			await revokeOtherPlayerSessions(actor.userId, actor.sessionId, {
+				ipAddress: c.req.header("x-forwarded-for"),
+				userAgent: c.req.header("user-agent"),
+			}),
+		);
 	});
 
 	app.get("/player/dashboard", requirePlayerSession, async (c) => {

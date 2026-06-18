@@ -349,9 +349,10 @@ export const placeBets = async (
 			userId: input.userId,
 		}));
 		const insertedBets = await tx.insert(bets).values(betRows).returning();
-		const ledgerRows = insertedBets.map((bet) => ({
+		const balanceBeforeDebit = updatedWallet.balance + totalStake;
+		const ledgerRows = insertedBets.map((bet, index) => ({
 			amount: -input.amount,
-			balanceAfter: updatedWallet.balance,
+			balanceAfter: balanceBeforeDebit - input.amount * (index + 1),
 			createdByUserId: meta.actorUserId,
 			id: createId(),
 			referenceId: bet.id,

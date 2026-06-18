@@ -28,6 +28,8 @@ OB တွင် production-facing betting operation flow အတွက် အေ�
 - Global bet limit and per-number block/limit configuration
 - Payment account management for wallet deposits
 - Audit log
+- Privacy policy and terms pages for player and console surfaces
+- Daily report accounting controls, close sign-off, and CSV export
 - Support chat
 - Admin/player realtime refresh via SSE/WebSocket fallback
 - Health/readiness checks: `/health`, `/health/db`, `/health/ready`
@@ -84,6 +86,8 @@ server/src/
 - PostgreSQL
 - Node-compatible shell environment
 
+Launch/deploy မတိုင်ခင် root ထဲက [`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) ကို follow လုပ်ပါ။
+
 ## Installation
 
 ```sh
@@ -106,6 +110,8 @@ PORT=3000
 ```
 
 Production email အတွက် Resend တွင် verified ဖြစ်ထားသော `mail.hsuwai.space` domain ကိုသုံးပါ။ Recommended sender value သည် `RESEND_FROM_EMAIL=OB <no-reply@mail.hsuwai.space>` ဖြစ်သည်။
+
+Player Google login ကိုဖွင့်လိုပါက Google OAuth client တစ်ခုဆောက်ပြီး server runtime တွင် `GOOGLE_CLIENT_ID` နှင့် `GOOGLE_CLIENT_SECRET` ထည့်ပါ။ Google Console တွင် authorized redirect URI ကို `${BETTER_AUTH_URL}/api/player/auth/callback/google` အဖြစ်ထည့်ပြီး player app env တွင် `VITE_ENABLE_GOOGLE_LOGIN=true` ထားပါ။
 
 Better Auth secret ထုတ်ရန်:
 
@@ -235,13 +241,14 @@ Production တွင် seed မ run ခင် `SEED_ADMIN_PASSWORD`, `DEMO_ADMI
 Frontend demo credential hints are controlled by public Vite variables:
 
 ```env
+VITE_ENABLE_DEMO_LOGIN=true
 VITE_DEMO_PLAYER_EMAIL=demo.player@mail.hsuwai.space
 VITE_DEMO_PLAYER_PASSWORD=replace-with-demo-player-password
 VITE_DEMO_ADMIN_EMAIL=demo.admin@mail.hsuwai.space
 VITE_DEMO_ADMIN_PASSWORD=replace-with-demo-admin-password
 ```
 
-Only expose demo credentials for controlled accounts. The demo admin account should remain read-only (`viewer` role), and demo passwords should not be reused for private/admin accounts.
+Only set `VITE_ENABLE_DEMO_LOGIN=true` for local or controlled demo builds. The demo admin account should remain read-only (`viewer` role), and demo passwords should not be reused for private/admin accounts.
 
 ## API Summary
 
@@ -328,6 +335,12 @@ Audit:
 
 - `GET /admin/audit` - `viewer`
 
+Reports:
+
+- `GET /admin/reports/daily` - `viewer`
+- `GET /admin/reports/daily/signoff` - `viewer`
+- `POST /admin/reports/daily/signoff` - `admin`
+
 Response format:
 
 ```json
@@ -397,6 +410,7 @@ Server-only commands:
 cd server
 bun run admin:promote
 bun run smoke:admin-flow
+bun run load:test
 bun run db:generate
 bun run db:migrate
 bun run db:backup
@@ -443,4 +457,5 @@ Before making this repository public:
 
 - [Production checklist](docs/PRODUCTION_CHECKLIST.md)
 - [Production runbook](docs/PRODUCTION_RUNBOOK.md)
+- [Handover guide](docs/HANDOVER_GUIDE.md)
 - [Cloudflare deployment guide](docs/CLOUDFLARE_DEPLOYMENT.md)

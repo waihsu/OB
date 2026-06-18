@@ -152,6 +152,57 @@ export function ReportSection({
 					/>
 				</div>
 			</Panel>
+
+			<Panel
+				subtitle="Use these values for daily close and ledger reconciliation."
+				title="Accounting controls"
+			>
+				<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+					<StatTile
+						label="Wallet liability"
+						value={formatAmount(report.accounting.walletLiability)}
+					/>
+					<StatTile
+						detail="Positive ledger entries"
+						label="Ledger credits"
+						value={formatAmount(report.accounting.ledgerCredits)}
+					/>
+					<StatTile
+						detail="Negative ledger entries"
+						label="Ledger debits"
+						value={formatAmount(report.accounting.ledgerDebits)}
+					/>
+					<StatTile
+						label="Net ledger"
+						value={formatAmount(report.accounting.netLedgerMovement)}
+					/>
+					<StatTile
+						label="Settlement credits"
+						value={formatAmount(report.accounting.settlementCredits)}
+					/>
+					<StatTile
+						label="Manual credits"
+						value={formatAmount(report.accounting.manualCredits)}
+					/>
+					<StatTile
+						label="Manual debits"
+						value={formatAmount(report.accounting.manualDebits)}
+					/>
+					<StatTile
+						label="Bet debits"
+						value={formatAmount(report.accounting.betDebits)}
+					/>
+					<StatTile
+						label="Bet refunds"
+						value={formatAmount(report.accounting.betRefunds)}
+					/>
+					<StatTile
+						detail="Cash in minus cash out"
+						label="Net cash"
+						value={formatAmount(report.money.netCash)}
+					/>
+				</div>
+			</Panel>
 		</div>
 	);
 }

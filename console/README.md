@@ -19,6 +19,6 @@ Run locally:
 bun run dev
 ```
 
-Default URL: `http://localhost:5173`
+Default URL: `http://localhost:5174`
 
 Set `VITE_SERVER_URL` if the API is not running at `http://localhost:3000`.

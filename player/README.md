@@ -16,4 +16,6 @@ Run locally:
 bun run dev
 ```
 
-Default URL depends on the dev server port. Set `VITE_SERVER_URL` if the API is not running at `http://localhost:3000`.
+Default URL: `http://localhost:5173`
+
+Set `VITE_SERVER_URL` if the API is not running at `http://localhost:3000`. Set `VITE_ENABLE_GOOGLE_LOGIN=true` only after the server has Google OAuth credentials configured.

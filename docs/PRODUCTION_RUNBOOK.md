@@ -54,7 +54,7 @@ Run this before every production deploy and after changing environment variables
 bun run check:ops
 ```
 
-The command fails on missing required env, unreachable database, or unsafe production auth/CORS settings. It warns if PostgreSQL client tools are not installed.
+The command fails on missing required env, unreachable database, unsafe production auth/CORS settings, or missing production-critical tables such as `rate_limit_buckets` and `daily_report_signoffs`. It warns if PostgreSQL client tools are not installed.
 
 Run integration tests with a disposable migrated database before release:
 
@@ -124,7 +124,34 @@ cd server
 SMOKE_CONFIRM=1 bun run smoke:admin-flow
 ```
 
-The smoke flow exercises admin promotion assumptions, wallet request approval, bet placement, result entry, and settlement.
+The smoke flow exercises admin promotion assumptions, wallet request approval, bet placement, result entry, settlement, daily report sign-off, and sign-off audit logging.
+
+## Load Test
+
+Run this against staging or a local production-like server after migrations and smoke tests.
+
+```sh
+cd server
+bun run load:test
+```
+
+PowerShell with custom settings:
+
+```powershell
+$env:LOAD_TEST_BASE_URL="http://localhost:3000"
+$env:LOAD_TEST_CONCURRENCY_LEVELS="10,25,50,100,150,200"
+$env:LOAD_TEST_DURATION_SECONDS="10"
+$env:LOAD_TEST_REQUEST_INTERVAL_MS="1000"
+$env:LOAD_TEST_MAX_P95_MS="1000"
+$env:LOAD_TEST_MAX_ERROR_RATE_PERCENT="1"
+bun run load:test
+```
+
+The script reports requests per second, p50/p95/p99 latency, error rate, and a recommended concurrent-user level. The default model assumes each concurrent user makes about one request per second.
+
+For local single-machine capacity tests, many concurrent users all appear as one IP address. If the goal is raw app/database capacity rather than rate-limit behavior, run the temporary test server with high test-only rate limits or `RATE_LIMIT_ENABLED=false`, and keep production rate limits enabled for real deployment.
+
+Treat the result as an environment-specific capacity check, not a permanent production guarantee. Re-run it after changing hosting, database size, pooling, rate limits, or heavy business logic.
 
 ## Rollback
 
@@ -141,4 +168,5 @@ The smoke flow exercises admin promotion assumptions, wallet request approval, b
   - Player: `/api/player/auth/*`
 - If list pages are slow, check database CPU, index usage, and `/health/ready` pool stats.
 - If settlement or cancellation was retried, verify ledger entries and audit logs before doing manual wallet adjustments.
+- If daily close sign-off fails, verify `daily_report_signoffs`, report audit logs, and whether the report date was already signed.
 - If backup fails, verify `pg_dump` is installed and `DATABASE_URL` points to the intended database.

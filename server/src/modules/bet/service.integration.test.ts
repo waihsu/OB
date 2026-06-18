@@ -249,6 +249,17 @@ describe("bet service integration", () => {
 		expect(wallet?.balance).toBe(2_000);
 		expect(betRows.map((row) => row.number).sort()).toEqual(["01", "02", "03"]);
 		expect(ledgerRows.filter((row) => row.type === "bet_debit")).toHaveLength(3);
+		expect(result.entries.map((entry) => entry.ledgerEntry.balanceAfter)).toEqual([
+			4_000,
+			3_000,
+			2_000,
+		]);
+		expect(
+			ledgerRows
+				.filter((row) => row.type === "bet_debit")
+				.map((row) => row.balanceAfter)
+				.sort((left, right) => right - left),
+		).toEqual([4_000, 3_000, 2_000]);
 	});
 
 	integrationTest("keeps repeated single bet placement idempotent with the same key", async () => {
