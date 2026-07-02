@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/toast-context";
 import { operationsApi } from "@/entities/operations/api";
+import type { DrawGameType } from "@/entities/operations/types";
 import { queryKeys } from "@/shared/api/query-keys";
 import { getErrorMessage, toDateTimeLocal } from "../utils/draw-formatters";
 
@@ -12,7 +13,8 @@ export function DrawCreateForm({ canOperate }: { canOperate: boolean }) {
 	const now = useMemo(() => new Date(), []);
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
-	const [name, setName] = useState("Daily draw");
+	const [gameType, setGameType] = useState<DrawGameType>("two_d");
+	const [name, setName] = useState("Manual 2D draw");
 	const [openAt, setOpenAt] = useState(toDateTimeLocal(now));
 	const [closeAt, setCloseAt] = useState(
 		toDateTimeLocal(new Date(now.getTime() + 60 * 60_000)),
@@ -42,6 +44,7 @@ export function DrawCreateForm({ canOperate }: { canOperate: boolean }) {
 		event.preventDefault();
 		createDraw.mutate({
 			closeAt: new Date(closeAt).toISOString(),
+			gameType,
 			name,
 			openAt: new Date(openAt).toISOString(),
 			status,
@@ -54,7 +57,39 @@ export function DrawCreateForm({ canOperate }: { canOperate: boolean }) {
 				<div className="ops-eyebrow">Schedule</div>
 				<h2 className="ops-title-sm mt-1">Create draw</h2>
 			</div>
-			<div className="grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-[minmax(220px,1.3fr)_1fr_1fr_160px]">
+			<div className="grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-[170px_minmax(220px,1.3fr)_1fr_1fr_160px]">
+				<label className="space-y-1.5">
+					<span className="text-sm font-medium">Game</span>
+					<div className="grid grid-cols-2 gap-1 rounded-sm border border-white/10 bg-white/5 p-1">
+						{[
+							{ label: "2D", value: "two_d" as const },
+							{ label: "3D", value: "three_d" as const },
+						].map((option) => (
+							<button
+								className={[
+									"h-9 rounded-sm text-sm font-semibold transition",
+									gameType === option.value
+										? "bg-primary text-primary-foreground"
+										: "text-muted-foreground hover:bg-white/10 hover:text-foreground",
+								].join(" ")}
+								disabled={!canOperate || createDraw.isPending}
+								key={option.value}
+								onClick={() => {
+									setGameType(option.value);
+									setName(
+										option.value === "three_d"
+											? "Manual 3D draw"
+											: "Manual 2D draw",
+									);
+								}}
+								type="button"
+							>
+								{option.label}
+							</button>
+						))}
+					</div>
+				</label>
+
 				<label className="space-y-1.5">
 					<span className="text-sm font-medium">Name</span>
 					<input

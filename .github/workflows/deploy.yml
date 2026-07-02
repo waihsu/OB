@@ -1,0 +1,98 @@
+name: CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: production-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.2.4
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Type check
+        run: bun run type-check
+
+      - name: Unit tests
+        run: bun run test
+
+      - name: Build
+        run: bun run build
+        env:
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
+          VITE_ENABLE_DEMO_LOGIN: ${{ vars.VITE_ENABLE_DEMO_LOGIN || 'true' }}
+          VITE_DEMO_PLAYER_EMAIL: ${{ vars.VITE_DEMO_PLAYER_EMAIL }}
+          VITE_DEMO_PLAYER_PASSWORD: ${{ secrets.VITE_DEMO_PLAYER_PASSWORD }}
+          VITE_DEMO_ADMIN_EMAIL: ${{ vars.VITE_DEMO_ADMIN_EMAIL }}
+          VITE_DEMO_ADMIN_PASSWORD: ${{ secrets.VITE_DEMO_ADMIN_PASSWORD }}
+          VITE_ENABLE_GOOGLE_LOGIN: ${{ vars.VITE_ENABLE_GOOGLE_LOGIN || 'false' }}
+
+  deploy:
+    name: Deploy production
+    runs-on: ubuntu-latest
+    needs: quality
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.2.4
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run database migrations
+        run: bun run --cwd server db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Deploy API worker
+        run: bun run deploy:server:worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Deploy player app
+        run: bun run deploy:player:pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
+          VITE_ENABLE_DEMO_LOGIN: ${{ vars.VITE_ENABLE_DEMO_LOGIN || 'true' }}
+          VITE_DEMO_PLAYER_EMAIL: ${{ vars.VITE_DEMO_PLAYER_EMAIL }}
+          VITE_DEMO_PLAYER_PASSWORD: ${{ secrets.VITE_DEMO_PLAYER_PASSWORD }}
+          VITE_ENABLE_GOOGLE_LOGIN: ${{ vars.VITE_ENABLE_GOOGLE_LOGIN || 'false' }}
+
+      - name: Deploy console app
+        run: bun run deploy:console:pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
+          VITE_ENABLE_DEMO_LOGIN: ${{ vars.VITE_ENABLE_DEMO_LOGIN || 'true' }}
+          VITE_DEMO_ADMIN_EMAIL: ${{ vars.VITE_DEMO_ADMIN_EMAIL }}
+          VITE_DEMO_ADMIN_PASSWORD: ${{ secrets.VITE_DEMO_ADMIN_PASSWORD }}
+          VITE_ENABLE_GOOGLE_LOGIN: ${{ vars.VITE_ENABLE_GOOGLE_LOGIN || 'false' }}

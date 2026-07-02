@@ -14,7 +14,7 @@ import {
 } from "../../lib/errors";
 import { createId } from "../../lib/ids";
 import { writeAuditLog } from "../audit/service";
-import { closeExpiredOpenDraws } from "../draw/service";
+import { closeExpiredOpenDraws, validateDrawNumber } from "../draw/service";
 import {
 	createRequestHash,
 	findIdempotentResponse,
@@ -51,6 +51,7 @@ export const placeBet = async (
 		throw conflict("Betting is closed for this draw");
 	}
 
+	const normalizedNumber = validateDrawNumber(input.number, draw.gameType);
 	const limit = await getActiveBetLimit();
 	const odds = input.odds ?? limit.defaultOdds;
 	validateMinimumBetAmount(input.amount, limit);
@@ -69,7 +70,7 @@ export const placeBet = async (
 			if (
 				existingBet.amount !== input.amount ||
 				existingBet.drawId !== input.drawId ||
-				existingBet.number !== input.number ||
+				existingBet.number !== normalizedNumber ||
 				existingBet.userId !== input.userId
 			) {
 				throw conflict("Idempotency key was already used for a different bet");
@@ -108,7 +109,7 @@ export const placeBet = async (
 
 	const result = await db.transaction(async (tx) => {
 		await tx.execute(
-			sql`select pg_advisory_xact_lock(hashtext(${input.drawId}), hashtext(${input.number}))`,
+			sql`select pg_advisory_xact_lock(hashtext(${input.drawId}), hashtext(${normalizedNumber}))`,
 		);
 
 		const [currentDraw] = await tx
@@ -125,11 +126,13 @@ export const placeBet = async (
 			throw conflict("Betting is closed for this draw");
 		}
 
+		validateDrawNumber(normalizedNumber, currentDraw.gameType);
+
 		await validateNumberStakeLimit(tx, {
 			amount: input.amount,
 			drawId: input.drawId,
 			limit,
-			number: input.number,
+			number: normalizedNumber,
 		});
 
 		const [updatedWallet] = await tx
@@ -153,7 +156,7 @@ export const placeBet = async (
 				amount: input.amount,
 				drawId: input.drawId,
 				id: betId,
-				number: input.number,
+				number: normalizedNumber,
 				odds,
 				payout: 0,
 				placedByUserId: meta.actorUserId,
@@ -185,7 +188,7 @@ export const placeBet = async (
 			metadata: {
 				amount: input.amount,
 				drawId: input.drawId,
-				number: input.number,
+				number: normalizedNumber,
 				odds,
 				userId: input.userId,
 			},
@@ -211,12 +214,6 @@ export const placeBets = async (
 ) => {
 	await closeExpiredOpenDraws();
 
-	const numbers = [...new Set(input.numbers)].sort();
-
-	if (numbers.length === 0) {
-		throw badRequest("Select at least one number");
-	}
-
 	const [draw] = await db
 		.select()
 		.from(draws)
@@ -229,6 +226,14 @@ export const placeBets = async (
 
 	if (draw.status !== "open" || draw.closeAt <= new Date()) {
 		throw conflict("Betting is closed for this draw");
+	}
+
+	const numbers = [
+		...new Set(input.numbers.map((number) => validateDrawNumber(number, draw.gameType))),
+	].sort();
+
+	if (numbers.length === 0) {
+		throw badRequest("Select at least one number");
 	}
 
 	const limit = await getActiveBetLimit();
@@ -289,6 +294,10 @@ export const placeBets = async (
 
 		if (currentDraw.status !== "open" || currentDraw.closeAt <= new Date()) {
 			throw conflict("Betting is closed for this draw");
+		}
+
+		for (const number of numbers) {
+			validateDrawNumber(number, currentDraw.gameType);
 		}
 
 		for (const number of numbers) {

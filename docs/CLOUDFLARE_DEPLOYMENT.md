@@ -171,6 +171,41 @@ Environment variable: VITE_SERVER_URL=https://obapi.hsuwai.space
 
 The tracked `_redirects` files keep TanStack Router routes working on refresh. The tracked `_headers` files add baseline browser security headers and long-lived cache headers for hashed assets.
 
+## GitHub Actions CI/CD
+
+The repository includes `.github/workflows/deploy.yml`.
+
+On every push to `main`, the workflow:
+
+1. Installs dependencies with Bun.
+2. Runs lint, type-check, tests, and production builds.
+3. Applies database migrations.
+4. Deploys the API Worker.
+5. Deploys the player and console Pages projects.
+
+Create a GitHub environment named `production`, then add these repository or environment secrets:
+
+```txt
+CLOUDFLARE_API_TOKEN
+CLOUDFLARE_ACCOUNT_ID
+DATABASE_URL
+VITE_DEMO_PLAYER_PASSWORD
+VITE_DEMO_ADMIN_PASSWORD
+```
+
+Recommended GitHub variables:
+
+```txt
+VITE_SERVER_URL=https://obapi.hsuwai.space
+VITE_ENABLE_DEMO_LOGIN=true
+VITE_DEMO_PLAYER_EMAIL=demo.player@example.com
+VITE_DEMO_ADMIN_EMAIL=demo.admin@example.com
+VITE_ENABLE_GOOGLE_LOGIN=false
+```
+
+The API Worker runtime secrets still need to be set in Cloudflare with `wrangler secret put`.
+The GitHub workflow uses `DATABASE_URL` only for migrations and uses the Cloudflare API token only for deployment.
+
 ## Final Verification
 
 Run these before switching real users over:

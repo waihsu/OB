@@ -4,6 +4,7 @@ import { draws } from "../../database/schema/domain";
 import { settings } from "../../database/schema/domain";
 import { badRequest, conflict, notFound } from "../../lib/errors";
 import { createId } from "../../lib/ids";
+import { threeDigitNumberSchema, twoDigitNumberSchema } from "../../lib/validation";
 import { publishPlayerResources } from "../player/events";
 import { writeAuditLog } from "../audit/service";
 import { ensureThaiStockDailyDrawSchedule } from "../thai-stock/service";
@@ -13,6 +14,18 @@ type RequestMeta = {
 	actorUserId: string;
 	ipAddress?: string | null;
 	userAgent?: string | null;
+};
+
+type DrawGameType = (typeof draws.$inferSelect)["gameType"];
+
+export const getDrawNumberLength = (gameType: DrawGameType) =>
+	gameType === "three_d" ? 3 : 2;
+
+export const validateDrawNumber = (number: string, gameType: DrawGameType) => {
+	const schema =
+		gameType === "three_d" ? threeDigitNumberSchema : twoDigitNumberSchema;
+
+	return schema.parse(number);
 };
 
 type AutoSettleConfig = {
@@ -47,6 +60,7 @@ const getAutoSettleConfig = (value: unknown): AutoSettleConfig => {
 export const createDraw = async (
 	input: {
 		closeAt: Date;
+		gameType?: DrawGameType;
 		name: string;
 		openAt: Date;
 		status?: "draft" | "open";
@@ -62,6 +76,7 @@ export const createDraw = async (
 		.values({
 			closeAt: input.closeAt,
 			createdByUserId: meta.actorUserId,
+			gameType: input.gameType ?? "two_d",
 			id: createId(),
 			name: input.name,
 			openAt: input.openAt,
@@ -204,14 +219,19 @@ export const setDrawResult = async (
 		throw conflict("Draw must be closed before setting a result");
 	}
 
-	if (existingDraw.status === "resulted" && existingDraw.result !== result) {
+	const normalizedResult = validateDrawNumber(result, existingDraw.gameType);
+
+	if (
+		existingDraw.status === "resulted" &&
+		existingDraw.result !== normalizedResult
+	) {
 		throw conflict("Draw result has already been set");
 	}
 
 	const [draw] = await db
 		.update(draws)
 		.set({
-			result,
+			result: normalizedResult,
 			status: "resulted",
 			updatedAt: new Date(),
 		})
@@ -224,7 +244,7 @@ export const setDrawResult = async (
 		entityId: drawId,
 		entityType: "draw",
 		ipAddress: meta.ipAddress,
-		metadata: { result },
+		metadata: { gameType: existingDraw.gameType, result: normalizedResult },
 		userAgent: meta.userAgent,
 	});
 

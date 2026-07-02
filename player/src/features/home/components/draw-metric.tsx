@@ -10,7 +10,7 @@ export function DrawMetric({
 	value: string;
 }) {
 	return (
-		<div className="rounded-lg border border-white/10 bg-slate-950/28 p-3">
+		<div className="draw-metric-row p-3">
 			<div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
 				<span>{label}</span>
 				<Icon className="size-4" />

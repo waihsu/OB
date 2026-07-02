@@ -55,6 +55,7 @@ export function BetPage() {
 					/>
 
 					<NumberBoard
+						gameType={selectedDraw?.gameType ?? "two_d"}
 						onToggleNumber={toggleNumber}
 						recentNumbers={recentNumbers}
 						selectedNumbers={selectedNumbers}

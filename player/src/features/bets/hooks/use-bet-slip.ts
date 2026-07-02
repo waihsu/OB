@@ -59,9 +59,13 @@ export const useBetSlip = () => {
 	const [selectedNumbers, setSelectedNumbers] = useState<string[]>([]);
 	const [feedback, setFeedback] = useState<string | null>(null);
 	const selectedDraw = selectedDrawId ? drawsById.get(selectedDrawId) : undefined;
+	const selectedNumberLength = selectedDraw?.gameType === "three_d" ? 3 : 2;
 	const recentNumbers = useMemo(
-		() => [...new Set(pendingBets.map((bet) => bet.number))].slice(0, 6),
-		[pendingBets],
+		() =>
+			[...new Set(pendingBets.map((bet) => bet.number))]
+				.filter((number) => number.length === selectedNumberLength)
+				.slice(0, 6),
+		[pendingBets, selectedNumberLength],
 	);
 	const totalStake = Number(amount || 0) * selectedNumbers.length;
 	const amountValue = Number(amount || 0);
@@ -144,6 +148,12 @@ export const useBetSlip = () => {
 			setSelectedDrawId(openDraws[0]?.id ?? "");
 		}
 	}, [openDraws, selectedDrawId]);
+
+	useEffect(() => {
+		setSelectedNumbers((current) =>
+			current.filter((number) => number.length === selectedNumberLength),
+		);
+	}, [selectedNumberLength]);
 
 	const placeManyBets = useMutation({
 		mutationFn: async (input: {

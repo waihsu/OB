@@ -57,12 +57,13 @@ export function useBetEntryForm({
 	});
 	const selectedDrawId = drawId || openDraws[0]?.id || "";
 	const selectedDraw = openDraws.find((draw) => draw.id === selectedDrawId);
+	const numberLength = selectedDraw?.gameType === "three_d" ? 3 : 2;
 	const canSubmit =
 		canOperate &&
 		!placeBet.isPending &&
 		Boolean(selectedDrawId) &&
 		Boolean(userId.trim()) &&
-		number.length === 2 &&
+		number.length === numberLength &&
 		Number(amount) > 0;
 
 	useEffect(() => {
@@ -70,6 +71,10 @@ export function useBetEntryForm({
 			setDrawId(openDraws[0]?.id ?? "");
 		}
 	}, [drawId, openDraws]);
+
+	useEffect(() => {
+		setNumber((current) => current.replace(/\D/g, "").slice(0, numberLength));
+	}, [numberLength]);
 
 	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();

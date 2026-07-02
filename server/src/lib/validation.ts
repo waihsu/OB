@@ -5,6 +5,14 @@ export const twoDigitNumberSchema = z
 	.string()
 	.regex(/^\d{2}$/, "Number must be two digits from 00 to 99");
 
+export const threeDigitNumberSchema = z
+	.string()
+	.regex(/^\d{3}$/, "Number must be three digits from 000 to 999");
+
+export const drawNumberSchema = z
+	.string()
+	.regex(/^\d{2,3}$/, "Number must be two or three digits");
+
 export const positiveIntSchema = z.number().int().positive();
 
 export const paginationQuerySchema = z.object({

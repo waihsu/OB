@@ -1,4 +1,5 @@
 import { ApiError } from "@/shared/api/http";
+import type { Draw, DrawGameType } from "@/entities/operations/types";
 
 export const toDateTimeLocal = (date: Date) => {
 	const offsetMs = date.getTimezoneOffset() * 60_000;
@@ -20,6 +21,12 @@ export const formatClockTime = (value: number) =>
 		minute: "2-digit",
 		second: "2-digit",
 	}).format(value);
+
+export const getDrawLabel = (gameType: DrawGameType) =>
+	gameType === "three_d" ? "3D" : "2D";
+
+export const getDrawNumberLength = (draw: Pick<Draw, "gameType">) =>
+	draw.gameType === "three_d" ? 3 : 2;
 
 export const getErrorMessage = (error: unknown) => {
 	if (error instanceof ApiError) {

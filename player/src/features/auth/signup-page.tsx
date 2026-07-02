@@ -163,7 +163,7 @@ export function SignupPage() {
 				<section className="flex flex-col justify-between border-b border-white/10 px-6 py-10 lg:border-r lg:border-b-0 lg:px-10 lg:py-12">
 					<div>
 						<div className="section-eyebrow">Player desk</div>
-						<div className="type-display-sm mt-2 font-semibold">OB 2D</div>
+						<div className="type-display-sm mt-2 font-semibold">OB 2D / 3D</div>
 						<p className="mt-3 max-w-lg text-base font-medium text-muted-foreground">
 							Create an account, fund your wallet, bet when draws open.
 						</p>
@@ -172,7 +172,9 @@ export function SignupPage() {
 					<div className="grid gap-4 sm:grid-cols-3">
 						<div className="premium-panel px-4 py-5">
 							<div className="text-sm text-muted-foreground">Numbers</div>
-							<div className="type-title numeric mt-2 font-semibold">00-99</div>
+							<div className="type-title numeric mt-2 font-semibold">
+								00-99 / 000-999
+							</div>
 						</div>
 						<div className="premium-panel px-4 py-5">
 							<div className="text-sm text-muted-foreground">Wallet</div>

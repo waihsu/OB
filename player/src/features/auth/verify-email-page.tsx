@@ -117,7 +117,7 @@ export function VerifyEmailPage() {
 				<section className="flex flex-col justify-between border-b border-white/10 px-6 py-10 lg:border-r lg:border-b-0 lg:px-10 lg:py-12">
 					<div>
 						<div className="section-eyebrow">Email security</div>
-						<div className="type-display-sm mt-2 font-semibold">OB 2D</div>
+						<div className="type-display-sm mt-2 font-semibold">OB 2D / 3D</div>
 						<p className="mt-3 max-w-lg text-base font-medium text-muted-foreground">
 							Verify your email before entering protected player areas.
 						</p>

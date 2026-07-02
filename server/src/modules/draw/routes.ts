@@ -2,10 +2,10 @@ import type { Hono } from "hono";
 import { z } from "zod";
 import { ok } from "../../http/response";
 import {
+	drawNumberSchema,
 	paginationQuerySchema,
 	parseJson,
 	parseQuery,
-	twoDigitNumberSchema,
 } from "../../lib/validation";
 import { requireRole } from "../admin/middleware";
 import { getActor } from "../admin/utils";
@@ -14,13 +14,14 @@ import { closeDraw, createDraw, listDraws, setDrawResult } from "./service";
 
 const drawCreateSchema = z.object({
 	closeAt: z.coerce.date(),
+	gameType: z.enum(["two_d", "three_d"]).optional(),
 	name: z.string().min(1).max(120),
 	openAt: z.coerce.date(),
 	status: z.enum(["draft", "open"]).optional(),
 });
 
 const drawResultSchema = z.object({
-	result: twoDigitNumberSchema,
+	result: drawNumberSchema,
 });
 
 const drawQuerySchema = paginationQuerySchema.extend({

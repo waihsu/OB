@@ -27,6 +27,7 @@ export const drawStatus = pgEnum("draw_status", [
 	"settled",
 	"cancelled",
 ]);
+export const drawGameType = pgEnum("draw_game_type", ["two_d", "three_d"]);
 export const betStatus = pgEnum("bet_status", [
 	"pending",
 	"cancelled",
@@ -94,6 +95,7 @@ export const draws = pgTable(
 	{
 		id: text("id").primaryKey(),
 		name: text("name").notNull(),
+		gameType: drawGameType("game_type").default("two_d").notNull(),
 		openAt: timestamp("open_at").notNull(),
 		closeAt: timestamp("close_at").notNull(),
 		result: text("result"),

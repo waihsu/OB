@@ -25,6 +25,7 @@ export function useHomePage() {
 		.slice(0, 4);
 
 	return {
+		allBets,
 		dashboardQuery,
 		drawsById,
 		latestVisibleDraw,

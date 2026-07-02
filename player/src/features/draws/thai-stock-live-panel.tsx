@@ -86,10 +86,13 @@ export function ThaiStockLivePanel({
 					style={{ width: `${100 - refreshProgress}%` }}
 				/>
 			</div>
-			<div className="live-market-grid grid gap-3 p-4 xl:grid-cols-[minmax(0,1fr)_minmax(230px,0.62fr)]">
+			<div className="live-market-grid grid gap-3 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(220px,0.45fr)]">
 				<div className="live-primary-tile">
 					<div className="flex items-center justify-between gap-3">
-						<div className="text-xs text-muted-foreground">2D</div>
+						<div>
+							<div className="section-eyebrow">Live 2D</div>
+							<div className="mt-1 text-xs text-muted-foreground">Thai SET source</div>
+						</div>
 						<div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-100">
 							<span className={["size-2 rounded-full bg-emerald-300", live.isFetching ? "animate-ping" : ""].join(" ")} />
 							<span>{live.isFetching && payload ? "Refreshing" : "Live"}</span>
@@ -104,7 +107,7 @@ export function ThaiStockLivePanel({
 						<span>Value {payload?.live.value ?? "--"}</span>
 					</div>
 				</div>
-				<div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
+				<div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
 					<LiveStat label="SET" value={payload?.live.set ?? "--"} />
 					<LiveStat label="Value" value={payload?.live.value ?? "--"} />
 					<LiveStat label="Checked" value={formatClockTime(now)} />

@@ -14,6 +14,7 @@ export function BetEntryFields({
 	onOddsChange,
 	onUserIdChange,
 	openDraws,
+	selectedDraw,
 	userId,
 }: {
 	amount: string;
@@ -28,8 +29,11 @@ export function BetEntryFields({
 	onOddsChange: (value: string) => void;
 	onUserIdChange: (value: string) => void;
 	openDraws: Draw[];
+	selectedDraw?: Draw;
 	userId: string;
 }) {
+	const numberLength = selectedDraw?.gameType === "three_d" ? 3 : 2;
+
 	return (
 		<div className="grid gap-3 p-3 md:grid-cols-2 xl:grid-cols-[minmax(240px,1.3fr)_minmax(220px,1fr)_90px_160px_120px]">
 			<label className="space-y-1.5">
@@ -43,7 +47,8 @@ export function BetEntryFields({
 				>
 					{openDraws.map((draw) => (
 						<option key={draw.id} value={draw.id}>
-							{draw.name} . closes {formatDateTime(draw.closeAt)}
+							{draw.gameType === "three_d" ? "3D" : "2D"} . {draw.name} .
+							closes {formatDateTime(draw.closeAt)}
 						</option>
 					))}
 				</select>
@@ -67,11 +72,13 @@ export function BetEntryFields({
 					className="ops-input text-center"
 					disabled={!canOperate || isPending}
 					inputMode="numeric"
-					maxLength={2}
+					maxLength={numberLength}
 					onChange={(event) =>
-						onNumberChange(event.target.value.replace(/\D/g, "").slice(0, 2))
+						onNumberChange(
+							event.target.value.replace(/\D/g, "").slice(0, numberLength),
+						)
 					}
-					placeholder="00"
+					placeholder={numberLength === 3 ? "000" : "00"}
 					required
 					value={number}
 				/>

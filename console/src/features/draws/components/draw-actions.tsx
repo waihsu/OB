@@ -7,7 +7,11 @@ import { useToast } from "@/components/toast-context";
 import { operationsApi } from "@/entities/operations/api";
 import type { Draw } from "@/entities/operations/types";
 import { queryKeys } from "@/shared/api/query-keys";
-import { formatAmount, getErrorMessage } from "../utils/draw-formatters";
+import {
+	formatAmount,
+	getDrawNumberLength,
+	getErrorMessage,
+} from "../utils/draw-formatters";
 import { displayStatus } from "../utils/draw-status";
 
 export function DrawActions({ canOperate, draw }: { canOperate: boolean; draw: Draw }) {
@@ -15,6 +19,7 @@ export function DrawActions({ canOperate, draw }: { canOperate: boolean; draw: D
 	const { showToast } = useToast();
 	const [result, setResult] = useState(draw.result ?? "");
 	const status = displayStatus(draw);
+	const numberLength = getDrawNumberLength(draw);
 	const invalidate = async () => {
 		await queryClient.invalidateQueries({ queryKey: queryKeys.draws() });
 		await queryClient.invalidateQueries({ queryKey: queryKeys.bets() });
@@ -58,7 +63,8 @@ export function DrawActions({ canOperate, draw }: { canOperate: boolean; draw: D
 		},
 	});
 	const normalizedResult = result.trim();
-	const hasTwoDigitResult = /^\d{2}$/.test(normalizedResult);
+	const hasValidResult =
+		new RegExp(`^\\d{${numberLength}}$`).test(normalizedResult);
 	const settleResult = status === "closed" ? normalizedResult : draw.result ?? normalizedResult;
 	const settleDrawWithResult = useMutation({
 		mutationFn: async () => {
@@ -98,7 +104,7 @@ export function DrawActions({ canOperate, draw }: { canOperate: boolean; draw: D
 	const canSettle =
 		canOperate &&
 		((status === "resulted" && Boolean(draw.result)) ||
-			(status === "closed" && hasTwoDigitResult));
+			(status === "closed" && hasValidResult));
 	const error =
 		closeDraw.error ??
 		setDrawResult.error ??
@@ -122,15 +128,17 @@ export function DrawActions({ canOperate, draw }: { canOperate: boolean; draw: D
 						className="ops-input h-7 text-center"
 						disabled={!canSetResult || isBusy}
 						inputMode="numeric"
-						maxLength={2}
+						maxLength={numberLength}
 						onChange={(event) =>
-							setResult(event.target.value.replace(/\D/g, "").slice(0, 2))
+							setResult(
+								event.target.value.replace(/\D/g, "").slice(0, numberLength),
+							)
 						}
-						placeholder="00"
+						placeholder={draw.gameType === "three_d" ? "000" : "00"}
 						value={result}
 					/>
 					<Button
-						disabled={!canSetResult || isBusy || result.length !== 2}
+						disabled={!canSetResult || isBusy || !hasValidResult}
 						onClick={() => setDrawResult.mutate({ drawId: draw.id, result })}
 						size="sm"
 						type="button"

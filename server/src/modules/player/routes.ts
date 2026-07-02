@@ -3,11 +3,11 @@ import { streamSSE } from "hono/streaming";
 import { z } from "zod";
 import { ok } from "../../http/response";
 import {
+	drawNumberSchema,
 	parseJson,
 	parseQuery,
 	paginationQuerySchema,
 	positiveIntSchema,
-	twoDigitNumberSchema,
 } from "../../lib/validation";
 import { requirePlayerSession } from "./middleware";
 import {
@@ -35,14 +35,14 @@ const placePlayerBetSchema = z.object({
 	amount: positiveIntSchema,
 	drawId: z.string().min(1),
 	idempotencyKey: z.string().min(8).max(120).optional(),
-	number: twoDigitNumberSchema,
+	number: drawNumberSchema,
 });
 
 const placePlayerBetsSchema = z.object({
 	amount: positiveIntSchema,
 	drawId: z.string().min(1),
 	idempotencyKey: z.string().min(8).max(120).optional(),
-	numbers: z.array(twoDigitNumberSchema).min(1).max(100),
+	numbers: z.array(drawNumberSchema).min(1).max(100),
 });
 
 const playerBetQuerySchema = paginationQuerySchema.extend({
@@ -223,7 +223,7 @@ export const registerPlayerRoutes = (app: Hono) => {
 	});
 
 	app.get("/player/bet-limits/numbers/:number", requirePlayerSession, async (c) => {
-		const number = twoDigitNumberSchema.parse(c.req.param("number"));
+		const number = drawNumberSchema.parse(c.req.param("number"));
 		const query = parseQuery(c, playerNumberLimitQuerySchema);
 		return ok(c, await getPlayerNumberLimit(number, query.drawId));
 	});

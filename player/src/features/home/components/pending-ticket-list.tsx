@@ -18,13 +18,13 @@ export function PendingTicketList({
 	}
 
 	return (
-		<div className="grid gap-3">
+		<div className="grid gap-2">
 			{rows.slice(0, 4).map((bet) => {
 				const draw = drawsById.get(bet.drawId);
 
 				return (
-					<div className="ticket-card p-4 transition-colors" key={bet.id}>
-						<div className="flex items-start justify-between gap-3">
+					<div className="activity-row p-3 transition-colors" key={bet.id}>
+						<div className="flex items-center justify-between gap-3">
 							<div className="min-w-0">
 								<div className="truncate text-sm font-semibold">
 									{draw?.name ?? "Draw unavailable"}
@@ -36,17 +36,17 @@ export function PendingTicketList({
 							<StatusBadge status={bet.status} />
 						</div>
 
-						<div className="mt-3 grid grid-cols-2 gap-2">
-							<div className="rounded-lg bg-slate-950/30 px-3 py-2">
-								<div className="text-xs text-muted-foreground">Number</div>
-								<div className="numeric mt-1 font-semibold">{bet.number}</div>
-							</div>
-							<div className="rounded-lg bg-slate-950/30 px-3 py-2">
-								<div className="text-xs text-muted-foreground">Stake</div>
-								<div className="numeric mt-1 font-semibold">
+						<div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground">
+							<span>
+								Number <span className="numeric font-semibold text-foreground">{bet.number}</span>
+							</span>
+							<span className="h-1 w-1 rounded-full bg-white/20" />
+							<span>
+								Stake{" "}
+								<span className="numeric font-semibold text-foreground">
 									{formatAmount(bet.amount)}
-								</div>
-							</div>
+								</span>
+							</span>
 						</div>
 					</div>
 				);

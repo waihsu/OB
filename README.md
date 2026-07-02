@@ -22,6 +22,7 @@ OB တွင် production-facing betting operation flow အတွက် အေ�
 - Player email verification and forgot/reset password email flow via Resend
 - Admin profile နှင့် role control: `admin`, `operator`, `viewer`
 - Draw lifecycle: create, list, close, result set, settle
+- Manual 3D draw lifecycle and 3-digit bet entry
 - Wallet adjustment နှင့် ledger
 - Wallet deposit/withdrawal request နှင့် admin review flow
 - Bet placement, cancellation, list
@@ -248,7 +249,7 @@ VITE_DEMO_ADMIN_EMAIL=demo.admin@mail.hsuwai.space
 VITE_DEMO_ADMIN_PASSWORD=replace-with-demo-admin-password
 ```
 
-Only set `VITE_ENABLE_DEMO_LOGIN=true` for local or controlled demo builds. The demo admin account should remain read-only (`viewer` role), and demo passwords should not be reused for private/admin accounts.
+Set `VITE_ENABLE_DEMO_LOGIN=true` only for local, controlled, or public portfolio demo builds. Public demo credentials are bundled into the frontend, so the demo admin account must remain read-only (`viewer` role), demo passwords must not be reused for private/admin accounts, and real-money production builds should disable demo login.
 
 ## API Summary
 

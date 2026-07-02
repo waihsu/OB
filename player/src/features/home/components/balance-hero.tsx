@@ -17,28 +17,20 @@ export function BalanceHero({
 }) {
 	return (
 		<section className="premium-hero home-balance-hero p-4 sm:p-6 xl:p-7">
-			<div className="grid gap-5">
-				<div className="min-w-0 space-y-5">
-					<div className="flex items-start justify-between gap-3">
-						<div className="min-w-0">
-							<div className="flex items-center gap-2 text-sm font-semibold text-white/74">
-								<Wallet className="size-4 text-emerald-200" />
-								<span>Available balance</span>
-							</div>
-							<div className="home-balance-amount numeric mt-2 font-semibold">
-								{formatAmount(walletBalance)}
-							</div>
-						</div>
-						<Link
-							aria-label="Open wallet"
-							className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition hover:bg-white/14"
-							to="/wallet"
-						>
-							<WalletCards className="size-5" />
-						</Link>
+			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px] lg:items-end">
+				<div className="min-w-0">
+					<div className="flex items-center gap-2 text-sm font-semibold text-white/72">
+						<Wallet className="size-4 text-emerald-200" />
+						<span>Available balance</span>
 					</div>
+					<div className="home-balance-amount numeric mt-3 font-semibold">
+						{formatAmount(walletBalance)}
+					</div>
+					<p className="mt-3 max-w-xl text-sm font-medium text-white/58">
+						Your 2D / 3D market desk is ready. Pick a round, enter numbers, and review the stake before submit.
+					</p>
 
-					<div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(150px,0.28fr)]">
+					<div className="mt-5 grid gap-2 sm:grid-cols-[minmax(0,220px)_minmax(0,150px)]">
 						<Button asChild className="h-12 min-w-0 justify-center">
 							<Link to="/bet">
 								<Receipt className="size-4" />
@@ -59,10 +51,10 @@ export function BalanceHero({
 					</div>
 				</div>
 
-				<div className="grid grid-cols-3 gap-2 xl:gap-3">
-					<SummaryTile label="Live" value={String(openDrawCount)} />
-					<SummaryTile label="Pending" value={String(pendingBetCount)} />
-					<SummaryTile label="Won" value={String(wonBetCount)} />
+				<div className="grid grid-cols-3 gap-2 lg:grid-cols-1">
+					<SummaryTile label="Open markets" value={String(openDrawCount)} />
+					<SummaryTile label="Pending slips" value={String(pendingBetCount)} />
+					<SummaryTile label="Won tickets" value={String(wonBetCount)} />
 				</div>
 			</div>
 		</section>

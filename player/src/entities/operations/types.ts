@@ -6,6 +6,8 @@ export type DrawStatus =
 	| "resulted"
 	| "settled";
 
+export type DrawGameType = "three_d" | "two_d";
+
 export type BetStatus = "cancelled" | "lost" | "pending" | "won";
 
 export type PaginationFilters = {
@@ -62,6 +64,7 @@ export type Draw = {
 	closeAt: string;
 	createdAt: string;
 	createdByUserId: string | null;
+	gameType: DrawGameType;
 	id: string;
 	name: string;
 	openAt: string;

@@ -25,7 +25,7 @@ export function BetLimitsPage() {
 						<div className="ops-eyebrow">Controls</div>
 						<h2 className="ops-title mt-1 font-semibold">Bet limits</h2>
 						<p className="mt-1 text-sm text-muted-foreground">
-							Control stake boundaries, number exposure, and payout defaults for new 2D bets.
+							Control stake boundaries, number exposure, and payout defaults for new 2D and 3D bets.
 						</p>
 					</div>
 					<Button onClick={() => void refreshBetLimits()} type="button" variant="outline">

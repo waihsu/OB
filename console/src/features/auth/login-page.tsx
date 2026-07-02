@@ -13,8 +13,7 @@ export type LoginSearch = {
 	redirect?: string;
 };
 
-const demoLoginEnabled =
-	import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_LOGIN === "true";
+const demoLoginEnabled = import.meta.env.VITE_ENABLE_DEMO_LOGIN === "true";
 const demoAdminCredentials =
 	demoLoginEnabled &&
 	import.meta.env.VITE_DEMO_ADMIN_EMAIL &&

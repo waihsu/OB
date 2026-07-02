@@ -66,7 +66,7 @@ export function SummaryStrip({ limit }: { limit: BetLimitConfig }) {
 							{formatAmount(limit.maxBet)}
 						</div>
 						<div className="mt-2 max-w-xl text-sm text-muted-foreground">
-							Maximum stake per ticket, number exposure cap, and default payout odds for new 2D bets.
+							Maximum stake per ticket, number exposure cap, and default payout odds for new 2D and 3D bets.
 						</div>
 					</div>
 					<div className="grid min-w-[260px] grid-cols-3 gap-2">

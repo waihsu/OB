@@ -4,7 +4,11 @@ import { DrawActions } from "./draw-actions";
 import { MetricCard } from "./metric-card";
 import { StatusBadge } from "./status-badge";
 import { WorkflowProgress } from "./workflow-progress";
-import { formatAmount, formatDateTime } from "../utils/draw-formatters";
+import {
+	formatAmount,
+	formatDateTime,
+	getDrawLabel,
+} from "../utils/draw-formatters";
 import { displayStatus, isExpiredOpenDraw } from "../utils/draw-status";
 
 export function DrawMobileCard({
@@ -21,7 +25,12 @@ export function DrawMobileCard({
 			<div className="flex items-start justify-between gap-3">
 				<div className="min-w-0">
 					<div className="truncate font-semibold">{draw.name}</div>
-					<div className="mt-1 break-all text-xs text-muted-foreground">{draw.id}</div>
+					<div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+						<span className="rounded-sm border border-white/10 bg-white/7 px-1.5 py-0.5 font-semibold text-foreground">
+							{getDrawLabel(draw.gameType)}
+						</span>
+						<span className="break-all">{draw.id}</span>
+					</div>
 				</div>
 				<StatusBadge status={status} />
 			</div>
@@ -99,8 +108,11 @@ export function DrawList({
 								<tr className="border-t border-white/8 align-top hover:bg-white/[0.03]" key={draw.id}>
 									<td className="px-4 py-4">
 										<div className="font-medium">{draw.name}</div>
-										<div className="mt-1 max-w-56 truncate text-xs text-muted-foreground">
-											{draw.id}
+										<div className="mt-1 flex max-w-56 items-center gap-2 text-xs text-muted-foreground">
+											<span className="rounded-sm border border-white/10 bg-white/7 px-1.5 py-0.5 font-semibold text-foreground">
+												{getDrawLabel(draw.gameType)}
+											</span>
+											<span className="truncate">{draw.id}</span>
 										</div>
 									</td>
 									<td className="px-4 py-4">

@@ -103,12 +103,12 @@ Player app:
 
 - [ ] `VITE_SERVER_URL` points to the production API origin.
 - [ ] `VITE_ENABLE_GOOGLE_LOGIN=true` only if Google OAuth is configured on the server.
-- [ ] `VITE_ENABLE_DEMO_LOGIN=false` for production.
+- [ ] `VITE_ENABLE_DEMO_LOGIN=false` for real-money production; public portfolio demos may set it to `true` only with demo-only accounts.
 
 Console app:
 
 - [ ] `VITE_SERVER_URL` points to the production API origin.
-- [ ] `VITE_ENABLE_DEMO_LOGIN=false` for production.
+- [ ] `VITE_ENABLE_DEMO_LOGIN=false` for real-money production; public portfolio demos may set it to `true` only with demo-only accounts.
 
 ## 6. Google OAuth
 
@@ -183,7 +183,7 @@ Console:
 
 - [ ] No real secrets are committed.
 - [ ] `.env`, `.dev.vars`, backups, dumps, private keys, and local logs are ignored by Git.
-- [ ] Demo credential hints are disabled in production builds.
+- [ ] Demo credential hints are disabled for real-money production builds, or limited to demo-only accounts for public portfolio demos.
 - [ ] Demo console account remains read-only if demo mode is ever enabled.
 - [ ] `BETTER_AUTH_SECRET` is at least 32 characters and unique for production.
 - [ ] Any secret shown in chat, screenshots, commits, logs, or tickets has been rotated.

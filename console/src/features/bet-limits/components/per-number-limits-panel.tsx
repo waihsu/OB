@@ -20,7 +20,7 @@ export function PerNumberLimitsPanel({
 					<div className="ops-eyebrow">Hot number controls</div>
 					<h2 className="text-sm font-semibold">Per-number limits</h2>
 					<p className="mt-1 text-xs text-muted-foreground">
-						Apply stricter one-time and total limits to selected 2D numbers.
+						Apply stricter one-time and total limits to selected 2D and 3D numbers.
 					</p>
 				</div>
 				<div className="rounded-sm border border-white/10 bg-white/5 px-3 py-2 text-xs text-muted-foreground">

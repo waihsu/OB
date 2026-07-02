@@ -46,7 +46,7 @@ export function ForgotPasswordPage() {
 				<section className="flex flex-col justify-between border-b border-white/10 px-6 py-10 lg:border-r lg:border-b-0 lg:px-10 lg:py-12">
 					<div>
 						<div className="section-eyebrow">Account recovery</div>
-						<div className="type-display-sm mt-2 font-semibold">OB 2D</div>
+						<div className="type-display-sm mt-2 font-semibold">OB 2D / 3D</div>
 						<p className="mt-3 max-w-lg text-base font-medium text-muted-foreground">
 							Get a secure reset link and return to your player desk.
 						</p>

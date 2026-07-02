@@ -64,6 +64,9 @@ function DrawCard({ draw }: { draw: Draw }) {
 				<div className="min-w-0">
 					<div className="flex flex-wrap items-center gap-2">
 						<div className="truncate font-semibold">{draw.name}</div>
+						<div className="rounded-lg border border-white/10 bg-white/7 px-2 py-1 text-xs font-semibold">
+							{draw.gameType === "three_d" ? "3D" : "2D"}
+						</div>
 						<div className={`status-pill bg-white/90 capitalize ${statusTone[status]}`}>
 							{status}
 						</div>

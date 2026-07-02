@@ -2,11 +2,11 @@ import type { Hono } from "hono";
 import { z } from "zod";
 import { ok } from "../../http/response";
 import {
+	drawNumberSchema,
 	parseJson,
 	parseQuery,
 	paginationQuerySchema,
 	positiveIntSchema,
-	twoDigitNumberSchema,
 } from "../../lib/validation";
 import { requireRole } from "../admin/middleware";
 import { getActor } from "../admin/utils";
@@ -16,14 +16,14 @@ const placeBetSchema = z.object({
 	amount: positiveIntSchema,
 	drawId: z.string().min(1),
 	idempotencyKey: z.string().min(8).max(120).optional(),
-	number: twoDigitNumberSchema,
+	number: drawNumberSchema,
 	odds: positiveIntSchema.optional(),
 	userId: z.string().min(1),
 });
 
 const betQuerySchema = paginationQuerySchema.extend({
 	drawId: z.string().optional(),
-	number: twoDigitNumberSchema.optional(),
+	number: drawNumberSchema.optional(),
 	status: z.enum(["pending", "cancelled", "won", "lost"]).optional(),
 	userId: z.string().optional(),
 });

@@ -1,12 +1,14 @@
 import {
 	Activity,
 	Bell,
+	ChevronDown,
 	CircleDollarSign,
 	History,
 	Home,
 	LogOut,
 	MessageCircle,
 	Receipt,
+	Trophy,
 	UserCircle,
 	WalletCards,
 } from "lucide-react";
@@ -19,16 +21,23 @@ import type { PlayerProfile } from "@/entities/operations/types";
 import { useRealtimeStatus } from "@/shared/realtime/use-player-event-stream";
 
 const navItems = [
-	{ icon: Home, label: "Home", to: "/" },
-	{ icon: Receipt, label: "Bet", to: "/bet" },
-	{ icon: WalletCards, label: "Wallet", to: "/wallet" },
-	{ icon: History, label: "History", to: "/bets" },
-	{ icon: MessageCircle, label: "Support", to: "/support" },
-	{ icon: UserCircle, label: "Profile", to: "/profile" },
+	{ desktop: true, icon: Home, label: "Home", mobile: true, to: "/" },
+	{ desktop: true, icon: Receipt, label: "Bet", mobile: true, to: "/bet" },
+	{ desktop: true, icon: WalletCards, label: "Wallet", mobile: true, to: "/wallet" },
+	{ desktop: true, icon: History, label: "Tickets", mobile: true, to: "/bets" },
+	{ desktop: true, icon: Trophy, label: "Results", mobile: false, to: "/draws" },
+	{ desktop: true, icon: MessageCircle, label: "Support", mobile: false, to: "/support" },
+	{ desktop: false, icon: UserCircle, label: "Profile", mobile: true, to: "/profile" },
 ] as const;
+
+const desktopNavItems = navItems.filter((item) => item.desktop);
+const mobileNavItems = navItems.filter((item) => item.mobile);
 
 const formatAmount = (value: number | null) =>
 	new Intl.NumberFormat("en-US").format(value ?? 0);
+
+const isActiveNavItem = (pathname: string, to: string) =>
+	to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`);
 
 export function PlayerLayout({
 	children,
@@ -52,33 +61,31 @@ export function PlayerLayout({
 
 	return (
 		<div className="min-h-screen text-foreground">
-			<header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/72 shadow-[0_1px_0_rgba(255,255,255,0.08)_inset] backdrop-blur-xl">
-				<div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+			<header className="player-topbar sticky top-0 z-30">
+				<div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
 					<div className="flex min-w-0 items-center gap-3">
-						<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-400 text-slate-950 shadow-[0_12px_30px_rgba(16,185,129,0.22)]">
+						<div className="player-brand-mark flex size-10 shrink-0 items-center justify-center rounded-lg text-slate-950">
 							<CircleDollarSign className="size-5" />
 						</div>
 						<div className="min-w-0">
-							<div className="truncate text-base font-semibold tracking-[0.02em]">OB 2D</div>
-							<div className="truncate text-xs font-medium text-muted-foreground">
+							<div className="truncate text-base font-semibold">OB 2D / 3D</div>
+							<div className="hidden truncate text-xs font-medium text-muted-foreground xl:block">
 								{title ?? "Player betting"}
 							</div>
 						</div>
 					</div>
 
-					<nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 md:flex">
-						{navItems.map((item) => {
+					<nav className="player-desktop-nav hidden min-w-0 flex-1 items-center justify-center gap-1 md:flex">
+						{desktopNavItems.map((item) => {
 							const Icon = item.icon;
-							const active = item.to === pathname;
+							const active = isActiveNavItem(pathname, item.to);
 
 							return (
 								<Link
 									aria-label={item.label}
 									className={[
-										"inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold transition-all",
-										active
-											? "bg-emerald-400 text-slate-950 shadow-[0_10px_24px_rgba(16,185,129,0.2)]"
-											: "bg-white/6 text-muted-foreground hover:-translate-y-0.5 hover:bg-white/10 hover:text-foreground",
+										"player-nav-link inline-flex h-10 min-w-10 items-center justify-center gap-2 px-3 text-sm font-semibold",
+										active ? "player-nav-link-active" : "",
 									].join(" ")}
 									key={item.to}
 									to={item.to}
@@ -92,41 +99,60 @@ export function PlayerLayout({
 					</nav>
 
 					<div className="flex shrink-0 items-center gap-2">
-						<div className="hidden items-center gap-2 rounded-lg border border-white/10 bg-white/7 px-3 py-2 text-xs font-medium text-muted-foreground xl:flex">
+						<div className="player-status-chip hidden items-center gap-2 px-3 py-2 text-xs font-medium text-muted-foreground xl:flex">
 							<Activity className="size-4 text-emerald-300" />
 							<span>{realtime.label}</span>
-						</div>
-						<div className="hidden rounded-lg border border-white/10 bg-white/7 px-3 py-2 text-sm font-semibold sm:block">
-							{formatAmount(player.walletBalance)}
 						</div>
 						<Button size="icon" title="Notifications" type="button" variant="outline">
 							<Bell className="size-4" />
 						</Button>
-						<Button onClick={signOut} size="icon" title="Sign out" variant="outline">
+						<div className="player-balance-chip rounded-lg px-3 py-2 text-sm font-semibold">
+							<span className="hidden text-xs font-medium text-muted-foreground sm:inline">
+								Balance
+							</span>
+							<span className="numeric sm:ml-2">
+								{formatAmount(player.walletBalance)}
+							</span>
+						</div>
+						<Link
+							aria-label="Open profile"
+							className="player-avatar-chip hidden items-center gap-2 rounded-lg px-2 py-1.5 sm:flex"
+							to="/profile"
+						>
+							<span className="flex size-7 items-center justify-center rounded-full bg-emerald-300 text-xs font-bold text-slate-950">
+								{player.name?.slice(0, 1).toUpperCase() || "U"}
+							</span>
+							<ChevronDown className="size-4 text-muted-foreground" />
+						</Link>
+						<Button
+							className="hidden sm:inline-flex"
+							onClick={signOut}
+							size="icon"
+							title="Sign out"
+							variant="outline"
+						>
 							<LogOut className="size-4" />
 						</Button>
 					</div>
 				</div>
 			</header>
 
-			<main className="mx-auto max-w-6xl px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 md:pb-10 lg:px-8">
+			<main className="mx-auto max-w-[1440px] px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 md:pb-10 lg:px-8">
 				{children}
 			</main>
 
-			<nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-slate-950/84 px-2 py-2 pb-safe shadow-[0_-24px_70px_rgba(0,0,0,0.34)] backdrop-blur-xl md:hidden">
-				<div className="mx-auto grid max-w-md grid-cols-6 gap-1">
-					{navItems.map((item) => {
+			<nav className="player-mobile-nav fixed inset-x-0 bottom-0 z-40 px-3 py-2 pb-safe md:hidden">
+				<div className="player-mobile-nav-inner mx-auto grid max-w-md grid-cols-5 gap-1 p-1">
+					{mobileNavItems.map((item) => {
 						const Icon = item.icon;
-						const active = item.to === pathname;
+						const active = isActiveNavItem(pathname, item.to);
 
 						return (
 							<Link
 								aria-label={item.label}
 								className={[
-									"flex tap-target flex-col items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-semibold transition-colors",
-									active
-										? "bg-emerald-400 text-slate-950"
-										: "text-muted-foreground hover:bg-white/10 hover:text-foreground",
+									"player-mobile-nav-link flex tap-target flex-col items-center justify-center gap-1 px-2 py-2 text-[11px] font-semibold",
+									active ? "player-mobile-nav-link-active" : "",
 								].join(" ")}
 								key={item.to}
 								to={item.to}

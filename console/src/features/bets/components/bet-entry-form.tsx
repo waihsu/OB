@@ -46,6 +46,7 @@ export function BetEntryForm({
 				onOddsChange={form.setOdds}
 				onUserIdChange={form.setUserId}
 				openDraws={openDraws}
+				selectedDraw={form.selectedDraw}
 				userId={form.userId}
 			/>
 

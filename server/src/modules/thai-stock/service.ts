@@ -294,6 +294,7 @@ const upsertThaiStockDrawSchedule = async ({
 				.values({
 					closeAt,
 					createdByUserId: meta.actorUserId ?? null,
+					gameType: "two_d",
 					id: createId(),
 					name,
 					openAt,
@@ -338,13 +339,6 @@ const upsertThaiStockDrawSchedule = async ({
 			syncedDraws.push(existing);
 			continue;
 		}
-console.log({
-  draw: existing?.name,
-  oldStatus: existing?.status,
-  newStatus: nextState.status,
-  now,
-  closeAt,
-});
 		const [draw] = await db
 			.update(draws)
 			.set({

@@ -16,9 +16,9 @@ export function BetPageHeader({
 			<div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 				<div>
 					<div className="section-eyebrow">Bet workstation</div>
-					<h1 className="type-title mt-1 font-semibold">Number entry</h1>
+					<h1 className="type-title mt-1 font-semibold">Market ticket desk</h1>
 					<p className="mt-1 text-sm text-muted-foreground">
-						Focused slip, faster number picking, clear total before submit.
+						Select a 2D or 3D market, build the slip, and review the stake before submit.
 					</p>
 				</div>
 				<div className="grid grid-cols-3 gap-2 sm:min-w-96">

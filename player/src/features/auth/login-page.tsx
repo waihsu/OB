@@ -22,8 +22,7 @@ export type LoginSearch = {
 	redirect?: string;
 };
 
-const demoLoginEnabled =
-	import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_LOGIN === "true";
+const demoLoginEnabled = import.meta.env.VITE_ENABLE_DEMO_LOGIN === "true";
 const demoPlayerCredentials =
 	demoLoginEnabled &&
 	import.meta.env.VITE_DEMO_PLAYER_EMAIL &&
@@ -195,7 +194,7 @@ export function LoginPage() {
 				<section className="flex flex-col justify-between border-b border-white/10 px-6 py-10 lg:border-r lg:border-b-0 lg:px-10 lg:py-12">
 					<div>
 						<div className="section-eyebrow">Player desk</div>
-						<div className="type-display-sm mt-2 font-semibold">OB 2D</div>
+						<div className="type-display-sm mt-2 font-semibold">OB 2D / 3D</div>
 						<p className="mt-3 max-w-lg text-base font-medium text-muted-foreground">
 							Live draws, fast entry, clear wallet control.
 						</p>
@@ -204,7 +203,9 @@ export function LoginPage() {
 					<div className="grid gap-4 sm:grid-cols-3">
 						<div className="premium-panel px-4 py-5">
 							<div className="text-sm text-muted-foreground">Live draws</div>
-							<div className="type-title numeric mt-2 font-semibold">00-99</div>
+							<div className="type-title numeric mt-2 font-semibold">
+								00-99 / 000-999
+							</div>
 						</div>
 						<div className="premium-panel px-4 py-5">
 							<div className="text-sm text-muted-foreground">Wallet</div>

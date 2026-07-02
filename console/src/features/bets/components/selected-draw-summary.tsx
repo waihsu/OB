@@ -12,6 +12,9 @@ export function SelectedDrawSummary({ draw }: { draw?: Draw }) {
 		<div className="border-t border-white/10 px-4 py-2.5 text-sm">
 			<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 				<div>
+					<span className="mr-2 rounded-sm border border-white/10 bg-white/7 px-1.5 py-0.5 text-xs font-semibold">
+						{draw.gameType === "three_d" ? "3D" : "2D"}
+					</span>
 					<span className="font-medium">{draw.name}</span>
 					<span className="text-muted-foreground">
 						{" "}
