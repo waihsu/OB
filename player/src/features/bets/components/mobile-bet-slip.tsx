@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, ChevronUp, Loader2, Plus, X } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { SelectedNumberLimitInfo } from "../types";
 import { NumberLimitHints } from "./number-limit-hints";
@@ -39,6 +40,7 @@ export function MobileBetSlip({
 	totalStake: number;
 	warnings: string[];
 }) {
+	const { t } = useTranslation();
 	const [isOpen, setIsOpen] = useState(false);
 	const reduceMotion = useReducedMotion();
 	const isSuccess = Boolean(feedback) && !placeError && !isBusy;
@@ -48,7 +50,7 @@ export function MobileBetSlip({
 			<AnimatePresence>
 				{isOpen ? (
 					<motion.button
-						aria-label="Close bet slip"
+						aria-label={t("bets.actions.close")}
 						className="fixed inset-0 z-[35] bg-black/45 backdrop-blur-sm lg:hidden"
 						exit={{ opacity: 0 }}
 						initial={{ opacity: 0 }}
@@ -67,7 +69,11 @@ export function MobileBetSlip({
 				<div className="premium-card mx-auto max-w-md p-3 shadow-[0_-18px_48px_rgba(0,0,0,0.34)]">
 					<button
 						aria-expanded={isOpen}
-						aria-label={isOpen ? "Collapse bet slip" : "Expand bet slip"}
+						aria-label={
+							isOpen
+								? t("bets.actions.collapseSlip")
+								: t("bets.actions.expandSlip")
+						}
 						className="mx-auto mb-2 flex h-5 w-16 items-center justify-center rounded-full text-muted-foreground"
 						onClick={() => setIsOpen((value) => !value)}
 						type="button"
@@ -78,7 +84,7 @@ export function MobileBetSlip({
 				<div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
 					<label className="min-w-0 space-y-1">
 						<span className="text-xs font-medium text-muted-foreground">
-							Amount per number
+							{t("bets.slip.amountPerNumber")}
 						</span>
 						<input
 							className="input-premium numeric h-10 min-w-0"
@@ -111,7 +117,7 @@ export function MobileBetSlip({
 								)}
 							</motion.span>
 						</AnimatePresence>
-						<span>{isSuccess ? "Done" : "Place"}</span>
+						<span>{isSuccess ? t("bets.actions.done") : t("bets.actions.place")}</span>
 					</Button>
 				</div>
 
@@ -141,19 +147,18 @@ export function MobileBetSlip({
 					type="button"
 				>
 						<div className="min-w-0">
-							<div className="section-eyebrow">Bet slip</div>
+							<div className="section-eyebrow">{t("bets.slip.betSlip")}</div>
 							<div className="mt-1 flex items-center gap-2">
 								<span className="type-title-sm font-semibold text-emerald-100">
 									<StakeCounter value={totalStake} />
 								</span>
 								<span className="text-xs text-muted-foreground">
-									{selectedNumbers.length} number
-									{selectedNumbers.length === 1 ? "" : "s"}
+									{t("bets.slip.numberCount", { count: selectedNumbers.length })}
 								</span>
 							</div>
 						</div>
 						<span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-200">
-							{isOpen ? "Close" : "Details"}
+							{isOpen ? t("bets.actions.close") : t("bets.actions.details")}
 							{isOpen ? <X className="size-3.5" /> : <ChevronUp className="size-3.5" />}
 						</span>
 				</button>
@@ -176,7 +181,7 @@ export function MobileBetSlip({
 								/>
 								<div className="grid grid-cols-2 gap-2">
 									<div className="metric-tile">
-										<div className="text-xs text-muted-foreground">Numbers</div>
+										<div className="text-xs text-muted-foreground">{t("bets.slip.numbers")}</div>
 										<div className="type-title-sm mt-1 font-semibold">
 											<StakeCounter
 												format={(value) => String(value)}
@@ -185,7 +190,7 @@ export function MobileBetSlip({
 										</div>
 									</div>
 									<div className="metric-tile">
-										<div className="text-xs text-muted-foreground">Total stake</div>
+										<div className="text-xs text-muted-foreground">{t("bets.slip.totalStake")}</div>
 										<div className="type-title-sm mt-1 font-semibold text-emerald-100">
 											<StakeCounter value={totalStake} />
 										</div>

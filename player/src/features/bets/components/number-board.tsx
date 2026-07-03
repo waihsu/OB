@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Plus, Shuffle, X } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { DrawGameType } from "@/entities/operations/types";
 import { StakeCounter } from "./stake-counter";
@@ -23,6 +24,7 @@ export function NumberBoard({
 	onClearNumbers: () => void;
 	onToggleNumber: (value: string) => void;
 }) {
+	const { t } = useTranslation();
 	const reduceMotion = useReducedMotion();
 	const [manualNumber, setManualNumber] = useState("");
 	const numberLength = gameType === "three_d" ? 3 : 2;
@@ -62,12 +64,14 @@ export function NumberBoard({
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 				<div>
 					<div className="text-sm font-semibold">
-						{gameType === "three_d" ? "3D ticket entry" : "2D number board"}
+						{gameType === "three_d"
+							? t("bets.board.ticketEntry3d")
+							: t("bets.board.numberBoard2d")}
 					</div>
 					<div className="text-xs text-muted-foreground">
 						{gameType === "three_d"
-							? "Manual entry for 000-999 with quick picks below."
-							: "Tap 00-99 numbers from the market grid."}
+							? t("bets.board.manual3dDescription")
+							: t("bets.board.tapGridDescription")}
 					</div>
 				</div>
 				<div className="flex flex-wrap items-center gap-2">
@@ -77,7 +81,7 @@ export function NumberBoard({
 							format={(value) => String(value)}
 							value={selectedNumbers.length}
 						/>{" "}
-						selected
+						{t("bets.board.selected")}
 					</div>
 					<button
 						className="board-action-button"
@@ -85,7 +89,7 @@ export function NumberBoard({
 						type="button"
 					>
 						<Shuffle className="size-3.5" />
-						Random
+						{t("bets.actions.random")}
 					</button>
 					<button
 						className="board-action-button"
@@ -94,7 +98,7 @@ export function NumberBoard({
 						type="button"
 					>
 						<X className="size-3.5" />
-						Clear
+						{t("bets.actions.clear")}
 					</button>
 				</div>
 			</div>
@@ -102,7 +106,7 @@ export function NumberBoard({
 				<div className="number-entry-panel grid gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_auto]">
 					<label className="space-y-1.5">
 						<span className="text-xs font-medium text-muted-foreground">
-							3D number
+							{t("bets.board.add3dLabel")}
 						</span>
 						<input
 							className="input-premium h-14 text-center font-mono text-2xl font-semibold"
@@ -128,7 +132,7 @@ export function NumberBoard({
 						type="button"
 					>
 						<Plus className="size-4" />
-						<span>Add</span>
+						<span>{t("bets.actions.add")}</span>
 					</Button>
 				</div>
 			) : null}
@@ -162,7 +166,7 @@ export function NumberBoard({
 								const selected = selectedNumbers.includes(value);
 								return (
 									<motion.button
-										aria-label={`Select number ${value}`}
+										aria-label={t("bets.board.selectNumber", { number: value })}
 										aria-pressed={selected}
 										className={[
 											"number-tile focus-visible:ring-[3px] focus-visible:ring-emerald-300/40",

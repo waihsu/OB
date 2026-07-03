@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { TicketCheck, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export function SelectedNumbers({
 	numbers,
@@ -8,6 +9,7 @@ export function SelectedNumbers({
 	numbers: string[];
 	onRemove: (value: string) => void;
 }) {
+	const { t } = useTranslation();
 	const reduceMotion = useReducedMotion();
 
 	if (numbers.length === 0) {
@@ -18,9 +20,11 @@ export function SelectedNumbers({
 						<TicketCheck className="size-5" />
 					</div>
 					<div>
-						<div className="font-semibold text-foreground">Selected numbers will appear here</div>
+						<div className="font-semibold text-foreground">
+							{t("bets.selected.empty")}
+						</div>
 						<div className="mt-0.5 text-xs text-muted-foreground">
-							Tap the board or use quick picks to build the ticket.
+							{t("bets.selected.description")}
 						</div>
 					</div>
 				</div>
@@ -40,7 +44,7 @@ export function SelectedNumbers({
 						key={number}
 						layout
 						onClick={() => onRemove(number)}
-						title={`Remove ${number}`}
+						title={t("bets.selected.remove", { number })}
 						transition={{ damping: 24, stiffness: 380, type: "spring" }}
 						type="button"
 						whileTap={reduceMotion ? undefined : { scale: 0.96 }}

@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { ReceiptText } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { Bet, Draw } from "@/entities/operations/types";
 import { StatusBadge } from "./status-badge";
 import { formatAmount } from "../utils/bet-formatters";
@@ -11,6 +12,7 @@ export function PendingSidebar({
 	drawsById: Map<string, Draw>;
 	rows: Bet[];
 }) {
+	const { t } = useTranslation();
 	const reduceMotion = useReducedMotion();
 
 	if (rows.length === 0) {
@@ -21,9 +23,9 @@ export function PendingSidebar({
 						<ReceiptText className="size-5" />
 					</div>
 					<div>
-						<div className="font-semibold text-foreground">No active tickets</div>
+						<div className="font-semibold text-foreground">{t("bets.pending.noActive")}</div>
 						<div className="mt-0.5 text-xs text-muted-foreground">
-							Pending bets will stream here after submission.
+							{t("bets.pending.noActiveDescription")}
 						</div>
 					</div>
 				</div>
@@ -46,9 +48,14 @@ export function PendingSidebar({
 					>
 						<div className="flex items-start justify-between gap-3">
 							<div>
-								<div className="text-sm font-semibold">{draw?.name ?? "Draw unavailable"}</div>
+								<div className="text-sm font-semibold">
+									{draw?.name ?? t("bets.pending.drawUnavailable")}
+								</div>
 								<div className="mt-1 text-xs text-muted-foreground">
-									Number {bet.number} - {formatAmount(bet.amount)}
+									{t("bets.pending.numberAmount", {
+										amount: formatAmount(bet.amount),
+										number: bet.number,
+									})}
 								</div>
 							</div>
 							<StatusBadge closeAt={draw?.closeAt} status={bet.status} />

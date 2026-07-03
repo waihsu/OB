@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Loader2, Plus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { SelectedNumberLimitInfo } from "../types";
 import { NumberLimitHints } from "./number-limit-hints";
@@ -34,13 +35,14 @@ export function BetSlipFields({
 	totalStake: number;
 	warnings: string[];
 }) {
+	const { t } = useTranslation();
 	const amountValue = Number(amount || 0);
 	const isSuccess = Boolean(feedback) && !placeError && !isBusy;
 
 	return (
 		<div className="space-y-4">
 			<label className="space-y-2">
-				<span className="text-sm font-medium">Amount per number</span>
+				<span className="text-sm font-medium">{t("bets.slip.amountPerNumber")}</span>
 				<input
 					className="input-premium numeric"
 					min={limits?.minBet ?? 1}
@@ -80,13 +82,13 @@ export function BetSlipFields({
 
 			<div className="grid grid-cols-2 gap-2">
 				<div className="metric-tile">
-					<div className="text-xs text-muted-foreground">Numbers</div>
+					<div className="text-xs text-muted-foreground">{t("bets.slip.numbers")}</div>
 					<div className="type-title-sm mt-1 font-semibold">
 						<StakeCounter format={(value) => String(value)} value={selectedNumbers.length} />
 					</div>
 				</div>
 				<div className="metric-tile">
-					<div className="text-xs text-muted-foreground">Total stake</div>
+					<div className="text-xs text-muted-foreground">{t("bets.slip.totalStake")}</div>
 					<div className="type-title-sm mt-1 font-semibold text-emerald-100">
 						<StakeCounter value={totalStake} />
 					</div>
@@ -115,7 +117,9 @@ export function BetSlipFields({
 						)}
 					</motion.span>
 				</AnimatePresence>
-				<span>{isSuccess ? "Submitted" : "Place bets"}</span>
+				<span>
+					{isSuccess ? t("bets.actions.submitted") : t("bets.actions.placeBets")}
+				</span>
 			</Button>
 
 			{feedback || placeError ? (

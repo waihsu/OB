@@ -1,4 +1,5 @@
 import { AlertTriangle, Loader2, ShieldCheck } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { LimitProgressBar } from "./limit-progress-bar";
 import { BettingSkeleton } from "./skeletons";
 import type { SelectedNumberLimitInfo } from "../types";
@@ -13,6 +14,8 @@ export function NumberLimitHints({
 	limits: SelectedNumberLimitInfo[];
 	warnings: string[];
 }) {
+	const { t } = useTranslation();
+
 	if (limits.length === 0) {
 		return null;
 	}
@@ -62,7 +65,9 @@ export function NumberLimitHints({
 													: "bg-emerald-300/15 text-emerald-100"
 											}`}
 										>
-											{limit.isBlocked ? "Closed" : "Limit"}
+											{limit.isBlocked
+												? t("bets.limits.closed")
+												: t("bets.limits.limit")}
 										</span>
 									) : null}
 								</div>
@@ -72,7 +77,11 @@ export function NumberLimitHints({
 									) : (
 										<StatusIcon className="size-3.5" />
 									)}
-									<span>{limit.isLoading ? "Checking" : `${usage}% used`}</span>
+									<span>
+										{limit.isLoading
+											? t("bets.limits.checking")
+											: t("bets.limits.used", { usage })}
+									</span>
 								</div>
 							</div>
 							<div className="mt-3">
@@ -80,7 +89,9 @@ export function NumberLimitHints({
 									<BettingSkeleton className="h-2 w-full" />
 								) : (
 									<LimitProgressBar
-										label={`${limit.number} limit usage`}
+										label={t("bets.limits.limitUsage", {
+											number: limit.number,
+										})}
 										severity={severity}
 										value={usage}
 									/>
@@ -88,12 +99,16 @@ export function NumberLimitHints({
 							</div>
 							<div className="mt-2 grid gap-2 text-xs sm:grid-cols-2">
 								<div>
-									One-time max{" "}
+									{t("bets.limits.oneTimeMax")}{" "}
 									{limit.isBlocked
-										? "Closed"
+										? t("bets.limits.closed")
 										: formatAmount(limit.effectiveMaxBet)}
 								</div>
-								<div>Remaining {formatAmount(limit.remainingStake)}</div>
+								<div>
+									{t("bets.limits.remaining", {
+										amount: formatAmount(limit.remainingStake),
+									})}
+								</div>
 							</div>
 						</div>
 					);

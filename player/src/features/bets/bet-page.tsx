@@ -5,8 +5,10 @@ import { MobileBetSlip } from "./components/mobile-bet-slip";
 import { NumberBoard } from "./components/number-board";
 import { PendingSidebar } from "./components/pending-sidebar";
 import { type InitialBetSelection, useBetSlip } from "./hooks/use-bet-slip";
+import { useTranslation } from "react-i18next";
 
 export function BetPage({ initialSelection }: { initialSelection?: InitialBetSelection }) {
+	const { t } = useTranslation();
 	const {
 		amount,
 		amountValue,
@@ -73,9 +75,9 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 
 				<aside className="hidden space-y-4 lg:sticky lg:top-28 lg:block lg:self-start">
 					<section className="premium-card p-4">
-						<div className="section-eyebrow">Bet slip</div>
+						<div className="section-eyebrow">{t("bets.slip.betSlip")}</div>
 						<h2 className="type-title-sm mt-1 font-semibold">
-							Selected numbers
+							{t("bets.slip.selectedNumbers")}
 						</h2>
 
 						<div className="mt-4">
@@ -102,9 +104,9 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 					</section>
 
 					<section className="premium-card p-4">
-						<div className="section-eyebrow">Live tickets</div>
+						<div className="section-eyebrow">{t("bets.slip.liveTickets")}</div>
 						<h3 className="mt-1 text-base font-semibold">
-							Pending bets
+							{t("bets.slip.pendingBets")}
 							<span className="numeric ml-2 rounded-full border border-white/10 bg-white/7 px-2 py-0.5 text-xs text-muted-foreground">
 								{pendingBets.length}
 							</span>
