@@ -7,7 +7,6 @@ export function HomePage() {
 		nextDraw,
 		openDraws,
 		pendingBets,
-		player,
 		allBets,
 		recentResults,
 		thaiStockLive,
@@ -21,7 +20,6 @@ export function HomePage() {
 			nextDraw={nextDraw}
 			openDraws={openDraws}
 			pendingBets={pendingBets}
-			player={player}
 			recentBets={allBets}
 			recentResults={recentResults}
 			thaiStockLive={thaiStockLive}

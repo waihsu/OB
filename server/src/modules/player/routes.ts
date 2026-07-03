@@ -26,7 +26,10 @@ import {
 	revokeOtherPlayerSessions,
 	updatePlayerProfile,
 } from "./service";
-import { getPlayerNumberLimit } from "../bet-number-limit/service";
+import {
+	getPlayerNumberLimit,
+	getPlayerNumberLimits,
+} from "../bet-number-limit/service";
 import { subscribePlayerEvents } from "./events";
 import { getPlayerActor } from "./utils";
 import { fetchThaiStockLive } from "../thai-stock/service";
@@ -46,6 +49,8 @@ const placePlayerBetsSchema = z.object({
 });
 
 const playerBetQuerySchema = paginationQuerySchema.extend({
+	dateFrom: z.coerce.date().optional(),
+	dateTo: z.coerce.date().optional(),
 	drawId: z.string().optional(),
 	status: z.enum(["pending", "cancelled", "won", "lost"]).optional(),
 });
@@ -54,6 +59,11 @@ const playerListQuerySchema = paginationQuerySchema;
 
 const playerNumberLimitQuerySchema = z.object({
 	drawId: z.string().min(1).optional(),
+});
+
+const playerNumberLimitsSchema = z.object({
+	drawId: z.string().min(1).optional(),
+	numbers: z.array(drawNumberSchema).min(1).max(100),
 });
 
 const updatePlayerProfileSchema = z.object({
@@ -220,6 +230,11 @@ export const registerPlayerRoutes = (app: Hono) => {
 
 	app.get("/player/bet-limits/active", requirePlayerSession, async (c) => {
 		return ok(c, await getPlayerBetLimit());
+	});
+
+	app.post("/player/bet-limits/numbers/batch", requirePlayerSession, async (c) => {
+		const body = await parseJson(c, playerNumberLimitsSchema);
+		return ok(c, await getPlayerNumberLimits(body.numbers, body.drawId));
 	});
 
 	app.get("/player/bet-limits/numbers/:number", requirePlayerSession, async (c) => {

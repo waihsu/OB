@@ -5,13 +5,23 @@ import { BetMetric } from "./bet-metric";
 import { formatAmount } from "../utils/bet-formatters";
 
 export function BetsHeader({
+	dateFrom,
+	dateTo,
+	onClearFilters,
 	onRefresh,
+	onDateFromChange,
+	onDateToChange,
 	onStatusChange,
 	pendingCount,
 	status,
 	totalStake,
 	wonCount,
 }: {
+	dateFrom: string;
+	dateTo: string;
+	onClearFilters: () => void;
+	onDateFromChange: (value: string) => void;
+	onDateToChange: (value: string) => void;
 	onRefresh: () => void;
 	onStatusChange: (status: BetStatus | "all") => void;
 	pendingCount: number;
@@ -35,21 +45,46 @@ export function BetsHeader({
 					<BetMetric label="Stake" value={formatAmount(totalStake)} />
 				</div>
 			</div>
-			<div className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,220px)_auto]">
-				<select
-					className="input-premium h-10 min-w-0"
-					onChange={(event) =>
-						onStatusChange(event.target.value as BetStatus | "all")
-					}
-					value={status}
-				>
-					<option value="all">all</option>
-					<option value="pending">pending</option>
-					<option value="won">won</option>
-					<option value="lost">lost</option>
-					<option value="cancelled">cancelled</option>
-				</select>
-				<Button onClick={onRefresh} type="button" variant="outline">
+			<div className="mt-4 grid gap-2 lg:grid-cols-[minmax(150px,0.8fr)_repeat(2,minmax(150px,0.8fr))_auto_auto]">
+				<label className="space-y-1">
+					<span className="text-xs font-medium text-muted-foreground">Status</span>
+					<select
+						className="input-premium h-10 min-w-0"
+						onChange={(event) =>
+							onStatusChange(event.target.value as BetStatus | "all")
+						}
+						value={status}
+					>
+						<option value="all">all</option>
+						<option value="pending">pending</option>
+						<option value="won">won</option>
+						<option value="lost">lost</option>
+						<option value="cancelled">cancelled</option>
+					</select>
+				</label>
+				<label className="space-y-1">
+					<span className="text-xs font-medium text-muted-foreground">From</span>
+					<input
+						className="input-premium h-10 min-w-0"
+						onChange={(event) => onDateFromChange(event.target.value)}
+						type="date"
+						value={dateFrom}
+					/>
+				</label>
+				<label className="space-y-1">
+					<span className="text-xs font-medium text-muted-foreground">To</span>
+					<input
+						className="input-premium h-10 min-w-0"
+						min={dateFrom || undefined}
+						onChange={(event) => onDateToChange(event.target.value)}
+						type="date"
+						value={dateTo}
+					/>
+				</label>
+				<Button className="self-end" onClick={onClearFilters} type="button" variant="outline">
+					Clear
+				</Button>
+				<Button className="self-end" onClick={onRefresh} type="button" variant="outline">
 					<RefreshCcw className="size-4" />
 					<span>Refresh</span>
 				</Button>

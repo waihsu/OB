@@ -76,43 +76,95 @@ export const getActiveNumberLimit = async (number: string) => {
 	);
 };
 
-export const getPlayerNumberLimit = async (number: string, drawId?: string) => {
-	const [globalLimit, numberLimit] = await Promise.all([
-		getActiveBetLimitConfig(),
-		getActiveNumberLimit(number),
-	]);
+const createDefaultNumberLimit = (number: string) => ({
+	createdAt: null,
+	id: null,
+	isBlocked: false,
+	isActive: true,
+	maxBet: null,
+	number,
+	perNumberCap: null,
+	updatedAt: null,
+});
 
-	const effectiveMaxBet = numberLimit.maxBet ?? globalLimit.maxBet;
-	const effectivePerNumberCap =
-		numberLimit.perNumberCap ?? globalLimit.perNumberCap;
-	let pendingStake = 0;
+export const getPlayerNumberLimits = async (
+	numbers: string[],
+	drawId?: string,
+) => {
+	const uniqueNumbers = [...new Set(numbers)];
 
-	if (drawId) {
-		const [numberTotal] = await db
-			.select({
-				total: sql<number>`coalesce(sum(${bets.amount}), 0)::int`,
-			})
-			.from(bets)
-			.where(
-				and(
-					eq(bets.drawId, drawId),
-					eq(bets.number, number),
-					eq(bets.status, "pending"),
-				),
-			);
-
-		pendingStake = Number(numberTotal?.total ?? 0);
+	if (uniqueNumbers.length === 0) {
+		return [];
 	}
 
-	return {
-		...numberLimit,
-		effectiveMaxBet,
-		effectivePerNumberCap,
-		pendingStake,
-		remainingStake: numberLimit.isBlocked
-			? 0
-			: Math.max(0, effectivePerNumberCap - pendingStake),
-	};
+	const [globalLimit, numberLimits, pendingStakeRows] = await Promise.all([
+		getActiveBetLimitConfig(),
+		db
+			.select()
+			.from(betNumberLimits)
+			.where(
+				and(
+					inArray(betNumberLimits.number, uniqueNumbers),
+					eq(betNumberLimits.isActive, true),
+				),
+			)
+			.orderBy(desc(betNumberLimits.updatedAt)),
+		drawId
+			? db
+					.select({
+						number: bets.number,
+						total: sql<number>`coalesce(sum(${bets.amount}), 0)::int`,
+					})
+					.from(bets)
+					.where(
+						and(
+							eq(bets.drawId, drawId),
+							inArray(bets.number, uniqueNumbers),
+							eq(bets.status, "pending"),
+						),
+					)
+					.groupBy(bets.number)
+			: Promise.resolve([]),
+	]);
+
+	const limitsByNumber = new Map<string, (typeof numberLimits)[number]>();
+	for (const limit of numberLimits) {
+		if (!limitsByNumber.has(limit.number)) {
+			limitsByNumber.set(limit.number, limit);
+		}
+	}
+
+	const pendingStakeByNumber = new Map(
+		pendingStakeRows.map((row) => [row.number, Number(row.total)]),
+	);
+
+	return uniqueNumbers.map((number) => {
+		const numberLimit = limitsByNumber.get(number) ?? createDefaultNumberLimit(number);
+		const effectiveMaxBet = numberLimit.maxBet ?? globalLimit.maxBet;
+		const effectivePerNumberCap =
+			numberLimit.perNumberCap ?? globalLimit.perNumberCap;
+		const pendingStake = pendingStakeByNumber.get(number) ?? 0;
+
+		return {
+			...numberLimit,
+			effectiveMaxBet,
+			effectivePerNumberCap,
+			pendingStake,
+			remainingStake: numberLimit.isBlocked
+				? 0
+				: Math.max(0, effectivePerNumberCap - pendingStake),
+		};
+	});
+};
+
+export const getPlayerNumberLimit = async (number: string, drawId?: string) => {
+	const [numberLimit] = await getPlayerNumberLimits([number], drawId);
+
+	if (!numberLimit) {
+		throw notFound("Number limit not found");
+	}
+
+	return numberLimit;
 };
 
 export const upsertActiveNumberLimit = async (

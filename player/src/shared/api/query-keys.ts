@@ -11,6 +11,8 @@ export const queryKeys = {
 	me: () => ["me"] as const,
 	numberLimit: (number: string, drawId?: string) =>
 		["number-limit", number, drawId] as const,
+	numberLimits: (numbers: string[], drawId?: string) =>
+		["number-limits", drawId, numbers] as const,
 	paymentAccounts: () => ["payment-accounts"] as const,
 	security: () => ["security"] as const,
 	sessions: () => ["sessions"] as const,

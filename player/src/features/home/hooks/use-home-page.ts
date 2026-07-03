@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { operationsApi } from "@/entities/operations/api";
 import type { PlayerHomeDashboard } from "@/entities/operations/types";
 import { queryKeys } from "@/shared/api/query-keys";
@@ -7,13 +8,29 @@ import { getWonBetCount, isBettableDraw } from "../utils/home-formatters";
 const LIVE_REFRESH_MS = 30_000;
 
 export function useHomePage() {
+	const queryClient = useQueryClient();
 	const dashboardQuery = useQuery<PlayerHomeDashboard>({
 		queryFn: operationsApi.getHomeDashboard,
 		queryKey: queryKeys.dashboard(),
 	});
+
+	useEffect(() => {
+		if (dashboardQuery.data?.thaiStockLive) {
+			queryClient.setQueryData(
+				queryKeys.thaiStockLive(),
+				dashboardQuery.data.thaiStockLive,
+			);
+		}
+	}, [dashboardQuery.data?.thaiStockLive, queryClient]);
+
 	const thaiStockLiveQuery = useQuery({
 		enabled: dashboardQuery.isSuccess,
-		initialData: dashboardQuery.data?.thaiStockLive,
+		initialData: () =>
+			queryClient.getQueryData(queryKeys.thaiStockLive()) ??
+			dashboardQuery.data?.thaiStockLive,
+		initialDataUpdatedAt: () =>
+			queryClient.getQueryState(queryKeys.thaiStockLive())?.dataUpdatedAt ??
+			dashboardQuery.dataUpdatedAt,
 		queryFn: operationsApi.getThaiStockLive,
 		queryKey: queryKeys.thaiStockLive(),
 		refetchInterval: LIVE_REFRESH_MS,

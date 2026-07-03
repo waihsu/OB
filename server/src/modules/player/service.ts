@@ -242,6 +242,8 @@ export const listPlayerDraws = async (filters: {
 export const listPlayerBets = async (
 	userId: string,
 	filters: {
+		dateFrom?: Date;
+		dateTo?: Date;
 		drawId?: string;
 		limit?: number;
 		offset?: number;
@@ -249,6 +251,8 @@ export const listPlayerBets = async (
 	},
 ) => {
 	return listBets({
+		dateFrom: filters.dateFrom,
+		dateTo: filters.dateTo,
 		drawId: filters.drawId,
 		limit: filters.limit,
 		offset: filters.offset,

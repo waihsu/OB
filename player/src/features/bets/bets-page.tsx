@@ -8,11 +8,20 @@ export function BetsPage() {
 		betRows,
 		bets,
 		cancelBet,
+		clearFilters,
+		dateFrom,
+		dateTo,
 		drawsById,
+		hasNextPage,
 		ledger,
 		ledgerRows,
+		page,
+		pageSize,
 		pendingCount,
 		refresh,
+		setDateFrom,
+		setDateTo,
+		setPage,
 		setStatus,
 		status,
 		totalStake,
@@ -22,6 +31,11 @@ export function BetsPage() {
 	return (
 		<div className="space-y-5">
 			<BetsHeader
+				dateFrom={dateFrom}
+				dateTo={dateTo}
+				onClearFilters={clearFilters}
+				onDateFromChange={setDateFrom}
+				onDateToChange={setDateTo}
 				onRefresh={refresh}
 				onStatusChange={setStatus}
 				pendingCount={pendingCount}
@@ -35,9 +49,13 @@ export function BetsPage() {
 				cancelBet={(betId) => cancelBet.mutate(betId)}
 				drawsById={drawsById}
 				error={bets.error}
+				hasNextPage={hasNextPage}
 				isCanceling={cancelBet.isPending}
 				isError={bets.isError}
 				isLoading={bets.isPending}
+				onPageChange={setPage}
+				page={page}
+				pageSize={pageSize}
 			/>
 
 			<LedgerList

@@ -110,6 +110,8 @@ export type Bet = {
 export type DrawFilters = PaginationFilters;
 
 export type BetFilters = PaginationFilters & {
+	dateFrom?: string;
+	dateTo?: string;
 	drawId?: string;
 	status?: BetStatus;
 };

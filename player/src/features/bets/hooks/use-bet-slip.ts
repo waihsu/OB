@@ -1,10 +1,14 @@
-import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
+import {
+	useMutation,
+	useQueries,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useToast } from "@/components/toast-context";
 import { operationsApi } from "@/entities/operations/api";
 import type {
-	BetNumberLimitConfig,
 	DrawGameType,
 	PlayerProfile,
 } from "@/entities/operations/types";
@@ -62,7 +66,14 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 		],
 	});
 	const player = meQuery.data as PlayerProfile | undefined;
-	const draws = useMemo(() => drawsQuery.data ?? [], [drawsQuery.data]);
+	const draws = useMemo(
+		() =>
+			(drawsQuery.data ?? []).map((draw) => ({
+				...draw,
+				gameType: draw.gameType ?? "two_d",
+			})),
+		[drawsQuery.data],
+	);
 	const pendingBets = useMemo(() => betsQuery.data ?? [], [betsQuery.data]);
 	const limits = limitQuery.data;
 	const openDraws = useMemo(
@@ -119,18 +130,28 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 		: null;
 	const removeNumber = (value: string) =>
 		setSelectedNumbers((current) => current.filter((item) => item !== value));
-	const numberLimitQueries = useQueries({
-		queries: selectedNumbers.map((number) => ({
-			enabled: Boolean(selectedDrawId),
-			queryFn: () => operationsApi.getNumberLimit(number, selectedDrawId),
-			queryKey: queryKeys.numberLimit(number, selectedDrawId),
-			staleTime: 15_000,
-		})),
+	const selectedNumberLimitKey = useMemo(
+		() => [...new Set(selectedNumbers)].sort(),
+		[selectedNumbers],
+	);
+	const numberLimitsQuery = useQuery({
+		enabled: Boolean(selectedDrawId && selectedNumberLimitKey.length > 0),
+		queryFn: () =>
+			operationsApi.getNumberLimits({
+				drawId: selectedDrawId,
+				numbers: selectedNumberLimitKey,
+			}),
+		queryKey: queryKeys.numberLimits(selectedNumberLimitKey, selectedDrawId),
+		staleTime: 15_000,
 	});
+	const numberLimitsByNumber = useMemo(
+		() =>
+			new Map((numberLimitsQuery.data ?? []).map((limit) => [limit.number, limit])),
+		[numberLimitsQuery.data],
+	);
 	const selectedNumberLimits: SelectedNumberLimitInfo[] = selectedNumbers.map(
-		(number, index) => {
-			const query = numberLimitQueries[index];
-			const data = query?.data as BetNumberLimitConfig | undefined;
+		(number) => {
+			const data = numberLimitsByNumber.get(number);
 			const effectiveMaxBet =
 				data?.effectiveMaxBet ?? data?.maxBet ?? limits?.maxBet ?? 0;
 			const effectivePerNumberCap =
@@ -144,7 +165,13 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 				effectivePerNumberCap,
 				isBlocked: Boolean(data?.isBlocked),
 				isCustom: Boolean(data?.isBlocked || data?.maxBet || data?.perNumberCap),
-				isLoading: Boolean(query?.isLoading || query?.isFetching || !limits),
+				isLoading: Boolean(
+					!limits ||
+						(selectedDrawId &&
+							(numberLimitsQuery.isLoading ||
+								numberLimitsQuery.isFetching ||
+								!data)),
+				),
 				number,
 				pendingStake: data?.pendingStake ?? 0,
 				remainingStake:
@@ -236,6 +263,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 				queryClient.invalidateQueries({ queryKey: queryKeys.bets() }),
 				queryClient.invalidateQueries({ queryKey: queryKeys.ledger() }),
 				queryClient.invalidateQueries({ queryKey: ["number-limit"] }),
+				queryClient.invalidateQueries({ queryKey: ["number-limits"] }),
 			]);
 			const placedNumbers = new Set(result.entries.map((entry) => entry.bet.number));
 			setSelectedNumbers((current) =>

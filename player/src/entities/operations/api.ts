@@ -53,6 +53,11 @@ export const operationsApi = {
 		api<BetNumberLimitConfig>(
 			`/player/bet-limits/numbers/${number}${toQueryString({ drawId })}`,
 		),
+	getNumberLimits: (input: { drawId?: string; numbers: string[] }) =>
+		api<BetNumberLimitConfig[]>("/player/bet-limits/numbers/batch", {
+			body: JSON.stringify(input),
+			method: "POST",
+		}),
 	getMe: () => api<PlayerProfile>("/player/me"),
 	getSecuritySummary: () =>
 		api<PlayerSecuritySummary>("/player/me/security"),

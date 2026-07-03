@@ -1,5 +1,13 @@
-import { Clock3, Loader2, RefreshCcw, Trophy } from "lucide-react";
+import {
+	ChevronLeft,
+	ChevronRight,
+	Clock3,
+	Loader2,
+	RefreshCcw,
+	Trophy,
+} from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { operationsApi } from "@/entities/operations/api";
 import type { Draw, DrawStatus } from "@/entities/operations/types";
@@ -15,6 +23,8 @@ const statusTone: Record<DrawStatus, string> = {
 	resulted: "text-blue-700",
 	settled: "text-emerald-700",
 };
+
+const PAGE_SIZE = 12;
 
 const formatDateTime = (value: string) =>
 	new Intl.DateTimeFormat("en", {
@@ -47,9 +57,9 @@ const displayStatus = (draw: Draw): DrawStatus =>
 
 function DrawStat({ label, value }: { label: string; value: string }) {
 	return (
-		<div className="min-w-0 rounded-lg border border-white/10 bg-slate-950/24 px-3 py-2">
+		<div className="min-w-0 rounded-lg border border-white/10 bg-slate-950/20 px-3 py-2">
 			<div className="text-xs text-muted-foreground">{label}</div>
-			<div className="numeric mt-1 truncate font-semibold">{value}</div>
+			<div className="numeric mt-0.5 truncate font-semibold">{value}</div>
 		</div>
 	);
 }
@@ -59,40 +69,55 @@ function DrawCard({ draw }: { draw: Draw }) {
 	const hasResult = Boolean(draw.result);
 
 	return (
-		<div className="rounded-lg border border-white/10 bg-white/6 p-3 transition-colors hover:border-emerald-300/35 hover:bg-white/8 sm:p-4">
-			<div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(220px,0.35fr)] lg:items-center">
-				<div className="min-w-0">
-					<div className="flex flex-wrap items-center gap-2">
-						<div className="truncate font-semibold">{draw.name}</div>
-						<div className="rounded-lg border border-white/10 bg-white/7 px-2 py-1 text-xs font-semibold">
-							{draw.gameType === "three_d" ? "3D" : "2D"}
+		<div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 transition-colors hover:border-emerald-300/30 hover:bg-white/7">
+			<div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+				<div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+					<div className="min-w-0">
+						<div className="flex flex-wrap items-center gap-2">
+							<div className="truncate font-semibold">{draw.name}</div>
+							<div className="rounded-md border border-white/10 bg-white/7 px-2 py-0.5 text-xs font-semibold">
+								{draw.gameType === "three_d" ? "3D" : "2D"}
+							</div>
+							<div className={`status-pill bg-white/90 capitalize ${statusTone[status]}`}>
+								{status}
+							</div>
 						</div>
-						<div className={`status-pill bg-white/90 capitalize ${statusTone[status]}`}>
-							{status}
+						<div className="mt-1.5 text-xs text-muted-foreground">
+							Closes {formatDateTime(draw.closeAt)}
 						</div>
 					</div>
-					<div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
-						<DrawStat label="Bet closes" value={formatDateTime(draw.closeAt)} />
-						<DrawStat label="Result time" value={formatDateTime(getResultTime(draw))} />
+					<div className="grid grid-cols-2 gap-2 text-xs sm:min-w-80">
+						<div>
+							<div className="text-muted-foreground">Result time</div>
+							<div className="mt-0.5 font-semibold text-foreground">
+								{formatDateTime(getResultTime(draw))}
+							</div>
+						</div>
+						<div>
+							<div className="text-muted-foreground">Outcome</div>
+							<div className="mt-0.5 font-semibold text-foreground">
+								{hasResult ? "Confirmed" : "Waiting"}
+							</div>
+						</div>
 					</div>
 				</div>
 				<div
 					className={[
-						"flex min-h-20 items-center justify-between gap-3 rounded-lg border px-3 py-2.5 sm:min-h-24 sm:px-4 sm:py-3",
+						"flex items-center justify-between gap-3 rounded-lg border px-3 py-2 lg:min-w-40",
 						hasResult
 							? "border-emerald-300/25 bg-emerald-300/10"
 							: "border-white/10 bg-slate-950/24",
 					].join(" ")}
 				>
-					<div>
+					<div className="min-w-0">
 						<div className="text-xs font-semibold uppercase text-muted-foreground">
 							Result
 						</div>
-						<div className="mt-1 text-sm text-muted-foreground">
-							{hasResult ? "Official outcome" : "Awaiting result"}
+						<div className="mt-0.5 truncate text-xs text-muted-foreground">
+							{hasResult ? "Official" : "Awaiting"}
 						</div>
 					</div>
-					<div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-white/8 text-xl font-semibold ring-1 ring-white/10 sm:size-14">
+					<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/8 text-lg font-semibold ring-1 ring-white/10">
 						<span className="numeric">{draw.result ?? "--"}</span>
 					</div>
 				</div>
@@ -103,11 +128,19 @@ function DrawCard({ draw }: { draw: Draw }) {
 
 export function DrawsPage() {
 	const queryClient = useQueryClient();
+	const [page, setPage] = useState(0);
+	const drawFilters = {
+		limit: PAGE_SIZE + 1,
+		offset: page * PAGE_SIZE,
+	};
 	const draws = useQuery({
-		queryFn: () => operationsApi.listDraws(),
-		queryKey: queryKeys.draws(),
+		queryFn: () => operationsApi.listDraws(drawFilters),
+		queryKey: queryKeys.draws(drawFilters),
 	});
-	const rows = draws.data ?? [];
+	const rows = (draws.data ?? []).slice(0, PAGE_SIZE);
+	const hasNextPage = (draws.data?.length ?? 0) > PAGE_SIZE;
+	const start = page * PAGE_SIZE + 1;
+	const end = start + rows.length - 1;
 	const liveCount = rows.filter((draw) => isBettableDraw(draw)).length;
 	const resultedCount = rows.filter((draw) =>
 		["resulted", "settled"].includes(draw.status),
@@ -174,12 +207,42 @@ export function DrawsPage() {
 						No draws available yet.
 					</div>
 				) : (
-					<div className="grid gap-3 p-3 sm:p-4">
+					<div className="grid gap-2 p-2 sm:p-3">
 						{rows.map((draw) => (
 							<DrawCard draw={draw} key={draw.id} />
 						))}
 					</div>
 				)}
+				{rows.length > 0 ? (
+					<div className="flex flex-col gap-3 border-t border-white/10 px-3 py-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+						<div>
+							Showing {start}-{end}
+						</div>
+						<div className="flex items-center gap-2">
+							<Button
+								disabled={page === 0 || draws.isFetching}
+								onClick={() => setPage((value) => Math.max(0, value - 1))}
+								size="sm"
+								type="button"
+								variant="outline"
+							>
+								<ChevronLeft className="size-4" />
+								<span>Prev</span>
+							</Button>
+							<div className="min-w-16 text-center">Page {page + 1}</div>
+							<Button
+								disabled={!hasNextPage || draws.isFetching}
+								onClick={() => setPage((value) => value + 1)}
+								size="sm"
+								type="button"
+								variant="outline"
+							>
+								<span>Next</span>
+								<ChevronRight className="size-4" />
+							</Button>
+						</div>
+					</div>
+				) : null}
 			</section>
 		</div>
 	);

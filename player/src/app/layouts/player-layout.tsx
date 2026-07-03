@@ -1,6 +1,4 @@
 import {
-	Activity,
-	Bell,
 	ChevronDown,
 	History,
 	Home,
@@ -19,10 +17,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import obLogo from "@/assets/logo.png";
 import { ConfirmActionButton } from "@/components/confirm-action";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { Button } from "@/components/ui/button";
 import { authClient } from "@/entities/auth/auth-client";
 import type { PlayerProfile } from "@/entities/operations/types";
-import { useRealtimeStatus } from "@/shared/realtime/use-player-event-stream";
 
 const navItems = [
 	{ desktop: true, icon: Home, label: "Home", mobile: true, to: "/" },
@@ -79,7 +75,6 @@ export function PlayerLayout({
 	const navigate = useNavigate();
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 	const queryClient = useQueryClient();
-	const realtime = useRealtimeStatus();
 	const reduceMotion = useReducedMotion();
 	const { t } = useTranslation();
 	const navMotionTransition = reduceMotion
@@ -148,28 +143,7 @@ export function PlayerLayout({
 					</nav>
 
 					<div className="flex shrink-0 items-center gap-2">
-						<div className="player-status-chip hidden items-center gap-2 px-3 py-2 text-xs font-medium text-muted-foreground xl:flex">
-							<span className="player-status-dot" data-state={realtime.status} />
-							<Activity className="size-4 text-emerald-300" />
-							<span>
-								{t(
-									realtime.status === "connected"
-										? "realtime.connected"
-										: realtime.status === "connecting"
-											? "realtime.connecting"
-											: "realtime.offline",
-								)}
-							</span>
-						</div>
 						<LanguageSwitcher compact />
-						<Button
-							size="icon"
-							title={t("playerLayout.notifications")}
-							type="button"
-							variant="outline"
-						>
-							<Bell className="size-4" />
-						</Button>
 						<div className="player-balance-chip rounded-lg px-3 py-2 text-sm font-semibold">
 							<span className="hidden text-xs font-medium text-muted-foreground sm:inline">
 								{t("playerLayout.balance")}

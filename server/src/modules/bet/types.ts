@@ -31,6 +31,8 @@ export type PlaceBetsInput = {
 };
 
 export type BetListFilters = {
+	dateFrom?: Date;
+	dateTo?: Date;
 	drawId?: string;
 	status?: "pending" | "cancelled" | "won" | "lost";
 	userId?: string;

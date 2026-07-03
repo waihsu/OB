@@ -5,9 +5,11 @@ import { formatDateTime, isBettableDraw } from "../utils/bet-formatters";
 export function DrawContext({
 	draw,
 	fallbackId,
+	showStatus = true,
 }: {
 	draw?: Draw;
 	fallbackId: string;
+	showStatus?: boolean;
 }) {
 	if (!draw) {
 		return (
@@ -28,8 +30,8 @@ export function DrawContext({
 			<div className="mt-1 text-xs text-muted-foreground">
 				Closes {formatDateTime(draw.closeAt)}
 			</div>
-			<div className="mt-2 flex flex-wrap items-center gap-2">
-				<StatusBadge status={displayStatus} />
+			<div className="mt-1.5 flex flex-wrap items-center gap-2">
+				{showStatus ? <StatusBadge status={displayStatus} /> : null}
 				<span className="text-xs text-muted-foreground">
 					Result {draw.result ?? "--"}
 				</span>

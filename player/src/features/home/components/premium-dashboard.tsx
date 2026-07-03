@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import {
-	ArrowRight,
 	BadgeDollarSign,
 	Clock3,
 	Dices,
@@ -8,10 +7,10 @@ import {
 	ShieldCheck,
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
+import type { Variants } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import type { Bet, Draw, PlayerProfile, ThaiStockLive } from "@/entities/operations/types";
+import type { Bet, Draw, ThaiStockLive } from "@/entities/operations/types";
 import { StatusBadge } from "./status-badge";
 import { formatAmount, formatDateTime, getResultTime } from "../utils/home-formatters";
 
@@ -38,9 +37,21 @@ const formatLiveSourceTime = (value?: string) => {
 	return timePart ?? value;
 };
 
-const sectionMotion = {
+const sectionMotion: Variants = {
 	hidden: { opacity: 0, y: 14 },
 	show: { opacity: 1, y: 0 },
+};
+
+const statTileContainer: Variants = {
+	hidden: {},
+	show: {
+		transition: { staggerChildren: 0.07, delayChildren: 0.08 },
+	},
+};
+
+const statTileItem: Variants = {
+	hidden: { opacity: 0, y: 10 },
+	show: { opacity: 1, y: 0, transition: { duration: 0.32, ease: "easeOut" } },
 };
 
 const URGENT_THRESHOLD_MS = 5 * 60 * 1000;
@@ -126,25 +137,21 @@ function SidebarSection({
 }
 
 function CurrentRoundCard({
-	currentNumber,
 	nextDraw,
 	thaiStockLive,
 	thaiStockLiveRefreshing,
 	thaiStockLiveUpdatedAt,
 }: {
-	currentNumber: string;
 	nextDraw?: Draw;
 	thaiStockLive?: ThaiStockLive;
 	thaiStockLiveRefreshing?: boolean;
 	thaiStockLiveUpdatedAt?: number;
 }) {
 	const countdown = useCountdown(nextDraw?.closeAt);
-	const hasLiveNumber = isResultNumber(currentNumber);
 	const gameLabel = nextDraw?.gameType === "three_d" ? "3D" : "2D";
-	const rangeLabel = nextDraw?.gameType === "three_d" ? "000-999" : "00-99";
-	const closeTime = nextDraw ? formatDateTime(nextDraw.closeAt) : "--";
 	const thaiLive = thaiStockLive?.live;
 	const liveTwod = thaiLive?.twod && isResultNumber(thaiLive.twod) ? thaiLive.twod : "--";
+	const liveDigits = liveTwod.padStart(2, "-").slice(-2).split("");
 	const sourceUpdatedAt = formatLiveSourceTime(thaiLive?.time);
 	const checkedAt = formatCheckedTime(thaiStockLiveUpdatedAt);
 	const prefersReducedMotion = useReducedMotion();
@@ -158,169 +165,192 @@ function CurrentRoundCard({
 		>
 			<div className="home-workstation-header">
 				<div className="min-w-0">
-					<div className="designer-kicker">Current market</div>
-					<h1 className="home-title-gradient">{nextDraw?.name ?? "No open market available"}</h1>
+					<div className="designer-kicker">Thai 2D live</div>
+					<h1 className="home-title-gradient">Live 2D data</h1>
 					<p>
-						{nextDraw
-							? `Round #${nextDraw.id.slice(0, 8)} · ${gameLabel} · ${rangeLabel}`
-							: "Waiting for the next market window"}
+						SET source data updates automatically every 30 seconds.
 					</p>
 				</div>
 				<div className="home-market-state">
-					<span className="live-badge" role="status">
-						<span className="live-dot" aria-hidden="true" />
-						{nextDraw ? "Open" : "Closed"}
-					</span>
-					<div
-						className={`home-countdown-pill${countdown.isUrgent ? " is-urgent" : ""}`}
-						role="timer"
+					<span
+						className={`live-badge${thaiStockLiveRefreshing ? "" : " is-live"}`}
+						role="status"
 					>
-						<span className="home-countdown-icon-ring">
-							<Clock3 className="size-4" aria-hidden="true" />
+						<span className="live-dot" aria-hidden="true" />
+						{thaiStockLiveRefreshing ? "Syncing" : "Live"}
+						<span className="live-signal-bars" aria-hidden="true">
+							<span />
+							<span />
+							<span />
 						</span>
-						<span className="numeric" aria-hidden="true">
-							{countdown.major}
-						</span>
-						<span className="sr-only">{countdown.srLabel}</span>
-					</div>
+					</span>
 				</div>
 			</div>
 
 			<div className="home-workstation-grid">
 				<div className="market-brief-panel">
-					<div className="market-brief-topline">
-						<span>{hasLiveNumber ? "Live number" : "Market status"}</span>
-						<strong>{gameLabel}</strong>
+					<div className="live-scanline" aria-hidden="true" />
+					<div className="grid gap-5 lg:grid-cols-[minmax(0,0.78fr)_minmax(320px,1fr)] lg:items-center">
+						<div className="min-w-0">
+							<div className="market-brief-topline">
+								<span>Current two digit</span>
+								<strong>2D</strong>
+							</div>
+							<motion.div
+								animate={{ opacity: 1, rotateX: 0, y: 0 }}
+								aria-live="polite"
+								className="home-live-number-wrap"
+								initial={prefersReducedMotion ? false : { opacity: 0, rotateX: -24, y: 12 }}
+								key={liveTwod}
+								transition={{ duration: prefersReducedMotion ? 0 : 0.36, ease: "easeOut" }}
+							>
+								<div className="live-digit-rack numeric">
+									{liveDigits.map((digit, index) => (
+										<motion.span
+											animate={{ opacity: 1, rotateX: 0, y: 0 }}
+											className="live-digit-card"
+											initial={
+												prefersReducedMotion
+													? false
+													: { opacity: 0.3, rotateX: -72, y: 18 }
+											}
+											key={`${digit}-${index}-${liveTwod}`}
+											transition={{
+												delay: prefersReducedMotion ? 0 : index * 0.08,
+												duration: prefersReducedMotion ? 0 : 0.42,
+												ease: "easeOut",
+											}}
+										>
+											{digit}
+										</motion.span>
+									))}
+								</div>
+								<div className="live-action-stream" aria-hidden="true">
+									<span />
+									<span />
+									<span />
+									<span />
+									<span />
+								</div>
+							</motion.div>
+						</div>
+						<motion.div
+							animate="show"
+							className="grid gap-3 sm:grid-cols-2"
+							initial="hidden"
+							variants={statTileContainer}
+						>
+							<motion.div
+								className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4"
+								variants={statTileItem}
+							>
+								<span className="text-xs font-semibold uppercase text-muted-foreground">SET</span>
+								<motion.strong
+									animate={{ opacity: 1, scale: 1 }}
+									className="numeric mt-2 block text-2xl text-foreground"
+									initial={prefersReducedMotion ? false : { opacity: 0.35, scale: 0.94 }}
+									key={thaiLive?.set ?? "set-empty"}
+									transition={{ duration: 0.4, ease: "easeOut" }}
+								>
+									{thaiLive?.set ?? "--"}
+								</motion.strong>
+							</motion.div>
+							<motion.div
+								className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4"
+								variants={statTileItem}
+							>
+								<span className="text-xs font-semibold uppercase text-muted-foreground">Value</span>
+								<motion.strong
+									animate={{ opacity: 1, scale: 1 }}
+									className="numeric mt-2 block text-2xl text-foreground"
+									initial={prefersReducedMotion ? false : { opacity: 0.35, scale: 0.94 }}
+									key={thaiLive?.value ?? "value-empty"}
+									transition={{ duration: 0.4, ease: "easeOut" }}
+								>
+									{thaiLive?.value ?? "--"}
+								</motion.strong>
+							</motion.div>
+							<motion.div
+								className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4"
+								variants={statTileItem}
+							>
+								<span className="text-xs font-semibold uppercase text-muted-foreground">Source time</span>
+								<motion.strong
+									animate={{ opacity: 1, scale: 1 }}
+									className="mt-2 block text-lg text-foreground"
+									initial={prefersReducedMotion ? false : { opacity: 0.35, scale: 0.94 }}
+									key={sourceUpdatedAt}
+									transition={{ duration: 0.4, ease: "easeOut" }}
+								>
+									{sourceUpdatedAt}
+								</motion.strong>
+							</motion.div>
+							<motion.div
+								className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4"
+								variants={statTileItem}
+							>
+								<span className="text-xs font-semibold uppercase text-muted-foreground">Checked</span>
+								<motion.strong
+									animate={{ opacity: 1, scale: 1 }}
+									className="mt-2 block text-lg text-foreground"
+									initial={prefersReducedMotion ? false : { opacity: 0.35, scale: 0.94 }}
+									key={checkedAt}
+									transition={{ duration: 0.4, ease: "easeOut" }}
+								>
+									{checkedAt}
+								</motion.strong>
+							</motion.div>
+						</motion.div>
 					</div>
-					{hasLiveNumber ? (
-						<motion.div
-							animate={{ opacity: 1, rotateX: 0, y: 0 }}
-							aria-live="polite"
-							className="home-live-number-wrap"
-							initial={prefersReducedMotion ? false : { opacity: 0, rotateX: -24, y: 12 }}
-							key={currentNumber}
-							transition={{ duration: prefersReducedMotion ? 0 : 0.36, ease: "easeOut" }}
-						>
-							<span className="home-live-number numeric">{currentNumber}</span>
-						</motion.div>
-					) : (
-						<motion.div
-							animate={{ opacity: 1, y: 0 }}
-							className="home-market-open-copy"
-							initial={{ opacity: 0, y: 10 }}
-							key={nextDraw?.id ?? "closed"}
-							transition={{ duration: 0.3, ease: "easeOut" }}
-						>
-							<strong>Open for betting</strong>
-							<span>Accepting {rangeLabel} tickets until close.</span>
-						</motion.div>
-					)}
 
-					<div className="home-market-facts">
-						<div>
-							<span>Close time</span>
-							<strong>{closeTime}</strong>
-						</div>
-						<div>
-							<span>Number range</span>
-							<strong>{rangeLabel}</strong>
-						</div>
+					<motion.div
+						animate="show"
+						className="home-market-facts"
+						initial="hidden"
+						transition={{ delay: 0.22, duration: 0.34 }}
+						variants={sectionMotion}
+					>
 						<div>
 							<span>Status</span>
-							<strong>{nextDraw ? "Taking bets" : "Unavailable"}</strong>
-						</div>
-					</div>
-
-					<div className="home-live-result-panel">
-						<div className="home-live-result-main">
-							<div className="home-live-result-title">
-								<span className="home-live-result-value numeric">{liveTwod}</span>
-								<div>
-									<span>Thai SET source</span>
-									<strong>Realtime feed</strong>
-								</div>
-							</div>
-							<span className="live-badge home-live-sync-badge">
-								<span className="live-dot" />
-								{thaiStockLiveRefreshing ? "Syncing" : "Live"}
-							</span>
-						</div>
-						<div className="home-live-result-meta">
-							<div>
-								<span>SET</span>
-								<strong className="numeric">{thaiLive?.set ?? "--"}</strong>
-							</div>
-							<div>
-								<span>Value</span>
-								<strong className="numeric">{thaiLive?.value ?? "--"}</strong>
-							</div>
-							<div>
-								<span>Source time</span>
-								<strong>{sourceUpdatedAt}</strong>
-							</div>
-						</div>
-						<div className="home-live-result-sync">
-							<Clock3 className="size-3.5" />
-							<span>Checked {checkedAt} · auto refresh 30s</span>
-						</div>
-					</div>
-				</div>
-
-				<div className="home-slip-panel home-market-action-panel">
-					<div className="home-slip-header">
-						<div>
-							<div className="designer-kicker">Bet desk</div>
-							<h2>Open secure slip</h2>
-						</div>
-					</div>
-
-					<div className="home-market-action-copy">
-						<strong>Choose numbers on the bet page.</strong>
-						<span>Home stays focused on market status. Ticket entry and final review happen in one dedicated flow.</span>
-					</div>
-
-					<div className="home-market-action-summary">
-						<div>
-							<span>Market</span>
-							<strong>{gameLabel}</strong>
+							<strong>{thaiStockLiveRefreshing ? "Syncing" : "Live feed"}</strong>
 						</div>
 						<div>
-							<span>Range</span>
-							<strong>{rangeLabel}</strong>
+							<span>Auto refresh</span>
+							<strong>30 seconds</strong>
 						</div>
 						<div>
-							<span>Time left</span>
-							<strong className={countdown.isUrgent ? "text-red-300" : undefined}>
-								{countdown.isClosed ? "Closed" : countdown.major}
+							<span>Open market</span>
+							<strong className={countdown.isUrgent ? "home-countdown-urgent-text" : undefined}>
+								{nextDraw ? `${gameLabel} · ${countdown.major}` : "Closed"}
 							</strong>
 						</div>
-					</div>
+					</motion.div>
 
-					<Button asChild className="premium-cta h-12 w-full text-sm" disabled={!nextDraw}>
-						<Link
-							aria-label={
-								nextDraw ? `Go to bet page for ${nextDraw.name}` : "No open market to bet on right now"
-							}
-							className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-							search={
-								nextDraw
-									? {
-										drawId: nextDraw.id,
-										gameType: nextDraw.gameType,
+					<motion.div
+						animate="show"
+						className="home-live-result-sync"
+						initial="hidden"
+						transition={{ delay: 0.3, duration: 0.34 }}
+						variants={sectionMotion}
+					>
+						<Clock3 className="size-3.5" />
+						<div className="min-w-0 flex-1">
+							<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+								<span>Thai SET live source</span>
+								<span className="text-muted-foreground">last checked {checkedAt}</span>
+							</div>
+							<div className="live-refresh-meter" aria-hidden="true">
+								<motion.span
+									animate={prefersReducedMotion ? { width: "100%" } : { width: ["0%", "100%"] }}
+									transition={
+										prefersReducedMotion
+											? { duration: 0 }
+											: { duration: 30, ease: "linear", repeat: Infinity }
 									}
-									: {}
-							}
-							to="/bet"
-						>
-							<span>Go to bet page</span>
-							<ArrowRight aria-hidden="true" className="size-4" />
-						</Link>
-					</Button>
-
-					<div className="home-trust-note">
-						<ShieldCheck aria-hidden="true" className="size-4" />
-						<span>Number, stake, and confirmation stay inside the reviewed bet flow.</span>
-					</div>
+								/>
+							</div>
+						</div>
+					</motion.div>
 				</div>
 			</div>
 		</motion.section>
@@ -473,7 +503,6 @@ export function PremiumDashboard({
 	nextDraw,
 	openDraws,
 	pendingBets,
-	player,
 	recentBets,
 	recentResults,
 	thaiStockLive,
@@ -485,7 +514,6 @@ export function PremiumDashboard({
 	nextDraw?: Draw;
 	openDraws: Draw[];
 	pendingBets: Bet[];
-	player?: PlayerProfile;
 	recentBets: Bet[];
 	recentResults: Draw[];
 	thaiStockLive?: ThaiStockLive;
@@ -493,16 +521,10 @@ export function PremiumDashboard({
 	thaiStockLiveUpdatedAt?: number;
 	wonBetCount: number;
 }) {
-	const currentNumber =
-		nextDraw?.gameType === "three_d"
-			? nextDraw.result ?? "3D"
-			: nextDraw?.result ?? "--";
-
 	return (
 		<div className="designer-dashboard-shell grid gap-5 xl:grid-cols-[minmax(0,9fr)_minmax(330px,3fr)]">
 			<div className="min-w-0 space-y-5">
 				<CurrentRoundCard
-					currentNumber={currentNumber}
 					nextDraw={nextDraw}
 					thaiStockLive={thaiStockLive}
 					thaiStockLiveRefreshing={thaiStockLiveRefreshing}
@@ -513,27 +535,6 @@ export function PremiumDashboard({
 					recentBets={recentBets}
 					wonBetCount={wonBetCount}
 				/>
-				<motion.section
-					className="refer-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
-					initial="hidden"
-					animate="show"
-					transition={{ delay: 0.18, duration: 0.32 }}
-					variants={sectionMotion}
-				>
-					<div>
-						<div className="text-xl font-semibold text-foreground">Refer & earn</div>
-						<div className="mt-1 text-sm text-muted-foreground">
-							Invite trusted players and grow your commission. Available balance{" "}
-							<span className="numeric text-foreground">
-								{formatAmount(player?.walletBalance)}
-							</span>
-						</div>
-					</div>
-					<Button className="premium-secondary-cta h-12 sm:min-w-40 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background">
-						Invite now
-						<ArrowRight aria-hidden="true" className="size-4" />
-					</Button>
-				</motion.section>
 			</div>
 
 			<aside className="space-y-4">

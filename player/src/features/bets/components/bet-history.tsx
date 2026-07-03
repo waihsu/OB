@@ -1,7 +1,7 @@
-import { Loader2, Undo2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, Undo2 } from "lucide-react";
 import { ConfirmActionButton } from "@/components/confirm-action";
+import { Button } from "@/components/ui/button";
 import type { Bet, Draw } from "@/entities/operations/types";
-import { BetMetric } from "./bet-metric";
 import { DrawContext } from "./draw-context";
 import { StatusBadge } from "./status-badge";
 import {
@@ -15,18 +15,29 @@ export function BetHistory({
 	cancelBet,
 	drawsById,
 	error,
+	hasNextPage,
 	isCanceling,
 	isError,
 	isLoading,
+	onPageChange,
+	page,
+	pageSize,
 }: {
 	betRows: Bet[];
 	cancelBet: (betId: string) => void;
 	drawsById: Map<string, Draw>;
 	error: unknown;
+	hasNextPage: boolean;
 	isCanceling: boolean;
 	isError: boolean;
 	isLoading: boolean;
+	onPageChange: (page: number) => void;
+	page: number;
+	pageSize: number;
 }) {
+	const start = page * pageSize + 1;
+	const end = start + betRows.length - 1;
+
 	return (
 		<section className="premium-card overflow-hidden">
 			<div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
@@ -49,60 +60,106 @@ export function BetHistory({
 					No bets match this filter.
 				</div>
 			) : (
-				<div className="grid gap-3 p-3 sm:p-4">
-					{betRows.map((bet) => (
-						<div
-							className="rounded-lg border border-white/10 bg-white/6 p-4 transition-colors hover:border-emerald-300/35 hover:bg-white/8"
-							key={bet.id}
-						>
-							<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.58fr)_auto] lg:items-center">
-								<div className="min-w-0">
-									<DrawContext
-										draw={drawsById.get(bet.drawId)}
-										fallbackId={bet.drawId}
-									/>
-								</div>
-								<div className="grid grid-cols-3 gap-2 text-sm">
-									<BetMetric label="Number" value={bet.number} />
-									<BetMetric label="Stake" value={formatAmount(bet.amount)} />
-									<BetMetric label="Payout" value={formatAmount(bet.payout)} />
-								</div>
-								<div className="flex flex-wrap items-center gap-2 lg:flex-col lg:items-end">
-									<StatusBadge status={bet.status} />
-									<ConfirmActionButton
-										className="w-full sm:w-auto"
-										confirmLabel="Cancel bet"
-										description={
-											<span>
-												Cancel bet #{bet.number} for{" "}
-												<span className="font-medium text-foreground">
+				<>
+					<div className="grid gap-2 p-2 sm:p-3">
+						{betRows.map((bet) => (
+							<div
+								className="rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 transition-colors hover:border-emerald-300/30 hover:bg-white/7"
+								key={bet.id}
+							>
+								<div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+									<div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+										<DrawContext
+											draw={drawsById.get(bet.drawId)}
+											fallbackId={bet.drawId}
+											showStatus={false}
+										/>
+										<div className="grid grid-cols-3 gap-2 text-xs sm:min-w-72">
+											<div>
+												<div className="text-muted-foreground">Number</div>
+												<div className="numeric mt-0.5 font-semibold text-foreground">
+													{bet.number}
+												</div>
+											</div>
+											<div>
+												<div className="text-muted-foreground">Stake</div>
+												<div className="numeric mt-0.5 font-semibold text-foreground">
 													{formatAmount(bet.amount)}
+												</div>
+											</div>
+											<div>
+												<div className="text-muted-foreground">Payout</div>
+												<div className="numeric mt-0.5 font-semibold text-foreground">
+													{formatAmount(bet.payout)}
+												</div>
+											</div>
+										</div>
+									</div>
+									<div className="flex flex-wrap items-center justify-between gap-2 md:justify-end">
+										<StatusBadge status={bet.status} />
+										<ConfirmActionButton
+											className="h-8 px-2.5"
+											confirmLabel="Cancel bet"
+											description={
+												<span>
+													Cancel bet #{bet.number} for{" "}
+													<span className="font-medium text-foreground">
+														{formatAmount(bet.amount)}
+													</span>
+													. Your stake will be refunded if the draw is still open.
 												</span>
-												. Your stake will be refunded if the draw is still open.
-											</span>
-										}
-										disabled={bet.status !== "pending" || isCanceling}
-										isBusy={isCanceling}
-										onConfirm={() => cancelBet(bet.id)}
-										size="sm"
-										title="Confirm bet cancellation"
-										variant="outline"
-									>
-										{isCanceling ? (
-											<Loader2 className="size-4 animate-spin" />
-										) : (
-											<Undo2 className="size-4" />
-										)}
-										<span>Cancel</span>
-									</ConfirmActionButton>
+											}
+											disabled={bet.status !== "pending" || isCanceling}
+											isBusy={isCanceling}
+											onConfirm={() => cancelBet(bet.id)}
+											size="sm"
+											title="Confirm bet cancellation"
+											variant="outline"
+										>
+											{isCanceling ? (
+												<Loader2 className="size-4 animate-spin" />
+											) : (
+												<Undo2 className="size-4" />
+											)}
+											<span>Cancel</span>
+										</ConfirmActionButton>
+									</div>
+								</div>
+								<div className="mt-2 border-t border-white/8 pt-2 text-xs text-muted-foreground">
+									Placed {formatDateTime(bet.createdAt)}
 								</div>
 							</div>
-							<div className="mt-3 text-sm text-muted-foreground">
-								Placed {formatDateTime(bet.createdAt)}
-							</div>
+						))}
+					</div>
+					<div className="flex flex-col gap-3 border-t border-white/10 px-3 py-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+						<div>
+							Showing {start}-{end}
 						</div>
-					))}
-				</div>
+						<div className="flex items-center gap-2">
+							<Button
+								disabled={page === 0 || isLoading}
+								onClick={() => onPageChange(Math.max(0, page - 1))}
+								size="sm"
+								type="button"
+								variant="outline"
+							>
+								<ChevronLeft className="size-4" />
+								<span>Prev</span>
+							</Button>
+							<div className="min-w-16 text-center">Page {page + 1}</div>
+							<Button
+								disabled={!hasNextPage || isLoading}
+								onClick={() => onPageChange(page + 1)}
+								size="sm"
+								type="button"
+								variant="outline"
+							>
+								<span>Next</span>
+								<ChevronRight className="size-4" />
+							</Button>
+						</div>
+					</div>
+				</>
 			)}
 		</section>
 	);
