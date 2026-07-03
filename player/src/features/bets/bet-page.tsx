@@ -4,13 +4,15 @@ import { DrawPickerCard } from "./components/draw-picker-card";
 import { MobileBetSlip } from "./components/mobile-bet-slip";
 import { NumberBoard } from "./components/number-board";
 import { PendingSidebar } from "./components/pending-sidebar";
-import { useBetSlip } from "./hooks/use-bet-slip";
+import { type InitialBetSelection, useBetSlip } from "./hooks/use-bet-slip";
 
-export function BetPage() {
+export function BetPage({ initialSelection }: { initialSelection?: InitialBetSelection }) {
 	const {
 		amount,
 		amountValue,
+		clearNumbers,
 		drawsById,
+		drawGameCounts,
 		feedback,
 		limitWarnings,
 		limits,
@@ -23,49 +25,58 @@ export function BetPage() {
 		removeNumber,
 		selectedDraw,
 		selectedDrawId,
+		selectedGameType,
 		selectedNumberLimits,
 		selectedNumbers,
 		setAmount,
+		setSelectedGameType,
 		setSelectedDrawId,
 		slipWarning,
 		submit,
 		submitDisabled,
 		toggleNumber,
 		totalStake,
-	} = useBetSlip();
+		visibleOpenDraws,
+	} = useBetSlip(initialSelection);
 
 	return (
-		<form className="space-y-5 pb-56 lg:pb-0" onSubmit={submit}>
+		<form className="space-y-5 pb-[calc(16rem+env(safe-area-inset-bottom))] lg:pb-0" onSubmit={submit}>
 			<BetPageHeader
 				openDrawCount={openDraws.length}
 				pendingBetCount={pendingBets.length}
 				player={player}
 			/>
 
-			<section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+			<section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] xl:gap-5">
 				<div className="premium-card min-w-0 p-3 sm:p-5">
 					<DrawPickerCard
 						isBusy={placeManyBets.isPending}
 						limits={limits}
 						onRefresh={() => void refreshBetSlipData()}
+						onSelectedGameTypeChange={setSelectedGameType}
 						onSelectedDrawChange={setSelectedDrawId}
-						openDraws={openDraws}
+						openDraws={visibleOpenDraws}
+						openDrawCounts={drawGameCounts}
 						selectedDraw={selectedDraw}
 						selectedDrawId={selectedDrawId}
+						selectedGameType={selectedGameType}
 					/>
 
 					<NumberBoard
-						gameType={selectedDraw?.gameType ?? "two_d"}
+						gameType={selectedDraw?.gameType ?? selectedGameType}
+						onClearNumbers={clearNumbers}
 						onToggleNumber={toggleNumber}
 						recentNumbers={recentNumbers}
 						selectedNumbers={selectedNumbers}
 					/>
 				</div>
 
-				<aside className="hidden space-y-4 lg:sticky lg:top-32 lg:block lg:self-start">
+				<aside className="hidden space-y-4 lg:sticky lg:top-28 lg:block lg:self-start">
 					<section className="premium-card p-4">
 						<div className="section-eyebrow">Bet slip</div>
-						<h2 className="type-title-sm mt-1 font-semibold">Selected numbers</h2>
+						<h2 className="type-title-sm mt-1 font-semibold">
+							Selected numbers
+						</h2>
 
 						<div className="mt-4">
 							<BetSlipFields
@@ -92,7 +103,12 @@ export function BetPage() {
 
 					<section className="premium-card p-4">
 						<div className="section-eyebrow">Live tickets</div>
-						<h3 className="mt-1 text-base font-semibold">Pending bets</h3>
+						<h3 className="mt-1 text-base font-semibold">
+							Pending bets
+							<span className="numeric ml-2 rounded-full border border-white/10 bg-white/7 px-2 py-0.5 text-xs text-muted-foreground">
+								{pendingBets.length}
+							</span>
+						</h3>
 						<div className="mt-4">
 							<PendingSidebar drawsById={drawsById} rows={pendingBets} />
 						</div>

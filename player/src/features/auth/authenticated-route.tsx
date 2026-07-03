@@ -2,6 +2,7 @@ import { Navigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { authClient } from "@/entities/auth/auth-client";
 import { operationsApi } from "@/entities/operations/api";
 import { queryKeys } from "@/shared/api/query-keys";
@@ -17,6 +18,7 @@ export function AuthenticatedRoute({
 }) {
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 	const session = authClient.useSession();
+	const { t } = useTranslation();
 	const player = useQuery({
 		enabled: Boolean(session.data?.user?.emailVerified),
 		queryFn: operationsApi.getMe,
@@ -34,7 +36,7 @@ export function AuthenticatedRoute({
 			<div className="flex min-h-screen items-center justify-center bg-background">
 				<div className="flex items-center gap-3 text-sm text-muted-foreground">
 					<Loader2 className="size-4 animate-spin" />
-					<span>Loading account</span>
+					<span>{t("auth.loadingAccount")}</span>
 				</div>
 			</div>
 		);

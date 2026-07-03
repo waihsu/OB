@@ -1,8 +1,10 @@
-import { Loader2, Plus } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { CheckCircle2, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { SelectedNumberLimitInfo } from "../types";
 import { NumberLimitHints } from "./number-limit-hints";
 import { SelectedNumbers } from "./selected-numbers";
+import { StakeCounter } from "./stake-counter";
 import { formatAmount, getErrorMessage } from "../utils/bet-formatters";
 
 export function BetSlipFields({
@@ -33,13 +35,14 @@ export function BetSlipFields({
 	warnings: string[];
 }) {
 	const amountValue = Number(amount || 0);
+	const isSuccess = Boolean(feedback) && !placeError && !isBusy;
 
 	return (
 		<div className="space-y-4">
 			<label className="space-y-2">
 				<span className="text-sm font-medium">Amount per number</span>
 				<input
-					className="input-premium"
+					className="input-premium numeric"
 					min={limits?.minBet ?? 1}
 					onChange={(event) => onAmountChange(event.target.value)}
 					required
@@ -51,6 +54,7 @@ export function BetSlipFields({
 			<div className="flex flex-wrap gap-2">
 				{[100, 500, 1000, 5000].map((quickAmount) => (
 					<button
+						aria-pressed={amount === String(quickAmount)}
 						className={[
 							"inline-flex h-9 items-center rounded-lg border px-3 text-sm font-semibold transition",
 							amount === String(quickAmount)
@@ -77,11 +81,15 @@ export function BetSlipFields({
 			<div className="grid grid-cols-2 gap-2">
 				<div className="metric-tile">
 					<div className="text-xs text-muted-foreground">Numbers</div>
-					<div className="type-title-sm numeric mt-1 font-semibold">{selectedNumbers.length}</div>
+					<div className="type-title-sm mt-1 font-semibold">
+						<StakeCounter format={(value) => String(value)} value={selectedNumbers.length} />
+					</div>
 				</div>
 				<div className="metric-tile">
 					<div className="text-xs text-muted-foreground">Total stake</div>
-					<div className="type-title-sm numeric mt-1 font-semibold">{formatAmount(totalStake)}</div>
+					<div className="type-title-sm mt-1 font-semibold text-emerald-100">
+						<StakeCounter value={totalStake} />
+					</div>
 				</div>
 			</div>
 
@@ -90,12 +98,24 @@ export function BetSlipFields({
 				disabled={isSubmitDisabled}
 				type="submit"
 			>
-				{isBusy ? (
-					<Loader2 className="size-4 animate-spin" />
-				) : (
-					<Plus className="size-4" />
-				)}
-				<span>Place bets</span>
+				<AnimatePresence initial={false} mode="wait">
+					<motion.span
+						animate={{ opacity: 1, scale: 1 }}
+						exit={{ opacity: 0, scale: 0.8 }}
+						initial={{ opacity: 0, scale: 0.8 }}
+						key={isBusy ? "busy" : isSuccess ? "success" : "ready"}
+						transition={{ duration: 0.16 }}
+					>
+						{isBusy ? (
+							<Loader2 className="size-4 animate-spin" />
+						) : isSuccess ? (
+							<CheckCircle2 className="size-4" />
+						) : (
+							<Plus className="size-4" />
+						)}
+					</motion.span>
+				</AnimatePresence>
+				<span>{isSuccess ? "Submitted" : "Place bets"}</span>
 			</Button>
 
 			{feedback || placeError ? (

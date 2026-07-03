@@ -1,11 +1,20 @@
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { AlertTriangle, CheckCircle2, Loader2, LockKeyhole } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 import type { FormEvent } from "react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { useTranslation } from "react-i18next";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useToast } from "@/components/toast-context";
 import { resetPassword } from "./auth-api";
+import {
+	AuthAlert,
+	AuthCard,
+	AuthField,
+	AuthFooterLinks,
+	AuthShell,
+	AuthSubmitButton,
+	PasswordRequirementList,
+} from "./components/auth-shell";
 
 export type ResetPasswordSearch = {
 	error?: string;
@@ -16,10 +25,11 @@ export function ResetPasswordPage() {
 	const navigate = useNavigate();
 	const search = useSearch({ from: "/reset-password" }) as ResetPasswordSearch;
 	const { showToast } = useToast();
+	const { t } = useTranslation();
 	const [password, setPassword] = useState("");
 	const [confirmPassword, setConfirmPassword] = useState("");
 	const [error, setError] = useState<string | null>(
-		search.error ? "This reset link is invalid or expired." : null,
+		search.error ? t("auth.reset.invalidLink") : null,
 	);
 	const [isSubmitted, setSubmitted] = useState(false);
 	const [isSubmitting, setSubmitting] = useState(false);
@@ -29,12 +39,12 @@ export function ResetPasswordPage() {
 		setError(null);
 
 		if (!search.token) {
-			setError("This reset link is missing a token.");
+			setError(t("auth.reset.missingToken"));
 			return;
 		}
 
 		if (password !== confirmPassword) {
-			setError("Passwords do not match.");
+			setError(t("auth.reset.passwordMismatch"));
 			return;
 		}
 
@@ -47,8 +57,8 @@ export function ResetPasswordPage() {
 			});
 			setSubmitted(true);
 			showToast({
-				message: "You can sign in with your new password.",
-				title: "Password updated",
+				message: t("auth.reset.toastSuccessMessage"),
+				title: t("auth.reset.toastSuccessTitle"),
 				tone: "success",
 			});
 			window.setTimeout(() => {
@@ -60,11 +70,11 @@ export function ResetPasswordPage() {
 			}, 900);
 		} catch (caught) {
 			const message =
-				caught instanceof Error ? caught.message : "Could not reset password";
+				caught instanceof Error ? caught.message : t("auth.reset.resetError");
 			setError(message);
 			showToast({
 				message,
-				title: "Reset failed",
+				title: t("auth.reset.resetFailed"),
 				tone: "error",
 			});
 		} finally {
@@ -73,48 +83,31 @@ export function ResetPasswordPage() {
 	};
 
 	return (
-		<div className="min-h-screen">
-			<div className="mx-auto grid min-h-screen max-w-7xl lg:grid-cols-[1.15fr_0.85fr]">
-				<section className="flex flex-col justify-between border-b border-white/10 px-6 py-10 lg:border-r lg:border-b-0 lg:px-10 lg:py-12">
-					<div>
-						<div className="section-eyebrow">Account recovery</div>
-						<div className="type-display-sm mt-2 font-semibold">OB 2D / 3D</div>
-						<p className="mt-3 max-w-lg text-base font-medium text-muted-foreground">
-							Set a new password and keep your wallet access protected.
-						</p>
-					</div>
-
-					<div className="premium-panel px-4 py-5">
-						<div className="text-sm text-muted-foreground">Session policy</div>
-						<div className="type-title mt-2 font-semibold">Revoke old sessions</div>
-					</div>
-				</section>
-
-				<main className="flex items-center justify-center px-6 py-10 lg:px-10">
-					<form className="premium-card w-full max-w-sm space-y-5 p-5" onSubmit={submit}>
-						<div>
-							<h1 className="type-title font-semibold">Reset password</h1>
-							<p className="mt-2 text-sm text-muted-foreground">
-								Choose a new password with at least 8 characters.
-							</p>
-						</div>
+		<AuthShell
+			description={t("auth.reset.hero")}
+			eyebrow={t("auth.accountRecovery")}
+			metrics={[
+				{
+					label: t("auth.reset.sessionPolicy"),
+					value: t("auth.reset.sessionPolicyValue"),
+				},
+			]}
+		>
+					<form onSubmit={submit}>
+						<AuthCard
+							description={t("auth.reset.description")}
+							title={t("auth.reset.title")}
+						>
 
 						{error ? (
-							<div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-								<AlertTriangle className="size-4" />
-								<span>{error}</span>
-							</div>
+							<AuthAlert>{error}</AuthAlert>
 						) : null}
 
 						{isSubmitted ? (
-							<div className="flex items-center gap-2 rounded-lg border border-emerald-300/30 bg-emerald-300/10 px-3 py-2 text-sm text-emerald-100">
-								<CheckCircle2 className="size-4" />
-								<span>Password updated.</span>
-							</div>
+							<AuthAlert tone="success">{t("auth.reset.success")}</AuthAlert>
 						) : null}
 
-						<label className="block space-y-2">
-							<span className="text-sm font-medium">New password</span>
+						<AuthField label={t("fields.newPassword")}>
 							<PasswordInput
 								autoComplete="new-password"
 								className="input-premium"
@@ -123,10 +116,10 @@ export function ResetPasswordPage() {
 								required
 								value={password}
 							/>
-						</label>
+						</AuthField>
+						<PasswordRequirementList password={password} />
 
-						<label className="block space-y-2">
-							<span className="text-sm font-medium">Confirm password</span>
+						<AuthField label={t("fields.confirmPassword")}>
 							<PasswordInput
 								autoComplete="new-password"
 								className="input-premium"
@@ -135,20 +128,18 @@ export function ResetPasswordPage() {
 								required
 								value={confirmPassword}
 							/>
-						</label>
+						</AuthField>
 
-						<Button
+						<AuthSubmitButton
 							className="w-full"
 							disabled={isSubmitting || isSubmitted || !search.token}
+							icon={LockKeyhole}
+							isLoading={isSubmitting}
+							isSuccess={isSubmitted}
 							type="submit"
 						>
-							{isSubmitting ? (
-								<Loader2 className="size-4 animate-spin" />
-							) : (
-								<LockKeyhole className="size-4" />
-							)}
-							<span>Update password</span>
-						</Button>
+							{isSubmitted ? t("actions.updated") : t("actions.updatePassword")}
+						</AuthSubmitButton>
 
 						<div className="text-center text-sm text-muted-foreground">
 							<Link
@@ -156,12 +147,12 @@ export function ResetPasswordPage() {
 								search={{ redirect: undefined }}
 								to="/login"
 							>
-								Back to sign in
+								{t("actions.backToSignIn")}
 							</Link>
 						</div>
+						<AuthFooterLinks />
+						</AuthCard>
 					</form>
-				</main>
-			</div>
-		</div>
+		</AuthShell>
 	);
 }

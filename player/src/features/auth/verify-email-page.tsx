@@ -1,6 +1,7 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { motion, useReducedMotion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import {
-	AlertTriangle,
 	CheckCircle2,
 	Loader2,
 	LogOut,
@@ -15,6 +16,14 @@ import { queryClient } from "@/app/query-client";
 import { authClient } from "@/entities/auth/auth-client";
 import { queryKeys } from "@/shared/api/query-keys";
 import { sendVerificationEmail } from "./auth-api";
+import {
+	AuthAlert,
+	AuthCard,
+	AuthField,
+	AuthFooterLinks,
+	AuthShell,
+	AuthSubmitButton,
+} from "./components/auth-shell";
 
 export type VerifyEmailSearch = {
 	email?: string;
@@ -29,15 +38,17 @@ export function VerifyEmailPage() {
 	const session = authClient.useSession();
 	const refetchSession = session.refetch;
 	const { showToast } = useToast();
+	const { t } = useTranslation();
 	const initialEmail = search.email ?? session.data?.user.email ?? "";
 	const [email, setEmail] = useState(initialEmail);
 	const [error, setError] = useState<string | null>(
-		search.error ? "This verification link is invalid or expired." : null,
+		search.error ? t("auth.verify.invalidLink") : null,
 	);
 	const [isSending, setSending] = useState(false);
 	const [isSigningOut, setSigningOut] = useState(false);
 	const [hasSyncedVerification, setSyncedVerification] = useState(false);
 	const isVerified = search.status === "success" || session.data?.user.emailVerified;
+	const reduceMotion = useReducedMotion();
 	const redirectTo = useMemo(
 		() => (search.redirect?.startsWith("/") ? search.redirect : "/"),
 		[search.redirect],
@@ -59,7 +70,7 @@ export function VerifyEmailPage() {
 		const trimmedEmail = email.trim();
 
 		if (!trimmedEmail) {
-			setError("Email is required.");
+			setError(t("auth.verify.emailRequired"));
 			return;
 		}
 
@@ -68,19 +79,19 @@ export function VerifyEmailPage() {
 		try {
 			await sendVerificationEmail(trimmedEmail);
 			showToast({
-				message: "Check your inbox for the verification link.",
-				title: "Verification sent",
+				message: t("auth.verify.toastSentMessage"),
+				title: t("auth.verify.toastSentTitle"),
 				tone: "success",
 			});
 		} catch (caught) {
 			const message =
 				caught instanceof Error
 					? caught.message
-					: "Could not send verification email";
+					: t("auth.verify.sendError");
 			setError(message);
 			showToast({
 				message,
-				title: "Send failed",
+				title: t("auth.verify.sendFailed"),
 				tone: "error",
 			});
 		} finally {
@@ -105,67 +116,74 @@ export function VerifyEmailPage() {
 			<div className="flex min-h-screen items-center justify-center bg-background">
 				<div className="flex items-center gap-3 text-sm text-muted-foreground">
 					<Loader2 className="size-4 animate-spin" />
-					<span>Checking email status</span>
+					<span>{t("auth.checkingEmailStatus")}</span>
 				</div>
 			</div>
 		);
 	}
 
 	return (
-		<div className="min-h-screen">
-			<div className="mx-auto grid min-h-screen max-w-7xl lg:grid-cols-[1.15fr_0.85fr]">
-				<section className="flex flex-col justify-between border-b border-white/10 px-6 py-10 lg:border-r lg:border-b-0 lg:px-10 lg:py-12">
-					<div>
-						<div className="section-eyebrow">Email security</div>
-						<div className="type-display-sm mt-2 font-semibold">OB 2D / 3D</div>
-						<p className="mt-3 max-w-lg text-base font-medium text-muted-foreground">
-							Verify your email before entering protected player areas.
-						</p>
-					</div>
-
-					<div className="premium-panel px-4 py-5">
-						<div className="text-sm text-muted-foreground">Verification</div>
-						<div className="type-title mt-2 font-semibold">
-							{isVerified ? "Complete" : "Required"}
-						</div>
-					</div>
-				</section>
-
-				<main className="flex items-center justify-center px-6 py-10 lg:px-10">
-					<form className="premium-card w-full max-w-sm space-y-5 p-5" onSubmit={submit}>
-						<div>
-							<h1 className="type-title font-semibold">
-								{isVerified ? "Email verified" : "Verify your email"}
-							</h1>
-							<p className="mt-2 text-sm text-muted-foreground">
-								{isVerified
-									? "Your account email is confirmed."
-									: "Open the email we sent you, or request a fresh link."}
-							</p>
-						</div>
+		<AuthShell
+			description={t("auth.verify.hero")}
+			eyebrow={t("auth.emailSecurity")}
+			metrics={[
+				{
+					label: t("auth.verify.verification"),
+					value: isVerified
+						? t("auth.verify.complete")
+						: t("auth.verify.required"),
+				},
+			]}
+		>
+					<form onSubmit={submit}>
+						<AuthCard
+							description={
+								isVerified
+									? t("auth.verify.descriptionComplete")
+									: t("auth.verify.descriptionPending")
+							}
+							title={
+								isVerified
+									? t("auth.verify.titleComplete")
+									: t("auth.verify.titlePending")
+							}
+						>
 
 						{error ? (
-							<div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-								<AlertTriangle className="size-4" />
-								<span>{error}</span>
-							</div>
+							<AuthAlert>{error}</AuthAlert>
 						) : null}
 
 						{isVerified ? (
-							<div className="flex items-center gap-2 rounded-lg border border-emerald-300/30 bg-emerald-300/10 px-3 py-2 text-sm text-emerald-100">
-								<CheckCircle2 className="size-4" />
-								<span>Verification complete.</span>
-							</div>
+							<AuthAlert tone="success">{t("auth.verify.success")}</AuthAlert>
 						) : (
-							<div className="flex items-center gap-2 rounded-lg border border-sky-300/25 bg-sky-300/10 px-3 py-2 text-sm text-sky-100">
-								<MailCheck className="size-4" />
-								<span>Check your inbox and spam folder.</span>
+							<div className="space-y-3 rounded-lg border border-sky-300/25 bg-sky-300/10 p-3 text-sm text-sky-100">
+								<div className="flex items-center gap-3">
+									<div className="auth-envelope-pulse flex size-10 shrink-0 items-center justify-center rounded-lg border border-sky-300/25 bg-sky-300/10">
+										<MailCheck className="size-5" />
+									</div>
+									<div>
+										<div className="font-medium">{t("auth.verify.waiting")}</div>
+										<div className="mt-1 text-sky-100/78">
+											{t("auth.verify.waitingDescription")}
+										</div>
+									</div>
+								</div>
+								<div className="h-1 overflow-hidden rounded-full bg-sky-100/10">
+									<motion.div
+										animate={reduceMotion ? { x: "0%" } : { x: ["-30%", "130%"] }}
+										className="h-full w-1/3 rounded-full bg-sky-200/80"
+										transition={{
+											duration: reduceMotion ? 0 : 1.8,
+											ease: "easeInOut",
+											repeat: reduceMotion ? 0 : Number.POSITIVE_INFINITY,
+										}}
+									/>
+								</div>
 							</div>
 						)}
 
 						{!isVerified ? (
-							<label className="block space-y-2">
-								<span className="text-sm font-medium">Email</span>
+							<AuthField label={t("fields.email")}>
 								<input
 									autoComplete="email"
 									className="input-premium"
@@ -174,7 +192,7 @@ export function VerifyEmailPage() {
 									type="email"
 									value={email}
 								/>
-							</label>
+							</AuthField>
 						) : null}
 
 						{isVerified ? (
@@ -184,21 +202,18 @@ export function VerifyEmailPage() {
 								type="button"
 							>
 								<CheckCircle2 className="size-4" />
-								<span>Continue</span>
+								<span>{t("actions.continue")}</span>
 							</Button>
 						) : (
-							<Button
+							<AuthSubmitButton
 								className="w-full"
 								disabled={isSending || !email.trim()}
+								icon={Send}
+								isLoading={isSending}
 								type="submit"
 							>
-								{isSending ? (
-									<Loader2 className="size-4 animate-spin" />
-								) : (
-									<Send className="size-4" />
-								)}
-								<span>Resend verification</span>
-							</Button>
+								{t("actions.resendVerification")}
+							</AuthSubmitButton>
 						)}
 
 						<div className="text-center text-sm text-muted-foreground">
@@ -214,12 +229,12 @@ export function VerifyEmailPage() {
 								) : (
 									<LogOut className="size-4" />
 								)}
-								<span>Back to sign in</span>
+								<span>{t("actions.backToSignIn")}</span>
 							</Button>
 						</div>
+						<AuthFooterLinks />
+						</AuthCard>
 					</form>
-				</main>
-			</div>
-		</div>
+		</AuthShell>
 	);
 }

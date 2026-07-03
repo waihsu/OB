@@ -1,6 +1,7 @@
-import { RefreshCcw } from "lucide-react";
+import { AlertTriangle, CalendarClock, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Draw } from "@/entities/operations/types";
+import type { Draw, DrawGameType } from "@/entities/operations/types";
+import { DrawPickerSkeleton } from "./skeletons";
 import { StatusBadge } from "./status-badge";
 import { formatAmount, formatDateTime, getResultTime } from "../utils/bet-formatters";
 
@@ -22,44 +23,90 @@ export function DrawPickerCard({
 	isBusy,
 	limits,
 	onRefresh,
+	onSelectedGameTypeChange,
 	onSelectedDrawChange,
 	openDraws,
+	openDrawCounts,
 	selectedDraw,
 	selectedDrawId,
+	selectedGameType,
 }: {
 	isBusy: boolean;
 	limits?: { maxBet: number; minBet: number };
 	onRefresh: () => void;
+	onSelectedGameTypeChange: (gameType: DrawGameType) => void;
 	onSelectedDrawChange: (drawId: string) => void;
 	openDraws: Draw[];
+	openDrawCounts: Record<DrawGameType, number>;
 	selectedDraw?: Draw;
 	selectedDrawId: string;
+	selectedGameType: DrawGameType;
 }) {
 	return (
 		<>
 			<div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_180px]">
-				<label className="min-w-0 space-y-2">
-					<span className="text-sm font-medium">Open draw</span>
-					<select
-						className="input-premium min-w-0 truncate"
-						disabled={openDraws.length === 0 || isBusy}
-						onChange={(event) => onSelectedDrawChange(event.target.value)}
-						value={selectedDrawId}
-					>
-						<option value="">Select draw</option>
-						{openDraws.map((draw) => (
-							<option key={draw.id} value={draw.id}>
-								{formatDrawSelectLabel(draw)}
+				<div className="min-w-0 space-y-3">
+					<div className="bet-game-switch" role="tablist" aria-label="Game type">
+						{(["two_d", "three_d"] as const).map((gameType) => {
+							const isSelected = selectedGameType === gameType;
+							const count = openDrawCounts[gameType];
+
+							return (
+								<button
+									aria-selected={isSelected}
+									aria-pressed={isSelected}
+									className={[
+										"bet-game-switch-button",
+										isSelected ? "bet-game-switch-button-active" : "",
+									].join(" ")}
+									key={gameType}
+									onClick={() => onSelectedGameTypeChange(gameType)}
+									role="tab"
+									type="button"
+								>
+									<span>{gameType === "three_d" ? "3D" : "2D"}</span>
+									<strong className="numeric">{count}</strong>
+								</button>
+							);
+						})}
+					</div>
+
+					<label className="block min-w-0 space-y-2">
+						<span className="text-sm font-medium">
+							{selectedGameType === "three_d" ? "3D open draw" : "2D open draw"}
+						</span>
+						<select
+							className="input-premium min-w-0 truncate"
+							disabled={openDraws.length === 0 || isBusy}
+							onChange={(event) => onSelectedDrawChange(event.target.value)}
+							value={selectedDrawId}
+						>
+							<option value="">
+								{openDraws.length === 0 ? "No draw available" : "Select draw"}
 							</option>
-						))}
-					</select>
-				</label>
-				<Button className="self-end" onClick={onRefresh} type="button" variant="outline">
-					<RefreshCcw className="size-4" />
+							{openDraws.map((draw) => (
+								<option key={draw.id} value={draw.id}>
+									{formatDrawSelectLabel(draw)}
+								</option>
+							))}
+						</select>
+					</label>
+				</div>
+				<Button
+					aria-busy={isBusy}
+					className="self-end"
+					disabled={isBusy}
+					onClick={onRefresh}
+					type="button"
+					variant="outline"
+				>
+					<RefreshCcw className={["size-4", isBusy ? "animate-spin" : ""].join(" ")} />
 					<span>Refresh</span>
 				</Button>
 			</div>
-			{selectedDraw ? (
+			{isBusy && !selectedDraw ? (
+				<DrawPickerSkeleton />
+			) : selectedDraw ? (
 				<div className="premium-panel mt-4 p-3 sm:p-4">
 					<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 						<div>
@@ -69,14 +116,29 @@ export function DrawPickerCard({
 								</span>
 								<span className="font-semibold">{selectedDraw.name}</span>
 							</div>
-							<div className="mt-1 text-sm text-muted-foreground">
-								Range {selectedDraw.gameType === "three_d" ? "000-999" : "00-99"} ·
-								Bet closes {formatDateTime(selectedDraw.closeAt)} · Result{" "}
-								{formatDateTime(getResultTime(selectedDraw))}
+							<div className="mt-2 grid gap-2 text-sm text-muted-foreground md:grid-cols-3">
+								<div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+									<span className="block text-xs">Range</span>
+									<strong className="numeric mt-1 block text-foreground">
+										{selectedDraw.gameType === "three_d" ? "000-999" : "00-99"}
+									</strong>
+								</div>
+								<div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+									<span className="block text-xs">Closes</span>
+									<strong className="mt-1 block text-foreground">
+										{formatDateTime(selectedDraw.closeAt)}
+									</strong>
+								</div>
+								<div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+									<span className="block text-xs">Result</span>
+									<strong className="mt-1 block text-foreground">
+										{formatDateTime(getResultTime(selectedDraw))}
+									</strong>
+								</div>
 							</div>
 						</div>
 						<div className="flex flex-wrap items-center gap-2">
-							<StatusBadge status={selectedDraw.status} />
+							<StatusBadge closeAt={selectedDraw.closeAt} status={selectedDraw.status} />
 							<span className="text-sm text-muted-foreground">
 								Min {formatAmount(limits?.minBet)} / Max {formatAmount(limits?.maxBet)}
 							</span>
@@ -84,8 +146,19 @@ export function DrawPickerCard({
 					</div>
 				</div>
 			) : (
-				<div className="mt-4 rounded-lg border border-amber-300/30 bg-amber-300/12 px-3 py-3 text-sm font-medium text-amber-100">
-					No open draw is available right now.
+				<div className="mt-4 rounded-lg border border-amber-300/25 bg-amber-300/10 p-4 text-sm text-amber-100">
+					<div className="flex gap-3">
+						<div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-amber-300/20 bg-amber-300/10">
+							<AlertTriangle className="size-5" />
+						</div>
+						<div>
+							<div className="font-semibold">No open draw available</div>
+							<div className="mt-1 text-amber-100/78">
+								Keep this desk open and refresh when the next market starts.
+							</div>
+						</div>
+						<CalendarClock className="ml-auto hidden size-5 text-amber-100/60 sm:block" />
+					</div>
 				</div>
 			)}
 		</>

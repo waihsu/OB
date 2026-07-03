@@ -3,7 +3,6 @@ import { useHomePage } from "./hooks/use-home-page";
 
 export function HomePage() {
 	const {
-		dashboardQuery,
 		drawsById,
 		nextDraw,
 		openDraws,
@@ -11,6 +10,8 @@ export function HomePage() {
 		player,
 		allBets,
 		recentResults,
+		thaiStockLive,
+		thaiStockLiveQuery,
 		wonBetCount,
 	} = useHomePage();
 
@@ -23,7 +24,9 @@ export function HomePage() {
 			player={player}
 			recentBets={allBets}
 			recentResults={recentResults}
-			thaiStockLive={dashboardQuery.data?.thaiStockLive}
+			thaiStockLive={thaiStockLive}
+			thaiStockLiveRefreshing={thaiStockLiveQuery.isFetching}
+			thaiStockLiveUpdatedAt={thaiStockLiveQuery.dataUpdatedAt}
 			wonBetCount={wonBetCount}
 		/>
 	);

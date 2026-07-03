@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import ReactDOM from "react-dom/client";
 import { AppProviders } from "./app/providers";
+import "./i18n";
 import "./index.css";
 
 const staleAssetReloadKey = "ob-player-stale-asset-reload";

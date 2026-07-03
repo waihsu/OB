@@ -29,18 +29,18 @@ export function ConfirmDialog({
 	}
 
 	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+		<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
 			<div
 				aria-modal="true"
-				className="w-full max-w-md border bg-background shadow-lg"
+				className="premium-card w-full max-w-md overflow-hidden shadow-soft"
 				role="dialog"
 			>
-				<div className="flex items-start gap-3 border-b p-4">
-					<div className="flex size-9 shrink-0 items-center justify-center bg-amber-50 text-amber-700">
+				<div className="premium-card-header flex items-start gap-3 p-4">
+					<div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-amber-300/25 bg-amber-300/12 text-amber-100">
 						<AlertTriangle className="size-5" />
 					</div>
 					<div>
-						<h2 className="text-sm font-semibold">{title}</h2>
+						<h2 className="text-sm font-semibold text-foreground">{title}</h2>
 						<div className="mt-1 text-sm text-muted-foreground">
 							{description}
 						</div>

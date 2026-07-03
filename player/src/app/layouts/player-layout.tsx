@@ -2,7 +2,6 @@ import {
 	Activity,
 	Bell,
 	ChevronDown,
-	CircleDollarSign,
 	History,
 	Home,
 	LogOut,
@@ -12,9 +11,14 @@ import {
 	UserCircle,
 	WalletCards,
 } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
+import obLogo from "@/assets/logo.png";
+import { ConfirmActionButton } from "@/components/confirm-action";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/entities/auth/auth-client";
 import type { PlayerProfile } from "@/entities/operations/types";
@@ -39,6 +43,30 @@ const formatAmount = (value: number | null) =>
 const isActiveNavItem = (pathname: string, to: string) =>
 	to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`);
 
+const navTranslationKey = (label: (typeof navItems)[number]["label"]) =>
+	`navigation.${label.toLowerCase()}`;
+
+function AnimatedAmount({ value }: { value: number | null }) {
+	const reduceMotion = useReducedMotion();
+	const safeValue = value ?? 0;
+
+	return (
+		<span className="numeric inline-grid overflow-hidden">
+			<AnimatePresence initial={false} mode="popLayout">
+				<motion.span
+					animate={{ opacity: 1, y: 0 }}
+					exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+					initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+					key={safeValue}
+					transition={{ damping: 24, stiffness: 360, type: "spring" }}
+				>
+					{formatAmount(safeValue)}
+				</motion.span>
+			</AnimatePresence>
+		</span>
+	);
+}
+
 export function PlayerLayout({
 	children,
 	player,
@@ -52,6 +80,14 @@ export function PlayerLayout({
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 	const queryClient = useQueryClient();
 	const realtime = useRealtimeStatus();
+	const reduceMotion = useReducedMotion();
+	const { t } = useTranslation();
+	const navMotionTransition = reduceMotion
+		? { duration: 0 }
+		: { damping: 28, stiffness: 360, type: "spring" as const };
+	const mobileNavMotionTransition = reduceMotion
+		? { duration: 0 }
+		: { damping: 30, stiffness: 380, type: "spring" as const };
 
 	const signOut = async () => {
 		await authClient.signOut();
@@ -64,13 +100,17 @@ export function PlayerLayout({
 			<header className="player-topbar sticky top-0 z-30">
 				<div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
 					<div className="flex min-w-0 items-center gap-3">
-						<div className="player-brand-mark flex size-10 shrink-0 items-center justify-center rounded-lg text-slate-950">
-							<CircleDollarSign className="size-5" />
+						<div className="player-brand-mark flex size-11 shrink-0 items-center justify-center rounded-lg p-1.5">
+							<img
+								alt=""
+								className="size-full object-contain"
+								src={obLogo}
+							/>
 						</div>
 						<div className="min-w-0">
 							<div className="truncate text-base font-semibold">OB 2D / 3D</div>
 							<div className="hidden truncate text-xs font-medium text-muted-foreground xl:block">
-								{title ?? "Player betting"}
+								{title ?? t("playerLayout.defaultTitle")}
 							</div>
 						</div>
 					</div>
@@ -82,17 +122,26 @@ export function PlayerLayout({
 
 							return (
 								<Link
-									aria-label={item.label}
+									aria-label={t(navTranslationKey(item.label))}
 									className={[
-										"player-nav-link inline-flex h-10 min-w-10 items-center justify-center gap-2 px-3 text-sm font-semibold",
+										"player-nav-link relative inline-flex h-10 min-w-10 items-center justify-center gap-2 overflow-hidden px-3 text-sm font-semibold",
 										active ? "player-nav-link-active" : "",
 									].join(" ")}
 									key={item.to}
 									to={item.to}
-									title={item.label}
+									title={t(navTranslationKey(item.label))}
 								>
-									<Icon className="size-4" />
-									<span className="hidden lg:inline">{item.label}</span>
+									{active ? (
+										<motion.span
+											className="player-nav-active-pill"
+											layoutId="player-desktop-active-nav"
+											transition={navMotionTransition}
+										/>
+									) : null}
+									<Icon className="relative z-10 size-4" />
+									<span className="relative z-10 hidden lg:inline">
+										{t(navTranslationKey(item.label))}
+									</span>
 								</Link>
 							);
 						})}
@@ -100,22 +149,37 @@ export function PlayerLayout({
 
 					<div className="flex shrink-0 items-center gap-2">
 						<div className="player-status-chip hidden items-center gap-2 px-3 py-2 text-xs font-medium text-muted-foreground xl:flex">
+							<span className="player-status-dot" data-state={realtime.status} />
 							<Activity className="size-4 text-emerald-300" />
-							<span>{realtime.label}</span>
+							<span>
+								{t(
+									realtime.status === "connected"
+										? "realtime.connected"
+										: realtime.status === "connecting"
+											? "realtime.connecting"
+											: "realtime.offline",
+								)}
+							</span>
 						</div>
-						<Button size="icon" title="Notifications" type="button" variant="outline">
+						<LanguageSwitcher compact />
+						<Button
+							size="icon"
+							title={t("playerLayout.notifications")}
+							type="button"
+							variant="outline"
+						>
 							<Bell className="size-4" />
 						</Button>
 						<div className="player-balance-chip rounded-lg px-3 py-2 text-sm font-semibold">
 							<span className="hidden text-xs font-medium text-muted-foreground sm:inline">
-								Balance
+								{t("playerLayout.balance")}
 							</span>
 							<span className="numeric sm:ml-2">
-								{formatAmount(player.walletBalance)}
+								<AnimatedAmount value={player.walletBalance} />
 							</span>
 						</div>
 						<Link
-							aria-label="Open profile"
+							aria-label={t("playerLayout.openProfile")}
 							className="player-avatar-chip hidden items-center gap-2 rounded-lg px-2 py-1.5 sm:flex"
 							to="/profile"
 						>
@@ -124,15 +188,18 @@ export function PlayerLayout({
 							</span>
 							<ChevronDown className="size-4 text-muted-foreground" />
 						</Link>
-						<Button
+						<ConfirmActionButton
+							cancelLabel={t("playerLayout.stay")}
 							className="hidden sm:inline-flex"
-							onClick={signOut}
+							confirmLabel={t("playerLayout.signOut")}
+							description={t("playerLayout.signOutDescription")}
+							onConfirm={() => void signOut()}
 							size="icon"
-							title="Sign out"
+							title={t("playerLayout.signOut")}
 							variant="outline"
 						>
 							<LogOut className="size-4" />
-						</Button>
+						</ConfirmActionButton>
 					</div>
 				</div>
 			</header>
@@ -149,16 +216,38 @@ export function PlayerLayout({
 
 						return (
 							<Link
-								aria-label={item.label}
+								aria-label={t(navTranslationKey(item.label))}
 								className={[
-									"player-mobile-nav-link flex tap-target flex-col items-center justify-center gap-1 px-2 py-2 text-[11px] font-semibold",
+									"player-mobile-nav-link relative flex tap-target flex-col items-center justify-center gap-1 overflow-hidden px-2 py-2 text-[11px] font-semibold",
 									active ? "player-mobile-nav-link-active" : "",
 								].join(" ")}
 								key={item.to}
 								to={item.to}
 							>
-								<Icon className="size-5" />
-								<span>{item.label}</span>
+								{active ? (
+										<motion.span
+											className="player-mobile-nav-active-pill"
+											layoutId="player-mobile-active-nav"
+											transition={mobileNavMotionTransition}
+										/>
+								) : null}
+								<motion.span
+									animate={{
+										color: active ? "#d1fae5" : "#94a3b8",
+										scale: active && !reduceMotion ? 1.08 : 1,
+									}}
+									className="relative z-10 inline-flex"
+									transition={
+										reduceMotion
+											? { duration: 0 }
+											: { damping: 22, stiffness: 320, type: "spring" }
+									}
+								>
+									<Icon className="size-5" />
+								</motion.span>
+								<span className="relative z-10">
+									{t(navTranslationKey(item.label))}
+								</span>
 							</Link>
 						);
 					})}

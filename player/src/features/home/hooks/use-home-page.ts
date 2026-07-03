@@ -4,10 +4,20 @@ import type { PlayerHomeDashboard } from "@/entities/operations/types";
 import { queryKeys } from "@/shared/api/query-keys";
 import { getWonBetCount, isBettableDraw } from "../utils/home-formatters";
 
+const LIVE_REFRESH_MS = 30_000;
+
 export function useHomePage() {
 	const dashboardQuery = useQuery<PlayerHomeDashboard>({
 		queryFn: operationsApi.getHomeDashboard,
 		queryKey: queryKeys.dashboard(),
+	});
+	const thaiStockLiveQuery = useQuery({
+		enabled: dashboardQuery.isSuccess,
+		initialData: dashboardQuery.data?.thaiStockLive,
+		queryFn: operationsApi.getThaiStockLive,
+		queryKey: queryKeys.thaiStockLive(),
+		refetchInterval: LIVE_REFRESH_MS,
+		staleTime: LIVE_REFRESH_MS,
 	});
 	const player = dashboardQuery.data?.player;
 	const draws = dashboardQuery.data?.draws ?? [];
@@ -34,6 +44,8 @@ export function useHomePage() {
 		pendingBets,
 		player,
 		recentResults,
+		thaiStockLive: thaiStockLiveQuery.data ?? dashboardQuery.data?.thaiStockLive,
+		thaiStockLiveQuery,
 		wonBetCount: getWonBetCount(allBets),
 	};
 }

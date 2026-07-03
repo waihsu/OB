@@ -5,10 +5,9 @@ import {
 	Clock3,
 	Dices,
 	Gift,
-	Shuffle,
 	ShieldCheck,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -16,19 +15,39 @@ import type { Bet, Draw, PlayerProfile, ThaiStockLive } from "@/entities/operati
 import { StatusBadge } from "./status-badge";
 import { formatAmount, formatDateTime, getResultTime } from "../utils/home-formatters";
 
-const numberShortcuts = ["00", "11", "22", "33", "44", "55", "66", "77", "88", "99"];
-const threeDNumberShortcuts = ["000", "111", "222", "333", "444", "555", "666", "777", "888", "999"];
-const amountShortcuts = [100, 500, 1000, 5000, 10000];
 const isResultNumber = (value: string) => /^\d{2,3}$/.test(value);
+
+const formatCheckedTime = (value?: number) => {
+	if (!value) {
+		return "--";
+	}
+
+	return new Intl.DateTimeFormat("en", {
+		hour: "2-digit",
+		minute: "2-digit",
+		second: "2-digit",
+	}).format(value);
+};
+
+const formatLiveSourceTime = (value?: string) => {
+	if (!value) {
+		return "--";
+	}
+
+	const [, timePart] = value.split(" ");
+	return timePart ?? value;
+};
 
 const sectionMotion = {
 	hidden: { opacity: 0, y: 14 },
 	show: { opacity: 1, y: 0 },
 };
 
+const URGENT_THRESHOLD_MS = 5 * 60 * 1000;
+
 const formatClock = (closeAt?: string) => {
 	if (!closeAt) {
-		return { major: "--", minor: "--" };
+		return { major: "--", minor: "--", isUrgent: false, isClosed: true, srLabel: "No market open" };
 	}
 
 	const remainingMs = Math.max(0, Date.parse(closeAt) - Date.now());
@@ -36,17 +55,25 @@ const formatClock = (closeAt?: string) => {
 	const hours = Math.floor(totalSeconds / 3600);
 	const minutes = Math.floor((totalSeconds % 3600) / 60);
 	const seconds = totalSeconds % 60;
+	const isClosed = remainingMs <= 0;
+	const isUrgent = !isClosed && remainingMs <= URGENT_THRESHOLD_MS;
 
 	if (hours > 0) {
 		return {
 			major: `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`,
 			minor: `${String(seconds).padStart(2, "0")} sec`,
+			isUrgent,
+			isClosed,
+			srLabel: `Closes in ${hours} hour${hours === 1 ? "" : "s"} ${minutes} minutes`,
 		};
 	}
 
 	return {
 		major: `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`,
 		minor: "min sec",
+		isUrgent,
+		isClosed,
+		srLabel: isClosed ? "Betting closed" : `Closes in ${minutes} minutes ${seconds} seconds`,
 	};
 };
 
@@ -63,14 +90,6 @@ function useCountdown(closeAt?: string) {
 		void now;
 		return formatClock(closeAt);
 	}, [closeAt, now]);
-}
-
-function formatCompactAmount(value: number) {
-	if (value >= 1000) {
-		return `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(value / 1000)}K`;
-	}
-
-	return formatAmount(value);
 }
 
 function SidebarSection({
@@ -93,7 +112,11 @@ function SidebarSection({
 		>
 			<div className="mb-3 flex items-center justify-between gap-3">
 				<h3 className="text-sm font-semibold text-foreground">{title}</h3>
-				<Link className="text-xs font-semibold text-emerald-300 hover:text-emerald-200" to={to}>
+				<Link
+					aria-label={`View all ${title.toLowerCase()}`}
+					className="rounded text-xs font-semibold text-emerald-300 hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+					to={to}
+				>
 					View all
 				</Link>
 			</div>
@@ -105,49 +128,38 @@ function SidebarSection({
 function CurrentRoundCard({
 	currentNumber,
 	nextDraw,
-	selectedAmount,
-	selectedNumber,
-	setSelectedAmount,
-	setSelectedNumber,
 	thaiStockLive,
+	thaiStockLiveRefreshing,
+	thaiStockLiveUpdatedAt,
 }: {
 	currentNumber: string;
 	nextDraw?: Draw;
-	selectedAmount: number;
-	selectedNumber: string;
-	setSelectedAmount: (value: number) => void;
-	setSelectedNumber: (value: string) => void;
 	thaiStockLive?: ThaiStockLive;
+	thaiStockLiveRefreshing?: boolean;
+	thaiStockLiveUpdatedAt?: number;
 }) {
 	const countdown = useCountdown(nextDraw?.closeAt);
 	const hasLiveNumber = isResultNumber(currentNumber);
 	const gameLabel = nextDraw?.gameType === "three_d" ? "3D" : "2D";
 	const rangeLabel = nextDraw?.gameType === "three_d" ? "000-999" : "00-99";
-	const shortcutNumbers = nextDraw?.gameType === "three_d" ? threeDNumberShortcuts : numberShortcuts;
 	const closeTime = nextDraw ? formatDateTime(nextDraw.closeAt) : "--";
 	const thaiLive = thaiStockLive?.live;
 	const liveTwod = thaiLive?.twod && isResultNumber(thaiLive.twod) ? thaiLive.twod : "--";
-	const pickRandomNumber = () => {
-		const upperLimit = nextDraw?.gameType === "three_d" ? 1000 : 100;
-		const width = nextDraw?.gameType === "three_d" ? 3 : 2;
-		const randomNumber = Math.floor(Math.random() * upperLimit)
-			.toString()
-			.padStart(width, "0");
-
-		setSelectedNumber(randomNumber);
-	};
+	const sourceUpdatedAt = formatLiveSourceTime(thaiLive?.time);
+	const checkedAt = formatCheckedTime(thaiStockLiveUpdatedAt);
+	const prefersReducedMotion = useReducedMotion();
 
 	return (
 		<motion.section
 			className="home-workstation"
-			initial={{ opacity: 0, scale: 0.992, y: 10 }}
+			initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.992, y: 10 }}
 			animate={{ opacity: 1, scale: 1, y: 0 }}
-			transition={{ duration: 0.36, ease: "easeOut" }}
+			transition={{ duration: prefersReducedMotion ? 0 : 0.36, ease: "easeOut" }}
 		>
 			<div className="home-workstation-header">
 				<div className="min-w-0">
 					<div className="designer-kicker">Current market</div>
-					<h1>{nextDraw?.name ?? "No open market available"}</h1>
+					<h1 className="home-title-gradient">{nextDraw?.name ?? "No open market available"}</h1>
 					<p>
 						{nextDraw
 							? `Round #${nextDraw.id.slice(0, 8)} · ${gameLabel} · ${rangeLabel}`
@@ -155,13 +167,21 @@ function CurrentRoundCard({
 					</p>
 				</div>
 				<div className="home-market-state">
-					<span className="live-badge">
-						<span className="live-dot" />
+					<span className="live-badge" role="status">
+						<span className="live-dot" aria-hidden="true" />
 						{nextDraw ? "Open" : "Closed"}
 					</span>
-					<div className="home-countdown-pill">
-						<Clock3 className="size-4" />
-						<span className="numeric">{countdown.major}</span>
+					<div
+						className={`home-countdown-pill${countdown.isUrgent ? " is-urgent" : ""}`}
+						role="timer"
+					>
+						<span className="home-countdown-icon-ring">
+							<Clock3 className="size-4" aria-hidden="true" />
+						</span>
+						<span className="numeric" aria-hidden="true">
+							{countdown.major}
+						</span>
+						<span className="sr-only">{countdown.srLabel}</span>
 					</div>
 				</div>
 			</div>
@@ -175,12 +195,13 @@ function CurrentRoundCard({
 					{hasLiveNumber ? (
 						<motion.div
 							animate={{ opacity: 1, rotateX: 0, y: 0 }}
-							className="home-live-number numeric"
-							initial={{ opacity: 0, rotateX: -24, y: 12 }}
+							aria-live="polite"
+							className="home-live-number-wrap"
+							initial={prefersReducedMotion ? false : { opacity: 0, rotateX: -24, y: 12 }}
 							key={currentNumber}
-							transition={{ duration: 0.36, ease: "easeOut" }}
+							transition={{ duration: prefersReducedMotion ? 0 : 0.36, ease: "easeOut" }}
 						>
-							{currentNumber}
+							<span className="home-live-number numeric">{currentNumber}</span>
 						</motion.div>
 					) : (
 						<motion.div
@@ -212,13 +233,16 @@ function CurrentRoundCard({
 
 					<div className="home-live-result-panel">
 						<div className="home-live-result-main">
-							<div>
-								<span>Thai SET live</span>
-								<strong className="numeric">{liveTwod}</strong>
+							<div className="home-live-result-title">
+								<span className="home-live-result-value numeric">{liveTwod}</span>
+								<div>
+									<span>Thai SET source</span>
+									<strong>Realtime feed</strong>
+								</div>
 							</div>
-							<span className="live-badge">
+							<span className="live-badge home-live-sync-badge">
 								<span className="live-dot" />
-								Live
+								{thaiStockLiveRefreshing ? "Syncing" : "Live"}
 							</span>
 						</div>
 						<div className="home-live-result-meta">
@@ -231,88 +255,71 @@ function CurrentRoundCard({
 								<strong className="numeric">{thaiLive?.value ?? "--"}</strong>
 							</div>
 							<div>
-								<span>Updated</span>
-								<strong>{thaiLive?.time || "--"}</strong>
+								<span>Source time</span>
+								<strong>{sourceUpdatedAt}</strong>
 							</div>
+						</div>
+						<div className="home-live-result-sync">
+							<Clock3 className="size-3.5" />
+							<span>Checked {checkedAt} · auto refresh 30s</span>
 						</div>
 					</div>
 				</div>
 
-				<div className="home-slip-panel">
+				<div className="home-slip-panel home-market-action-panel">
 					<div className="home-slip-header">
 						<div>
-							<div className="designer-kicker">Quick bet</div>
-							<h2>Build ticket</h2>
-						</div>
-						<button className="random-pick-button" onClick={pickRandomNumber} type="button">
-							<Shuffle className="size-3.5" />
-							Random
-						</button>
-					</div>
-
-					<div>
-						<div className="home-field-label">Number</div>
-						<div className="designer-number-strip">
-							{shortcutNumbers.map((number) => (
-								<motion.button
-									className={[
-										"designer-number-chip numeric",
-										selectedNumber === number ? "designer-number-chip-active" : "",
-									].join(" ")}
-									key={number}
-									onClick={() => setSelectedNumber(number)}
-									type="button"
-									whileHover={{ y: -1 }}
-									whileTap={{ scale: 0.97 }}
-								>
-									{number}
-								</motion.button>
-							))}
+							<div className="designer-kicker">Bet desk</div>
+							<h2>Open secure slip</h2>
 						</div>
 					</div>
 
-					<div>
-						<div className="home-field-label">Stake</div>
-						<div className="designer-amount-row">
-							{amountShortcuts.map((amount) => (
-								<motion.button
-									className={[
-										"designer-amount-chip numeric",
-										selectedAmount === amount ? "designer-amount-chip-active" : "",
-									].join(" ")}
-									key={amount}
-									onClick={() => setSelectedAmount(amount)}
-									type="button"
-									whileHover={{ y: -1 }}
-									whileTap={{ scale: 0.97 }}
-								>
-									{formatCompactAmount(amount)}
-								</motion.button>
-							))}
-						</div>
+					<div className="home-market-action-copy">
+						<strong>Choose numbers on the bet page.</strong>
+						<span>Home stays focused on market status. Ticket entry and final review happen in one dedicated flow.</span>
 					</div>
 
-					<div className="home-ticket-summary">
+					<div className="home-market-action-summary">
 						<div>
-							<span>Selected</span>
-							<strong className="numeric">{selectedNumber}</strong>
+							<span>Market</span>
+							<strong>{gameLabel}</strong>
 						</div>
 						<div>
-							<span>Stake</span>
-							<strong className="numeric">{formatAmount(selectedAmount)} MMK</strong>
+							<span>Range</span>
+							<strong>{rangeLabel}</strong>
+						</div>
+						<div>
+							<span>Time left</span>
+							<strong className={countdown.isUrgent ? "text-red-300" : undefined}>
+								{countdown.isClosed ? "Closed" : countdown.major}
+							</strong>
 						</div>
 					</div>
 
-					<Button asChild className="premium-cta h-12 w-full text-sm">
-						<Link to="/bet">
-							<span>Continue to bet slip</span>
-							<ArrowRight className="size-4" />
+					<Button asChild className="premium-cta h-12 w-full text-sm" disabled={!nextDraw}>
+						<Link
+							aria-label={
+								nextDraw ? `Go to bet page for ${nextDraw.name}` : "No open market to bet on right now"
+							}
+							className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+							search={
+								nextDraw
+									? {
+										drawId: nextDraw.id,
+										gameType: nextDraw.gameType,
+									}
+									: {}
+							}
+							to="/bet"
+						>
+							<span>Go to bet page</span>
+							<ArrowRight aria-hidden="true" className="size-4" />
 						</Link>
 					</Button>
 
 					<div className="home-trust-note">
-						<ShieldCheck className="size-4" />
-						<span>Ticket is confirmed only after review on the bet page.</span>
+						<ShieldCheck aria-hidden="true" className="size-4" />
+						<span>Number, stake, and confirmation stay inside the reviewed bet flow.</span>
 					</div>
 				</div>
 			</div>
@@ -332,17 +339,18 @@ function StatsGrid({
 	const totalStake = pendingBets.reduce((sum, bet) => sum + bet.amount, 0);
 	const projectedPayout = pendingBets.reduce((sum, bet) => sum + bet.payout, 0);
 	const stats = [
-		{ icon: Dices, label: "Today's tickets", value: formatAmount(recentBets.length + pendingBets.length) },
-		{ icon: BadgeDollarSign, label: "Pending stake", value: formatAmount(totalStake) },
-		{ icon: Gift, label: "Potential payout", value: formatAmount(projectedPayout) },
-		{ icon: ShieldCheck, label: "Wins", value: formatAmount(wonBetCount) },
+		{ icon: Dices, label: "Today's tickets", stat: "tickets", value: formatAmount(recentBets.length + pendingBets.length) },
+		{ icon: BadgeDollarSign, label: "Pending stake", stat: "stake", value: formatAmount(totalStake) },
+		{ icon: Gift, label: "Potential payout", stat: "payout", value: formatAmount(projectedPayout) },
+		{ icon: ShieldCheck, label: "Wins", stat: "wins", value: formatAmount(wonBetCount) },
 	];
 
 	return (
-		<motion.section
+		<motion.ul
+			animate="show"
+			aria-label="Account summary"
 			className="stats-panel grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4"
 			initial="hidden"
-			animate="show"
 			transition={{ delay: 0.14, duration: 0.32 }}
 			variants={sectionMotion}
 		>
@@ -350,8 +358,8 @@ function StatsGrid({
 				const Icon = stat.icon;
 
 				return (
-					<div className="stat-item" key={stat.label}>
-						<div className="stat-icon">
+					<li className="stat-item" key={stat.label}>
+						<div className="stat-icon" data-stat={stat.stat} aria-hidden="true">
 							<Icon className="size-5" />
 						</div>
 						<div>
@@ -360,10 +368,10 @@ function StatsGrid({
 								{stat.value}
 							</div>
 						</div>
-					</div>
+					</li>
 				);
 			})}
-		</motion.section>
+		</motion.ul>
 	);
 }
 
@@ -379,24 +387,32 @@ function OpenRoundsList({
 	}
 
 	return (
-		<div className="space-y-2">
+		<ul className="space-y-2">
 			{openDraws.slice(0, 3).map((draw) => (
-				<Link className="side-row" key={draw.id} to="/bet">
-					<div className="side-row-icon">{draw.gameType === "three_d" ? "3D" : "2D"}</div>
-					<div className="min-w-0 flex-1">
-						<div className="truncate text-sm font-semibold">{draw.name}</div>
-						<div className="mt-1 text-xs text-muted-foreground">
-							Result {formatDateTime(getResultTime(draw))}
+				<li key={draw.id}>
+					<Link
+						aria-label={`${draw.name}, closes ${new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(new Date(draw.closeAt))}`}
+						className="side-row focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+						to="/bet"
+					>
+						<div className="side-row-icon" data-game={draw.gameType} aria-hidden="true">
+							{draw.gameType === "three_d" ? "3D" : "2D"}
 						</div>
-					</div>
-					<div className="numeric text-sm font-semibold text-emerald-300">
-						{new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(
-							new Date(draw.closeAt),
-						)}
-					</div>
-				</Link>
+						<div className="min-w-0 flex-1">
+							<div className="truncate text-sm font-semibold">{draw.name}</div>
+							<div className="mt-1 text-xs text-muted-foreground">
+								Result {formatDateTime(getResultTime(draw))}
+							</div>
+						</div>
+						<div className="numeric text-sm font-semibold text-emerald-300">
+							{new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(
+								new Date(draw.closeAt),
+							)}
+						</div>
+					</Link>
+				</li>
 			))}
-		</div>
+		</ul>
 	);
 }
 
@@ -406,12 +422,12 @@ function TicketsList({ drawsById, pendingBets }: { drawsById: Map<string, Draw>;
 	}
 
 	return (
-		<div className="space-y-3">
+		<ul className="space-y-3">
 			{pendingBets.slice(0, 3).map((bet) => {
 				const draw = drawsById.get(bet.drawId);
 
 				return (
-					<div className="ticket-premium-row" key={bet.id}>
+					<li className="ticket-premium-row" key={bet.id}>
 						<div className="flex items-start justify-between gap-3">
 							<div className="min-w-0">
 								<div className="truncate text-sm font-semibold">
@@ -424,10 +440,10 @@ function TicketsList({ drawsById, pendingBets }: { drawsById: Map<string, Draw>;
 							</div>
 							<StatusBadge status={bet.status} />
 						</div>
-					</div>
+					</li>
 				);
 			})}
-		</div>
+		</ul>
 	);
 }
 
@@ -437,18 +453,18 @@ function ResultsStrip({ recentResults }: { recentResults: Draw[] }) {
 	}
 
 	return (
-		<div className="grid grid-cols-4 gap-2">
+		<ul className="grid grid-cols-4 gap-2">
 			{recentResults.slice(0, 4).map((draw) => (
-				<div className="result-tile" key={draw.id}>
+				<li className="result-tile" key={draw.id}>
 					<div className="numeric text-lg font-bold">{draw.result ?? "--"}</div>
 					<div className="mt-1 text-xs text-muted-foreground">
 						{new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(
 							new Date(draw.closeAt),
 						)}
 					</div>
-				</div>
+				</li>
 			))}
-		</div>
+		</ul>
 	);
 }
 
@@ -461,6 +477,8 @@ export function PremiumDashboard({
 	recentBets,
 	recentResults,
 	thaiStockLive,
+	thaiStockLiveRefreshing,
+	thaiStockLiveUpdatedAt,
 	wonBetCount,
 }: {
 	drawsById: Map<string, Draw>;
@@ -471,14 +489,14 @@ export function PremiumDashboard({
 	recentBets: Bet[];
 	recentResults: Draw[];
 	thaiStockLive?: ThaiStockLive;
+	thaiStockLiveRefreshing?: boolean;
+	thaiStockLiveUpdatedAt?: number;
 	wonBetCount: number;
 }) {
-	const [selectedNumber, setSelectedNumber] = useState("00");
-	const [selectedAmount, setSelectedAmount] = useState(1000);
 	const currentNumber =
 		nextDraw?.gameType === "three_d"
 			? nextDraw.result ?? "3D"
-			: thaiStockLive?.live.twod ?? nextDraw?.result ?? "--";
+			: nextDraw?.result ?? "--";
 
 	return (
 		<div className="designer-dashboard-shell grid gap-5 xl:grid-cols-[minmax(0,9fr)_minmax(330px,3fr)]">
@@ -486,11 +504,9 @@ export function PremiumDashboard({
 				<CurrentRoundCard
 					currentNumber={currentNumber}
 					nextDraw={nextDraw}
-					selectedAmount={selectedAmount}
-					selectedNumber={selectedNumber}
-					setSelectedAmount={setSelectedAmount}
-					setSelectedNumber={setSelectedNumber}
 					thaiStockLive={thaiStockLive}
+					thaiStockLiveRefreshing={thaiStockLiveRefreshing}
+					thaiStockLiveUpdatedAt={thaiStockLiveUpdatedAt}
 				/>
 				<StatsGrid
 					pendingBets={pendingBets}
@@ -513,9 +529,9 @@ export function PremiumDashboard({
 							</span>
 						</div>
 					</div>
-					<Button className="premium-secondary-cta h-12 sm:min-w-40">
+					<Button className="premium-secondary-cta h-12 sm:min-w-40 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background">
 						Invite now
-						<ArrowRight className="size-4" />
+						<ArrowRight aria-hidden="true" className="size-4" />
 					</Button>
 				</motion.section>
 			</div>

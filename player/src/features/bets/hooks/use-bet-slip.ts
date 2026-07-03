@@ -5,6 +5,7 @@ import { useToast } from "@/components/toast-context";
 import { operationsApi } from "@/entities/operations/api";
 import type {
 	BetNumberLimitConfig,
+	DrawGameType,
 	PlayerProfile,
 } from "@/entities/operations/types";
 import { queryKeys } from "@/shared/api/query-keys";
@@ -16,7 +17,28 @@ import {
 	isBettableDraw,
 } from "../utils/bet-formatters";
 
-export const useBetSlip = () => {
+export type InitialBetSelection = {
+	amount?: number;
+	drawId?: string;
+	gameType?: DrawGameType;
+	number?: string;
+};
+
+const normalizeInitialNumber = (
+	value: string | undefined,
+	gameType: DrawGameType,
+) => {
+	if (!value) {
+		return undefined;
+	}
+
+	const width = gameType === "three_d" ? 3 : 2;
+	const normalized = value.replace(/\D/g, "").slice(0, width).padStart(width, "0");
+
+	return normalized.length === width ? normalized : undefined;
+};
+
+export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
 	const [meQuery, drawsQuery, betsQuery, limitQuery] = useQueries({
@@ -54,12 +76,33 @@ export const useBetSlip = () => {
 		() => new Map(draws.map((draw) => [draw.id, draw])),
 		[draws],
 	);
-	const [selectedDrawId, setSelectedDrawId] = useState("");
-	const [amount, setAmount] = useState("100");
-	const [selectedNumbers, setSelectedNumbers] = useState<string[]>([]);
+	const drawGameCounts = useMemo(
+		() => ({
+			three_d: openDraws.filter((draw) => draw.gameType === "three_d").length,
+			two_d: openDraws.filter((draw) => draw.gameType === "two_d").length,
+		}),
+		[openDraws],
+	);
+	const initialGameType = initialSelection?.gameType ?? "two_d";
+	const [selectedGameType, setSelectedGameType] =
+		useState<DrawGameType>(initialGameType);
+	const visibleOpenDraws = useMemo(
+		() => openDraws.filter((draw) => draw.gameType === selectedGameType),
+		[openDraws, selectedGameType],
+	);
+	const [selectedDrawId, setSelectedDrawId] = useState(initialSelection?.drawId ?? "");
+	const [amount, setAmount] = useState(
+		initialSelection?.amount ? String(initialSelection.amount) : "100",
+	);
+	const [selectedNumbers, setSelectedNumbers] = useState<string[]>(() => {
+		const initialNumber = normalizeInitialNumber(initialSelection?.number, initialGameType);
+
+		return initialNumber ? [initialNumber] : [];
+	});
 	const [feedback, setFeedback] = useState<string | null>(null);
 	const selectedDraw = selectedDrawId ? drawsById.get(selectedDrawId) : undefined;
-	const selectedNumberLength = selectedDraw?.gameType === "three_d" ? 3 : 2;
+	const selectedNumberLength =
+		(selectedDraw?.gameType ?? selectedGameType) === "three_d" ? 3 : 2;
 	const recentNumbers = useMemo(
 		() =>
 			[...new Set(pendingBets.map((bet) => bet.number))]
@@ -112,42 +155,67 @@ export const useBetSlip = () => {
 	const limitWarnings =
 		amountValue > 0
 			? selectedNumberLimits.flatMap((limit) => {
-					if (limit.isLoading) {
-						return [];
-					}
-
-					if (limit.isBlocked) {
-						return [`${limit.number} is closed for betting right now.`];
-					}
-
-					if (amountValue > limit.effectiveMaxBet) {
-						return [
-							`${limit.number} can accept up to ${formatAmount(limit.effectiveMaxBet)} per bet.`,
-						];
-					}
-
-					if (amountValue > limit.remainingStake) {
-						return [
-							`${limit.number} has ${formatAmount(limit.remainingStake)} remaining for this draw.`,
-						];
-					}
-
+				if (limit.isLoading) {
 					return [];
-				})
+				}
+
+				if (limit.isBlocked) {
+					return [`${limit.number} is closed for betting right now.`];
+				}
+
+				if (amountValue > limit.effectiveMaxBet) {
+					return [
+						`${limit.number} can accept up to ${formatAmount(limit.effectiveMaxBet)} per bet.`,
+					];
+				}
+
+				if (amountValue > limit.remainingStake) {
+					return [
+						`${limit.number} has ${formatAmount(limit.remainingStake)} remaining for this draw.`,
+					];
+				}
+
+				return [];
+			})
 			: [];
 	const isCheckingNumberLimits = selectedNumberLimits.some(
 		(limit) => limit.isLoading,
 	);
 
 	useEffect(() => {
-		if (!selectedDrawId && openDraws[0]) {
-			setSelectedDrawId(openDraws[0].id);
+		if (drawsQuery.isLoading) {
+			return;
 		}
 
-		if (selectedDrawId && !openDraws.some((draw) => draw.id === selectedDrawId)) {
-			setSelectedDrawId(openDraws[0]?.id ?? "");
+		const selectedOpenDraw = selectedDrawId ? drawsById.get(selectedDrawId) : undefined;
+		if (selectedOpenDraw) {
+			if (selectedOpenDraw.gameType === selectedGameType) {
+				return;
+			}
+
+			if (visibleOpenDraws[0]) {
+				setSelectedDrawId(visibleOpenDraws[0].id);
+				return;
+			}
+
+			setSelectedDrawId("");
+			return;
 		}
-	}, [openDraws, selectedDrawId]);
+
+		if (visibleOpenDraws[0]) {
+			setSelectedDrawId(visibleOpenDraws[0].id);
+			return;
+		}
+
+		if (openDraws.length === 0) {
+			setSelectedDrawId("");
+			return;
+		}
+
+		// Keep the selected game type if there are no open draws for it.
+		// The user should still be able to switch tabs and see the empty state.
+		setSelectedDrawId("");
+	}, [drawsQuery.isLoading, openDraws, selectedDrawId, selectedGameType, visibleOpenDraws, drawsById]);
 
 	useEffect(() => {
 		setSelectedNumbers((current) =>
@@ -206,6 +274,7 @@ export const useBetSlip = () => {
 				: [...current, value],
 		);
 	};
+	const clearNumbers = () => setSelectedNumbers([]);
 
 	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -258,7 +327,9 @@ export const useBetSlip = () => {
 	return {
 		amount,
 		amountValue,
+		clearNumbers,
 		drawsById,
+		drawGameCounts,
 		feedback,
 		limitWarnings,
 		limits,
@@ -271,14 +342,17 @@ export const useBetSlip = () => {
 		removeNumber,
 		selectedDraw,
 		selectedDrawId,
+		selectedGameType,
 		selectedNumberLimits,
 		selectedNumbers,
 		setAmount,
+		setSelectedGameType,
 		setSelectedDrawId,
 		slipWarning,
 		submit,
 		submitDisabled,
 		toggleNumber,
 		totalStake,
+		visibleOpenDraws,
 	};
 };

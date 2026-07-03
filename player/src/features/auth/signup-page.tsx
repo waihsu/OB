@@ -1,5 +1,6 @@
 import { Link, Navigate, useNavigate, useSearch } from "@tanstack/react-router";
-import { AlertTriangle, Loader2, UserPlus } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Loader2, UserPlus } from "lucide-react";
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,15 @@ import {
 	getEmailVerificationCallbackUrl,
 	signUpWithEmail,
 } from "./auth-api";
+import {
+	AuthAlert,
+	AuthCard,
+	AuthField,
+	AuthFooterLinks,
+	AuthShell,
+	AuthSubmitButton,
+	PasswordRequirementList,
+} from "./components/auth-shell";
 
 type SignupSearch = {
 	redirect?: string;
@@ -25,6 +35,7 @@ export function SignupPage() {
 	const search = useSearch({ from: "/signup" }) as SignupSearch;
 	const session = authClient.useSession();
 	const { showToast } = useToast();
+	const { t } = useTranslation();
 	const [name, setName] = useState("");
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
@@ -32,6 +43,7 @@ export function SignupPage() {
 	const [confirmAge, setConfirmAge] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [isGoogleSubmitting, setGoogleSubmitting] = useState(false);
+	const [isSubmitted, setSubmitted] = useState(false);
 	const [isSubmitting, setSubmitting] = useState(false);
 
 	const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -40,11 +52,11 @@ export function SignupPage() {
 
 		if (!confirmAge || !acceptTerms) {
 			const message =
-				"Confirm the age requirement and accept the Terms and Privacy Policy.";
+				t("auth.signup.confirmationRequired");
 			setError(message);
 			showToast({
 				message,
-				title: "Confirmation required",
+				title: t("auth.signup.confirmationTitle"),
 				tone: "error",
 			});
 			return;
@@ -63,23 +75,24 @@ export function SignupPage() {
 			});
 		} catch (caught) {
 			const message =
-				caught instanceof Error ? caught.message : "Sign up failed";
+				caught instanceof Error ? caught.message : t("auth.signup.signUpError");
 			setSubmitting(false);
 			setError(message);
 			showToast({
 				message,
-				title: "Account creation failed",
+				title: t("auth.signup.signUpFailed"),
 				tone: "error",
 			});
 			return;
 		}
 
 		setSubmitting(false);
+		setSubmitted(true);
 		await session.refetch();
 		await queryClient.invalidateQueries({ queryKey: queryKeys.me() });
 		showToast({
-			message: "Check your inbox to verify your email.",
-			title: "Account created",
+			message: t("auth.signup.toastSuccessMessage"),
+			title: t("auth.signup.toastSuccessTitle"),
 			tone: "success",
 		});
 		await navigate({
@@ -99,11 +112,11 @@ export function SignupPage() {
 
 		if (!confirmAge || !acceptTerms) {
 			const message =
-				"Confirm the age requirement and accept the Terms and Privacy Policy.";
+				t("auth.signup.confirmationRequired");
 			setError(message);
 			showToast({
 				message,
-				title: "Confirmation required",
+				title: t("auth.signup.confirmationTitle"),
 				tone: "error",
 			});
 			return;
@@ -117,12 +130,12 @@ export function SignupPage() {
 		});
 
 		if (result.error) {
-			const message = result.error.message ?? "Google sign up failed";
+			const message = result.error.message ?? t("auth.signup.googleFailed");
 			setGoogleSubmitting(false);
 			setError(message);
 			showToast({
 				message,
-				title: "Google sign up failed",
+				title: t("auth.signup.googleFailed"),
 				tone: "error",
 			});
 		}
@@ -133,7 +146,7 @@ export function SignupPage() {
 			<div className="flex min-h-screen items-center justify-center bg-background">
 				<div className="flex items-center gap-3 text-sm text-muted-foreground">
 					<Loader2 className="size-4 animate-spin" />
-					<span>Checking session</span>
+					<span>{t("auth.checkingSession")}</span>
 				</div>
 			</div>
 		);
@@ -158,49 +171,23 @@ export function SignupPage() {
 	}
 
 	return (
-		<div className="min-h-screen">
-			<div className="mx-auto grid min-h-screen max-w-7xl lg:grid-cols-[1.15fr_0.85fr]">
-				<section className="flex flex-col justify-between border-b border-white/10 px-6 py-10 lg:border-r lg:border-b-0 lg:px-10 lg:py-12">
-					<div>
-						<div className="section-eyebrow">Player desk</div>
-						<div className="type-display-sm mt-2 font-semibold">OB 2D / 3D</div>
-						<p className="mt-3 max-w-lg text-base font-medium text-muted-foreground">
-							Create an account, fund your wallet, bet when draws open.
-						</p>
-					</div>
-
-					<div className="grid gap-4 sm:grid-cols-3">
-						<div className="premium-panel px-4 py-5">
-							<div className="text-sm text-muted-foreground">Numbers</div>
-							<div className="type-title numeric mt-2 font-semibold">
-								00-99 / 000-999
-							</div>
-						</div>
-						<div className="premium-panel px-4 py-5">
-							<div className="text-sm text-muted-foreground">Wallet</div>
-							<div className="type-title mt-2 font-semibold">Requests</div>
-						</div>
-						<div className="premium-panel px-4 py-5">
-							<div className="text-sm text-muted-foreground">Results</div>
-							<div className="type-title mt-2 font-semibold">Live</div>
-						</div>
-					</div>
-				</section>
-
-				<main className="flex items-center justify-center px-6 py-10 lg:px-10">
-					<form className="premium-card w-full max-w-sm space-y-5 p-5" onSubmit={submit}>
-						<div>
-							<h1 className="type-title font-semibold">Player sign up</h1>
-							<p className="mt-2 text-sm text-muted-foreground">
-								Create your account to start using the player app.
-							</p>
-						</div>
+		<AuthShell
+			description={t("auth.signup.hero")}
+			eyebrow={t("auth.login.playerDesk")}
+			metrics={[
+				{ label: t("auth.metrics.numbers"), value: "00-99 / 000-999" },
+				{ label: t("auth.metrics.wallet"), value: t("auth.metrics.requests") },
+				{ label: t("auth.metrics.results"), value: t("auth.metrics.live") },
+			]}
+		>
+					<form onSubmit={submit}>
+						<AuthCard
+							description={t("auth.signup.description")}
+							title={t("auth.signup.title")}
+						>
 
 						{error ? (
-							<div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-								<AlertTriangle className="size-4" />
-								<span>{error}</span>
-							</div>
+							<AuthAlert>{error}</AuthAlert>
 						) : null}
 
 						{googleLoginEnabled ? (
@@ -217,19 +204,18 @@ export function SignupPage() {
 									) : (
 										<span className="font-semibold">G</span>
 									)}
-									<span>Continue with Google</span>
+									<span>{t("actions.continueWithGoogle")}</span>
 								</Button>
 
 								<div className="flex items-center gap-3 text-xs text-muted-foreground">
 									<div className="h-px flex-1 bg-border" />
-									<span>or</span>
+									<span>{t("auth.login.or")}</span>
 									<div className="h-px flex-1 bg-border" />
 								</div>
 							</>
 						) : null}
 
-						<label className="block space-y-2">
-							<span className="text-sm font-medium">Name</span>
+						<AuthField label={t("fields.name")}>
 							<input
 								autoComplete="name"
 								className="input-premium"
@@ -237,10 +223,9 @@ export function SignupPage() {
 								required
 								value={name}
 							/>
-						</label>
+						</AuthField>
 
-						<label className="block space-y-2">
-							<span className="text-sm font-medium">Email</span>
+						<AuthField label={t("fields.email")}>
 							<input
 								autoComplete="email"
 								className="input-premium"
@@ -249,10 +234,9 @@ export function SignupPage() {
 								type="email"
 								value={email}
 							/>
-						</label>
+						</AuthField>
 
-						<label className="block space-y-2">
-							<span className="text-sm font-medium">Password</span>
+						<AuthField label={t("fields.password")}>
 							<PasswordInput
 								autoComplete="new-password"
 								className="input-premium"
@@ -261,7 +245,8 @@ export function SignupPage() {
 								required
 								value={password}
 							/>
-						</label>
+						</AuthField>
+						<PasswordRequirementList password={password} />
 
 						<div className="space-y-3 rounded-lg border border-white/10 bg-white/5 p-3 text-sm">
 							<label className="flex items-start gap-3">
@@ -272,8 +257,7 @@ export function SignupPage() {
 									type="checkbox"
 								/>
 								<span className="leading-5 text-muted-foreground">
-									I confirm that I meet the age requirement for using this
-									service.
+									{t("auth.signup.ageConfirm")}
 								</span>
 							</label>
 							<label className="flex items-start gap-3">
@@ -284,44 +268,46 @@ export function SignupPage() {
 									type="checkbox"
 								/>
 								<span className="leading-5 text-muted-foreground">
-									I accept the{" "}
+									{t("auth.signup.termsAccept")}{" "}
 									<Link className="font-medium text-foreground underline" to="/terms">
-										Terms
+										{t("auth.footer.terms")}
 									</Link>{" "}
-									and{" "}
+									{t("auth.signup.termsAnd")}{" "}
 									<Link
 										className="font-medium text-foreground underline"
 										to="/privacy"
 									>
-										Privacy Policy
+										{t("auth.signup.termsPrivacyPolicy")}
 									</Link>
 									.
 								</span>
 							</label>
 						</div>
 
-						<Button className="w-full" disabled={isSubmitting} type="submit">
-							{isSubmitting ? (
-								<Loader2 className="size-4 animate-spin" />
-							) : (
-								<UserPlus className="size-4" />
-							)}
-							<span>Create account</span>
-						</Button>
+						<AuthSubmitButton
+							className="w-full"
+							disabled={isSubmitting || isSubmitted}
+							icon={UserPlus}
+							isLoading={isSubmitting}
+							isSuccess={isSubmitted}
+							type="submit"
+						>
+							{isSubmitted ? t("actions.created") : t("actions.createAccount")}
+						</AuthSubmitButton>
 
 						<div className="text-center text-sm text-muted-foreground">
-							Already have an account?{" "}
+							{t("auth.signup.alreadyHaveAccount")}{" "}
 							<Link
 								className="font-medium text-foreground underline"
 								search={{ redirect: search.redirect }}
 								to="/login"
 							>
-								Sign in
+								{t("actions.signIn")}
 							</Link>
 						</div>
+						<AuthFooterLinks />
+						</AuthCard>
 					</form>
-				</main>
-			</div>
-		</div>
+		</AuthShell>
 	);
 }
