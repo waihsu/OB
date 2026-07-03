@@ -26,7 +26,7 @@ const resources = {
 				signedIn: "Signed in",
 				updatePassword: "Update password",
 				updated: "Updated",
-				useDemo: "Use demo",
+				useDemo: "Click here",
 			},
 			auth: {
 				accountRecovery: "Account recovery",
@@ -281,7 +281,7 @@ const resources = {
 				signedIn: "ဝင်ပြီးပါပြီ",
 				updatePassword: "စကားဝှက်ပြောင်းမည်",
 				updated: "ပြောင်းပြီးပါပြီ",
-				useDemo: "Demo သုံးမည်",
+				useDemo: "Click here",
 			},
 			auth: {
 				accountRecovery: "အကောင့်ပြန်လည်ရယူရန်",
