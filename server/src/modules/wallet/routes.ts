@@ -8,7 +8,7 @@ import {
 	positiveIntSchema,
 } from "../../lib/validation";
 import { getActor } from "../admin/utils";
-import { requireRole } from "../admin/middleware";
+import { requirePermission } from "../admin/middleware";
 import { adjustWallet, listLedgerEntries } from "./service";
 
 const adjustmentSchema = z.object({
@@ -34,7 +34,7 @@ const ledgerQuerySchema = paginationQuerySchema.extend({
 });
 
 export const registerWalletRoutes = (app: Hono) => {
-	app.post("/admin/wallets/:userId/adjust", requireRole("operator"), async (c) => {
+	app.post("/admin/wallets/:userId/adjust", requirePermission("wallet.write"), async (c) => {
 		const actor = getActor(c);
 		const body = await parseJson(c, adjustmentSchema);
 		const result = await adjustWallet({
@@ -51,7 +51,7 @@ export const registerWalletRoutes = (app: Hono) => {
 		return ok(c, result, 201);
 	});
 
-	app.get("/admin/ledger", requireRole("viewer"), async (c) => {
+	app.get("/admin/ledger", requirePermission("wallet.read"), async (c) => {
 		const query = parseQuery(c, ledgerQuerySchema);
 		const entries = await listLedgerEntries(query);
 

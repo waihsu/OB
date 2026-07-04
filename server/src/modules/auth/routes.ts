@@ -190,7 +190,22 @@ const handleSigninEmail = async (c: Context, scopedAuth: ScopedAuth) => {
 const handleGetSession = async (c: Context, scope: AuthScope) => {
 	const session = await getSessionFromHeaders(c.req.raw.headers, scope);
 
-	return c.json(session);
+	if (!session) {
+		return c.json(null);
+	}
+
+	return c.json({
+		session: {
+			expiresAt: session.session.expiresAt,
+			id: session.session.id,
+		},
+		user: {
+			email: session.user.email,
+			emailVerified: session.user.emailVerified,
+			id: session.user.id,
+			name: session.user.name,
+		},
+	});
 };
 
 const handleAuthRequest = async (

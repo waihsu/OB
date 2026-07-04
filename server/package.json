@@ -30,7 +30,7 @@
 		"seed": "bun run src/scripts/seed.ts",
 		"smoke:admin-flow": "bun run src/scripts/smoke-admin-flow.ts",
 		"start": "bun run src/index.ts",
-		"test": "bun test src/lib/validation.test.ts src/http/middleware/rate-limit-store.test.ts src/modules/admin/types.test.ts src/modules/thai-stock/calendar.test.ts",
+		"test": "bun test src/lib/validation.test.ts src/http/middleware/rate-limit-store.test.ts src/http/middleware/rate-limit-policy.test.ts src/modules/admin/types.test.ts src/modules/admin/permissions.test.ts src/modules/thai-stock/calendar.test.ts",
 		"test:integration": "bun test src/**/*.integration.test.ts",
 		"type-check": "tsc --noEmit"
 	},

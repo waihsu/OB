@@ -1,10 +1,10 @@
 import type { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
-import { requireRole } from "../admin/middleware";
+import { requirePermission } from "../admin/middleware";
 import { subscribeAdminEvents } from "./events";
 
 export const registerRealtimeRoutes = (app: Hono) => {
-	app.get("/admin/events", requireRole("viewer"), (c) => {
+	app.get("/admin/events", requirePermission("realtime.read"), (c) => {
 		return streamSSE(c, async (stream) => {
 			const unsubscribe = subscribeAdminEvents((event) => {
 				void stream

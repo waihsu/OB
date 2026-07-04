@@ -1,6 +1,6 @@
 import type { Hono } from "hono";
 import { z } from "zod";
-import { requireRole } from "../admin/middleware";
+import { requirePermission } from "../admin/middleware";
 import { ok } from "../../http/response";
 import { paginationQuerySchema, parseQuery } from "../../lib/validation";
 import { listAuditLogs } from "./service";
@@ -13,7 +13,7 @@ const auditQuerySchema = paginationQuerySchema.extend({
 });
 
 export const registerAuditRoutes = (app: Hono) => {
-	app.get("/admin/audit", requireRole("viewer"), async (c) => {
+	app.get("/admin/audit", requirePermission("audit.read"), async (c) => {
 		const query = parseQuery(c, auditQuerySchema);
 		const logs = await listAuditLogs(query);
 

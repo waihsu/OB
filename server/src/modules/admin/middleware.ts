@@ -3,11 +3,14 @@ import { eq } from "drizzle-orm";
 import { db } from "../../database/postgres";
 import { profiles } from "../../database/schema/domain";
 import { forbidden, unauthorized } from "../../lib/errors";
+import { enforceActiveSessionLimit } from "../auth/session-policy";
 import { consoleAuthScope, getSessionFromHeaders } from "../auth/session";
+import { hasPermission, type AdminPermission } from "./permissions";
 import { roleRank, type UserRole } from "./types";
 
-export const requireRole = (minimumRole: UserRole): MiddlewareHandler => {
-	return async (c, next) => {
+const getAdminActorMiddleware =
+	(guard: (role: UserRole) => boolean): MiddlewareHandler =>
+	async (c, next) => {
 		const session = await getSessionFromHeaders(
 			c.req.raw.headers,
 			consoleAuthScope,
@@ -16,6 +19,14 @@ export const requireRole = (minimumRole: UserRole): MiddlewareHandler => {
 		if (!session?.user?.id) {
 			throw unauthorized();
 		}
+
+		await enforceActiveSessionLimit({
+			currentSessionId: session.session.id,
+			ipAddress: c.req.header("x-forwarded-for"),
+			scope: "console",
+			userAgent: c.req.header("user-agent"),
+			userId: session.user.id,
+		});
 
 		const [profile] = await db
 			.select()
@@ -31,7 +42,7 @@ export const requireRole = (minimumRole: UserRole): MiddlewareHandler => {
 			throw forbidden("Admin profile is not active");
 		}
 
-		if (roleRank[profile.role] < roleRank[minimumRole]) {
+		if (!guard(profile.role)) {
 			throw forbidden();
 		}
 
@@ -42,4 +53,13 @@ export const requireRole = (minimumRole: UserRole): MiddlewareHandler => {
 
 		await next();
 	};
-};
+
+export const requireRole = (minimumRole: UserRole): MiddlewareHandler =>
+	getAdminActorMiddleware(
+		(role) => roleRank[role] >= roleRank[minimumRole],
+	);
+
+export const requirePermission = (
+	permission: AdminPermission,
+): MiddlewareHandler =>
+	getAdminActorMiddleware((role) => hasPermission(role, permission));

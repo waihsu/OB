@@ -7,7 +7,7 @@ import {
 	parseQuery,
 	positiveIntSchema,
 } from "../../lib/validation";
-import { requireRole } from "../admin/middleware";
+import { requirePermission } from "../admin/middleware";
 import { getActor } from "../admin/utils";
 import { getPlayerActor } from "../player/utils";
 import { requirePlayerSession } from "../player/middleware";
@@ -47,12 +47,12 @@ const walletRequestReviewSchema = z.object({
 });
 
 export const registerWalletRequestRoutes = (app: Hono) => {
-	app.get("/admin/wallet-requests", requireRole("viewer"), async (c) => {
+	app.get("/admin/wallet-requests", requirePermission("wallet.read"), async (c) => {
 		const query = parseQuery(c, walletRequestQuerySchema);
 		return ok(c, await listWalletRequests(query));
 	});
 
-	app.post("/admin/wallet-requests/:id/review", requireRole("operator"), async (c) => {
+	app.post("/admin/wallet-requests/:id/review", requirePermission("wallet.write"), async (c) => {
 		const actor = getActor(c);
 		const body = await parseJson(c, walletRequestReviewSchema);
 		const result = await reviewWalletRequest(c.req.param("id"), body, {

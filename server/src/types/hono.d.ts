@@ -6,6 +6,12 @@ declare module "hono" {
 			role: UserRole;
 			userId: string;
 		};
+		playerActor?: {
+			email: string;
+			name: string;
+			sessionId: string;
+			userId: string;
+		};
 		requestId: string;
 	}
 }

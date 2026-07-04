@@ -7,7 +7,7 @@ import {
 	parseJson,
 	parseQuery,
 } from "../../lib/validation";
-import { requireRole } from "../admin/middleware";
+import { requirePermission } from "../admin/middleware";
 import { getActor } from "../admin/utils";
 import { fetchThaiStockLive, syncThaiStockDraws } from "../thai-stock/service";
 import { closeDraw, createDraw, listDraws, setDrawResult } from "./service";
@@ -31,7 +31,7 @@ const drawQuerySchema = paginationQuerySchema.extend({
 });
 
 export const registerDrawRoutes = (app: Hono) => {
-	app.post("/admin/draws", requireRole("operator"), async (c) => {
+	app.post("/admin/draws", requirePermission("draw.write"), async (c) => {
 		const actor = getActor(c);
 		const body = await parseJson(c, drawCreateSchema);
 		const draw = await createDraw(body, {
@@ -43,16 +43,16 @@ export const registerDrawRoutes = (app: Hono) => {
 		return ok(c, draw, 201);
 	});
 
-	app.get("/admin/draws", requireRole("viewer"), async (c) => {
+	app.get("/admin/draws", requirePermission("draw.read"), async (c) => {
 		const query = parseQuery(c, drawQuerySchema);
 		return ok(c, await listDraws(query));
 	});
 
-	app.get("/admin/thai-stock/live", requireRole("viewer"), async (c) => {
+	app.get("/admin/thai-stock/live", requirePermission("draw.read"), async (c) => {
 		return ok(c, await fetchThaiStockLive());
 	});
 
-	app.post("/admin/draws/sync-thai-stock", requireRole("operator"), async (c) => {
+	app.post("/admin/draws/sync-thai-stock", requirePermission("draw.write"), async (c) => {
 		const actor = getActor(c);
 		const result = await syncThaiStockDraws({
 			actorUserId: actor.userId,
@@ -63,7 +63,7 @@ export const registerDrawRoutes = (app: Hono) => {
 		return ok(c, result);
 	});
 
-	app.post("/admin/draws/:id/close", requireRole("operator"), async (c) => {
+	app.post("/admin/draws/:id/close", requirePermission("draw.write"), async (c) => {
 		const actor = getActor(c);
 		const draw = await closeDraw(c.req.param("id"), {
 			actorUserId: actor.userId,
@@ -74,7 +74,7 @@ export const registerDrawRoutes = (app: Hono) => {
 		return ok(c, draw);
 	});
 
-	app.post("/admin/draws/:id/result", requireRole("operator"), async (c) => {
+	app.post("/admin/draws/:id/result", requirePermission("draw.write"), async (c) => {
 		const actor = getActor(c);
 		const body = await parseJson(c, drawResultSchema);
 		const draw = await setDrawResult(c.req.param("id"), body.result, {

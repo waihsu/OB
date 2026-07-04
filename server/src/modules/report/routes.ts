@@ -2,7 +2,7 @@ import type { Hono } from "hono";
 import { z } from "zod";
 import { ok } from "../../http/response";
 import { parseJson, parseQuery } from "../../lib/validation";
-import { requireRole } from "../admin/middleware";
+import { requirePermission } from "../admin/middleware";
 import { getActor } from "../admin/utils";
 import {
 	getDailyReport,
@@ -23,17 +23,17 @@ const dailyReportSignoffSchema = dailyReportQuerySchema.extend({
 });
 
 export const registerReportRoutes = (app: Hono) => {
-	app.get("/admin/reports/daily", requireRole("viewer"), async (c) => {
+	app.get("/admin/reports/daily", requirePermission("report.read"), async (c) => {
 		const query = parseQuery(c, dailyReportQuerySchema);
 		return ok(c, await getDailyReport(query));
 	});
 
-	app.get("/admin/reports/daily/signoff", requireRole("viewer"), async (c) => {
+	app.get("/admin/reports/daily/signoff", requirePermission("report.read"), async (c) => {
 		const query = parseQuery(c, reportDateSchema);
 		return ok(c, await getDailyReportSignoff(query.reportDate));
 	});
 
-	app.post("/admin/reports/daily/signoff", requireRole("admin"), async (c) => {
+	app.post("/admin/reports/daily/signoff", requirePermission("report.signoff"), async (c) => {
 		const actor = getActor(c);
 		const body = await parseJson(c, dailyReportSignoffSchema);
 

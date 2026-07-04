@@ -2,7 +2,7 @@ import type { Hono } from "hono";
 import { z } from "zod";
 import { ok } from "../../http/response";
 import { drawNumberSchema, parseJson } from "../../lib/validation";
-import { requireRole } from "../admin/middleware";
+import { requirePermission } from "../admin/middleware";
 import { getActor } from "../admin/utils";
 import {
 	disableActiveNumberLimit,
@@ -18,16 +18,16 @@ const numberLimitSchema = z.object({
 });
 
 export const registerBetNumberLimitRoutes = (app: Hono) => {
-	app.get("/admin/bet-limits/numbers", requireRole("viewer"), async (c) =>
+	app.get("/admin/bet-limits/numbers", requirePermission("betLimit.read"), async (c) =>
 		ok(c, await listActiveNumberLimits()),
 	);
 
-	app.get("/admin/bet-limits/numbers/:number", requireRole("viewer"), async (c) => {
+	app.get("/admin/bet-limits/numbers/:number", requirePermission("betLimit.read"), async (c) => {
 		const number = drawNumberSchema.parse(c.req.param("number"));
 		return ok(c, await getActiveNumberLimit(number));
 	});
 
-	app.put("/admin/bet-limits/numbers/:number", requireRole("admin"), async (c) => {
+	app.put("/admin/bet-limits/numbers/:number", requirePermission("betLimit.write"), async (c) => {
 		const actor = getActor(c);
 		const number = drawNumberSchema.parse(c.req.param("number"));
 		const body = await parseJson(c, numberLimitSchema);
@@ -42,7 +42,7 @@ export const registerBetNumberLimitRoutes = (app: Hono) => {
 
 	app.delete(
 		"/admin/bet-limits/numbers/:number",
-		requireRole("admin"),
+		requirePermission("betLimit.write"),
 		async (c) => {
 			const actor = getActor(c);
 			const number = drawNumberSchema.parse(c.req.param("number"));

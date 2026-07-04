@@ -1,10 +1,14 @@
 import type { MiddlewareHandler } from "hono";
-import { env } from "../../config/env";
 import { tooManyRequests } from "../../lib/errors";
 import {
 	createMemoryRateLimitStore,
 	type RateLimitStore,
 } from "./rate-limit-store";
+import { env } from "../../config/env";
+import {
+	getRateLimitKey,
+	getRateLimitPolicy,
+} from "./rate-limit-policy";
 
 const cleanupEveryMs = 60_000;
 let lastCleanupAt = 0;
@@ -16,31 +20,54 @@ const getClientIp = (headers: Headers) => {
 	return forwarded?.split(",")[0]?.trim() || "unknown";
 };
 
-const getPolicy = (method: string, pathname: string) => {
-	if (method === "OPTIONS") {
+const splitCookies = (cookieHeader: string | null) => {
+	if (!cookieHeader) {
+		return new Map<string, string>();
+	}
+
+	return new Map(
+		cookieHeader
+			.split(";")
+			.map((cookie) => cookie.trim())
+			.filter(Boolean)
+			.map((cookie) => {
+				const separatorIndex = cookie.indexOf("=");
+
+				if (separatorIndex === -1) {
+					return [cookie, ""] as const;
+				}
+
+				return [
+					cookie.slice(0, separatorIndex),
+					decodeURIComponent(cookie.slice(separatorIndex + 1)),
+				] as const;
+			}),
+	);
+};
+
+const getSessionTokenFingerprint = async (headers: Headers) => {
+	const cookies = splitCookies(headers.get("cookie"));
+	const tokenValue = [
+		"__Secure-ob-console.session_token",
+		"ob-console.session_token",
+		"__Secure-ob-player.session_token",
+		"ob-player.session_token",
+	]
+		.map((name) => cookies.get(name))
+		.find((value): value is string => Boolean(value));
+	const token = tokenValue?.split(".")[0]?.trim();
+
+	if (!token) {
 		return null;
 	}
 
-	if (
-		pathname.startsWith("/api/uploadthing") ||
-		pathname === "/player/wallet-proof"
-	) {
-		return { limit: env.RATE_LIMIT_UPLOAD_MAX, name: "upload" };
-	}
+	const encoded = new TextEncoder().encode(token);
+	const digest = await crypto.subtle.digest("SHA-256", encoded);
 
-	if (pathname.includes("/auth/")) {
-		return { limit: env.RATE_LIMIT_AUTH_MAX, name: "auth" };
-	}
-
-	if (method !== "GET" && method !== "HEAD" && pathname.startsWith("/admin/")) {
-		return { limit: env.RATE_LIMIT_ADMIN_WRITE_MAX, name: "admin-write" };
-	}
-
-	if (method !== "GET" && method !== "HEAD" && pathname.startsWith("/player/")) {
-		return { limit: env.RATE_LIMIT_PLAYER_WRITE_MAX, name: "player-write" };
-	}
-
-	return { limit: env.RATE_LIMIT_GLOBAL_MAX, name: "global" };
+	return Array.from(new Uint8Array(digest))
+		.map((byte) => byte.toString(16).padStart(2, "0"))
+		.join("")
+		.slice(0, 32);
 };
 
 const cleanupExpiredBuckets = (now: number) => {
@@ -71,7 +98,7 @@ export const rateLimitMiddleware: MiddlewareHandler = async (c, next) => {
 	}
 
 	const url = new URL(c.req.url);
-	const policy = getPolicy(c.req.method, url.pathname);
+	const policy = getRateLimitPolicy(c.req.method, url.pathname);
 
 	if (!policy) {
 		await next();
@@ -79,14 +106,17 @@ export const rateLimitMiddleware: MiddlewareHandler = async (c, next) => {
 	}
 
 	const now = Date.now();
-	const key = `${policy.name}:${getClientIp(c.req.raw.headers)}`;
+	const key = getRateLimitKey(policy, {
+		ipAddress: getClientIp(c.req.raw.headers),
+		sessionFingerprint: await getSessionTokenFingerprint(c.req.raw.headers),
+	});
 
 	await cleanupExpiredBuckets(now);
 	const store = await getRateLimitStore();
 	const current = await store.increment({
 		key,
 		now,
-		windowMs: env.RATE_LIMIT_WINDOW_MS,
+		windowMs: policy.windowMs,
 	});
 
 	if (current.count > policy.limit) {

@@ -2,7 +2,7 @@ import type { Hono } from "hono";
 import { z } from "zod";
 import { ok } from "../../http/response";
 import { paginationQuerySchema, parseJson, parseQuery } from "../../lib/validation";
-import { requireRole } from "../admin/middleware";
+import { requirePermission } from "../admin/middleware";
 import { getActor } from "../admin/utils";
 import { requirePlayerSession } from "../player/middleware";
 import { getPlayerActor } from "../player/utils";
@@ -50,18 +50,18 @@ export const registerSupportChatRoutes = (app: Hono) => {
 		return ok(c, result, 201);
 	});
 
-	app.get("/admin/support-chat/threads", requireRole("viewer"), async (c) => {
+	app.get("/admin/support-chat/threads", requirePermission("support.read"), async (c) => {
 		const query = parseQuery(c, threadQuerySchema);
 		return ok(c, await listSupportThreads(query));
 	});
 
-	app.get("/admin/support-chat/threads/:id", requireRole("viewer"), async (c) => {
+	app.get("/admin/support-chat/threads/:id", requirePermission("support.read"), async (c) => {
 		return ok(c, await getSupportThread(c.req.param("id")));
 	});
 
 	app.post(
 		"/admin/support-chat/threads/:id/messages",
-		requireRole("operator"),
+		requirePermission("support.write"),
 		async (c) => {
 			const actor = getActor(c);
 			const body = await parseJson(c, messageSchema);
@@ -79,7 +79,7 @@ export const registerSupportChatRoutes = (app: Hono) => {
 		},
 	);
 
-	app.post("/admin/support-chat/threads/:id/close", requireRole("operator"), async (c) => {
+	app.post("/admin/support-chat/threads/:id/close", requirePermission("support.write"), async (c) => {
 		const actor = getActor(c);
 		const result = await closeSupportThread(c.req.param("id"), {
 			actorUserId: actor.userId,

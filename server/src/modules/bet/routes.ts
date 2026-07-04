@@ -8,7 +8,7 @@ import {
 	paginationQuerySchema,
 	positiveIntSchema,
 } from "../../lib/validation";
-import { requireRole } from "../admin/middleware";
+import { requirePermission } from "../admin/middleware";
 import { getActor } from "../admin/utils";
 import { cancelBet, listBets, placeBet } from "./service";
 
@@ -29,7 +29,7 @@ const betQuerySchema = paginationQuerySchema.extend({
 });
 
 export const registerBetRoutes = (app: Hono) => {
-	app.post("/admin/bets", requireRole("operator"), async (c) => {
+	app.post("/admin/bets", requirePermission("bet.write"), async (c) => {
 		const actor = getActor(c);
 		const body = await parseJson(c, placeBetSchema);
 		const result = await placeBet(body, {
@@ -41,7 +41,7 @@ export const registerBetRoutes = (app: Hono) => {
 		return ok(c, result, 201);
 	});
 
-	app.post("/admin/bets/:id/cancel", requireRole("operator"), async (c) => {
+	app.post("/admin/bets/:id/cancel", requirePermission("bet.write"), async (c) => {
 		const actor = getActor(c);
 		const result = await cancelBet(c.req.param("id"), {
 			actorUserId: actor.userId,
@@ -52,7 +52,7 @@ export const registerBetRoutes = (app: Hono) => {
 		return ok(c, result);
 	});
 
-	app.get("/admin/bets", requireRole("viewer"), async (c) => {
+	app.get("/admin/bets", requirePermission("bet.read"), async (c) => {
 		const query = parseQuery(c, betQuerySchema);
 		const rows = await listBets(query);
 

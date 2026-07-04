@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lt, notInArray, or, sql } from "drizzle-orm";
 import { db } from "../../database/postgres";
 import { bets, draws } from "../../database/schema/domain";
 import { badRequest } from "../../lib/errors";
@@ -27,7 +27,7 @@ export type ThaiStockLive = {
 	live: {
 		set: string;
 		time: string;
-		date:string;
+		date: string;
 		twod: string;
 		value: string;
 	};
@@ -50,26 +50,16 @@ type SyncMeta = {
 
 const defaultDrawSlots = [
 	{
-		closeTime: "10:30:00",
-		label: "11:00 AM",
-		openTime: "00:00:00",
-		resultTime: "11:00:00",
-	},
-	{
-		closeTime: "11:31:00",
-		label: "12:01 PM",
+		closeTime: "11:45:00",
+		label: "12:00 PM",
+		legacyLabels: ["12:01 PM"],
 		openTime: "00:00:00",
 		resultTime: "12:01:00",
 	},
 	{
-		closeTime: "14:30:00",
-		label: "3:00 PM",
-		openTime: "00:00:00",
-		resultTime: "15:00:00",
-	},
-	{
-		closeTime: "16:00:00",
+		closeTime: "16:15:00",
 		label: "4:30 PM",
+		legacyLabels: ["4:30 PM"],
 		openTime: "00:00:00",
 		resultTime: "16:30:00",
 	},
@@ -160,13 +150,17 @@ const toThaiStockLive = (payload: ThaiStockLivePayload): ThaiStockLive => ({
 		twod: String(payload.live?.twod ?? "--"),
 		value: String(payload.live?.value ?? "--"),
 	},
-	result: (payload.result ?? []).map((item) => ({
-		open_time: String(item.open_time ?? ""),
-		set: String(item.set ?? "--"),
-		twod: String(item.twod ?? "--"),
-		value: String(item.value ?? "--"),
-		stock_date: String((item as any).stock_date ?? ""),
-	})),
+	result: (payload.result ?? [])
+		.map((item) => ({
+			open_time: String(item.open_time ?? ""),
+			set: String(item.set ?? "--"),
+			twod: String(item.twod ?? "--"),
+			value: String(item.value ?? "--"),
+			stock_date: String((item as any).stock_date ?? ""),
+		}))
+		.filter((item) =>
+			defaultDrawSlots.some((slot) => slot.resultTime === normalizeTime(item.open_time)),
+		),
 });
 
 export const cancelWeekendThaiStockDraws = async (
@@ -177,6 +171,7 @@ export const cancelWeekendThaiStockDraws = async (
 	const dayStart = parseMyanmarDateTime(dateKey, "00:00:00");
 	const nextDayStart = new Date(dayStart.getTime() + 24 * 60 * 60_000);
 	const namePrefix = `Thai 2D ${dateKey}%`;
+	const drawNames = defaultDrawSlots.map((slot) => `2D ${slot.label}`);
 	const cancelledDraws = await db
 		.update(draws)
 		.set({
@@ -185,14 +180,16 @@ export const cancelWeekendThaiStockDraws = async (
 			updatedAt: now,
 		})
 		.where(
-			sql`${draws.name} like ${namePrefix}
-				and ${draws.closeAt} >= ${dayStart}
-				and ${draws.closeAt} < ${nextDayStart}
-				and ${draws.status} not in ('cancelled', 'settled')
-				and not exists (
+			and(
+				or(sql`${draws.name} like ${namePrefix}`, inArray(draws.name, drawNames)),
+				gte(draws.closeAt, dayStart),
+				lt(draws.closeAt, nextDayStart),
+				sql`${draws.status} not in ('cancelled', 'settled')`,
+				sql`not exists (
 					select 1 from ${bets}
 					where ${bets.drawId} = ${draws.id}
 				)`,
+			),
 		)
 		.returning();
 
@@ -221,13 +218,73 @@ export const cancelWeekendThaiStockDraws = async (
 	return cancelledDraws;
 };
 
+const cancelObsoleteGeneratedDraws = async ({
+	dateKey,
+	meta = {},
+	keepDrawIds,
+}: {
+	dateKey: string;
+	keepDrawIds: string[];
+	meta?: SyncMeta;
+}) => {
+	const now = new Date();
+	const dayStart = parseMyanmarDateTime(dateKey, "00:00:00");
+	const nextDayStart = new Date(dayStart.getTime() + 24 * 60 * 60_000);
+	const legacyNamePrefix = `Thai 2D ${dateKey}%`;
+	const obsoleteDraws = await db
+		.update(draws)
+		.set({
+			result: null,
+			status: "cancelled",
+			updatedAt: now,
+		})
+		.where(
+			and(
+				sql`${draws.name} like ${legacyNamePrefix}`,
+				gte(draws.closeAt, dayStart),
+				lt(draws.closeAt, nextDayStart),
+				sql`${draws.status} not in ('cancelled', 'settled')`,
+				keepDrawIds.length > 0 ? notInArray(draws.id, keepDrawIds) : undefined,
+				sql`not exists (
+					select 1 from ${bets}
+					where ${bets.drawId} = ${draws.id}
+				)`,
+			),
+		)
+		.returning();
+
+	if (obsoleteDraws.length === 0) {
+		return obsoleteDraws;
+	}
+
+	await writeAuditLog({
+		action: "draw.generated_schedule_cleanup",
+		actorUserId: meta.actorUserId ?? null,
+		entityId: dateKey,
+		entityType: "draw",
+		ipAddress: meta.ipAddress,
+		metadata: {
+			cancelled: obsoleteDraws.map((draw) => ({
+				id: draw.id,
+				name: draw.name,
+			})),
+			date: dateKey,
+		},
+		userAgent: meta.userAgent,
+	});
+
+	publishPlayerResources(["draws"]);
+
+	return obsoleteDraws;
+};
+
 export const fetchThaiStockLive = async (): Promise<ThaiStockLive> => {
 	const response = await fetch(`${THAI_STOCK_API_BASE}/live`, {
 		headers: { accept: "application/json" },
 	});
 
 	if (!response.ok) {
-		throw badRequest("Thai Stock live API is unavailable");
+		throw badRequest("2D live API is unavailable");
 	}
 
 	const payload = (await response.json()) as ThaiStockLivePayload;
@@ -263,6 +320,9 @@ const upsertThaiStockDrawSchedule = async ({
 		.where(and(gte(draws.closeAt, dayStart), lt(draws.closeAt, nextDayStart)))
 		.orderBy(desc(draws.closeAt));
 	const existingByName = new Map(existingDraws.map((draw) => [draw.name, draw]));
+	const existingByCloseAt = new Map(
+		existingDraws.map((draw) => [draw.closeAt.getTime(), draw]),
+	);
 	const syncedDraws: Array<typeof draws.$inferSelect> = [];
 	let created = 0;
 	let resulted = 0;
@@ -270,7 +330,10 @@ const upsertThaiStockDrawSchedule = async ({
 	let updated = 0;
 
 	for (const slot of slots) {
-		const name = `Thai 2D ${dateKey} ${slot.label}`;
+		const name = `2D ${slot.label}`;
+		const legacyNames = slot.legacyLabels.map(
+			(label) => `Thai 2D ${dateKey} ${label}`,
+		);
 		const openAt = parseMyanmarDateTime(dateKey, slot.openTime);
 		const closeAt = parseMyanmarDateTime(dateKey, slot.closeTime);
 		const twod = slot.result?.twod;
@@ -286,7 +349,10 @@ const upsertThaiStockDrawSchedule = async ({
 			now,
 			twod,
 		});
-		const existing = existingByName.get(name);
+		const existing =
+			existingByName.get(name) ??
+			legacyNames.map((legacyName) => existingByName.get(legacyName)).find(Boolean) ??
+			existingByCloseAt.get(closeAt.getTime());
 
 		if (!existing) {
 			const [draw] = await db
@@ -329,6 +395,7 @@ const upsertThaiStockDrawSchedule = async ({
 		}
 
 		const hasChanges =
+			existing.name !== name ||
 			existing.openAt.getTime() !== openAt.getTime() ||
 			existing.closeAt.getTime() !== closeAt.getTime() ||
 			existing.result !== nextState.result ||
@@ -343,6 +410,7 @@ const upsertThaiStockDrawSchedule = async ({
 			.update(draws)
 			.set({
 				closeAt,
+				name,
 				openAt,
 				result: nextState.result,
 				status: nextState.status,
@@ -359,6 +427,13 @@ const upsertThaiStockDrawSchedule = async ({
 			syncedDraws.push(draw);
 		}
 	}
+
+	const obsoleteDraws = await cancelObsoleteGeneratedDraws({
+		dateKey,
+		keepDrawIds: syncedDraws.map((draw) => draw.id),
+		meta,
+	});
+	updated += obsoleteDraws.length;
 
 	if (created > 0 || updated > 0) {
 		await writeAuditLog({
@@ -415,7 +490,7 @@ export const syncThaiStockDraws = async (meta: SyncMeta = {}) => {
 	try {
 		live = await fetchThaiStockLive();
 	} catch (error) {
-		liveError = error instanceof Error ? error.message : "Thai Stock live API failed";
+		liveError = error instanceof Error ? error.message : "2D live API failed";
 	}
 
 	const result = await upsertThaiStockDrawSchedule({

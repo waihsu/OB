@@ -1,4 +1,4 @@
-import { and, desc, eq, ne, or } from "drizzle-orm";
+import { and, desc, eq, ne, or, sql } from "drizzle-orm";
 import { db } from "../../database/postgres";
 import { account, session, user } from "../../database/schema/auth";
 import { bets, draws, wallets } from "../../database/schema/domain";
@@ -25,11 +25,8 @@ type RequestMeta = {
 export const getPlayerMe = async (userId: string) => {
 	const [player] = await db
 		.select({
-			createdAt: user.createdAt,
 			email: user.email,
-			emailVerified: user.emailVerified,
 			name: user.name,
-			updatedAt: user.updatedAt,
 			userId: user.id,
 			walletBalance: wallets.balance,
 		})
@@ -85,13 +82,28 @@ export const updatePlayerProfile = async (
 };
 
 export const getPlayerSecuritySummary = async (userId: string) => {
-	const player = await getPlayerMe(userId);
-	const accounts = await db
-		.select({
-			providerId: account.providerId,
-		})
-		.from(account)
-		.where(eq(account.userId, userId));
+	const [player, accounts] = await Promise.all([
+		db
+			.select({
+				email: user.email,
+				emailVerified: user.emailVerified,
+				updatedAt: user.updatedAt,
+			})
+			.from(user)
+			.where(eq(user.id, userId))
+			.limit(1)
+			.then((rows) => rows[0]),
+		db
+			.select({
+				providerId: account.providerId,
+			})
+			.from(account)
+			.where(eq(account.userId, userId)),
+	]);
+
+	if (!player) {
+		throw notFound("Player not found");
+	}
 
 	return {
 		email: player.email,
@@ -223,20 +235,50 @@ export const listPlayerDraws = async (filters: {
 	await ensureThaiStockDailyDrawSchedule();
 	await closeExpiredOpenDraws();
 
-	return db
+	const rows = await db
 		.select()
 		.from(draws)
 		.where(
-			or(
-				eq(draws.status, "open"),
-				eq(draws.status, "closed"),
-				eq(draws.status, "resulted"),
-				eq(draws.status, "settled"),
+			and(
+				or(
+					eq(draws.status, "open"),
+					eq(draws.status, "closed"),
+					eq(draws.status, "resulted"),
+					eq(draws.status, "settled"),
+				),
+				or(
+					ne(draws.gameType, "two_d"),
+					and(
+						sql`${draws.name} not like ${"Thai 2D % 11:00 AM"}`,
+						sql`${draws.name} not like ${"Thai 2D % 3:00 PM"}`,
+						ne(draws.name, "2D 11:00 AM"),
+						ne(draws.name, "2D 3:00 PM"),
+					),
+				),
 			),
 		)
 		.orderBy(desc(draws.closeAt))
 		.limit(filters.limit ?? 50)
 		.offset(filters.offset ?? 0);
+
+	return rows.map((draw) => {
+		if (draw.gameType !== "two_d") {
+			return draw;
+		}
+
+		const legacyMatch = /^Thai 2D \d{4}-\d{2}-\d{2} (12:01 PM|4:30 PM)$/.exec(
+			draw.name,
+		);
+
+		if (!legacyMatch) {
+			return draw;
+		}
+
+		return {
+			...draw,
+			name: legacyMatch[1] === "12:01 PM" ? "2D 12:00 PM" : "2D 4:30 PM",
+		};
+	});
 };
 
 export const listPlayerBets = async (
@@ -342,7 +384,7 @@ export const listPlayerWalletRequestHistory = async (
 export const getPlayerHomeDashboard = async (userId: string) => {
 	const [player, draws, pendingBets, recentBets, thaiStockLive] = await Promise.all([
 		getPlayerMe(userId),
-		listPlayerDraws({ limit: 30 }),
+		listPlayerDraws({ limit: 8 }),
 		listPlayerBets(userId, { limit: 6, status: "pending" }),
 		listPlayerBets(userId, { limit: 8 }),
 		fetchThaiStockLive(),
