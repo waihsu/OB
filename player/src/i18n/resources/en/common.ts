@@ -1,0 +1,45 @@
+export const common = {
+	actions: {
+		backToSignIn: "Back to sign in",
+		cancel: "Cancel",
+		continue: "Continue",
+		continueWithGoogle: "Continue with Google",
+		createAccount: "Create account",
+		created: "Created",
+		resendVerification: "Resend verification",
+		sendResetLink: "Send reset link",
+		sent: "Sent",
+		signIn: "Sign in",
+		signedIn: "Signed in",
+		updatePassword: "Update password",
+		updated: "Updated",
+		useDemo: "Click here",
+	},
+	fields: {
+		confirmPassword: "Confirm password",
+		email: "Email",
+		name: "Name",
+		newPassword: "New password",
+		password: "Password",
+	},
+	language: {
+		label: "Language",
+	},
+	navigation: {
+		bet: "Bet",
+		home: "Home",
+		profile: "Profile",
+		results: "Results",
+		support: "Support",
+		tickets: "Tickets",
+		wallet: "Wallet",
+	},
+	passwordRequirements: {
+		hasLetter: "Includes a letter",
+		hasNumber: "Includes a number",
+		minLength: "At least 8 characters",
+	},
+	visuals: {
+		liveMarket: "Live market",
+	},
+} as const;

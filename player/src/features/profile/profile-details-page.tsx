@@ -11,14 +11,6 @@ import { queryKeys } from "@/shared/api/query-keys";
 const getErrorMessage = (error: unknown) =>
 	error instanceof Error ? error.message : "Something went wrong";
 
-const formatDate = (value?: string) =>
-	value
-		? new Intl.DateTimeFormat("en-US", {
-				dateStyle: "medium",
-				timeStyle: "short",
-			}).format(new Date(value))
-		: "Loading";
-
 export function ProfileDetailsPage() {
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
@@ -118,8 +110,6 @@ export function ProfileDetailsPage() {
 						<div className="text-sm font-semibold">Account record</div>
 						<div className="mt-2 grid gap-2 text-sm text-muted-foreground">
 							<div className="truncate">Email: {profile.data?.email ?? "Loading"}</div>
-							<div>Created: {formatDate(profile.data?.createdAt)}</div>
-							<div>Updated: {formatDate(profile.data?.updatedAt)}</div>
 						</div>
 					</div>
 				</div>

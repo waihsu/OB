@@ -1,0 +1,17 @@
+export const layout = {
+	playerLayout: {
+		balance: "လက်ကျန်",
+		defaultTitle: "Player betting",
+		notifications: "အသိပေးချက်များ",
+		openProfile: "Profile ဖွင့်မည်",
+		signOut: "အကောင့်ထွက်မည်",
+		signOutDescription:
+			"လက်ရှိ session ကိုပိတ်ပြီး ဤစက်တွင် login screen သို့ပြန်သွားပါမည်။",
+		stay: "ဆက်နေမည်",
+	},
+	realtime: {
+		connected: "Realtime ချိတ်ဆက်ထားသည်",
+		connecting: "Realtime ချိတ်ဆက်နေသည်",
+		offline: "Realtime မချိတ်ဆက်ပါ",
+	},
+} as const;

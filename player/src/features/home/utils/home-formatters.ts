@@ -9,9 +9,33 @@ export const formatDateTime = (value: string) =>
 		timeStyle: "short",
 	}).format(new Date(value));
 
+const getMyanmarClock = (value: string) =>
+	new Intl.DateTimeFormat("en-GB", {
+		hour: "2-digit",
+		hourCycle: "h23",
+		minute: "2-digit",
+		timeZone: "Asia/Yangon",
+	}).format(new Date(value));
+
+const getTwoDResultOffsetMinutes = (closeAt: string) => {
+	const clock = getMyanmarClock(closeAt);
+
+	if (clock === "11:45" || clock === "16:15") {
+		return 15;
+	}
+
+	if (clock === "11:31") {
+		return 29;
+	}
+
+	return 30;
+};
+
 export const getResultTime = (draw: Draw) =>
-	draw.name.startsWith("Thai 2D ")
-		? new Date(Date.parse(draw.closeAt) + 30 * 60_000).toISOString()
+	draw.gameType === "two_d"
+		? new Date(
+				Date.parse(draw.closeAt) + getTwoDResultOffsetMinutes(draw.closeAt) * 60_000,
+			).toISOString()
 		: draw.closeAt;
 
 export const isBettableDraw = (draw: Draw, now = Date.now()) =>

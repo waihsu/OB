@@ -49,7 +49,7 @@ export function useHomePage() {
 	const drawsById = new Map(draws.map((draw) => [draw.id, draw]));
 	const recentResults = draws
 		.filter((draw) => ["resulted", "settled"].includes(draw.status))
-		.slice(0, 4);
+		.slice(0, 2);
 
 	return {
 		allBets,

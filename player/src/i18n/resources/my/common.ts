@@ -1,0 +1,45 @@
+export const common = {
+	actions: {
+		backToSignIn: "အကောင့်ဝင်ရန် ပြန်သွားမည်",
+		cancel: "မလုပ်တော့ပါ",
+		continue: "ဆက်သွားမည်",
+		continueWithGoogle: "Google ဖြင့် ဆက်သွားမည်",
+		createAccount: "အကောင့်ဖွင့်မည်",
+		created: "ဖွင့်ပြီးပါပြီ",
+		resendVerification: "အတည်ပြုစာ ပြန်ပို့မည်",
+		sendResetLink: "Reset link ပို့မည်",
+		sent: "ပို့ပြီးပါပြီ",
+		signIn: "အကောင့်ဝင်မည်",
+		signedIn: "ဝင်ပြီးပါပြီ",
+		updatePassword: "စကားဝှက်ပြောင်းမည်",
+		updated: "ပြောင်းပြီးပါပြီ",
+		useDemo: "Click here",
+	},
+	fields: {
+		confirmPassword: "စကားဝှက်အတည်ပြုရန်",
+		email: "အီးမေးလ်",
+		name: "အမည်",
+		newPassword: "စကားဝှက်အသစ်",
+		password: "စကားဝှက်",
+	},
+	language: {
+		label: "ဘာသာစကား",
+	},
+	navigation: {
+		bet: "Bet",
+		home: "Home",
+		profile: "Profile",
+		results: "ရလဒ်များ",
+		support: "Support",
+		tickets: "Tickets",
+		wallet: "Wallet",
+	},
+	passwordRequirements: {
+		hasLetter: "အက္ခရာပါရမည်",
+		hasNumber: "နံပါတ်ပါရမည်",
+		minLength: "အနည်းဆုံးစာလုံး ၈ လုံး",
+	},
+	visuals: {
+		liveMarket: "Live market",
+	},
+} as const;

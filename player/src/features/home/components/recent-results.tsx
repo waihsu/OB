@@ -1,5 +1,5 @@
 import type { Draw } from "@/entities/operations/types";
-import { formatDateTime } from "../utils/home-formatters";
+import { formatDateTime, getResultTime } from "../utils/home-formatters";
 
 export function RecentResults({ rows }: { rows: Draw[] }) {
 	if (rows.length === 0) {
@@ -16,7 +16,7 @@ export function RecentResults({ rows }: { rows: Draw[] }) {
 					<div className="min-w-0">
 						<div className="truncate text-sm font-semibold">{draw.name}</div>
 						<div className="mt-1 text-xs text-muted-foreground">
-							{formatDateTime(draw.closeAt)}
+							{formatDateTime(getResultTime(draw))}
 						</div>
 					</div>
 					<div className="result-number-chip flex size-11 shrink-0 items-center justify-center rounded-lg text-lg font-semibold">

@@ -36,6 +36,20 @@ const formatClockTime = (value: number) =>
 		second: "2-digit",
 	}).format(value);
 
+const formatResultSlot = (value: string) => {
+	const normalized = value.length === 5 ? `${value}:00` : value;
+
+	if (normalized === "12:01:00") {
+		return "12:00 PM";
+	}
+
+	if (normalized === "16:30:00") {
+		return "04:30 PM";
+	}
+
+	return value;
+};
+
 export function ThaiStockLivePanel({
 	initialData,
 }: {
@@ -71,7 +85,7 @@ export function ThaiStockLivePanel({
 			<div className="live-market-header flex items-center justify-between gap-3 px-4 py-3">
 				<div className="flex items-center gap-2 text-sm font-semibold">
 					<Activity className="size-4 text-emerald-200" />
-					<span>Thai SET live</span>
+					<span>SET live</span>
 				</div>
 				<div className="flex items-center gap-2 text-xs text-muted-foreground">
 					<Clock3 className="size-3" />
@@ -91,7 +105,7 @@ export function ThaiStockLivePanel({
 					<div className="flex items-center justify-between gap-3">
 						<div>
 							<div className="section-eyebrow">Live 2D</div>
-							<div className="mt-1 text-xs text-muted-foreground">Thai SET source</div>
+							<div className="mt-1 text-xs text-muted-foreground">SET source</div>
 						</div>
 						<div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-100">
 							<span className={["size-2 rounded-full bg-emerald-300", live.isFetching ? "animate-ping" : ""].join(" ")} />
@@ -114,14 +128,14 @@ export function ThaiStockLivePanel({
 				</div>
 			</div>
 			{payload?.result.length ? (
-				<div className="live-result-strip grid gap-2 p-4 pt-0 sm:grid-cols-4">
+				<div className="live-result-strip grid gap-2 p-4 pt-0 sm:grid-cols-2">
 					{payload.result.map((result) => (
 						<div
 							className="live-result-tile px-3 py-2"
 							key={result.open_time}
 						>
 							<div className="text-xs text-muted-foreground">
-								{result.open_time}
+								{formatResultSlot(result.open_time)}
 							</div>
 							<div className="live-result-number numeric mt-1 text-lg font-semibold" key={`${result.open_time}-${result.twod}`}>
 								{result.twod}

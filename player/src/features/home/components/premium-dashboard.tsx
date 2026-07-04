@@ -10,6 +10,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import type { Variants } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import type { Bet, Draw, ThaiStockLive } from "@/entities/operations/types";
 import { StatusBadge } from "./status-badge";
 import { formatAmount, formatDateTime, getResultTime } from "../utils/home-formatters";
@@ -36,6 +37,14 @@ const formatLiveSourceTime = (value?: string) => {
 	const [, timePart] = value.split(" ");
 	return timePart ?? value;
 };
+
+const formatMyanmarClockTime = (value: number) =>
+	new Intl.DateTimeFormat("en", {
+		hour: "2-digit",
+		minute: "2-digit",
+		second: "2-digit",
+		timeZone: "Asia/Yangon",
+	}).format(value);
 
 const sectionMotion: Variants = {
 	hidden: { opacity: 0, y: 14 },
@@ -103,6 +112,18 @@ function useCountdown(closeAt?: string) {
 	}, [closeAt, now]);
 }
 
+function useLiveMyanmarTime() {
+	const [now, setNow] = useState(Date.now());
+
+	useEffect(() => {
+		const timer = window.setInterval(() => setNow(Date.now()), 1000);
+
+		return () => window.clearInterval(timer);
+	}, []);
+
+	return useMemo(() => formatMyanmarClockTime(now), [now]);
+}
+
 function SidebarSection({
 	children,
 	title,
@@ -112,6 +133,8 @@ function SidebarSection({
 	title: string;
 	to: string;
 }) {
+	const { t } = useTranslation();
+
 	return (
 		<motion.section
 			className="premium-side-card p-4"
@@ -124,11 +147,11 @@ function SidebarSection({
 			<div className="mb-3 flex items-center justify-between gap-3">
 				<h3 className="text-sm font-semibold text-foreground">{title}</h3>
 				<Link
-					aria-label={`View all ${title.toLowerCase()}`}
+					aria-label={t("home.aria.viewAll", { title })}
 					className="rounded text-xs font-semibold text-emerald-300 hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 					to={to}
 				>
-					View all
+					{t("home.actions.viewAll")}
 				</Link>
 			</div>
 			{children}
@@ -147,6 +170,7 @@ function CurrentRoundCard({
 	thaiStockLiveRefreshing?: boolean;
 	thaiStockLiveUpdatedAt?: number;
 }) {
+	const { t } = useTranslation();
 	const countdown = useCountdown(nextDraw?.closeAt);
 	const gameLabel = nextDraw?.gameType === "three_d" ? "3D" : "2D";
 	const thaiLive = thaiStockLive?.live;
@@ -154,6 +178,7 @@ function CurrentRoundCard({
 	const liveDigits = liveTwod.padStart(2, "-").slice(-2).split("");
 	const sourceUpdatedAt = formatLiveSourceTime(thaiLive?.time);
 	const checkedAt = formatCheckedTime(thaiStockLiveUpdatedAt);
+	const liveMyanmarTime = useLiveMyanmarTime();
 	const prefersReducedMotion = useReducedMotion();
 
 	return (
@@ -165,10 +190,10 @@ function CurrentRoundCard({
 		>
 			<div className="home-workstation-header">
 				<div className="min-w-0">
-					<div className="designer-kicker">Thai 2D live</div>
-					<h1 className="home-title-gradient">Live 2D data</h1>
+					<div className="designer-kicker">{t("home.live.kicker")}</div>
+					<h1 className="home-title-gradient">{t("home.live.title")}</h1>
 					<p>
-						SET source data updates automatically every 30 seconds.
+						{t("home.live.description")}
 					</p>
 				</div>
 				<div className="home-market-state">
@@ -177,7 +202,7 @@ function CurrentRoundCard({
 						role="status"
 					>
 						<span className="live-dot" aria-hidden="true" />
-						{thaiStockLiveRefreshing ? "Syncing" : "Live"}
+						{thaiStockLiveRefreshing ? t("home.live.syncing") : t("home.live.live")}
 						<span className="live-signal-bars" aria-hidden="true">
 							<span />
 							<span />
@@ -193,7 +218,7 @@ function CurrentRoundCard({
 					<div className="grid gap-5 lg:grid-cols-[minmax(0,0.78fr)_minmax(320px,1fr)] lg:items-center">
 						<div className="min-w-0">
 							<div className="market-brief-topline">
-								<span>Current two digit</span>
+								<span>{t("home.live.currentTwoDigit")}</span>
 								<strong>2D</strong>
 							</div>
 							<motion.div
@@ -244,7 +269,7 @@ function CurrentRoundCard({
 								className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4"
 								variants={statTileItem}
 							>
-								<span className="text-xs font-semibold uppercase text-muted-foreground">SET</span>
+								<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.set")}</span>
 								<motion.strong
 									animate={{ opacity: 1, scale: 1 }}
 									className="numeric mt-2 block text-2xl text-foreground"
@@ -259,7 +284,7 @@ function CurrentRoundCard({
 								className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4"
 								variants={statTileItem}
 							>
-								<span className="text-xs font-semibold uppercase text-muted-foreground">Value</span>
+								<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.value")}</span>
 								<motion.strong
 									animate={{ opacity: 1, scale: 1 }}
 									className="numeric mt-2 block text-2xl text-foreground"
@@ -274,7 +299,7 @@ function CurrentRoundCard({
 								className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4"
 								variants={statTileItem}
 							>
-								<span className="text-xs font-semibold uppercase text-muted-foreground">Source time</span>
+								<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.sourceTime")}</span>
 								<motion.strong
 									animate={{ opacity: 1, scale: 1 }}
 									className="mt-2 block text-lg text-foreground"
@@ -289,15 +314,14 @@ function CurrentRoundCard({
 								className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4"
 								variants={statTileItem}
 							>
-								<span className="text-xs font-semibold uppercase text-muted-foreground">Checked</span>
+								<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.currentTime")}</span>
 								<motion.strong
 									animate={{ opacity: 1, scale: 1 }}
 									className="mt-2 block text-lg text-foreground"
 									initial={prefersReducedMotion ? false : { opacity: 0.35, scale: 0.94 }}
-									key={checkedAt}
 									transition={{ duration: 0.4, ease: "easeOut" }}
 								>
-									{checkedAt}
+									{liveMyanmarTime}
 								</motion.strong>
 							</motion.div>
 						</motion.div>
@@ -311,17 +335,17 @@ function CurrentRoundCard({
 						variants={sectionMotion}
 					>
 						<div>
-							<span>Status</span>
-							<strong>{thaiStockLiveRefreshing ? "Syncing" : "Live feed"}</strong>
+							<span>{t("home.live.status")}</span>
+							<strong>{thaiStockLiveRefreshing ? t("home.live.syncing") : t("home.live.liveFeed")}</strong>
 						</div>
 						<div>
-							<span>Auto refresh</span>
-							<strong>30 seconds</strong>
+							<span>{t("home.live.autoRefresh")}</span>
+							<strong>{t("home.live.thirtySeconds")}</strong>
 						</div>
 						<div>
-							<span>Open market</span>
+							<span>{t("home.live.openMarket")}</span>
 							<strong className={countdown.isUrgent ? "home-countdown-urgent-text" : undefined}>
-								{nextDraw ? `${gameLabel} · ${countdown.major}` : "Closed"}
+								{nextDraw ? `${gameLabel} · ${countdown.major}` : t("home.live.closed")}
 							</strong>
 						</div>
 					</motion.div>
@@ -336,8 +360,10 @@ function CurrentRoundCard({
 						<Clock3 className="size-3.5" />
 						<div className="min-w-0 flex-1">
 							<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-								<span>Thai SET live source</span>
-								<span className="text-muted-foreground">last checked {checkedAt}</span>
+								<span>{t("home.live.source")}</span>
+								<span className="text-muted-foreground">
+									{t("home.live.lastChecked", { time: checkedAt })}
+								</span>
 							</div>
 							<div className="live-refresh-meter" aria-hidden="true">
 								<motion.span
@@ -366,19 +392,20 @@ function StatsGrid({
 	recentBets: Bet[];
 	wonBetCount: number;
 }) {
+	const { t } = useTranslation();
 	const totalStake = pendingBets.reduce((sum, bet) => sum + bet.amount, 0);
 	const projectedPayout = pendingBets.reduce((sum, bet) => sum + bet.payout, 0);
 	const stats = [
-		{ icon: Dices, label: "Today's tickets", stat: "tickets", value: formatAmount(recentBets.length + pendingBets.length) },
-		{ icon: BadgeDollarSign, label: "Pending stake", stat: "stake", value: formatAmount(totalStake) },
-		{ icon: Gift, label: "Potential payout", stat: "payout", value: formatAmount(projectedPayout) },
-		{ icon: ShieldCheck, label: "Wins", stat: "wins", value: formatAmount(wonBetCount) },
+		{ icon: Dices, label: t("home.stats.todaysTickets"), stat: "tickets", value: formatAmount(recentBets.length + pendingBets.length) },
+		{ icon: BadgeDollarSign, label: t("home.stats.pendingStake"), stat: "stake", value: formatAmount(totalStake) },
+		{ icon: Gift, label: t("home.stats.potentialPayout"), stat: "payout", value: formatAmount(projectedPayout) },
+		{ icon: ShieldCheck, label: t("home.stats.wins"), stat: "wins", value: formatAmount(wonBetCount) },
 	];
 
 	return (
 		<motion.ul
 			animate="show"
-			aria-label="Account summary"
+			aria-label={t("home.stats.accountSummary")}
 			className="stats-panel grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4"
 			initial="hidden"
 			transition={{ delay: 0.14, duration: 0.32 }}
@@ -406,14 +433,17 @@ function StatsGrid({
 }
 
 function OpenRoundsList({
-	emptyLabel = "No open rounds right now.",
+	emptyLabel,
 	openDraws,
 }: {
 	emptyLabel?: string;
 	openDraws: Draw[];
 }) {
+	const { t } = useTranslation();
+	const emptyText = emptyLabel ?? t("home.empty.noOpenRounds");
+
 	if (openDraws.length === 0) {
-		return <div className="empty-premium-row">{emptyLabel}</div>;
+		return <div className="empty-premium-row">{emptyText}</div>;
 	}
 
 	return (
@@ -421,7 +451,10 @@ function OpenRoundsList({
 			{openDraws.slice(0, 3).map((draw) => (
 				<li key={draw.id}>
 					<Link
-						aria-label={`${draw.name}, closes ${new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(new Date(draw.closeAt))}`}
+						aria-label={t("home.aria.openRound", {
+							name: draw.name,
+							time: new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(new Date(draw.closeAt)),
+						})}
 						className="side-row focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 						to="/bet"
 					>
@@ -431,7 +464,7 @@ function OpenRoundsList({
 						<div className="min-w-0 flex-1">
 							<div className="truncate text-sm font-semibold">{draw.name}</div>
 							<div className="mt-1 text-xs text-muted-foreground">
-								Result {formatDateTime(getResultTime(draw))}
+								{t("home.draw.resultTime", { time: formatDateTime(getResultTime(draw)) })}
 							</div>
 						</div>
 						<div className="numeric text-sm font-semibold text-emerald-300">
@@ -447,8 +480,10 @@ function OpenRoundsList({
 }
 
 function TicketsList({ drawsById, pendingBets }: { drawsById: Map<string, Draw>; pendingBets: Bet[] }) {
+	const { t } = useTranslation();
+
 	if (pendingBets.length === 0) {
-		return <div className="empty-premium-row">No pending tickets.</div>;
+		return <div className="empty-premium-row">{t("home.empty.noPendingTickets")}</div>;
 	}
 
 	return (
@@ -461,10 +496,10 @@ function TicketsList({ drawsById, pendingBets }: { drawsById: Map<string, Draw>;
 						<div className="flex items-start justify-between gap-3">
 							<div className="min-w-0">
 								<div className="truncate text-sm font-semibold">
-									{draw?.name ?? "Draw unavailable"}
+									{draw?.name ?? t("home.empty.drawUnavailable")}
 								</div>
 								<div className="mt-1 text-xs text-muted-foreground">
-									Number <span className="numeric text-foreground">{bet.number}</span> · Stake{" "}
+									{t("home.ticket.number")} <span className="numeric text-foreground">{bet.number}</span> · {t("home.ticket.stake")}{" "}
 									<span className="numeric text-foreground">{formatAmount(bet.amount)}</span>
 								</div>
 							</div>
@@ -478,18 +513,20 @@ function TicketsList({ drawsById, pendingBets }: { drawsById: Map<string, Draw>;
 }
 
 function ResultsStrip({ recentResults }: { recentResults: Draw[] }) {
+	const { t } = useTranslation();
+
 	if (recentResults.length === 0) {
-		return <div className="empty-premium-row">No results yet.</div>;
+		return <div className="empty-premium-row">{t("home.empty.noResults")}</div>;
 	}
 
 	return (
-		<ul className="grid grid-cols-4 gap-2">
-			{recentResults.slice(0, 4).map((draw) => (
+		<ul className="grid grid-cols-2 gap-2">
+			{recentResults.slice(0, 2).map((draw) => (
 				<li className="result-tile" key={draw.id}>
 					<div className="numeric text-lg font-bold">{draw.result ?? "--"}</div>
 					<div className="mt-1 text-xs text-muted-foreground">
 						{new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(
-							new Date(draw.closeAt),
+							new Date(getResultTime(draw)),
 						)}
 					</div>
 				</li>
@@ -521,6 +558,8 @@ export function PremiumDashboard({
 	thaiStockLiveUpdatedAt?: number;
 	wonBetCount: number;
 }) {
+	const { t } = useTranslation();
+
 	return (
 		<div className="designer-dashboard-shell grid gap-5 xl:grid-cols-[minmax(0,9fr)_minmax(330px,3fr)]">
 			<div className="min-w-0 space-y-5">
@@ -538,19 +577,19 @@ export function PremiumDashboard({
 			</div>
 
 			<aside className="space-y-4">
-				<SidebarSection title="Open rounds" to="/bet">
+				<SidebarSection title={t("home.sections.openRounds")} to="/bet">
 					<OpenRoundsList openDraws={openDraws.slice(0, 3)} />
 				</SidebarSection>
-				<SidebarSection title="Market queue" to="/draws">
+				<SidebarSection title={t("home.sections.marketQueue")} to="/draws">
 					<OpenRoundsList
-						emptyLabel="No queued rounds after the current market."
+						emptyLabel={t("home.empty.noQueuedRounds")}
 						openDraws={openDraws.slice(3, 6)}
 					/>
 				</SidebarSection>
-				<SidebarSection title="My tickets" to="/bets">
+				<SidebarSection title={t("home.sections.myTickets")} to="/bets">
 					<TicketsList drawsById={drawsById} pendingBets={pendingBets} />
 				</SidebarSection>
-				<SidebarSection title="Recent results" to="/draws">
+				<SidebarSection title={t("home.sections.recentResults")} to="/draws">
 					<ResultsStrip recentResults={recentResults} />
 				</SidebarSection>
 			</aside>
