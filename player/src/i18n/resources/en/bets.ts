@@ -167,6 +167,8 @@ export const bets = {
 				"Wallet balance is insufficient. Balance {{balance}}, needed {{needed}}.",
 			insufficientSlipBalance: "Wallet balance is insufficient for this bet slip.",
 			limitExceeded: "Limit exceeded",
+			minimumBet: "Minimum bet not met",
+			minimumBetMessage: "Minimum stake is {{amount}} per number.",
 			numberBlocked: "{{number}} is closed for betting right now.",
 			numberMaxBet: "{{number}} can accept up to {{amount}} per bet.",
 			numberRemaining: "{{number}} has {{amount}} remaining for this draw.",

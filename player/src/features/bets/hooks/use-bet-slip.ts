@@ -43,6 +43,9 @@ const normalizeInitialNumber = (
 	return normalized.length === width ? normalized : undefined;
 };
 
+const normalizeStakeInput = (value: string) =>
+	value.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+
 export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 	const { t } = useTranslation();
 	const queryClient = useQueryClient();
@@ -125,13 +128,19 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 	);
 	const totalStake = Number(amount || 0) * selectedNumbers.length;
 	const amountValue = Number(amount || 0);
+	const minBet = limits?.minBet ?? 1;
 	const walletBalance = player?.walletBalance ?? 0;
 	const hasInsufficientBalance = selectedNumbers.length > 0 && totalStake > walletBalance;
+	const hasAmountBelowMinimum = amountValue > 0 && amountValue < minBet;
 	const slipWarning = hasInsufficientBalance
 		? t("bets.toast.insufficientBalanceMessage", {
 				balance: formatAmount(walletBalance),
 				needed: formatAmount(totalStake),
 			})
+		: hasAmountBelowMinimum
+			? t("bets.toast.minimumBetMessage", {
+					amount: formatAmount(minBet),
+				})
 		: null;
 	const removeNumber = (value: string) =>
 		setSelectedNumbers((current) => current.filter((item) => item !== value));
@@ -304,7 +313,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 		placeManyBets.isPending ||
 		!selectedDrawId ||
 		selectedNumbers.length === 0 ||
-		Number(amount) < (limits?.minBet ?? 1) ||
+		amountValue < minBet ||
 		hasInsufficientBalance ||
 		isCheckingNumberLimits ||
 		limitWarnings.length > 0;
@@ -339,6 +348,19 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 			showToast({
 				message,
 				title: t("bets.toast.insufficientBalance"),
+				tone: "error",
+			});
+			return;
+		}
+
+		if (amountValue < minBet) {
+			const message = t("bets.toast.minimumBetMessage", {
+				amount: formatAmount(minBet),
+			});
+			setFeedback(message);
+			showToast({
+				message,
+				title: t("bets.toast.minimumBet"),
 				tone: "error",
 			});
 			return;
@@ -387,7 +409,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 		selectedGameType,
 		selectedNumberLimits,
 		selectedNumbers,
-		setAmount,
+		setAmount: (value: string) => setAmount(normalizeStakeInput(value)),
 		setSelectedGameType,
 		setSelectedDrawId,
 		slipWarning,

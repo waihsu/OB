@@ -15,6 +15,7 @@ export function BetEntryFields({
 	onUserIdChange,
 	openDraws,
 	selectedDraw,
+	stakeLimits,
 	userId,
 }: {
 	amount: string;
@@ -30,6 +31,7 @@ export function BetEntryFields({
 	onUserIdChange: (value: string) => void;
 	openDraws: Draw[];
 	selectedDraw?: Draw;
+	stakeLimits?: { maxBet: number; minBet: number };
 	userId: string;
 }) {
 	const numberLength = selectedDraw?.gameType === "three_d" ? 3 : 2;
@@ -89,9 +91,12 @@ export function BetEntryFields({
 				<input
 					className="ops-input"
 					disabled={!canOperate || isPending}
-					min={1}
+					inputMode="numeric"
+					max={stakeLimits?.maxBet}
+					min={stakeLimits?.minBet ?? 1}
 					onChange={(event) => onAmountChange(event.target.value)}
 					required
+					step={1}
 					type="number"
 					value={amount}
 				/>
@@ -102,9 +107,11 @@ export function BetEntryFields({
 				<input
 					className="ops-input"
 					disabled={!canOperate || isPending}
+					inputMode="numeric"
 					min={1}
 					onChange={(event) => onOddsChange(event.target.value)}
 					placeholder="80"
+					step={1}
 					type="number"
 					value={odds}
 				/>

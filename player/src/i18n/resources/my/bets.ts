@@ -168,6 +168,8 @@ export const bets = {
 				"Wallet လက်ကျန်မလုံလောက်ပါ။ လက်ကျန် {{balance}}၊ လိုအပ် {{needed}}။",
 			insufficientSlipBalance: "ဤ bet slip အတွက် wallet လက်ကျန် မလုံလောက်ပါ။",
 			limitExceeded: "Limit ကျော်နေသည်",
+			minimumBet: "အနည်းဆုံးထိုးကြေး မပြည့်ပါ",
+			minimumBetMessage: "နံပါတ်တစ်ခုလျှင် အနည်းဆုံး {{amount}} ထိုးရပါမည်။",
 			numberBlocked: "{{number}} သည် ယခု betting ပိတ်ထားသည်။",
 			numberMaxBet: "{{number}} သည် bet တစ်ခုလျှင် {{amount}} အထိသာ လက်ခံနိုင်သည်။",
 			numberRemaining: "{{number}} အတွက် ဤ draw တွင် {{amount}} ကျန်သည်။",

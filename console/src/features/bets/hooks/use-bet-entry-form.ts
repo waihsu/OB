@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/toast-context";
@@ -10,6 +10,9 @@ import {
 	formatAmount,
 	getErrorMessage,
 } from "../utils/bet-formatters";
+
+const normalizePositiveIntegerInput = (value: string) =>
+	value.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
 
 export function useBetEntryForm({
 	canOperate,
@@ -26,6 +29,10 @@ export function useBetEntryForm({
 	const [amount, setAmount] = useState("1000");
 	const [odds, setOdds] = useState("");
 	const [feedback, setFeedback] = useState<string | null>(null);
+	const betLimit = useQuery({
+		queryFn: operationsApi.getBetLimit,
+		queryKey: queryKeys.betLimits(),
+	});
 	const placeBet = useMutation({
 		mutationFn: operationsApi.placeBet,
 		onSuccess: async (result) => {
@@ -58,13 +65,26 @@ export function useBetEntryForm({
 	const selectedDrawId = drawId || openDraws[0]?.id || "";
 	const selectedDraw = openDraws.find((draw) => draw.id === selectedDrawId);
 	const numberLength = selectedDraw?.gameType === "three_d" ? 3 : 2;
+	const amountValue = Number(amount || 0);
+	const oddsValue = Number(odds || 0);
+	const minBet = betLimit.data?.minBet ?? 1;
+	const maxBet = betLimit.data?.maxBet ?? Number.MAX_SAFE_INTEGER;
+	const amountValidationMessage =
+		amountValue > 0 && amountValue < minBet
+			? `Minimum stake is ${formatAmount(minBet)}.`
+			: amountValue > maxBet
+				? `Maximum stake is ${formatAmount(maxBet)}.`
+				: null;
 	const canSubmit =
 		canOperate &&
 		!placeBet.isPending &&
+		!betLimit.isPending &&
 		Boolean(selectedDrawId) &&
 		Boolean(userId.trim()) &&
 		number.length === numberLength &&
-		Number(amount) > 0;
+		amountValue >= minBet &&
+		amountValue <= maxBet &&
+		(!odds || oddsValue > 0);
 
 	useEffect(() => {
 		if (drawId && !openDraws.some((draw) => draw.id === drawId)) {
@@ -79,18 +99,29 @@ export function useBetEntryForm({
 	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		setFeedback(null);
+		if (amountValidationMessage) {
+			setFeedback(amountValidationMessage);
+			showToast({
+				message: amountValidationMessage,
+				title: "Invalid stake",
+				tone: "error",
+			});
+			return;
+		}
+
 		placeBet.mutate({
-			amount: Number(amount),
+			amount: amountValue,
 			drawId: selectedDrawId,
 			idempotencyKey: createClientIdempotencyKey(),
 			number,
-			odds: odds ? Number(odds) : undefined,
+			odds: odds ? oddsValue : undefined,
 			userId,
 		});
 	};
 
 	return {
 		amount,
+		amountValidationMessage,
 		canSubmit,
 		drawId,
 		feedback,
@@ -99,11 +130,12 @@ export function useBetEntryForm({
 		placeBet,
 		selectedDraw,
 		selectedDrawId,
-		setAmount,
+		setAmount: (value: string) => setAmount(normalizePositiveIntegerInput(value)),
 		setDrawId,
 		setNumber,
-		setOdds,
+		setOdds: (value: string) => setOdds(normalizePositiveIntegerInput(value)),
 		setUserId,
+		stakeLimits: betLimit.data,
 		submit,
 		userId,
 	};

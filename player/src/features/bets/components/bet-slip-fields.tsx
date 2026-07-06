@@ -40,6 +40,10 @@ export function BetSlipFields({
 	const { t } = useTranslation();
 	const amountValue = Number(amount || 0);
 	const isSuccess = Boolean(feedback) && !placeError && !isBusy;
+	const minBet = limits?.minBet ?? 1;
+	const quickAmounts = [...new Set([minBet, 100, 500, 1000, 5000])]
+		.filter((quickAmount) => quickAmount >= minBet)
+		.sort((left, right) => left - right);
 
 	const wrapperRef = useRef<HTMLDivElement | null>(null);
 
@@ -57,9 +61,11 @@ export function BetSlipFields({
 				<span className="text-sm font-medium">{t("bets.slip.amountPerNumber")}</span>
 				<input
 					className="input-premium numeric"
-					min={limits?.minBet ?? 1}
+					inputMode="numeric"
+					min={minBet}
 					onChange={(event) => onAmountChange(event.target.value)}
 					required
+					step={1}
 					type="number"
 					value={amount}
 				/>
@@ -67,7 +73,7 @@ export function BetSlipFields({
 
 			<ChipSelector
 				onToggle={(quickAmount) => onAmountChange(String(quickAmount))}
-				options={[100, 500, 1000, 5000].map((quickAmount) => ({
+				options={quickAmounts.map((quickAmount) => ({
 					label: formatAmount(quickAmount),
 					value: quickAmount,
 				}))}

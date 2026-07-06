@@ -47,6 +47,7 @@ export function BetEntryForm({
 				onUserIdChange={form.setUserId}
 				openDraws={openDraws}
 				selectedDraw={form.selectedDraw}
+				stakeLimits={form.stakeLimits}
 				userId={form.userId}
 			/>
 
@@ -54,13 +55,16 @@ export function BetEntryForm({
 				amount={form.amount}
 				disabled={!canOperate || form.placeBet.isPending}
 				onChange={form.setAmount}
+				stakeLimits={form.stakeLimits}
 			/>
 
 			<SelectedDrawSummary draw={form.selectedDraw} />
 
 			<div className="flex flex-col gap-3 border-t border-white/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
 				<div className="text-sm text-muted-foreground">
-					{openDraws.length === 0
+					{form.amountValidationMessage
+						? form.amountValidationMessage
+						: openDraws.length === 0
 						? "No active draw is open for betting."
 						: canOperate
 							? "Operator access enabled"
