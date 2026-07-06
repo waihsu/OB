@@ -84,8 +84,7 @@ export class RealtimeHub {
 			});
 
 			server.addEventListener("close", () => this.sockets.delete(server));
-			server.addEventListener("error", (e) => {
-				console.error("RealtimeHub socket error:", e);
+			server.addEventListener("error", () => {
 				this.sockets.delete(server);
 			});
 			server.addEventListener("message", (event: MessageEvent) => {

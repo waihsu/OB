@@ -11,7 +11,7 @@ import { ensureThaiStockDailyDrawSchedule } from "../thai-stock/service";
 import { settleDraw } from "../settlement/service";
 
 type RequestMeta = {
-	actorUserId: string;
+	actorUserId: string | null;
 	ipAddress?: string | null;
 	userAgent?: string | null;
 };
@@ -254,7 +254,7 @@ export const setDrawResult = async (
 };
 
 export const autoSettleResultedDraws = async (meta: RequestMeta = {
-	actorUserId: "system:auto",
+	actorUserId: null,
 }) => {
 	// Check feature flag in settings table
 	const [cfgRow] = await db

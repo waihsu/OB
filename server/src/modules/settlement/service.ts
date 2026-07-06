@@ -7,7 +7,7 @@ import { writeAuditLog } from "../audit/service";
 import { publishPlayerResources } from "../player/events";
 
 type RequestMeta = {
-	actorUserId: string;
+	actorUserId: string | null;
 	ipAddress?: string | null;
 	userAgent?: string | null;
 };
@@ -80,7 +80,7 @@ export const settleDraw = async (drawId: string, meta: RequestMeta) => {
 				await tx.insert(ledgerEntries).values({
 					amount: payout,
 					balanceAfter: updatedWallet.balance,
-					createdByUserId: meta.actorUserId,
+					createdByUserId: meta.actorUserId ?? null,
 					id: createId(),
 					referenceId: bet.id,
 					referenceType: "bet",
@@ -115,7 +115,7 @@ export const settleDraw = async (drawId: string, meta: RequestMeta) => {
 
 		await writeAuditLog({
 			action: "draw.settle",
-			actorUserId: meta.actorUserId,
+			actorUserId: meta.actorUserId ?? null,
 			entityId: drawId,
 			entityType: "draw",
 			ipAddress: meta.ipAddress,

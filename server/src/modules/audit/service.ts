@@ -19,6 +19,14 @@ type AuditInput = {
 
 type AuditWriter = Pick<typeof db, "insert">;
 
+const normalizeActorUserId = (actorUserId?: string | null) => {
+	if (!actorUserId || actorUserId.startsWith("system:")) {
+		return null;
+	}
+
+	return actorUserId;
+};
+
 export const writeAuditLog = async (
 	input: AuditInput,
 	executor: AuditWriter = db,
@@ -26,7 +34,7 @@ export const writeAuditLog = async (
 	try {
 		await executor.insert(auditLogs).values({
 			action: input.action,
-			actorUserId: input.actorUserId ?? null,
+			actorUserId: normalizeActorUserId(input.actorUserId),
 			entityId: input.entityId,
 			entityType: input.entityType,
 			id: createId(),
