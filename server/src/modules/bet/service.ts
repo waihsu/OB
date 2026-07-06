@@ -1,4 +1,5 @@
 import { and, eq, sql } from "drizzle-orm";
+import { MAX_BET_NUMBERS_PER_BATCH } from "shared";
 import { db } from "../../database/postgres";
 import {
 	bets,
@@ -234,6 +235,12 @@ export const placeBets = async (
 
 	if (numbers.length === 0) {
 		throw badRequest("Select at least one number");
+	}
+
+	if (numbers.length > MAX_BET_NUMBERS_PER_BATCH) {
+		throw badRequest(
+			`A bet slip can contain up to ${MAX_BET_NUMBERS_PER_BATCH} numbers`,
+		);
 	}
 
 	const limit = await getActiveBetLimit();

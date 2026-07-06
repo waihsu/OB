@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ChipSelector } from "@/components/premium";
 import { Button } from "@/components/ui/button";
 import type { DrawGameType } from "@/entities/operations/types";
-import { StakeCounter } from "./stake-counter";
+import { TwoDKeypadEntry } from "./two-d-keypad-entry";
 import { numberGrid } from "../utils/number-grid";
 
 const twoDNumberRows = Array.from({ length: 10 }, (_, row) =>
@@ -14,20 +14,25 @@ const twoDNumberRows = Array.from({ length: 10 }, (_, row) =>
 
 export function NumberBoard({
 	gameType,
+	isEnabled,
 	recentNumbers,
 	selectedNumbers,
+	onAddNumbers,
 	onClearNumbers,
 	onToggleNumber,
 }: {
 	gameType: DrawGameType;
+	isEnabled: boolean;
 	recentNumbers: string[];
 	selectedNumbers: string[];
+	onAddNumbers: (numbers: string[]) => number;
 	onClearNumbers: () => void;
 	onToggleNumber: (value: string) => void;
 }) {
 	const { t } = useTranslation();
 	const reduceMotion = useReducedMotion();
 	const [manualNumber, setManualNumber] = useState("");
+	const [showTwoDGrid, setShowTwoDGrid] = useState(false);
 	const numberLength = gameType === "three_d" ? 3 : 2;
 	const favoriteNumbers =
 		gameType === "three_d" ? ["007", "111", "222", "777"] : ["07", "11", "22", "77"];
@@ -77,15 +82,13 @@ export function NumberBoard({
 				</div>
 				<div className="flex flex-wrap items-center gap-2">
 					<div className="subtle-count-chip min-h-[38px] rounded-lg px-3 text-sm">
-						<StakeCounter
-							className="text-foreground"
-							format={(value) => String(value)}
-							value={selectedNumbers.length}
-						/>{" "}
-						{t("bets.board.selected")}
+						<span className="text-foreground">
+							{t("bets.board.selectedCount", { count: selectedNumbers.length })}
+						</span>
 					</div>
 					<button
 						className="board-action-button"
+						disabled={!isEnabled}
 						onClick={pickRandomNumber}
 						type="button"
 					>
@@ -103,7 +106,17 @@ export function NumberBoard({
 					</button>
 				</div>
 			</div>
-			{gameType === "three_d" ? (
+			{!isEnabled ? (
+				<div className="bet-builder-disabled">
+					<div className="font-semibold text-foreground">
+						{t("bets.board.openDrawRequired")}
+					</div>
+					<div className="mt-1 text-sm text-muted-foreground">
+						{t("bets.board.openDrawRequiredDescription")}
+					</div>
+				</div>
+			) : null}
+			{isEnabled && gameType === "three_d" ? (
 				<div className="number-entry-panel grid gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_auto]">
 					<label className="space-y-1.5">
 						<span className="text-xs font-medium text-muted-foreground">
@@ -137,12 +150,21 @@ export function NumberBoard({
 					</Button>
 				</div>
 			) : null}
-			<ChipSelector
-				onToggle={onToggleNumber}
-				options={quickNumbers.map((value) => ({ label: value, value }))}
-				selectedValues={selectedNumbers}
-			/>
-			{gameType === "two_d" ? (
+			{isEnabled && gameType === "two_d" ? (
+				<TwoDKeypadEntry
+					onAddNumbers={onAddNumbers}
+					onBrowseToggle={() => setShowTwoDGrid((current) => !current)}
+					showBrowseGrid={showTwoDGrid}
+				/>
+			) : null}
+			{isEnabled ? (
+				<ChipSelector
+					onToggle={onToggleNumber}
+					options={quickNumbers.map((value) => ({ label: value, value }))}
+					selectedValues={selectedNumbers}
+				/>
+			) : null}
+			{isEnabled && gameType === "two_d" && showTwoDGrid ? (
 				<div className="space-y-1.5 min-[380px]:space-y-2">
 					{twoDNumberRows.map((row) => (
 						<div

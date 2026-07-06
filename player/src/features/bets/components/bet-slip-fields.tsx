@@ -130,7 +130,11 @@ export function BetSlipFields({
 					</motion.span>
 				</AnimatePresence>
 				<span>
-					{isSuccess ? t("bets.actions.submitted") : t("bets.actions.placeBets")}
+					{isSuccess
+						? t("bets.actions.submitted")
+						: selectedNumbers.length === 0
+							? t("bets.actions.selectNumbers")
+							: t("bets.actions.placeBets")}
 				</span>
 			</Button>
 

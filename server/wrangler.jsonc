@@ -54,7 +54,7 @@
     "UPLOADTHING_CALLBACK_URL": "https://obapi.hsuwai.space/api/uploadthing",
     "CORS_ORIGINS": "https://player.hsuwai.space,https://obadmin.hsuwai.space,https://obapi.hsuwai.space",
     "DATABASE_POOL_MAX": "5",
-    "DATABASE_CONNECTION_TIMEOUT_MS": "5000",
+    "DATABASE_CONNECTION_TIMEOUT_MS": "15000",
     "DATABASE_IDLE_TIMEOUT_MS": "30000",
     "PGSSLMODE": "verify-full",
     "RATE_LIMIT_ENABLED": "true",

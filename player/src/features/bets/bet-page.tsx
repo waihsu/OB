@@ -1,4 +1,3 @@
-import { BetPageHeader } from "./components/bet-page-header";
 import { BetSlipFields } from "./components/bet-slip-fields";
 import { DrawPickerCard } from "./components/draw-picker-card";
 import { MobileBetSlip } from "./components/mobile-bet-slip";
@@ -11,6 +10,7 @@ import { useTranslation } from "react-i18next";
 export function BetPage({ initialSelection }: { initialSelection?: InitialBetSelection }) {
 	const { t } = useTranslation();
 	const {
+		addNumbers,
 		amount,
 		amountValue,
 		clearNumbers,
@@ -19,10 +19,8 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 		feedback,
 		limitWarnings,
 		limits,
-		openDraws,
 		pendingBets,
 		placeManyBets,
-		player,
 		recentNumbers,
 		refreshBetSlipData,
 		removeNumber,
@@ -44,12 +42,6 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 
 	return (
 		<form className="space-y-5 pb-[calc(16rem+env(safe-area-inset-bottom))] lg:pb-0" onSubmit={submit}>
-			<BetPageHeader
-				openDrawCount={openDraws.length}
-				pendingBetCount={pendingBets.length}
-				player={player}
-			/>
-
 			<section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] xl:gap-5">
 				<div className="premium-system-card min-w-0 p-3 sm:p-5">
 					<DrawPickerCard
@@ -67,6 +59,8 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 
 					<NumberBoard
 						gameType={selectedDraw?.gameType ?? selectedGameType}
+						isEnabled={Boolean(selectedDraw)}
+						onAddNumbers={addNumbers}
 						onClearNumbers={clearNumbers}
 						onToggleNumber={toggleNumber}
 						recentNumbers={recentNumbers}

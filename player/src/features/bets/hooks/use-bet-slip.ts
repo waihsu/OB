@@ -7,6 +7,7 @@ import {
 import type { FormEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MAX_BET_NUMBERS_PER_BATCH } from "shared";
 import { useToast } from "@/components/toast-context";
 import { operationsApi } from "@/entities/operations/api";
 import type {
@@ -130,9 +131,14 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 	const amountValue = Number(amount || 0);
 	const minBet = limits?.minBet ?? 1;
 	const walletBalance = player?.walletBalance ?? 0;
+	const hasTooManyNumbers = selectedNumbers.length > MAX_BET_NUMBERS_PER_BATCH;
 	const hasInsufficientBalance = selectedNumbers.length > 0 && totalStake > walletBalance;
 	const hasAmountBelowMinimum = amountValue > 0 && amountValue < minBet;
-	const slipWarning = hasInsufficientBalance
+	const slipWarning = hasTooManyNumbers
+		? t("bets.toast.tooManyNumbersMessage", {
+				count: MAX_BET_NUMBERS_PER_BATCH,
+			})
+		: hasInsufficientBalance
 		? t("bets.toast.insufficientBalanceMessage", {
 				balance: formatAmount(walletBalance),
 				needed: formatAmount(totalStake),
@@ -313,17 +319,69 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 		placeManyBets.isPending ||
 		!selectedDrawId ||
 		selectedNumbers.length === 0 ||
+		hasTooManyNumbers ||
 		amountValue < minBet ||
 		hasInsufficientBalance ||
 		isCheckingNumberLimits ||
 		limitWarnings.length > 0;
 
 	const toggleNumber = (value: string) => {
-		setSelectedNumbers((current) =>
-			current.includes(value)
-				? current.filter((item) => item !== value)
-				: [...current, value],
-		);
+		setSelectedNumbers((current) => {
+			if (current.includes(value)) {
+				return current.filter((item) => item !== value);
+			}
+
+			if (current.length >= MAX_BET_NUMBERS_PER_BATCH) {
+				showToast({
+					message: t("bets.toast.tooManyNumbersMessage", {
+						count: MAX_BET_NUMBERS_PER_BATCH,
+					}),
+					title: t("bets.toast.tooManyNumbers"),
+					tone: "error",
+				});
+				return current;
+			}
+
+			return [...current, value];
+		});
+	};
+	const addNumbers = (numbers: string[]) => {
+		const normalizedNumbers = [
+			...new Set(numbers.filter((number) => number.length === selectedNumberLength)),
+		].sort();
+		const existingNumbers = new Set(selectedNumbers);
+		const addedNumbers = normalizedNumbers.filter((number) => !existingNumbers.has(number));
+		const availableSlots = Math.max(0, MAX_BET_NUMBERS_PER_BATCH - selectedNumbers.length);
+		const acceptedNumbers = addedNumbers.slice(0, availableSlots);
+
+		if (normalizedNumbers.length === 0) {
+			return 0;
+		}
+
+		if (acceptedNumbers.length === 0 && addedNumbers.length > 0) {
+			showToast({
+				message: t("bets.toast.tooManyNumbersMessage", {
+					count: MAX_BET_NUMBERS_PER_BATCH,
+				}),
+				title: t("bets.toast.tooManyNumbers"),
+				tone: "error",
+			});
+			return 0;
+		}
+
+		setSelectedNumbers((current) => [...current, ...acceptedNumbers]);
+
+		const message = t("bets.patternEntry.addedMessage", {
+			count: acceptedNumbers.length,
+		});
+		setFeedback(message);
+		showToast({
+			message,
+			title: t("bets.patternEntry.added"),
+			tone: acceptedNumbers.length > 0 ? "success" : "info",
+		});
+
+		return acceptedNumbers.length;
 	};
 	const clearNumbers = () => setSelectedNumbers([]);
 
@@ -348,6 +406,19 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 			showToast({
 				message,
 				title: t("bets.toast.insufficientBalance"),
+				tone: "error",
+			});
+			return;
+		}
+
+		if (hasTooManyNumbers) {
+			const message = t("bets.toast.tooManyNumbersMessage", {
+				count: MAX_BET_NUMBERS_PER_BATCH,
+			});
+			setFeedback(message);
+			showToast({
+				message,
+				title: t("bets.toast.tooManyNumbers"),
 				tone: "error",
 			});
 			return;
@@ -391,6 +462,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 	return {
 		amount,
 		amountValue,
+		addNumbers,
 		clearNumbers,
 		drawsById,
 		drawGameCounts,
