@@ -1,4 +1,5 @@
 import { AlertTriangle, CheckCircle2, Clock3, CircleDot, XCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { Bet, DrawStatus } from "@/entities/operations/types";
 import { statusClass } from "../utils/bet-status";
 
@@ -31,20 +32,22 @@ export function StatusBadge({
 	closeAt?: string;
 	status: DrawStatus | Bet["status"];
 }) {
+	const { t } = useTranslation();
 	const Icon = statusIcon[status];
 	const urgent = status === "open" && isClosingSoon(closeAt);
+	const label = urgent ? t("bets.status.closingSoon") : t(`bets.status.${status}`);
 
 	return (
 		<span
 			className={[
 				"status-pill gap-1.5 capitalize",
 				statusClass[status],
-				urgent ? "animate-pulse ring-amber-300/50" : "",
+				urgent ? "status-pill-urgent ring-amber-300/50" : "",
 			].join(" ")}
-			title={urgent ? "Closing soon" : status}
+			title={label}
 		>
 			<Icon className="size-3.5" />
-			<span>{urgent ? "closing soon" : status}</span>
+			<span>{label}</span>
 		</span>
 	);
 }

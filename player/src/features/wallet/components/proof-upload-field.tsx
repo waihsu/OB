@@ -1,4 +1,5 @@
 import { CheckCircle2, ImageUp, Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export function ProofUploadField({
 	disabled,
@@ -13,10 +14,12 @@ export function ProofUploadField({
 	uploadProgress: number;
 	uploadProof: (file: File) => Promise<void>;
 }) {
+	const { t } = useTranslation();
+
 	return (
 		<div className="space-y-2">
-			<span className="text-sm font-medium">Screenshot proof</span>
-			<label className="premium-panel flex min-h-32 cursor-pointer flex-col justify-center gap-3 p-4 transition hover:border-emerald-300/40 hover:bg-white/8">
+			<span className="text-sm font-medium">{t("wallet.upload.label")}</span>
+			<label className="premium-panel wallet-proof-upload flex min-h-32 cursor-pointer flex-col justify-center gap-3 p-4 transition hover:border-emerald-300/40 hover:bg-white/8">
 				<input
 					accept="image/*"
 					className="sr-only"
@@ -44,13 +47,17 @@ export function ProofUploadField({
 					<div className="min-w-0">
 						<div className="text-sm font-semibold">
 							{isUploading
-								? "Uploading screenshot"
+								? t("wallet.upload.uploading")
 								: paymentProofUrl
-									? "Screenshot ready"
-									: "Upload receipt screenshot"}
+									? t("wallet.upload.ready")
+									: t("wallet.upload.uploadReceipt")}
 						</div>
 						<div className="mt-1 text-xs text-muted-foreground">
-							{isUploading ? `${uploadProgress}% uploaded` : "Image only, up to 4MB."}
+							{isUploading
+								? t("wallet.upload.uploadedProgress", {
+										progress: uploadProgress,
+									})
+								: t("wallet.upload.imageHint")}
 						</div>
 					</div>
 				</div>
@@ -70,7 +77,7 @@ export function ProofUploadField({
 						rel="noreferrer"
 						target="_blank"
 					>
-						View uploaded proof
+						{t("wallet.actions.viewUploadedProof")}
 					</a>
 				) : null}
 			</label>

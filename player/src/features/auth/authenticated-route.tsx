@@ -12,9 +12,11 @@ import { PlayerLayout } from "@/app/layouts/player-layout";
 export function AuthenticatedRoute({
 	children,
 	title,
+	titleKey,
 }: {
 	children: ReactNode;
 	title?: string;
+	titleKey?: string;
 }) {
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 	const session = authClient.useSession();
@@ -65,7 +67,7 @@ export function AuthenticatedRoute({
 	}
 
 	return (
-		<PlayerLayout player={player.data} title={title}>
+		<PlayerLayout player={player.data} title={titleKey ? t(titleKey) : title}>
 			{children}
 		</PlayerLayout>
 	);

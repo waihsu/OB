@@ -1,0 +1,45 @@
+export const draws = {
+	draws: {
+		board: {
+			autoRefresh: "Auto refresh",
+			empty: "No draws available yet.",
+			loading: "Loading draws",
+			title: "Draw board",
+		},
+		card: {
+			awaiting: "Awaiting",
+			closes: "Closes {{time}}",
+			confirmed: "Confirmed",
+			official: "Official",
+			outcome: "Outcome",
+			result: "Result",
+			resultTime: "Result time",
+			waiting: "Waiting",
+		},
+		header: {
+			description: "Track live rounds and confirmed outcomes.",
+			latest: "Latest",
+			live: "Live",
+			market: "Market",
+			refresh: "Refresh",
+			resulted: "Resulted",
+			title: "Results",
+		},
+		live: {
+			checked: "Checked",
+			live: "Live",
+			live2d: "Live 2D",
+			loading: "Loading",
+			refreshing: "Refreshing",
+			setLive: "SET live",
+			setSource: "SET source",
+			value: "Value",
+		},
+		pagination: {
+			next: "Next",
+			page: "Page {{page}}",
+			prev: "Prev",
+			showing: "Showing {{start}}-{{end}}",
+		},
+	},
+} as const;

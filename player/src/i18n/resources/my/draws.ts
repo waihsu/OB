@@ -1,0 +1,45 @@
+export const draws = {
+	draws: {
+		board: {
+			autoRefresh: "အလိုအလျောက် ပြန်တင်",
+			empty: "Draw မရှိသေးပါ။",
+			loading: "Draws များဖွင့်နေသည်",
+			title: "Draw board",
+		},
+		card: {
+			awaiting: "စောင့်ဆိုင်း",
+			closes: "{{time}} တွင်ပိတ်မည်",
+			confirmed: "အတည်ပြုပြီး",
+			official: "တရားဝင်",
+			outcome: "အခြေအနေ",
+			result: "ရလဒ်",
+			resultTime: "ရလဒ်ချိန်",
+			waiting: "စောင့်နေသည်",
+		},
+		header: {
+			description: "Live rounds နှင့် အတည်ပြုပြီးရလဒ်များကို စစ်ဆေးပါ။",
+			latest: "နောက်ဆုံး",
+			live: "Live",
+			market: "Market",
+			refresh: "ပြန်တင်မည်",
+			resulted: "ရလဒ်ထွက်ပြီး",
+			title: "ရလဒ်များ",
+		},
+		live: {
+			checked: "စစ်ချိန်",
+			live: "Live",
+			live2d: "Live 2D",
+			loading: "ဖွင့်နေသည်",
+			refreshing: "ပြန်တင်နေသည်",
+			setLive: "SET live",
+			setSource: "SET source",
+			value: "Value",
+		},
+		pagination: {
+			next: "ရှေ့သို့",
+			page: "စာမျက်နှာ {{page}}",
+			prev: "နောက်သို့",
+			showing: "{{start}}-{{end}} ပြထားသည်",
+		},
+	},
+} as const;

@@ -1,6 +1,7 @@
 import { CheckCircle2, Info, X, XCircle } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ToastContext } from "./toast-context";
 import type { ToastInput, ToastTone } from "./toast-context";
@@ -25,6 +26,7 @@ const toneIcon: Record<ToastTone, typeof CheckCircle2> = {
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+	const { t } = useTranslation();
 	const [toasts, setToasts] = useState<Toast[]>([]);
 
 	const dismiss = useCallback((id: string) => {
@@ -58,7 +60,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 					return (
 						<div
-							className={`premium-panel p-3 shadow-[0_20px_64px_rgba(0,0,0,0.34)] ${toneClass[toast.tone]}`}
+							className={`toast-card premium-panel p-3 shadow-soft ${toneClass[toast.tone]}`}
 							key={toast.id}
 						>
 							<div className="flex items-start gap-3">
@@ -74,7 +76,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 									) : null}
 								</div>
 								<Button
-									aria-label="Dismiss notification"
+									aria-label={t("actions.dismissNotification")}
 									className="size-8 shrink-0"
 									onClick={() => dismiss(toast.id)}
 									size="icon"

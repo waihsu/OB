@@ -41,7 +41,7 @@ function BetRoute() {
 	const search = Route.useSearch();
 
 	return (
-		<AuthenticatedRoute title="Bet Workstation">
+		<AuthenticatedRoute titleKey="pageTitles.bet">
 			<BetPage initialSelection={search} />
 		</AuthenticatedRoute>
 	);

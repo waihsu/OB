@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import ReactDOM from "react-dom/client";
 import { AppProviders } from "./app/providers";
+import { applyInitialTheme } from "./app/theme";
 import "./i18n";
 import "./index.css";
 
@@ -22,6 +23,8 @@ window.addEventListener("load", () => {
 });
 
 const rootElement = document.getElementById("root");
+
+applyInitialTheme();
 
 if (!rootElement) {
 	throw new Error(

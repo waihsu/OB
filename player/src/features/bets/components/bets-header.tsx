@@ -1,4 +1,5 @@
 import { RefreshCcw } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { BetStatus } from "@/entities/operations/types";
 import { BetMetric } from "./bet-metric";
@@ -29,25 +30,29 @@ export function BetsHeader({
 	totalStake: number;
 	wonCount: number;
 }) {
+	const { t } = useTranslation();
+
 	return (
 		<section className="surface-header">
 			<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
 				<div>
-					<div className="section-eyebrow">Tickets</div>
-					<h2 className="text-xl font-semibold">My Bets</h2>
+					<div className="section-eyebrow">{t("bets.tickets.eyebrow")}</div>
+					<h2 className="text-xl font-semibold">{t("bets.tickets.title")}</h2>
 					<p className="mt-1 text-sm text-muted-foreground">
-						Review tickets, outcomes, and wallet movements.
+						{t("bets.tickets.description")}
 					</p>
 				</div>
 				<div className="grid grid-cols-3 gap-2 sm:min-w-96">
-					<BetMetric label="Pending" value={formatAmount(pendingCount)} />
-					<BetMetric label="Won" value={formatAmount(wonCount)} />
-					<BetMetric label="Stake" value={formatAmount(totalStake)} />
+					<BetMetric label={t("bets.metrics.pending")} value={formatAmount(pendingCount)} />
+					<BetMetric label={t("bets.metrics.won")} value={formatAmount(wonCount)} />
+					<BetMetric label={t("bets.metrics.stake")} value={formatAmount(totalStake)} />
 				</div>
 			</div>
 			<div className="mt-4 grid gap-2 lg:grid-cols-[minmax(150px,0.8fr)_repeat(2,minmax(150px,0.8fr))_auto_auto]">
 				<label className="space-y-1">
-					<span className="text-xs font-medium text-muted-foreground">Status</span>
+					<span className="text-xs font-medium text-muted-foreground">
+						{t("bets.filters.status")}
+					</span>
 					<select
 						className="input-premium h-10 min-w-0"
 						onChange={(event) =>
@@ -55,15 +60,17 @@ export function BetsHeader({
 						}
 						value={status}
 					>
-						<option value="all">all</option>
-						<option value="pending">pending</option>
-						<option value="won">won</option>
-						<option value="lost">lost</option>
-						<option value="cancelled">cancelled</option>
+						<option value="all">{t("bets.filters.all")}</option>
+						<option value="pending">{t("bets.filters.pending")}</option>
+						<option value="won">{t("bets.filters.won")}</option>
+						<option value="lost">{t("bets.filters.lost")}</option>
+						<option value="cancelled">{t("bets.filters.cancelled")}</option>
 					</select>
 				</label>
 				<label className="space-y-1">
-					<span className="text-xs font-medium text-muted-foreground">From</span>
+					<span className="text-xs font-medium text-muted-foreground">
+						{t("bets.filters.from")}
+					</span>
 					<input
 						className="input-premium h-10 min-w-0"
 						onChange={(event) => onDateFromChange(event.target.value)}
@@ -72,7 +79,9 @@ export function BetsHeader({
 					/>
 				</label>
 				<label className="space-y-1">
-					<span className="text-xs font-medium text-muted-foreground">To</span>
+					<span className="text-xs font-medium text-muted-foreground">
+						{t("bets.filters.to")}
+					</span>
 					<input
 						className="input-premium h-10 min-w-0"
 						min={dateFrom || undefined}
@@ -82,11 +91,11 @@ export function BetsHeader({
 					/>
 				</label>
 				<Button className="self-end" onClick={onClearFilters} type="button" variant="outline">
-					Clear
+					{t("bets.filters.clear")}
 				</Button>
 				<Button className="self-end" onClick={onRefresh} type="button" variant="outline">
 					<RefreshCcw className="size-4" />
-					<span>Refresh</span>
+					<span>{t("bets.filters.refresh")}</span>
 				</Button>
 			</div>
 		</section>

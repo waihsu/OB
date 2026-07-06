@@ -54,7 +54,7 @@ export function WalletRequestTable({
 				</div>
 				<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
 					<div className="text-xs text-muted-foreground">
-						Approve only after matching amount, method, sender, and reference.
+						Approve only after matching amount, method, sender, proof, and transaction last 6.
 					</div>
 					<Button
 						onClick={() => exportWalletRequestsCsv(rows)}

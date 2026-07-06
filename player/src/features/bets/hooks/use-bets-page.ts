@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useToast } from "@/components/toast-context";
 import { operationsApi } from "@/entities/operations/api";
 import type { BetFilters, BetStatus } from "@/entities/operations/types";
@@ -15,6 +16,7 @@ const toDateFilterEnd = (value: string) =>
 	value ? new Date(`${value}T23:59:59.999`).toISOString() : undefined;
 
 export function useBetsPage() {
+	const { t } = useTranslation();
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
 	const [dateFrom, setDateFromValue] = useState("");
@@ -86,16 +88,19 @@ export function useBetsPage() {
 			const bet = (bets.data ?? []).find((item) => item.id === betId);
 			showToast({
 				message: bet
-					? `#${bet.number} for ${formatAmount(bet.amount)} was cancelled.`
-					: "The selected bet was cancelled.",
-				title: "Bet cancelled",
+					? t("bets.toast.betCancelledMessage", {
+							amount: formatAmount(bet.amount),
+							number: bet.number,
+						})
+					: t("bets.toast.selectedBetCancelled"),
+				title: t("bets.toast.betCancelled"),
 				tone: "success",
 			});
 		},
 		onError: (error) => {
 			showToast({
 				message: getErrorMessage(error),
-				title: "Cancel failed",
+				title: t("bets.toast.cancelFailed"),
 				tone: "error",
 			});
 		},

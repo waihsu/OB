@@ -14,4 +14,10 @@ export const layout = {
 		connecting: "Realtime connecting",
 		offline: "Realtime offline",
 	},
+	theme: {
+		dark: "Dark",
+		light: "Light",
+		switchToDark: "Switch to dark mode",
+		switchToLight: "Switch to light mode",
+	},
 } as const;

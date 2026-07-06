@@ -14,7 +14,7 @@ function ProfileRoute() {
 	}
 
 	return (
-		<AuthenticatedRoute title="Profile">
+		<AuthenticatedRoute titleKey="pageTitles.profile">
 			<ProfilePage />
 		</AuthenticatedRoute>
 	);

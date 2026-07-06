@@ -72,7 +72,7 @@ export function WalletRequestFiltersForm({
 				<input
 					className="ops-input"
 					onChange={(event) => setPaymentReference(event.target.value)}
-					placeholder="Payment reference"
+					placeholder="Transaction last 6"
 					value={paymentReference}
 				/>
 				<Button type="submit" variant="outline">

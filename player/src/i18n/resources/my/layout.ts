@@ -14,4 +14,10 @@ export const layout = {
 		connecting: "Realtime ချိတ်ဆက်နေသည်",
 		offline: "Realtime မချိတ်ဆက်ပါ",
 	},
+	theme: {
+		dark: "Dark",
+		light: "Light",
+		switchToDark: "Dark mode ပြောင်းမည်",
+		switchToLight: "Light mode ပြောင်းမည်",
+	},
 } as const;

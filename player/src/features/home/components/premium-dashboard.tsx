@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import {
+	ArrowRight,
 	BadgeDollarSign,
 	Clock3,
 	Dices,
@@ -180,6 +181,9 @@ function CurrentRoundCard({
 	const checkedAt = formatCheckedTime(thaiStockLiveUpdatedAt);
 	const liveMyanmarTime = useLiveMyanmarTime();
 	const prefersReducedMotion = useReducedMotion();
+	const betSearch = nextDraw
+		? { drawId: nextDraw.id, gameType: nextDraw.gameType }
+		: {};
 
 	return (
 		<motion.section
@@ -197,6 +201,14 @@ function CurrentRoundCard({
 					</p>
 				</div>
 				<div className="home-market-state">
+					<Link
+						className="home-bet-cta premium-cta inline-flex h-9 items-center justify-center gap-2 px-3 text-sm focus-visible-ring"
+						search={betSearch}
+						to="/bet"
+					>
+						<span>{t("home.actions.betNow")}</span>
+						<ArrowRight className="size-4" />
+					</Link>
 					<span
 						className={`live-badge${thaiStockLiveRefreshing ? "" : " is-live"}`}
 						role="status"
@@ -366,14 +378,7 @@ function CurrentRoundCard({
 								</span>
 							</div>
 							<div className="live-refresh-meter" aria-hidden="true">
-								<motion.span
-									animate={prefersReducedMotion ? { width: "100%" } : { width: ["0%", "100%"] }}
-									transition={
-										prefersReducedMotion
-											? { duration: 0 }
-											: { duration: 30, ease: "linear", repeat: Infinity }
-									}
-								/>
+								<span className={prefersReducedMotion ? "live-refresh-meter-fill reduced-motion" : "live-refresh-meter-fill"} />
 							</div>
 						</div>
 					</motion.div>

@@ -1,5 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -24,43 +26,68 @@ export function ConfirmDialog({
 	open: boolean;
 	title: string;
 }) {
-	if (!open) {
+	const [mounted, setMounted] = useState(false);
+	const reduceMotion = useReducedMotion();
+
+	useEffect(() => {
+		setMounted(true);
+	}, []);
+
+	if (!mounted || typeof document === "undefined") {
 		return null;
 	}
 
-	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
-			<div
-				aria-modal="true"
-				className="premium-card w-full max-w-md overflow-hidden shadow-soft"
-				role="dialog"
-			>
-				<div className="premium-card-header flex items-start gap-3 p-4">
-					<div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-amber-300/25 bg-amber-300/12 text-amber-100">
-						<AlertTriangle className="size-5" />
-					</div>
-					<div>
-						<h2 className="text-sm font-semibold text-foreground">{title}</h2>
-						<div className="mt-1 text-sm text-muted-foreground">
-							{description}
-						</div>
-					</div>
-				</div>
-				<div className="flex justify-end gap-2 p-4">
-					<Button
-						disabled={isBusy}
-						onClick={onCancel}
-						type="button"
-						variant="outline"
+	return createPortal(
+		<AnimatePresence>
+			{open ? (
+				<motion.div
+					animate={{ opacity: 1 }}
+					className="fixed inset-0 z-[100] flex min-h-dvh items-start justify-center overflow-y-auto bg-black/55 p-4 pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur-sm sm:items-center"
+					exit={{ opacity: 0 }}
+					initial={reduceMotion ? false : { opacity: 0 }}
+					transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
+				>
+					<motion.div
+						animate={{ opacity: 1, scale: 1, y: 0 }}
+						aria-modal="true"
+						className="premium-card my-auto w-full max-w-md overflow-hidden shadow-soft"
+						exit={reduceMotion ? undefined : { opacity: 0, scale: 0.98, y: 8 }}
+						initial={reduceMotion ? false : { opacity: 0, scale: 0.98, y: 8 }}
+						role="dialog"
+						transition={{
+							duration: reduceMotion ? 0 : 0.22,
+							ease: [0.2, 0.8, 0.2, 1],
+						}}
 					>
-						{cancelLabel}
-					</Button>
-					<Button disabled={isBusy} onClick={onConfirm} type="button">
-						{confirmLabel}
-					</Button>
-				</div>
-			</div>
-		</div>
+						<div className="premium-card-header flex items-start gap-3 p-4">
+							<div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-amber-300/25 bg-amber-300/12 text-amber-100">
+								<AlertTriangle className="size-5" />
+							</div>
+							<div>
+								<h2 className="text-sm font-semibold text-foreground">{title}</h2>
+								<div className="mt-1 text-sm text-muted-foreground">
+									{description}
+								</div>
+							</div>
+						</div>
+						<div className="flex justify-end gap-2 p-4">
+							<Button
+								disabled={isBusy}
+								onClick={onCancel}
+								type="button"
+								variant="outline"
+							>
+								{cancelLabel}
+							</Button>
+							<Button disabled={isBusy} onClick={onConfirm} type="button">
+								{confirmLabel}
+							</Button>
+						</div>
+					</motion.div>
+				</motion.div>
+			) : null}
+		</AnimatePresence>,
+		document.body,
 	);
 }
 

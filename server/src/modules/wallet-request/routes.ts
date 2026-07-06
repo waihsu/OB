@@ -28,7 +28,7 @@ const walletRequestCreateSchema = z.object({
 	paymentMethod: z.enum(["cash", "kpay", "wavepay"]).default("cash"),
 	paymentPhone: z.string().max(30).optional(),
 	paymentProofUrl: z.string().max(500).optional(),
-	paymentReference: z.string().max(100).optional(),
+	paymentReference: z.string().max(6).optional(),
 	senderAccountName: z.string().max(100).optional(),
 	senderPhone: z.string().max(30).optional(),
 	type: z.enum(["deposit", "withdrawal"]),

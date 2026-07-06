@@ -1,4 +1,5 @@
 import { Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { LedgerEntry } from "@/entities/operations/types";
 import {
 	formatAmount,
@@ -17,15 +18,17 @@ export function LedgerList({
 	isLoading: boolean;
 	rows: LedgerEntry[];
 }) {
+	const { t } = useTranslation();
+
 	return (
 		<section className="premium-card overflow-hidden">
 			<div className="border-b border-white/10 px-4 py-3 text-sm font-semibold">
-				Wallet ledger
+				{t("bets.ledger.title")}
 			</div>
 			{isLoading ? (
 				<div className="flex items-center gap-2 px-4 py-4 text-sm text-muted-foreground">
 					<Loader2 className="size-4 animate-spin" />
-					<span>Loading ledger</span>
+					<span>{t("bets.ledger.loading")}</span>
 				</div>
 			) : isError ? (
 				<div className="px-4 py-4 text-sm text-destructive">
@@ -39,7 +42,9 @@ export function LedgerList({
 							key={entry.id}
 						>
 							<div className="min-w-0">
-								<div className="font-medium">{entry.type}</div>
+								<div className="font-medium">
+									{t(`bets.ledger.type.${entry.type}`, { defaultValue: entry.type })}
+								</div>
 								<div className="mt-1 text-sm text-muted-foreground">
 									{formatDateTime(entry.createdAt)}
 								</div>

@@ -17,6 +17,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import obLogo from "@/assets/logo.png";
 import { ConfirmActionButton } from "@/components/confirm-action";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { authClient } from "@/entities/auth/auth-client";
 import type { PlayerProfile } from "@/entities/operations/types";
 
@@ -93,7 +94,7 @@ export function PlayerLayout({
 	return (
 		<div className="min-h-screen text-foreground">
 			<header className="player-topbar sticky top-0 z-30">
-				<div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+				<div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
 					<div className="flex min-w-0 items-center gap-3">
 						<div className="player-brand-mark flex size-11 shrink-0 items-center justify-center rounded-lg p-1.5">
 							<img
@@ -103,7 +104,9 @@ export function PlayerLayout({
 							/>
 						</div>
 						<div className="min-w-0">
-							<div className="truncate text-base font-semibold">OB 2D / 3D</div>
+							<div className="truncate text-sm font-semibold sm:text-base">
+								OB 2D / 3D
+							</div>
 							<div className="hidden truncate text-xs font-medium text-muted-foreground xl:block">
 								{title ?? t("playerLayout.defaultTitle")}
 							</div>
@@ -143,12 +146,13 @@ export function PlayerLayout({
 					</nav>
 
 					<div className="flex shrink-0 items-center gap-2">
+						<ThemeToggle compact />
 						<LanguageSwitcher compact />
-						<div className="player-balance-chip rounded-lg px-3 py-2 text-sm font-semibold">
+						<div className="player-balance-chip min-w-0 rounded-lg px-2.5 py-2 text-sm font-semibold sm:px-3">
 							<span className="hidden text-xs font-medium text-muted-foreground sm:inline">
 								{t("playerLayout.balance")}
 							</span>
-							<span className="numeric sm:ml-2">
+							<span className="numeric block truncate sm:ml-2 sm:inline">
 								<AnimatedAmount value={player.walletBalance} />
 							</span>
 						</div>
@@ -157,7 +161,7 @@ export function PlayerLayout({
 							className="player-avatar-chip hidden items-center gap-2 rounded-lg px-2 py-1.5 sm:flex"
 							to="/profile"
 						>
-							<span className="flex size-7 items-center justify-center rounded-full bg-emerald-300 text-xs font-bold text-slate-950">
+							<span className="player-avatar-initial">
 								{player.name?.slice(0, 1).toUpperCase() || "U"}
 							</span>
 							<ChevronDown className="size-4 text-muted-foreground" />
@@ -199,15 +203,14 @@ export function PlayerLayout({
 								to={item.to}
 							>
 								{active ? (
-										<motion.span
-											className="player-mobile-nav-active-pill"
-											layoutId="player-mobile-active-nav"
-											transition={mobileNavMotionTransition}
-										/>
+									<motion.span
+										className="player-mobile-nav-active-pill"
+										layoutId="player-mobile-active-nav"
+										transition={mobileNavMotionTransition}
+									/>
 								) : null}
 								<motion.span
 									animate={{
-										color: active ? "#d1fae5" : "#94a3b8",
 										scale: active && !reduceMotion ? 1.08 : 1,
 									}}
 									className="relative z-10 inline-flex"

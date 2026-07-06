@@ -8,7 +8,7 @@ export const Route = createFileRoute("/profile/security")({
 
 function ProfileSecurityRoute() {
 	return (
-		<AuthenticatedRoute title="Security">
+		<AuthenticatedRoute titleKey="pageTitles.security">
 			<ProfileSecurityPage />
 		</AuthenticatedRoute>
 	);

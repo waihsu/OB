@@ -14,6 +14,7 @@ import marketLineImage from "@/assets/3.png";
 import numberFieldImage from "@/assets/4.png";
 import obLogo from "@/assets/logo.png";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 
 export function AuthShell({
@@ -34,7 +35,8 @@ export function AuthShell({
 			<div className="auth-shell-grid mx-auto grid min-h-screen max-w-7xl lg:grid-cols-[1.15fr_0.85fr]">
 				<section className="auth-hero flex flex-col justify-between border-b border-white/10 px-6 py-10 lg:border-r lg:border-b-0 lg:px-10 lg:py-12">
 					<div>
-						<div className="mb-6 flex justify-end lg:hidden">
+						<div className="mb-6 flex justify-end gap-2 lg:hidden">
+							<ThemeToggle />
 							<LanguageSwitcher />
 						</div>
 						<div className="section-eyebrow">{eyebrow}</div>
@@ -81,7 +83,8 @@ export function AuthShell({
 				</section>
 
 				<main className="auth-form-stage flex items-center justify-center px-6 py-10 lg:px-10">
-					<div className="absolute top-6 right-6 hidden lg:block">
+					<div className="absolute top-6 right-6 hidden gap-2 lg:flex">
+						<ThemeToggle />
 						<LanguageSwitcher />
 					</div>
 					{children}

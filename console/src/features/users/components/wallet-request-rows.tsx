@@ -24,7 +24,7 @@ export function WalletRequestRows({ rows }: { rows: WalletRequest[] }) {
 								{request.type} / {request.paymentMethod}
 							</div>
 							<div className="mt-1 text-xs text-muted-foreground">
-								Ref {request.paymentReference ?? "-"} /{" "}
+								Last 6 {request.paymentReference ?? "-"} /{" "}
 								{formatDateTime(request.createdAt)}
 							</div>
 							{request.paymentProofUrl ? (

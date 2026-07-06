@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../../database/postgres";
 import {
 	ledgerEntries,
@@ -25,13 +25,30 @@ import type {
 	ReviewWalletRequestInput,
 } from "./types";
 
+const MIN_DEPOSIT_AMOUNT = 1_000;
+const PAYMENT_REFERENCE_LAST6_PATTERN = /^\d{6}$/;
+
+const normalizeOptional = (value: string | undefined) => {
+	const trimmed = value?.trim();
+	return trimmed ? trimmed : undefined;
+};
+
 export const createWalletRequest = async (
 	input: CreateWalletRequestInput,
 	meta: RequestMeta,
 ) => {
 	const paymentMethod = input.paymentMethod ?? "cash";
+	const senderAccountName = normalizeOptional(input.senderAccountName);
+	const senderPhone = normalizeOptional(input.senderPhone);
+	const paymentReference = normalizeOptional(input.paymentReference);
+	const paymentProofUrl = normalizeOptional(input.paymentProofUrl);
+	const note = normalizeOptional(input.note);
 	let paymentAccountName: string | undefined;
 	let paymentPhone: string | undefined;
+
+	if (input.type === "deposit" && input.amount < MIN_DEPOSIT_AMOUNT) {
+		throw conflict(`Minimum deposit amount is ${MIN_DEPOSIT_AMOUNT}`);
+	}
 
 	if (paymentMethod !== "cash") {
 		const accounts = await getPaymentAccounts();
@@ -49,19 +66,23 @@ export const createWalletRequest = async (
 
 		// For deposits we require sender details, transaction id and proof.
 		if (input.type === "deposit") {
-			if (!input.senderAccountName?.trim()) {
+			if (!senderAccountName) {
 				throw conflict("Sender account name is required");
 			}
 
-			if (!input.senderPhone?.trim()) {
+			if (!senderPhone) {
 				throw conflict("Sender phone is required");
 			}
 
-			if (!input.paymentReference?.trim()) {
-				throw conflict("Transaction ID is required");
+			if (!paymentReference) {
+				throw conflict("Transaction ID last 6 digits are required");
 			}
 
-			if (!input.paymentProofUrl?.trim()) {
+			if (!PAYMENT_REFERENCE_LAST6_PATTERN.test(paymentReference)) {
+				throw conflict("Transaction ID last 6 digits must be exactly 6 numbers");
+			}
+
+			if (!paymentProofUrl) {
 				throw conflict("Screenshot proof is required");
 			}
 
@@ -72,25 +93,30 @@ export const createWalletRequest = async (
 				.from(walletRequests)
 				.where(
 					and(
+						eq(walletRequests.type, "deposit"),
+						inArray(walletRequests.status, ["pending", "approved"]),
 						eq(walletRequests.paymentMethod, paymentMethod),
-						eq(walletRequests.paymentReference, input.paymentReference.trim()),
+						eq(walletRequests.paymentAccountId, account.id),
+						eq(walletRequests.amount, input.amount),
+						eq(walletRequests.senderPhone, senderPhone),
+						eq(walletRequests.paymentReference, paymentReference),
 					),
 				)
 				.limit(1);
 
 			if (duplicateRequest) {
-				throw conflict("Transaction ID has already been submitted");
+				throw conflict("This deposit proof has already been submitted");
 			}
 		}
 
 		// For withdrawals we only require recipient name + phone (re-using sender fields),
 		// but not a transaction id or proof.
 		if (input.type === "withdrawal") {
-			if (!input.senderAccountName?.trim()) {
+			if (!senderAccountName) {
 				throw conflict("Recipient account name is required");
 			}
 
-			if (!input.senderPhone?.trim()) {
+			if (!senderPhone) {
 				throw conflict("Recipient phone is required");
 			}
 		}
@@ -98,18 +124,15 @@ export const createWalletRequest = async (
 
 	const normalizedRequest = {
 		amount: input.amount,
-		note: input.note,
+		note,
 		paymentAccountId: paymentMethod === "cash" ? undefined : input.paymentAccountId,
 		paymentAccountName,
 		paymentMethod,
 		paymentPhone,
-		paymentProofUrl:
-			paymentMethod === "cash" ? undefined : input.paymentProofUrl?.trim(),
-		paymentReference:
-			paymentMethod === "cash" ? undefined : input.paymentReference?.trim(),
-		senderAccountName:
-			paymentMethod === "cash" ? undefined : input.senderAccountName?.trim(),
-		senderPhone: paymentMethod === "cash" ? undefined : input.senderPhone?.trim(),
+		paymentProofUrl: paymentMethod === "cash" ? undefined : paymentProofUrl,
+		paymentReference: paymentMethod === "cash" ? undefined : paymentReference,
+		senderAccountName: paymentMethod === "cash" ? undefined : senderAccountName,
+		senderPhone: paymentMethod === "cash" ? undefined : senderPhone,
 		type: input.type,
 		userId: input.userId,
 	};
@@ -153,7 +176,7 @@ export const createWalletRequest = async (
 				}
 			}
 
-			if (paymentMethod !== "cash") {
+			if (input.type === "deposit" && paymentMethod !== "cash") {
 				const [duplicateRequest] = await tx
 					.select({
 						id: walletRequests.id,
@@ -161,14 +184,19 @@ export const createWalletRequest = async (
 					.from(walletRequests)
 					.where(
 						and(
+							eq(walletRequests.type, "deposit"),
+							inArray(walletRequests.status, ["pending", "approved"]),
 							eq(walletRequests.paymentMethod, paymentMethod),
-							eq(walletRequests.paymentReference, input.paymentReference?.trim() ?? ""),
+							eq(walletRequests.paymentAccountId, input.paymentAccountId ?? ""),
+							eq(walletRequests.amount, input.amount),
+							eq(walletRequests.senderPhone, senderPhone ?? ""),
+							eq(walletRequests.paymentReference, paymentReference ?? ""),
 						),
 					)
 					.limit(1);
 
 				if (duplicateRequest) {
-					throw conflict("Transaction ID has already been submitted");
+					throw conflict("This deposit proof has already been submitted");
 				}
 			}
 
@@ -212,7 +240,7 @@ export const createWalletRequest = async (
 		})
 		.catch((error: unknown) => {
 			if (isDuplicatePaymentReferenceError(error)) {
-				throw conflict("Transaction ID has already been submitted");
+				throw conflict("This deposit proof has already been submitted");
 			}
 
 			throw error;

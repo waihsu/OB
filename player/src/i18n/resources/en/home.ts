@@ -1,6 +1,7 @@
 export const home = {
 	home: {
 		actions: {
+			betNow: "Bet now",
 			viewAll: "View all",
 		},
 		aria: {

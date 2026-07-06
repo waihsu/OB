@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { operationsApi } from "@/entities/operations/api";
 import type { Draw, DrawStatus } from "@/entities/operations/types";
@@ -89,6 +90,7 @@ function DrawStat({ label, value }: { label: string; value: string }) {
 }
 
 function DrawCard({ draw }: { draw: Draw }) {
+	const { t } = useTranslation();
 	const status = displayStatus(draw);
 	const hasResult = Boolean(draw.result);
 
@@ -107,20 +109,24 @@ function DrawCard({ draw }: { draw: Draw }) {
 							</div>
 						</div>
 						<div className="mt-1.5 text-xs text-muted-foreground">
-							Closes {formatDateTime(draw.closeAt)}
+							{t("draws.card.closes", { time: formatDateTime(draw.closeAt) })}
 						</div>
 					</div>
 					<div className="grid grid-cols-2 gap-2 text-xs sm:min-w-80">
 						<div>
-							<div className="text-muted-foreground">Result time</div>
+							<div className="text-muted-foreground">
+								{t("draws.card.resultTime")}
+							</div>
 							<div className="mt-0.5 font-semibold text-foreground">
 								{formatDateTime(getResultTime(draw))}
 							</div>
 						</div>
 						<div>
-							<div className="text-muted-foreground">Outcome</div>
+							<div className="text-muted-foreground">
+								{t("draws.card.outcome")}
+							</div>
 							<div className="mt-0.5 font-semibold text-foreground">
-								{hasResult ? "Confirmed" : "Waiting"}
+								{hasResult ? t("draws.card.confirmed") : t("draws.card.waiting")}
 							</div>
 						</div>
 					</div>
@@ -135,10 +141,10 @@ function DrawCard({ draw }: { draw: Draw }) {
 				>
 					<div className="min-w-0">
 						<div className="text-xs font-semibold uppercase text-muted-foreground">
-							Result
+							{t("draws.card.result")}
 						</div>
 						<div className="mt-0.5 truncate text-xs text-muted-foreground">
-							{hasResult ? "Official" : "Awaiting"}
+							{hasResult ? t("draws.card.official") : t("draws.card.awaiting")}
 						</div>
 					</div>
 					<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/8 text-lg font-semibold ring-1 ring-white/10">
@@ -151,6 +157,7 @@ function DrawCard({ draw }: { draw: Draw }) {
 }
 
 export function DrawsPage() {
+	const { t } = useTranslation();
 	const queryClient = useQueryClient();
 	const [page, setPage] = useState(0);
 	const drawFilters = {
@@ -178,16 +185,16 @@ export function DrawsPage() {
 			<section className="surface-header">
 				<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
 					<div>
-						<div className="section-eyebrow">Market</div>
-						<h2 className="text-xl font-semibold">Results</h2>
+						<div className="section-eyebrow">{t("draws.header.market")}</div>
+						<h2 className="text-xl font-semibold">{t("draws.header.title")}</h2>
 						<p className="mt-1 text-sm text-muted-foreground">
-							Track live rounds and confirmed outcomes.
+							{t("draws.header.description")}
 						</p>
 					</div>
 					<div className="grid min-w-0 grid-cols-3 gap-2 sm:min-w-96">
-						<DrawStat label="Live" value={String(liveCount)} />
-						<DrawStat label="Resulted" value={String(resultedCount)} />
-						<DrawStat label="Latest" value={latestResult?.result ?? "--"} />
+						<DrawStat label={t("draws.header.live")} value={String(liveCount)} />
+						<DrawStat label={t("draws.header.resulted")} value={String(resultedCount)} />
+						<DrawStat label={t("draws.header.latest")} value={latestResult?.result ?? "--"} />
 					</div>
 				</div>
 				<div className="mt-4 flex justify-end">
@@ -200,7 +207,7 @@ export function DrawsPage() {
 						variant="outline"
 					>
 						<RefreshCcw className="size-4" />
-						<span>Refresh</span>
+						<span>{t("draws.header.refresh")}</span>
 					</Button>
 				</div>
 			</section>
@@ -213,22 +220,22 @@ export function DrawsPage() {
 				<div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
 					<div className="flex items-center gap-2 text-sm font-semibold">
 						<Trophy className="size-4 text-emerald-200" />
-						<span>Draw board</span>
+						<span>{t("draws.board.title")}</span>
 					</div>
 					<div className="flex items-center gap-2 text-xs text-muted-foreground">
 						<Clock3 className="size-3" />
-						<span>Auto refresh</span>
+						<span>{t("draws.board.autoRefresh")}</span>
 					</div>
 				</div>
 
 				{draws.isPending ? (
 					<div className="flex items-center gap-2 px-4 py-4 text-sm text-muted-foreground">
 						<Loader2 className="size-4 animate-spin" />
-						<span>Loading draws</span>
+						<span>{t("draws.board.loading")}</span>
 					</div>
 				) : rows.length === 0 ? (
 					<div className="px-4 py-8 text-center text-sm text-muted-foreground">
-						No draws available yet.
+						{t("draws.board.empty")}
 					</div>
 				) : (
 					<div className="grid gap-2 p-2 sm:p-3">
@@ -240,7 +247,7 @@ export function DrawsPage() {
 				{rows.length > 0 ? (
 					<div className="flex flex-col gap-3 border-t border-white/10 px-3 py-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
 						<div>
-							Showing {start}-{end}
+							{t("draws.pagination.showing", { end, start })}
 						</div>
 						<div className="flex items-center gap-2">
 							<Button
@@ -251,9 +258,11 @@ export function DrawsPage() {
 								variant="outline"
 							>
 								<ChevronLeft className="size-4" />
-								<span>Prev</span>
+								<span>{t("draws.pagination.prev")}</span>
 							</Button>
-							<div className="min-w-16 text-center">Page {page + 1}</div>
+							<div className="min-w-16 text-center">
+								{t("draws.pagination.page", { page: page + 1 })}
+							</div>
 							<Button
 								disabled={!hasNextPage || draws.isFetching}
 								onClick={() => setPage((value) => value + 1)}
@@ -261,7 +270,7 @@ export function DrawsPage() {
 								type="button"
 								variant="outline"
 							>
-								<span>Next</span>
+								<span>{t("draws.pagination.next")}</span>
 								<ChevronRight className="size-4" />
 							</Button>
 						</div>

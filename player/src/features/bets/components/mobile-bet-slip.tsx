@@ -66,7 +66,7 @@ export function MobileBetSlip({
 				initial={reduceMotion ? false : { y: 18 }}
 				transition={{ damping: 28, stiffness: 320, type: "spring" }}
 			>
-				<div className="premium-card mx-auto max-w-md p-3 shadow-[0_-18px_48px_rgba(0,0,0,0.34)]">
+				<div className="premium-card mx-auto max-w-md p-3 shadow-soft">
 					<button
 						aria-expanded={isOpen}
 						aria-label={
@@ -74,11 +74,11 @@ export function MobileBetSlip({
 								? t("bets.actions.collapseSlip")
 								: t("bets.actions.expandSlip")
 						}
-						className="mx-auto mb-2 flex h-5 w-16 items-center justify-center rounded-full text-muted-foreground"
+						className="bet-mobile-grabber mx-auto mb-2"
 						onClick={() => setIsOpen((value) => !value)}
 						type="button"
 					>
-						<span className="h-1 w-12 rounded-full bg-white/20" />
+						<span />
 					</button>
 
 				<div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
@@ -126,10 +126,8 @@ export function MobileBetSlip({
 						<button
 							aria-pressed={amount === String(quickAmount)}
 							className={[
-								"inline-flex h-8 shrink-0 items-center rounded-lg border px-3 text-xs font-semibold transition",
-								amount === String(quickAmount)
-									? "border-emerald-300 bg-emerald-400 text-slate-950"
-									: "border-white/10 bg-white/7 hover:border-emerald-300/80 hover:bg-emerald-400/14 hover:text-emerald-100",
+								"quick-amount-chip",
+								amount === String(quickAmount) ? "quick-amount-chip-active" : "",
 							].join(" ")}
 							key={quickAmount}
 							onClick={() => onAmountChange(String(quickAmount))}
@@ -142,14 +140,14 @@ export function MobileBetSlip({
 
 				<button
 					aria-expanded={isOpen}
-					className="mt-2 flex w-full items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-left"
+					className="bet-slip-summary-toggle mt-2 flex items-center justify-between gap-3"
 					onClick={() => setIsOpen((value) => !value)}
 					type="button"
 				>
 						<div className="min-w-0">
 							<div className="section-eyebrow">{t("bets.slip.betSlip")}</div>
 							<div className="mt-1 flex items-center gap-2">
-								<span className="type-title-sm font-semibold text-emerald-100">
+								<span className="type-title-sm font-semibold text-foreground">
 									<StakeCounter value={totalStake} />
 								</span>
 								<span className="text-xs text-muted-foreground">
@@ -157,7 +155,7 @@ export function MobileBetSlip({
 								</span>
 							</div>
 						</div>
-						<span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-200">
+						<span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
 							{isOpen ? t("bets.actions.close") : t("bets.actions.details")}
 							{isOpen ? <X className="size-3.5" /> : <ChevronUp className="size-3.5" />}
 						</span>
@@ -172,7 +170,7 @@ export function MobileBetSlip({
 							initial={{ height: 0, opacity: 0 }}
 							transition={{ duration: reduceMotion ? 0 : 0.22, ease: "easeOut" }}
 						>
-							<div className="mt-3 max-h-[56vh] space-y-3 overflow-y-auto border-t border-white/10 pt-3">
+							<div className="mt-3 max-h-[56vh] space-y-3 overflow-y-auto border-t border-border pt-3">
 								<SelectedNumbers numbers={selectedNumbers} onRemove={onNumberRemove} />
 								<NumberLimitHints
 									amount={amountValue}
@@ -191,7 +189,7 @@ export function MobileBetSlip({
 									</div>
 									<div className="metric-tile">
 										<div className="text-xs text-muted-foreground">{t("bets.slip.totalStake")}</div>
-										<div className="type-title-sm mt-1 font-semibold text-emerald-100">
+										<div className="type-title-sm mt-1 font-semibold text-foreground">
 											<StakeCounter value={totalStake} />
 										</div>
 									</div>

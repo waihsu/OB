@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useToast } from "@/components/toast-context";
 import { operationsApi } from "@/entities/operations/api";
 import type {
@@ -43,6 +44,7 @@ const normalizeInitialNumber = (
 };
 
 export const useBetSlip = (initialSelection?: InitialBetSelection) => {
+	const { t } = useTranslation();
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
 	const [meQuery, drawsQuery, betsQuery, limitQuery] = useQueries({
@@ -126,7 +128,10 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 	const walletBalance = player?.walletBalance ?? 0;
 	const hasInsufficientBalance = selectedNumbers.length > 0 && totalStake > walletBalance;
 	const slipWarning = hasInsufficientBalance
-		? `Wallet balance is insufficient. Balance ${formatAmount(walletBalance)}, needed ${formatAmount(totalStake)}.`
+		? t("bets.toast.insufficientBalanceMessage", {
+				balance: formatAmount(walletBalance),
+				needed: formatAmount(totalStake),
+			})
 		: null;
 	const removeNumber = (value: string) =>
 		setSelectedNumbers((current) => current.filter((item) => item !== value));
@@ -187,18 +192,24 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 				}
 
 				if (limit.isBlocked) {
-					return [`${limit.number} is closed for betting right now.`];
+					return [t("bets.toast.numberBlocked", { number: limit.number })];
 				}
 
 				if (amountValue > limit.effectiveMaxBet) {
 					return [
-						`${limit.number} can accept up to ${formatAmount(limit.effectiveMaxBet)} per bet.`,
+						t("bets.toast.numberMaxBet", {
+							amount: formatAmount(limit.effectiveMaxBet),
+							number: limit.number,
+						}),
 					];
 				}
 
 				if (amountValue > limit.remainingStake) {
 					return [
-						`${limit.number} has ${formatAmount(limit.remainingStake)} remaining for this draw.`,
+						t("bets.toast.numberRemaining", {
+							amount: formatAmount(limit.remainingStake),
+							number: limit.number,
+						}),
 					];
 				}
 
@@ -271,17 +282,20 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 			);
 
 			const count = result.entries.length;
-			setFeedback(`Placed ${count} bet${count === 1 ? "" : "s"} successfully.`);
+			setFeedback(t("bets.toast.placedSuccessfully", { count }));
 			showToast({
-				message: `${count} ticket${count === 1 ? "" : "s"} submitted for ${formatAmount(totalStake)}.`,
-				title: "Bets placed",
+				message: t("bets.toast.placedMessage", {
+					amount: formatAmount(totalStake),
+					count,
+				}),
+				title: t("bets.toast.betsPlaced"),
 				tone: "success",
 			});
 		},
 		onError: (error) => {
 			showToast({
 				message: getErrorMessage(error),
-				title: "Bets could not be placed",
+				title: t("bets.toast.betsCouldNotBePlaced"),
 				tone: "error",
 			});
 		},
@@ -309,10 +323,10 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 		setFeedback(null);
 
 		if (!selectedDrawId || selectedNumbers.length === 0) {
-			setFeedback("Select an open draw and at least one number.");
+			setFeedback(t("bets.toast.slipIncompleteFeedback"));
 			showToast({
-				message: "Choose an open draw and at least one number first.",
-				title: "Bet slip incomplete",
+				message: t("bets.toast.slipIncompleteMessage"),
+				title: t("bets.toast.slipIncomplete"),
 				tone: "info",
 			});
 			return;
@@ -320,11 +334,11 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 
 		if (hasInsufficientBalance) {
 			const message =
-				slipWarning ?? "Wallet balance is insufficient for this bet slip.";
+				slipWarning ?? t("bets.toast.insufficientSlipBalance");
 			setFeedback(message);
 			showToast({
 				message,
-				title: "Insufficient balance",
+				title: t("bets.toast.insufficientBalance"),
 				tone: "error",
 			});
 			return;
@@ -333,7 +347,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 		if (limitWarnings.length > 0) {
 			const message = limitWarnings[0];
 			setFeedback(message);
-			showToast({ message, title: "Limit exceeded", tone: "error" });
+			showToast({ message, title: t("bets.toast.limitExceeded"), tone: "error" });
 			return;
 		}
 

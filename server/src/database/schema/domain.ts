@@ -356,10 +356,15 @@ export const walletRequests = pgTable(
 		index("wallet_requests_created_at_idx").on(table.createdAt),
 		index("wallet_requests_payment_account_id_idx").on(table.paymentAccountId),
 		index("wallet_requests_payment_reference_idx").on(table.paymentReference),
-		uniqueIndex("wallet_requests_unique_payment_reference_idx")
-			.on(table.paymentMethod, table.paymentReference)
+		uniqueIndex("wallet_requests_unique_payment_reference_fingerprint_idx")
+			.on(
+				table.paymentAccountId,
+				table.amount,
+				table.senderPhone,
+				table.paymentReference,
+			)
 			.where(
-				sql`${table.paymentReference} is not null and ${table.paymentMethod} <> 'cash'`,
+				sql`${table.paymentReference} is not null and ${table.paymentMethod} <> 'cash' and ${table.type} = 'deposit' and ${table.status} in ('pending', 'approved')`,
 			),
 		index("wallet_requests_status_created_at_idx").on(
 			table.status,

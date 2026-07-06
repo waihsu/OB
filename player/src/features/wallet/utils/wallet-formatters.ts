@@ -4,6 +4,14 @@ import { ApiError } from "@/shared/api/http";
 export const formatAmount = (value: number) =>
 	new Intl.NumberFormat("en-US").format(value);
 
+export const MIN_DEPOSIT_AMOUNT = 1_000;
+
+export const normalizePaymentReferenceLast6 = (value: string) =>
+	value.replace(/\D/g, "").slice(0, 6);
+
+export const isPaymentReferenceLast6 = (value: string) =>
+	/^\d{6}$/.test(value);
+
 export const createClientIdempotencyKey = () =>
 	typeof crypto !== "undefined" && "randomUUID" in crypto
 		? crypto.randomUUID()

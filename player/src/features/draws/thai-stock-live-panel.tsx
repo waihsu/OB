@@ -1,6 +1,7 @@
 import { Activity, Clock3 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { operationsApi } from "@/entities/operations/api";
 import { ApiError } from "@/shared/api/http";
 import { queryKeys } from "@/shared/api/query-keys";
@@ -55,6 +56,7 @@ export function ThaiStockLivePanel({
 }: {
 	initialData?: ThaiStockLive;
 }) {
+	const { t } = useTranslation();
 	const [now, setNow] = useState(Date.now());
 	const live = useQuery({
 		queryFn: operationsApi.getThaiStockLive,
@@ -85,12 +87,12 @@ export function ThaiStockLivePanel({
 			<div className="live-market-header flex items-center justify-between gap-3 px-4 py-3">
 				<div className="flex items-center gap-2 text-sm font-semibold">
 					<Activity className="size-4 text-emerald-200" />
-					<span>SET live</span>
+					<span>{t("draws.live.setLive")}</span>
 				</div>
 				<div className="flex items-center gap-2 text-xs text-muted-foreground">
 					<Clock3 className="size-3" />
 					<span className="numeric" key={timeKey}>
-						{payload?.live.time || "Loading"}
+						{payload?.live.time || t("draws.live.loading")}
 					</span>
 				</div>
 			</div>
@@ -104,12 +106,18 @@ export function ThaiStockLivePanel({
 				<div className="live-primary-tile">
 					<div className="flex items-center justify-between gap-3">
 						<div>
-							<div className="section-eyebrow">Live 2D</div>
-							<div className="mt-1 text-xs text-muted-foreground">SET source</div>
+							<div className="section-eyebrow">{t("draws.live.live2d")}</div>
+							<div className="mt-1 text-xs text-muted-foreground">
+								{t("draws.live.setSource")}
+							</div>
 						</div>
 						<div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-100">
 							<span className={["size-2 rounded-full bg-emerald-300", live.isFetching ? "animate-ping" : ""].join(" ")} />
-							<span>{live.isFetching && payload ? "Refreshing" : "Live"}</span>
+							<span>
+								{live.isFetching && payload
+									? t("draws.live.refreshing")
+									: t("draws.live.live")}
+							</span>
 						</div>
 					</div>
 					<div className="live-twod-number numeric mt-2 font-semibold" key={twodKey}>
@@ -118,13 +126,13 @@ export function ThaiStockLivePanel({
 					<div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
 						<span>SET {payload?.live.set ?? "--"}</span>
 						<span className="text-white/20">/</span>
-						<span>Value {payload?.live.value ?? "--"}</span>
+						<span>{t("draws.live.value")} {payload?.live.value ?? "--"}</span>
 					</div>
 				</div>
 				<div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
 					<LiveStat label="SET" value={payload?.live.set ?? "--"} />
-					<LiveStat label="Value" value={payload?.live.value ?? "--"} />
-					<LiveStat label="Checked" value={formatClockTime(now)} />
+					<LiveStat label={t("draws.live.value")} value={payload?.live.value ?? "--"} />
+					<LiveStat label={t("draws.live.checked")} value={formatClockTime(now)} />
 				</div>
 			</div>
 			{payload?.result.length ? (

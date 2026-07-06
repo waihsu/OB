@@ -43,7 +43,7 @@ describe("wallet request service integration", () => {
 				paymentMethod: "kpay",
 				paymentPhone: "09123456789",
 				paymentProofUrl: "https://utfs.io/f/kpay-proof.png",
-				paymentReference: "KPAY-123",
+				paymentReference: "123456",
 				senderAccountName: "Player Sender",
 				senderPhone: "09777777777",
 				type: "deposit",
@@ -60,12 +60,12 @@ describe("wallet request service integration", () => {
 		expect(requests[0]?.paymentMethod).toBe("kpay");
 		expect(requests[0]?.paymentPhone).toBe("09999999999");
 		expect(requests[0]?.paymentAccountName).toBe("Admin KPay");
-		expect(requests[0]?.paymentReference).toBe("KPAY-123");
+		expect(requests[0]?.paymentReference).toBe("123456");
 		expect(requests[0]?.senderAccountName).toBe("Player Sender");
 		expect(requests[0]?.senderPhone).toBe("09777777777");
 	});
 
-	integrationTest("rejects duplicate digital transaction IDs", async () => {
+	integrationTest("rejects duplicate digital deposit proof fingerprints", async () => {
 		const { createWalletRequest } = await import("./service");
 		const { updatePaymentAccounts } = await import("../payment-account/service");
 
@@ -95,7 +95,7 @@ describe("wallet request service integration", () => {
 				paymentAccountId: "wallet-request-wave-duplicate",
 				paymentMethod: "wavepay",
 				paymentProofUrl: "https://utfs.io/f/wave-proof-a.png",
-				paymentReference: "WAVE-DUP-123",
+				paymentReference: "654321",
 				senderAccountName: "First Sender",
 				senderPhone: "09711111111",
 				type: "deposit",
@@ -111,15 +111,15 @@ describe("wallet request service integration", () => {
 					paymentAccountId: "wallet-request-wave-duplicate",
 					paymentMethod: "wavepay",
 					paymentProofUrl: "https://utfs.io/f/wave-proof-b.png",
-					paymentReference: "WAVE-DUP-123",
+					paymentReference: "654321",
 					senderAccountName: "Second Sender",
-					senderPhone: "09722222222",
+					senderPhone: "09711111111",
 					type: "deposit",
 					userId: "player-wallet-request-duplicate-b",
 				},
 				{ actorUserId: "player-wallet-request-duplicate-b" },
 			),
-			"Transaction ID has already been submitted",
+			"This deposit proof has already been submitted",
 		);
 	});
 
@@ -147,6 +147,67 @@ describe("wallet request service integration", () => {
 				{ actorUserId: "player-wallet-request-disabled-payment" },
 			),
 			"kpay payment account is not available",
+		);
+	});
+
+	integrationTest("rejects deposit requests below the minimum amount", async () => {
+		const { createWalletRequest } = await import("./service");
+
+		await createTestUser("player-wallet-request-minimum-deposit");
+
+		await expectRejectsWithMessage(
+			createWalletRequest(
+				{
+					amount: 999,
+					paymentMethod: "cash",
+					type: "deposit",
+					userId: "player-wallet-request-minimum-deposit",
+				},
+				{ actorUserId: "player-wallet-request-minimum-deposit" },
+			),
+			"Minimum deposit amount is 1000",
+		);
+	});
+
+	integrationTest("rejects deposit transaction references that are not last 6 digits", async () => {
+		const { createWalletRequest } = await import("./service");
+		const { updatePaymentAccounts } = await import("../payment-account/service");
+
+		await createTestUser("player-wallet-request-invalid-last6");
+		await createTestUser("admin-wallet-request-invalid-last6");
+		await updatePaymentAccounts(
+			{
+				accounts: [
+					{
+						accountName: "Admin KPay",
+						enabled: true,
+						id: "wallet-request-invalid-last6",
+						instructions: "Send to this account only",
+						label: "Primary KPay",
+						method: "kpay",
+						phone: "09999999999",
+					},
+				],
+			},
+			{ actorUserId: "admin-wallet-request-invalid-last6" },
+		);
+
+		await expectRejectsWithMessage(
+			createWalletRequest(
+				{
+					amount: 5_000,
+					paymentAccountId: "wallet-request-invalid-last6",
+					paymentMethod: "kpay",
+					paymentProofUrl: "https://utfs.io/f/kpay-proof.png",
+					paymentReference: "KPAY-123",
+					senderAccountName: "Player Sender",
+					senderPhone: "09777777777",
+					type: "deposit",
+					userId: "player-wallet-request-invalid-last6",
+				},
+				{ actorUserId: "player-wallet-request-invalid-last6" },
+			),
+			"Transaction ID last 6 digits must be exactly 6 numbers",
 		);
 	});
 

@@ -114,13 +114,13 @@ export function RiskPage() {
 					<LargeWithdrawals rows={largeWithdrawals} />
 				</Panel>
 				<Panel
-					description="Same transaction ID appears more than once in pending wallet requests."
-					title="Repeated payment references"
+					description="Same transaction last 6 appears more than once in pending wallet requests."
+					title="Repeated payment last 6"
 				>
 					<RepeatedValues
-						empty="No repeated pending payment references found."
+						empty="No repeated pending payment last 6 values found."
 						rows={repeatedReferences}
-						title="Same reference appears in pending wallet requests."
+						title="Same transaction last 6 appears in pending wallet requests."
 						to="reference"
 					/>
 				</Panel>

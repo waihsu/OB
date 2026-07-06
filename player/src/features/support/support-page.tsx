@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MessageCircle, Send, ShieldCheck } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/toast-context";
 import { operationsApi } from "@/entities/operations/api";
@@ -17,6 +18,7 @@ const formatTime = (value: string) =>
 	}).format(new Date(value));
 
 const MessageBubble = ({ message }: { message: SupportChatMessage }) => {
+	const { t } = useTranslation();
 	const isPlayer = message.senderKind === "player";
 
 	return (
@@ -38,7 +40,7 @@ const MessageBubble = ({ message }: { message: SupportChatMessage }) => {
 						isPlayer ? "text-slate-900/70" : "text-muted-foreground",
 					].join(" ")}
 				>
-					{isPlayer ? "You" : (message.senderName ?? "Support")} ·{" "}
+					{isPlayer ? t("support.you") : (message.senderName ?? t("support.support"))} ·{" "}
 					{formatTime(message.createdAt)}
 				</div>
 			</div>
@@ -47,6 +49,7 @@ const MessageBubble = ({ message }: { message: SupportChatMessage }) => {
 };
 
 export function SupportPage() {
+	const { t } = useTranslation();
 	const [body, setBody] = useState("");
 	const bottomRef = useRef<HTMLDivElement | null>(null);
 	const queryClient = useQueryClient();
@@ -62,8 +65,8 @@ export function SupportPage() {
 				message:
 					error instanceof ApiError
 						? error.message
-						: "Message could not be sent.",
-				title: "Send failed",
+						: t("support.sendFailedMessage"),
+				title: t("support.sendFailed"),
 				tone: "error",
 			});
 		},
@@ -98,46 +101,46 @@ export function SupportPage() {
 				</div>
 				<div className="min-w-0">
 					<div className="text-xs font-bold uppercase tracking-[0.12em] text-emerald-300">
-						Support
+						{t("support.support")}
 					</div>
 					<h1 className="mt-1 text-xl font-semibold sm:text-2xl">
-						Live support chat
+						{t("support.title")}
 					</h1>
 					<p className="mt-1 text-sm text-muted-foreground">
-						Send wallet, bet, or account questions to the operations team.
+						{t("support.description")}
 					</p>
 				</div>
 			</section>
 
-			<section className="premium-card overflow-hidden">
+			<section className="premium-card support-chat-card overflow-hidden">
 				<div className="border-b border-white/10 px-4 py-3">
 					<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
 						<div>
-							<div className="font-semibold">Support desk</div>
+							<div className="font-semibold">{t("support.supportDesk")}</div>
 							<div className="text-xs text-muted-foreground">
-								{chat.data?.thread ? "Conversation is open" : "Start a new conversation"}
+								{chat.data?.thread ? t("support.open") : t("support.newConversation")}
 							</div>
 						</div>
 						<div className="inline-flex w-fit items-center gap-2 rounded-lg border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-xs font-semibold text-emerald-200">
 							<ShieldCheck className="size-4" />
-							Operator monitored
+							{t("support.operatorMonitored")}
 						</div>
 					</div>
 				</div>
 
-				<div className="min-h-[300px] space-y-3 px-3 py-3 sm:min-h-[420px] sm:px-4 sm:py-4">
+				<div className="support-message-list min-h-[300px] space-y-3 px-3 py-3 sm:min-h-[420px] sm:px-4 sm:py-4">
 					{chat.isLoading ? (
 						<div className="py-16 text-center text-sm text-muted-foreground">
-							Loading messages
+							{t("support.loading")}
 						</div>
 					) : messages.length === 0 ? (
 						<div className="mx-auto flex max-w-sm flex-col items-center justify-center py-16 text-center">
 							<div className="flex size-12 items-center justify-center rounded-lg border border-white/10 bg-white/8">
 								<MessageCircle className="size-5 text-emerald-300" />
 							</div>
-							<div className="mt-3 font-semibold">No messages yet</div>
+							<div className="mt-3 font-semibold">{t("support.emptyTitle")}</div>
 							<p className="mt-1 text-sm text-muted-foreground">
-								Type your issue below. Keep payment references or bet numbers ready.
+								{t("support.emptyDescription")}
 							</p>
 						</div>
 					) : (
@@ -149,7 +152,7 @@ export function SupportPage() {
 				</div>
 
 				<form
-					className="border-t border-white/10 bg-slate-950/40 p-3"
+					className="support-chat-form border-t border-white/10 bg-slate-950/40 p-3"
 					onSubmit={submit}
 				>
 					<div className="flex gap-2">
@@ -157,7 +160,7 @@ export function SupportPage() {
 							className="input-premium min-h-11 flex-1 resize-none py-2"
 							disabled={!open || sendMessage.isPending}
 							onChange={(event) => setBody(event.target.value)}
-							placeholder="Write a message"
+							placeholder={t("support.placeholder")}
 							rows={1}
 							value={body}
 						/>
@@ -167,7 +170,7 @@ export function SupportPage() {
 							type="submit"
 						>
 							<Send className="size-4" />
-							<span className="hidden sm:inline">Send</span>
+							<span className="hidden sm:inline">{t("support.send")}</span>
 						</Button>
 					</div>
 				</form>

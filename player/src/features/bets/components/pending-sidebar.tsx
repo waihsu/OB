@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { ReceiptText } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { EmptyState } from "@/components/premium";
 import type { Bet, Draw } from "@/entities/operations/types";
 import { StatusBadge } from "./status-badge";
 import { formatAmount } from "../utils/bet-formatters";
@@ -17,19 +18,11 @@ export function PendingSidebar({
 
 	if (rows.length === 0) {
 		return (
-			<div className="rounded-lg border border-dashed border-white/15 bg-white/5 px-3 py-4 text-sm text-muted-foreground">
-				<div className="flex items-center gap-3">
-					<div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/7 text-emerald-200">
-						<ReceiptText className="size-5" />
-					</div>
-					<div>
-						<div className="font-semibold text-foreground">{t("bets.pending.noActive")}</div>
-						<div className="mt-0.5 text-xs text-muted-foreground">
-							{t("bets.pending.noActiveDescription")}
-						</div>
-					</div>
-				</div>
-			</div>
+			<EmptyState
+				description={t("bets.pending.noActiveDescription")}
+				icon={ReceiptText}
+				title={t("bets.pending.noActive")}
+			/>
 		);
 	}
 

@@ -8,7 +8,7 @@ export const Route = createFileRoute("/support")({
 
 function SupportRoute() {
 	return (
-		<AuthenticatedRoute title="Support">
+		<AuthenticatedRoute titleKey="pageTitles.support">
 			<SupportPage />
 		</AuthenticatedRoute>
 	);

@@ -1,5 +1,6 @@
 import { Clock3, Receipt, Wallet } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { StatTile } from "@/components/premium";
 import type { PlayerProfile } from "@/entities/operations/types";
 import { StakeCounter } from "./stake-counter";
 
@@ -24,34 +25,25 @@ export function BetPageHeader({
 						{t("bets.header.description")}
 					</p>
 				</div>
-				<div className="grid grid-cols-3 gap-2 sm:min-w-96">
-					<div className="metric-tile">
-						<div className="flex items-center gap-2 text-xs text-muted-foreground">
-							<Wallet className="size-3.5" />
-							<span>{t("bets.header.balance")}</span>
-						</div>
-						<div className="type-title-sm mt-1 font-semibold text-emerald-100">
-							<StakeCounter value={player?.walletBalance ?? 0} />
-						</div>
-					</div>
-					<div className="metric-tile">
-						<div className="flex items-center gap-2 text-xs text-muted-foreground">
-							<Clock3 className="size-3.5" />
-							<span>{t("bets.header.open")}</span>
-						</div>
-						<div className="type-title-sm mt-1 font-semibold">
-							<StakeCounter format={(value) => String(value)} value={openDrawCount} />
-						</div>
-					</div>
-					<div className="metric-tile">
-						<div className="flex items-center gap-2 text-xs text-muted-foreground">
-							<Receipt className="size-3.5" />
-							<span>{t("bets.header.pending")}</span>
-						</div>
-						<div className="type-title-sm mt-1 font-semibold">
-							<StakeCounter format={(value) => String(value)} value={pendingBetCount} />
-						</div>
-					</div>
+				<div className="grid grid-cols-1 gap-2 sm:min-w-[30rem] sm:grid-cols-3">
+					<StatTile
+						icon={Wallet}
+						label={t("bets.header.balance")}
+						tone="success"
+						value={<StakeCounter value={player?.walletBalance ?? 0} />}
+					/>
+					<StatTile
+						icon={Clock3}
+						label={t("bets.header.open")}
+						tone="info"
+						value={<StakeCounter format={(value) => String(value)} value={openDrawCount} />}
+					/>
+					<StatTile
+						icon={Receipt}
+						label={t("bets.header.pending")}
+						tone="default"
+						value={<StakeCounter format={(value) => String(value)} value={pendingBetCount} />}
+					/>
 				</div>
 			</div>
 		</section>

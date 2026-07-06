@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useToast } from "@/components/toast-context";
 import { operationsApi } from "@/entities/operations/api";
 import type {
@@ -13,12 +14,16 @@ import {
 	createClientIdempotencyKey,
 	formatAmount,
 	getErrorMessage,
+	isPaymentReferenceLast6,
 	isPaymentAccountReady,
+	MIN_DEPOSIT_AMOUNT,
+	normalizePaymentReferenceLast6,
 	paymentMethodLabel,
 } from "../utils/wallet-formatters";
 import { uploadWalletProof } from "../utils/wallet-proof-upload";
 
 export function useWalletRequestForm() {
+	const { t } = useTranslation();
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
 	const paymentAccounts = useQuery({
@@ -48,15 +53,18 @@ export function useWalletRequestForm() {
 		type === "deposit" ? receiver?.method ?? "cash" : paymentMethodState;
 	const receiverReady = Boolean(receiver);
 	const numericAmount = Number(amount);
-		const canSubmit =
-				numericAmount > 0 &&
-				(type === "deposit"
-					? receiverReady &&
-						Boolean(senderAccountName.trim()) &&
-						Boolean(senderPhone.trim()) &&
-						Boolean(paymentReference.trim()) &&
-						Boolean(paymentProofUrl.trim())
-					: Boolean(paymentMethodState) && Boolean(senderAccountName.trim()) && Boolean(senderPhone.trim()));
+	const hasMinimumDeposit = numericAmount >= MIN_DEPOSIT_AMOUNT;
+	const hasValidPaymentReference = isPaymentReferenceLast6(paymentReference);
+	const canSubmit =
+		numericAmount > 0 &&
+		(type === "deposit"
+			? hasMinimumDeposit &&
+				receiverReady &&
+				Boolean(senderAccountName.trim()) &&
+				Boolean(senderPhone.trim()) &&
+				hasValidPaymentReference &&
+				Boolean(paymentProofUrl.trim())
+			: Boolean(paymentMethodState) && Boolean(senderAccountName.trim()) && Boolean(senderPhone.trim()));
 	const groupedAccounts = useMemo(() => {
 		const groups = new Map<Exclude<WalletPaymentMethod, "cash">, PaymentAccount[]>();
 
@@ -86,20 +94,24 @@ export function useWalletRequestForm() {
 			setSenderPhone("");
 			setPaymentReference("");
 			setPaymentProofUrl("");
-			setFeedback("Wallet request submitted.");
+			setFeedback(t("wallet.toast.requestSubmitted"));
 			await queryClient.invalidateQueries({
 				queryKey: queryKeys.walletRequests(),
 			});
 			showToast({
-				message: `${paymentMethodLabel(paymentMethod)} ${type} request for ${formatAmount(Number(amount))}.`,
-				title: "Wallet request submitted",
+				message: t("wallet.toast.requestSubmittedMessage", {
+					amount: formatAmount(Number(amount)),
+					method: paymentMethodLabel(paymentMethod),
+					type: t(`wallet.request.${type}`),
+				}),
+				title: t("wallet.toast.requestSubmittedTitle"),
 				tone: "success",
 			});
 		},
 		onError: (error) => {
 			showToast({
 				message: getErrorMessage(error),
-				title: "Wallet request failed",
+				title: t("wallet.toast.requestFailedTitle"),
 				tone: "error",
 			});
 		},
@@ -113,11 +125,11 @@ export function useWalletRequestForm() {
 		try {
 			const uploaded = await uploadWalletProof(file);
 			setPaymentProofUrl(uploaded.url);
-			setFeedback("Screenshot uploaded.");
+			setFeedback(t("wallet.toast.screenshotUploaded"));
 			setUploadProgress(100);
 			showToast({
 				message: uploaded.name,
-				title: "Screenshot uploaded",
+				title: t("wallet.toast.screenshotUploadedTitle"),
 				tone: "success",
 			});
 		} catch (error) {
@@ -126,7 +138,7 @@ export function useWalletRequestForm() {
 			setUploadProgress(0);
 			showToast({
 				message,
-				title: "Screenshot upload failed",
+				title: t("wallet.toast.screenshotFailedTitle"),
 				tone: "error",
 			});
 		} finally {
@@ -139,39 +151,70 @@ export function useWalletRequestForm() {
 
 		if (type === "deposit") {
 			if (!receiver) {
-				const message = "Select an official payment account configured by admin.";
+				const message = t("wallet.toast.paymentAccountUnavailable");
 				setFeedback(message);
 				showToast({
 					message,
-					title: "Payment account unavailable",
+					title: t("wallet.toast.paymentAccountUnavailableTitle"),
+					tone: "error",
+				});
+				return;
+			}
+
+			if (!numericAmount || numericAmount < MIN_DEPOSIT_AMOUNT) {
+				const message = t("wallet.toast.minimumDeposit", {
+					amount: formatAmount(MIN_DEPOSIT_AMOUNT),
+				});
+				setFeedback(message);
+				showToast({
+					message,
+					title: t("wallet.toast.invalidAmountTitle"),
+					tone: "error",
+				});
+				return;
+			}
+
+			if (!hasValidPaymentReference) {
+				const message = t("wallet.toast.transactionLast6Invalid");
+				setFeedback(message);
+				showToast({
+					message,
+					title: t("wallet.toast.detailsIncompleteTitle"),
 					tone: "error",
 				});
 				return;
 			}
 
 			if (!canSubmit) {
-				const message =
-					"Sender name, sender phone, transaction ID, and screenshot proof are required.";
+				const message = t("wallet.toast.detailsIncomplete");
 				setFeedback(message);
 				showToast({
 					message,
-					title: "Transfer details incomplete",
+					title: t("wallet.toast.detailsIncompleteTitle"),
 					tone: "error",
 				});
 				return;
 			}
 		} else {
 			if (!senderAccountName.trim() || !senderPhone.trim()) {
-				const message = "Recipient name and phone are required for withdrawals.";
+				const message = t("wallet.toast.recipientRequired");
 				setFeedback(message);
-				showToast({ message, title: "Recipient details required", tone: "error" });
+				showToast({
+					message,
+					title: t("wallet.toast.recipientRequiredTitle"),
+					tone: "error",
+				});
 				return;
 			}
 
 			if (!numericAmount || numericAmount <= 0) {
-				const message = "Enter a valid withdrawal amount.";
+				const message = t("wallet.toast.invalidAmount");
 				setFeedback(message);
-				showToast({ message, title: "Invalid amount", tone: "error" });
+				showToast({
+					message,
+					title: t("wallet.toast.invalidAmountTitle"),
+					tone: "error",
+				});
 				return;
 			}
 		}
@@ -217,7 +260,8 @@ export function useWalletRequestForm() {
 		setPaymentAccountId,
 		setPaymentMethod,
 		selectedPaymentMethod: paymentMethodState,
-		setPaymentReference,
+		setPaymentReference: (value: string) =>
+			setPaymentReference(normalizePaymentReferenceLast6(value)),
 		setSenderAccountName,
 		setSenderPhone,
 		setType,

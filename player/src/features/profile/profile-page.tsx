@@ -1,6 +1,6 @@
 import {
 	Activity,
-	ChevronRight,
+	BadgeCheck,
 	KeyRound,
 	LifeBuoy,
 	LockKeyhole,
@@ -11,68 +11,209 @@ import {
 	UserRound,
 	WalletCards,
 } from "lucide-react";
+import { animate, motion, useReducedMotion } from "framer-motion";
+import type { Variants } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
+import { ConfirmActionButton } from "@/components/confirm-action";
+import {
+	ListRow,
+	SectionCard,
+	StatusPill,
+} from "@/components/premium";
 import { authClient } from "@/entities/auth/auth-client";
+import type { PlayerProfile } from "@/entities/operations/types";
 import { operationsApi } from "@/entities/operations/api";
 import { queryKeys } from "@/shared/api/query-keys";
 import { useRealtimeStatus } from "@/shared/realtime/use-player-event-stream";
 
-const formatAmount = (value: number | null) =>
+type ProfileActionTo = "/bets" | "/profile/details" | "/profile/security" | "/support" | "/wallet";
+
+const demoProfile: PlayerProfile = {
+	email: "demo@ob.app",
+	name: "Demo Player",
+	userId: "demo",
+	walletBalance: 50_700,
+};
+
+const formatAmount = (value: number | null | undefined) =>
 	new Intl.NumberFormat("en-US").format(value ?? 0);
 
-function OverviewRow({
-	icon: Icon,
-	label,
-	value,
+const containerMotion: Variants = {
+	hidden: {},
+	show: { transition: { staggerChildren: 0.07 } },
+};
+
+const cardMotion: Variants = {
+	hidden: { opacity: 0, y: 14 },
+	show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: "easeOut" } },
+};
+
+function AnimatedBalance({ value }: { value: number | null | undefined }) {
+	const reduceMotion = useReducedMotion();
+	const [displayValue, setDisplayValue] = useState(reduceMotion ? (value ?? 0) : 0);
+
+	useEffect(() => {
+		if (reduceMotion) {
+			setDisplayValue(value ?? 0);
+			return;
+		}
+
+		const controls = animate(displayValue, value ?? 0, {
+			duration: 0.8,
+			ease: "easeOut",
+			onUpdate: (latest) => setDisplayValue(latest),
+		});
+
+		return () => controls.stop();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [reduceMotion, value]);
+
+	return <span>{formatAmount(Math.round(displayValue))}</span>;
+}
+
+function LoadingBar({ className = "" }: { className?: string }) {
+	return <div className={`profile-skeleton rounded-full ${className}`} />;
+}
+
+function PlayerIdentityCard({
+	isLoading,
+	player,
+	realtimeLabel,
 }: {
-	icon: typeof UserCircle;
-	label: string;
-	value: string;
+	isLoading: boolean;
+	player: PlayerProfile;
+	realtimeLabel: string;
 }) {
+	const { t } = useTranslation();
+
 	return (
-		<div className="flex items-center gap-3 border-b border-white/10 px-4 py-3 last:border-b-0">
-			<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/8 text-muted-foreground ring-1 ring-white/10">
-				<Icon className="size-5" />
-			</div>
-			<div className="min-w-0 flex-1">
-				<div className="text-sm font-semibold leading-tight">{label}</div>
-				<div className="mt-0.5 truncate text-sm leading-tight text-muted-foreground">
-					{value}
+		<motion.section
+			className="profile-premium-card profile-identity-card p-4 sm:p-6"
+			variants={cardMotion}
+			whileHover={{ y: -2 }}
+		>
+			<div className="flex min-w-0 items-start gap-4">
+				<div className="profile-avatar">
+					<UserCircle className="size-8" />
+				</div>
+				<div className="min-w-0 flex-1">
+					<div className="profile-eyebrow">{t("profile.overview.playerProfile")}</div>
+					{isLoading ? (
+						<div className="mt-3 grid gap-3">
+							<LoadingBar className="h-7 w-48" />
+							<LoadingBar className="h-4 w-64 max-w-full" />
+						</div>
+					) : (
+						<>
+							<h1 className="mt-2 truncate text-[1.65rem] font-bold leading-tight text-foreground sm:text-[2rem]">
+								{player.name}
+							</h1>
+							<div className="mt-1 truncate text-sm font-medium text-muted-foreground">
+								{player.email}
+							</div>
+						</>
+					)}
+					<div className="mt-4 flex flex-wrap gap-2">
+						<StatusPill label={t("profile.overview.active")} status="open" />
+						<StatusPill label={realtimeLabel} status="live" />
+					</div>
 				</div>
 			</div>
-		</div>
+		</motion.section>
 	);
 }
 
-function ManageLink({
-	description,
-	icon: Icon,
-	label,
-	to,
+function WalletHeroCard({
+	isLoading,
+	value,
 }: {
-	description: string;
-	icon: typeof UserCircle;
-	label: string;
-	to: "/bets" | "/profile/details" | "/profile/security" | "/support" | "/wallet";
+	isLoading: boolean;
+	value: number | null | undefined;
 }) {
+	const { t } = useTranslation();
+
 	return (
-		<Link
-			className="group flex items-center gap-3 border-b border-white/10 px-4 py-3 transition hover:bg-white/6 last:border-b-0"
-			to={to}
+		<motion.section
+			className="profile-wallet-card p-4 sm:p-6"
+			variants={cardMotion}
+			whileHover={{ y: -2 }}
 		>
-			<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/8 text-muted-foreground ring-1 ring-white/10 transition group-hover:text-emerald-200">
-				<Icon className="size-5" />
-			</div>
-			<div className="min-w-0 flex-1">
-				<div className="text-sm font-semibold">{label}</div>
-				<div className="mt-0.5 truncate text-sm text-muted-foreground">
-					{description}
+			<div className="relative z-10 flex h-full min-h-44 flex-col justify-between gap-8">
+				<div className="flex items-start justify-between gap-4">
+					<div>
+						<div className="profile-eyebrow">{t("profile.overview.walletBalance")}</div>
+						<div className="mt-2 text-sm text-emerald-50/72">
+							{t("profile.overview.walletDescription")}
+						</div>
+					</div>
+					<div className="profile-wallet-icon">
+						<WalletCards className="size-5" />
+					</div>
+				</div>
+				<div>
+					{isLoading ? (
+						<LoadingBar className="h-10 w-48 bg-white/16" />
+					) : (
+						<div className="numeric text-[2rem] font-bold leading-none text-white sm:text-[2.5rem]">
+							<AnimatedBalance value={value} />
+						</div>
+					)}
+					<div className="mt-3 flex items-center gap-2 text-xs font-semibold text-emerald-50/72">
+						<span className="profile-live-dot" aria-hidden="true" />
+						{t("profile.overview.secureWallet")}
+					</div>
 				</div>
 			</div>
-			<ChevronRight className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-foreground" />
+		</motion.section>
+	);
+}
+
+function ProfileRowLink({
+	description,
+	icon,
+	label,
+	to,
+	tone,
+}: {
+	description: string;
+	icon: Parameters<typeof ListRow>[0]["icon"];
+	label: string;
+	to: ProfileActionTo;
+	tone?: Parameters<typeof ListRow>[0]["tone"];
+}) {
+	return (
+		<Link className="block focus-visible-ring" to={to}>
+			<ListRow icon={icon} navigable subtitle={description} title={label} tone={tone} />
 		</Link>
+	);
+}
+
+function ProfileErrorState({ onRetry }: { onRetry: () => void }) {
+	const { t } = useTranslation();
+
+	return (
+		<SectionCard eyebrow={t("profile.common.account")} title={t("profile.overview.profileUnavailable")}>
+			<div className="p-4 sm:p-6">
+				<ListRow
+					icon={ShieldCheck}
+					subtitle={t("profile.overview.unableToLoadDescription")}
+					title={t("profile.overview.unableToLoad")}
+					tone="warning"
+					trailing={
+						<button
+							className="premium-secondary-cta h-10 px-4 text-sm font-semibold focus-visible-ring"
+							onClick={onRetry}
+							type="button"
+						>
+							{t("profile.overview.retry")}
+						</button>
+					}
+				/>
+			</div>
+		</SectionCard>
 	);
 }
 
@@ -80,156 +221,137 @@ export function ProfilePage() {
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const realtime = useRealtimeStatus();
+	const [isSigningOut, setIsSigningOut] = useState(false);
+	const { t } = useTranslation();
 	const player = useQuery({
 		queryFn: operationsApi.getMe,
 		queryKey: queryKeys.me(),
 	});
+	const profile = player.data ?? demoProfile;
+	const isLoading = player.isLoading;
+	const overviewRows = useMemo(
+		() => [
+			{ icon: Mail, label: t("profile.overview.email"), tone: "info" as const, value: profile.email },
+			{
+				icon: WalletCards,
+				label: t("pageTitles.wallet"),
+				tone: "success" as const,
+				value: formatAmount(profile.walletBalance),
+			},
+			{ icon: Activity, label: t("profile.overview.realtime"), tone: "default" as const, value: realtime.label },
+			{ icon: BadgeCheck, label: t("profile.overview.accountStatus"), tone: "success" as const, value: t("profile.overview.active") },
+			{
+				icon: LockKeyhole,
+				label: t("pageTitles.security"),
+				tone: "warning" as const,
+				value: t("profile.overview.protected"),
+			},
+		],
+		[profile.email, profile.walletBalance, realtime.label, t],
+	);
 
 	const signOut = async () => {
-		await authClient.signOut();
-		queryClient.clear();
-		await navigate({ search: { redirect: undefined }, to: "/login" });
+		setIsSigningOut(true);
+		try {
+			await authClient.signOut();
+			queryClient.clear();
+			await navigate({ search: { redirect: undefined }, to: "/login" });
+		} finally {
+			setIsSigningOut(false);
+		}
 	};
 
 	return (
-		<div className="space-y-4 pb-3 sm:space-y-5 sm:pb-0">
-			<section className="premium-hero p-4 sm:p-5 xl:p-6">
-				<div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.34fr)] lg:items-stretch">
-					<div className="flex min-w-0 flex-col justify-center gap-5">
-						<div className="flex min-w-0 items-start gap-3">
-							<div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-white/12 ring-1 ring-white/18 sm:size-14">
-								<UserCircle className="size-7 sm:size-8" />
-							</div>
-							<div className="min-w-0">
-								<div className="text-sm font-semibold text-white/70">
-									Player profile
-								</div>
-								<h1 className="type-title mt-1 truncate font-semibold">
-									{player.data?.name ?? "Player"}
-								</h1>
-								<div className="mt-1 truncate text-sm font-medium text-white/70">
-									{player.data?.email ?? "Loading account"}
-								</div>
-								<div className="mt-3 flex flex-wrap gap-2">
-									<span className="rounded-full border border-emerald-300/25 bg-emerald-300/10 px-2.5 py-1 text-xs font-semibold text-emerald-100">
-										Active
-									</span>
-									<span className="rounded-full border border-white/12 bg-white/8 px-2.5 py-1 text-xs font-semibold text-white/75">
-										{realtime.label}
-									</span>
-								</div>
-							</div>
-						</div>
-					</div>
+		<motion.div
+			animate="show"
+			className="profile-page-shell grid gap-4 pb-3 sm:gap-5 sm:pb-0"
+			initial="hidden"
+			variants={containerMotion}
+		>
+			<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.42fr)]">
+				<PlayerIdentityCard
+					isLoading={isLoading}
+					player={profile}
+					realtimeLabel={realtime.label}
+				/>
+				<WalletHeroCard isLoading={isLoading} value={profile.walletBalance} />
+			</div>
 
-					<div className="flex min-h-32 flex-col justify-between rounded-lg border border-white/12 bg-black/20 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
-						<div className="flex items-start justify-between gap-3">
-							<div>
-								<div className="text-sm font-semibold text-white/70">
-									Wallet balance
-								</div>
-							</div>
-							<WalletCards className="size-6 text-white/70" />
-						</div>
-						<div>
-							<div className="type-display-sm numeric font-semibold">
-								{formatAmount(player.data?.walletBalance ?? 0)}
-							</div>
-							<div className="mt-2 text-sm font-medium text-white/66">
-								Available for bets and wallet requests
-							</div>
-						</div>
-					</div>
-				</div>
-			</section>
+			{player.isError ? <ProfileErrorState onRetry={() => void player.refetch()} /> : null}
 
-			<section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.4fr)]">
-				<div className="premium-card overflow-hidden">
-					<div className="premium-card-header px-4 py-3">
-						<div className="section-eyebrow">Account</div>
-						<h2 className="text-base font-semibold">Overview</h2>
-					</div>
-					<div>
-						<OverviewRow
-							icon={Mail}
-							label="Email"
-							value={player.data?.email ?? "Loading"}
+			<section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.42fr)]">
+				<SectionCard eyebrow={t("profile.common.account")} title={t("profile.overview.overview")}>
+					{overviewRows.map((row) => (
+						<ListRow
+							icon={row.icon}
+							key={row.label}
+							subtitle={isLoading ? <LoadingBar className="h-3.5 w-44 max-w-full" /> : row.value}
+							title={row.label}
+							tone={row.tone}
 						/>
-						<OverviewRow
-							icon={WalletCards}
-							label="Wallet"
-							value={formatAmount(player.data?.walletBalance ?? 0)}
-						/>
-						<OverviewRow icon={Activity} label="Realtime" value={realtime.label} />
-						<OverviewRow icon={ShieldCheck} label="Account status" value="Active" />
-						<OverviewRow
-							icon={LockKeyhole}
-							label="Security"
-							value="Protected by account sign-in"
-						/>
-					</div>
-				</div>
+					))}
+				</SectionCard>
 
 				<div className="grid gap-4">
-					<div className="premium-card overflow-hidden">
-						<div className="premium-card-header px-4 py-3">
-							<div className="section-eyebrow">Manage</div>
-							<h2 className="text-base font-semibold">Account settings</h2>
-						</div>
-						<ManageLink
-							description="Name and account record"
+					<SectionCard eyebrow={t("profile.overview.manage")} title={t("profile.overview.accountSettings")}>
+						<ProfileRowLink
+							description={t("profile.overview.nameAndRecord")}
 							icon={UserRound}
-							label="Profile details"
+							label={t("pageTitles.profileDetails")}
 							to="/profile/details"
+							tone="info"
 						/>
-						<ManageLink
-							description="Password, sessions, sign-in"
+						<ProfileRowLink
+							description={t("profile.overview.securityDescription")}
 							icon={KeyRound}
-							label="Security"
+							label={t("pageTitles.security")}
 							to="/profile/security"
+							tone="warning"
 						/>
-					</div>
+					</SectionCard>
 
-					<div className="premium-card overflow-hidden">
-						<div className="premium-card-header px-4 py-3">
-							<div className="section-eyebrow">Activity</div>
-							<h2 className="text-base font-semibold">Wallet and help</h2>
-						</div>
-						<ManageLink
-							description="Balance and requests"
+					<SectionCard eyebrow={t("profile.overview.activity")} title={t("profile.overview.walletAndHelp")}>
+						<ProfileRowLink
+							description={t("profile.overview.balanceAndRequests")}
 							icon={WalletCards}
-							label="Wallet"
+							label={t("pageTitles.wallet")}
 							to="/wallet"
+							tone="success"
 						/>
-						<ManageLink
-							description="Ticket history"
+						<ProfileRowLink
+							description={t("profile.overview.ticketHistory")}
 							icon={Activity}
-							label="Bets"
+							label={t("profile.overview.bets")}
 							to="/bets"
 						/>
-						<ManageLink
-							description="Operations help desk"
+						<ProfileRowLink
+							description={t("profile.overview.operationsHelpDesk")}
 							icon={LifeBuoy}
-							label="Support"
+							label={t("pageTitles.support")}
 							to="/support"
+							tone="info"
 						/>
-						<div className="px-4 py-3">
-							<div className="mb-3 text-sm text-muted-foreground">
-								Sign out from this browser after finishing wallet or bet activity.
+						<div className="border-t border-white/10 p-4 sm:p-6">
+							<div className="mb-3 text-sm font-medium text-muted-foreground">
+								{t("profile.overview.signOutHint")}
 							</div>
-							<Button
+							<ConfirmActionButton
+								cancelLabel={t("playerLayout.stay")}
 								className="h-11 w-full justify-between"
-								onClick={signOut}
-								type="button"
+								confirmLabel={t("playerLayout.signOut")}
+								description={t("playerLayout.signOutDescription")}
+								isBusy={isSigningOut}
+								onConfirm={() => void signOut()}
+								title={t("playerLayout.signOut")}
 								variant="outline"
 							>
-								<span>Sign out</span>
+								<span>{t("playerLayout.signOut")}</span>
 								<LogOut className="size-4" />
-							</Button>
+							</ConfirmActionButton>
 						</div>
-					</div>
+					</SectionCard>
 				</div>
 			</section>
-		</div>
+		</motion.div>
 	);
 }

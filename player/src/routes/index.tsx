@@ -8,7 +8,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
 	return (
-		<AuthenticatedRoute title="Home">
+		<AuthenticatedRoute titleKey="pageTitles.home">
 			<HomePage />
 		</AuthenticatedRoute>
 	);

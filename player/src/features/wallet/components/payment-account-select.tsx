@@ -1,4 +1,5 @@
 import { Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { GroupedPaymentAccounts } from "../types";
 import {
 	paymentAccountLabel,
@@ -18,9 +19,11 @@ export function PaymentAccountSelect({
 	onChange: (value: string) => void;
 	value: string;
 }) {
+	const { t } = useTranslation();
+
 	return (
 		<label className="space-y-2 sm:col-span-2">
-			<span className="text-sm font-medium">Payment account</span>
+			<span className="text-sm font-medium">{t("wallet.form.paymentAccount")}</span>
 			<select
 				className="input-premium"
 				disabled={disabled}
@@ -28,7 +31,7 @@ export function PaymentAccountSelect({
 				required
 				value={value}
 			>
-				<option value="">Select account</option>
+				<option value="">{t("wallet.form.selectAccount")}</option>
 				{groupedAccounts.map(([method, accounts]) => (
 					<optgroup key={method} label={paymentMethodLabel(method)}>
 						{accounts.map((account) => (
@@ -42,7 +45,7 @@ export function PaymentAccountSelect({
 			{isLoading ? (
 				<div className="flex items-center gap-2 text-xs text-muted-foreground">
 					<Loader2 className="size-3 animate-spin" />
-					<span>Loading payment accounts</span>
+					<span>{t("wallet.form.loadingPaymentAccounts")}</span>
 				</div>
 			) : null}
 		</label>

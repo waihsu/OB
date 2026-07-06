@@ -19,11 +19,11 @@ export function PaymentEvidenceCell({
 				{request.paymentReference ? (
 					<span className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-md bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-600/20">
 						<Hash className="size-3.5 shrink-0" />
-						<span className="truncate">{request.paymentReference}</span>
+						<span className="truncate">Last 6: {request.paymentReference}</span>
 					</span>
 				) : (
 					<span className="rounded-md bg-muted/70 px-2 py-1 text-xs text-muted-foreground">
-						No transaction ID
+						No transaction last 6
 					</span>
 				)}
 			</div>
@@ -112,7 +112,9 @@ export function ProofPreviewDialog({
 						</h2>
 						<div className="mt-1 break-all text-xs text-muted-foreground">
 							{paymentMethodLabel(request.paymentMethod)} /{" "}
-							{request.paymentReference ?? "No transaction ID"}
+							{request.paymentReference
+								? `Last 6: ${request.paymentReference}`
+								: "No transaction last 6"}
 						</div>
 					</div>
 					<div className="flex shrink-0 items-center gap-2">

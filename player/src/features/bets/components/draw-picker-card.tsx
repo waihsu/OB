@@ -1,5 +1,6 @@
-import { AlertTriangle, CalendarClock, RefreshCcw } from "lucide-react";
+import { CalendarClock, RefreshCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { EmptyState, SegmentedControl } from "@/components/premium";
 import { Button } from "@/components/ui/button";
 import type { Draw, DrawGameType } from "@/entities/operations/types";
 import { DrawPickerSkeleton } from "./skeletons";
@@ -49,30 +50,16 @@ export function DrawPickerCard({
 		<>
 			<div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_180px]">
 				<div className="min-w-0 space-y-3">
-					<div className="bet-game-switch" role="tablist" aria-label={t("bets.drawPicker.gameType")}>
-						{(["two_d", "three_d"] as const).map((gameType) => {
-							const isSelected = selectedGameType === gameType;
-							const count = openDrawCounts[gameType];
-
-							return (
-								<button
-									aria-selected={isSelected}
-									aria-pressed={isSelected}
-									className={[
-										"bet-game-switch-button",
-										isSelected ? "bet-game-switch-button-active" : "",
-									].join(" ")}
-									key={gameType}
-									onClick={() => onSelectedGameTypeChange(gameType)}
-									role="tab"
-									type="button"
-								>
-									<span>{gameType === "three_d" ? "3D" : "2D"}</span>
-									<strong className="numeric">{count}</strong>
-								</button>
-							);
-						})}
-					</div>
+					<SegmentedControl
+						layoutId="bet-game-type-active"
+						onChange={onSelectedGameTypeChange}
+						options={(["two_d", "three_d"] as const).map((gameType) => ({
+							badge: <span className="numeric">{openDrawCounts[gameType]}</span>,
+							label: gameType === "three_d" ? "3D" : "2D",
+							value: gameType,
+						}))}
+						value={selectedGameType}
+					/>
 
 					<label className="block min-w-0 space-y-2">
 						<span className="text-sm font-medium">
@@ -118,25 +105,25 @@ export function DrawPickerCard({
 					<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 						<div>
 							<div className="flex flex-wrap items-center gap-2">
-								<span className="rounded-lg border border-white/10 bg-white/7 px-2 py-1 text-xs font-semibold text-white/82">
+								<span className="draw-game-badge">
 									{selectedDraw.gameType === "three_d" ? "3D" : "2D"}
 								</span>
 								<span className="font-semibold">{selectedDraw.name}</span>
 							</div>
 							<div className="mt-2 grid gap-2 text-sm text-muted-foreground md:grid-cols-3">
-								<div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+								<div className="draw-info-card">
 									<span className="block text-xs">{t("bets.drawPicker.range")}</span>
 									<strong className="numeric mt-1 block text-foreground">
 										{selectedDraw.gameType === "three_d" ? "000-999" : "00-99"}
 									</strong>
 								</div>
-								<div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+								<div className="draw-info-card">
 									<span className="block text-xs">{t("bets.drawPicker.closes")}</span>
 									<strong className="mt-1 block text-foreground">
 										{formatDateTime(selectedDraw.closeAt)}
 									</strong>
 								</div>
-								<div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+								<div className="draw-info-card">
 									<span className="block text-xs">{t("bets.drawPicker.result")}</span>
 									<strong className="mt-1 block text-foreground">
 										{formatDateTime(getResultTime(selectedDraw))}
@@ -154,20 +141,12 @@ export function DrawPickerCard({
 					</div>
 				</div>
 			) : (
-				<div className="mt-4 rounded-lg border border-amber-300/25 bg-amber-300/10 p-4 text-sm text-amber-100">
-					<div className="flex gap-3">
-						<div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-amber-300/20 bg-amber-300/10">
-							<AlertTriangle className="size-5" />
-						</div>
-						<div>
-							<div className="font-semibold">{t("bets.drawPicker.noOpenDraw")}</div>
-							<div className="mt-1 text-amber-100/78">
-								{t("bets.drawPicker.noOpenDrawDescription")}
-							</div>
-						</div>
-						<CalendarClock className="ml-auto hidden size-5 text-amber-100/60 sm:block" />
-					</div>
-				</div>
+				<EmptyState
+					className="mt-4"
+					description={t("bets.drawPicker.noOpenDrawDescription")}
+					icon={CalendarClock}
+					title={t("bets.drawPicker.noOpenDraw")}
+				/>
 			)}
 		</>
 	);

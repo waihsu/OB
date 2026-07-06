@@ -8,7 +8,7 @@ export const Route = createFileRoute("/profile/details")({
 
 function ProfileDetailsRoute() {
 	return (
-		<AuthenticatedRoute title="Profile Details">
+		<AuthenticatedRoute titleKey="pageTitles.profileDetails">
 			<ProfileDetailsPage />
 		</AuthenticatedRoute>
 	);

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { FormEvent } from "react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useToast } from "@/components/toast-context";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -21,11 +22,11 @@ import { operationsApi } from "@/entities/operations/api";
 import { queryKeys } from "@/shared/api/query-keys";
 
 const getErrorMessage = (error: unknown) =>
-	error instanceof Error ? error.message : "Something went wrong";
+	error instanceof Error ? error.message : null;
 
-const providerLabel = (provider: string) => {
+const providerLabel = (provider: string, t: (key: string) => string) => {
 	if (provider === "credential") {
-		return "Email password";
+		return t("profile.security.emailPassword");
 	}
 
 	return provider.charAt(0).toUpperCase() + provider.slice(1);
@@ -37,27 +38,28 @@ const formatDateTime = (value: string) =>
 		timeStyle: "short",
 	}).format(new Date(value));
 
-const formatDevice = (userAgent: string | null) => {
+const formatDevice = (userAgent: string | null, t: (key: string) => string) => {
 	if (!userAgent) {
-		return "Unknown device";
+		return t("profile.security.unknownDevice");
 	}
 
 	if (userAgent.includes("Mobile")) {
-		return "Mobile browser";
+		return t("profile.security.mobileBrowser");
 	}
 
 	if (userAgent.includes("Windows")) {
-		return "Windows browser";
+		return t("profile.security.windowsBrowser");
 	}
 
 	if (userAgent.includes("Mac")) {
-		return "Mac browser";
+		return t("profile.security.macBrowser");
 	}
 
-	return "Browser session";
+	return t("profile.security.browserSession");
 };
 
 export function ProfileSecurityPage() {
+	const { t } = useTranslation();
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
 	const [currentPassword, setCurrentPassword] = useState("");
@@ -80,17 +82,17 @@ export function ProfileSecurityPage() {
 			setConfirmPassword("");
 			await queryClient.invalidateQueries({ queryKey: queryKeys.security() });
 			showToast({
-				message: "Use the new password the next time you sign in.",
-				title: "Password changed",
+				message: t("profile.security.passwordChangedMessage"),
+				title: t("profile.security.passwordChanged"),
 				tone: "success",
 			});
 		},
 		onError: (error) => {
-			const message = getErrorMessage(error);
+			const message = getErrorMessage(error) ?? t("profile.common.somethingWrong");
 			setFormError(message);
 			showToast({
 				message,
-				title: "Password change failed",
+				title: t("profile.security.passwordFailed"),
 				tone: "error",
 			});
 		},
@@ -100,15 +102,17 @@ export function ProfileSecurityPage() {
 		onSuccess: async (result) => {
 			await queryClient.invalidateQueries({ queryKey: queryKeys.sessions() });
 			showToast({
-				message: `${result.revokedCount} other session(s) signed out.`,
-				title: "Sessions updated",
+				message: t("profile.security.sessionsUpdatedMessage", {
+					count: result.revokedCount,
+				}),
+				title: t("profile.security.sessionsUpdated"),
 				tone: "success",
 			});
 		},
 		onError: (error) => {
 			showToast({
-				message: getErrorMessage(error),
-				title: "Could not sign out devices",
+				message: getErrorMessage(error) ?? t("profile.common.somethingWrong"),
+				title: t("profile.security.couldNotSignOut"),
 				tone: "error",
 			});
 		},
@@ -119,7 +123,7 @@ export function ProfileSecurityPage() {
 		setFormError(null);
 
 		if (newPassword !== confirmPassword) {
-			setFormError("Passwords do not match.");
+			setFormError(t("profile.security.passwordMismatch"));
 			return;
 		}
 
@@ -142,8 +146,10 @@ export function ProfileSecurityPage() {
 					</Link>
 				</Button>
 				<div>
-					<div className="section-eyebrow">Security</div>
-					<h1 className="type-title font-semibold">Sign-in protection</h1>
+					<div className="section-eyebrow">{t("profile.security.security")}</div>
+					<h1 className="type-title font-semibold">
+						{t("profile.security.signInProtection")}
+					</h1>
 				</div>
 			</div>
 
@@ -154,9 +160,9 @@ export function ProfileSecurityPage() {
 							<MailCheck className="size-5 text-muted-foreground" />
 						</div>
 						<div>
-							<div className="text-sm font-semibold">Email</div>
+							<div className="text-sm font-semibold">{t("profile.common.email")}</div>
 							<div className="mt-1 text-sm text-muted-foreground">
-								{security.data?.email ?? "Loading"}
+								{security.data?.email ?? t("profile.common.loading")}
 							</div>
 							<div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/7 px-2 py-1 text-xs">
 								{security.data?.emailVerified ? (
@@ -165,7 +171,9 @@ export function ProfileSecurityPage() {
 									<AlertTriangle className="size-3.5 text-amber-300" />
 								)}
 								<span>
-									{security.data?.emailVerified ? "Verified" : "Not verified"}
+									{security.data?.emailVerified
+										? t("profile.security.verified")
+										: t("profile.security.notVerified")}
 								</span>
 							</div>
 						</div>
@@ -178,7 +186,9 @@ export function ProfileSecurityPage() {
 							<ShieldCheck className="size-5 text-muted-foreground" />
 						</div>
 						<div>
-							<div className="text-sm font-semibold">Sign-in methods</div>
+							<div className="text-sm font-semibold">
+								{t("profile.security.signInMethods")}
+							</div>
 							<div className="mt-2 flex flex-wrap gap-2">
 								{security.data?.linkedProviders.length ? (
 									security.data.linkedProviders.map((provider) => (
@@ -186,11 +196,13 @@ export function ProfileSecurityPage() {
 											className="rounded-full border border-white/10 bg-white/7 px-2 py-1 text-xs text-muted-foreground"
 											key={provider}
 										>
-											{providerLabel(provider)}
+											{providerLabel(provider, t)}
 										</span>
 									))
 								) : (
-									<span className="text-sm text-muted-foreground">Loading</span>
+									<span className="text-sm text-muted-foreground">
+										{t("profile.common.loading")}
+									</span>
 								)}
 							</div>
 						</div>
@@ -200,9 +212,11 @@ export function ProfileSecurityPage() {
 
 			<section className="premium-card overflow-hidden">
 				<div className="border-b border-white/10 px-4 py-3">
-					<h2 className="text-base font-semibold">Change password</h2>
+					<h2 className="text-base font-semibold">
+						{t("profile.security.changePassword")}
+					</h2>
 					<p className="mt-1 text-sm text-muted-foreground">
-						Keep at least 8 characters and avoid reusing old passwords.
+						{t("profile.security.description")}
 					</p>
 				</div>
 
@@ -216,12 +230,14 @@ export function ProfileSecurityPage() {
 
 					{!security.isPending && !hasPassword ? (
 						<div className="rounded-lg border border-amber-300/30 bg-amber-300/10 px-3 py-2 text-sm text-amber-100">
-							Password sign-in is not enabled for this account.
+							{t("profile.security.passwordNotEnabled")}
 						</div>
 					) : null}
 
 					<label className="block space-y-2">
-						<span className="text-sm font-medium">Current password</span>
+						<span className="text-sm font-medium">
+							{t("profile.security.currentPassword")}
+						</span>
 						<PasswordInput
 							autoComplete="current-password"
 							className="input-premium"
@@ -233,7 +249,9 @@ export function ProfileSecurityPage() {
 					</label>
 
 					<label className="block space-y-2">
-						<span className="text-sm font-medium">New password</span>
+						<span className="text-sm font-medium">
+							{t("profile.security.newPassword")}
+						</span>
 						<PasswordInput
 							autoComplete="new-password"
 							className="input-premium"
@@ -246,7 +264,9 @@ export function ProfileSecurityPage() {
 					</label>
 
 					<label className="block space-y-2">
-						<span className="text-sm font-medium">Confirm password</span>
+						<span className="text-sm font-medium">
+							{t("profile.security.confirmPassword")}
+						</span>
 						<PasswordInput
 							autoComplete="new-password"
 							className="input-premium"
@@ -268,7 +288,7 @@ export function ProfileSecurityPage() {
 						) : (
 							<KeyRound className="size-4" />
 						)}
-						<span>Update password</span>
+						<span>{t("profile.security.updatePassword")}</span>
 					</Button>
 				</form>
 			</section>
@@ -276,9 +296,11 @@ export function ProfileSecurityPage() {
 			<section className="premium-card overflow-hidden">
 				<div className="flex flex-col gap-3 border-b border-white/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
 					<div>
-						<h2 className="text-base font-semibold">Active sessions</h2>
+						<h2 className="text-base font-semibold">
+							{t("profile.security.activeSessions")}
+						</h2>
 						<p className="mt-1 text-sm text-muted-foreground">
-							Review where your player account is signed in.
+							{t("profile.security.reviewSessions")}
 						</p>
 					</div>
 					<Button
@@ -296,14 +318,14 @@ export function ProfileSecurityPage() {
 						) : (
 							<RefreshCcw className="size-4" />
 						)}
-						<span>Sign out other devices</span>
+						<span>{t("profile.security.signOutOtherDevices")}</span>
 					</Button>
 				</div>
 
 				<div className="grid gap-2 p-3 sm:gap-3 sm:p-4">
 					{sessions.isPending ? (
 						<div className="rounded-lg border border-white/10 bg-white/6 px-3 py-3 text-sm text-muted-foreground">
-							Loading sessions
+							{t("profile.common.loading")}
 						</div>
 					) : sessions.data?.length ? (
 						sessions.data.map((session) => (
@@ -318,16 +340,18 @@ export function ProfileSecurityPage() {
 									<div className="min-w-0 flex-1">
 										<div className="flex flex-wrap items-center gap-2">
 											<div className="text-sm font-semibold">
-												{formatDevice(session.userAgent)}
+												{formatDevice(session.userAgent, t)}
 											</div>
 											{session.isCurrent ? (
 												<span className="rounded-full border border-emerald-300/30 bg-emerald-300/10 px-2 py-0.5 text-xs text-emerald-100">
-													Current
+													{t("profile.security.current")}
 												</span>
 											) : null}
 										</div>
 										<div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-											<span>{session.ipAddress ?? "No IP recorded"}</span>
+											<span>
+												{session.ipAddress ?? t("profile.security.noIp")}
+											</span>
 											<span className="inline-flex items-center gap-1">
 												<Clock3 className="size-3.5" />
 												{formatDateTime(session.updatedAt)}
@@ -339,7 +363,7 @@ export function ProfileSecurityPage() {
 						))
 					) : (
 						<div className="rounded-lg border border-white/10 bg-white/6 px-3 py-3 text-sm text-muted-foreground">
-							No active sessions found.
+							{t("profile.security.noActiveSessions")}
 						</div>
 					)}
 				</div>

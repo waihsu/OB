@@ -23,7 +23,7 @@ export function LargeWithdrawals({ rows }: { rows: WalletRequest[] }) {
 								{request.userEmail} / {request.paymentMethod}
 							</div>
 							<div className="mt-1 truncate text-xs text-muted-foreground">
-								Ref {request.paymentReference ?? "-"} /{" "}
+								Last 6 {request.paymentReference ?? "-"} /{" "}
 								{formatDateTime(request.createdAt)}
 							</div>
 							{request.paymentProofUrl ? (

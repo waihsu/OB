@@ -112,7 +112,7 @@ export function WalletSummaryStrip({
 						</div>
 						<div className="mt-1 text-xs text-muted-foreground">
 							{pendingQueue > 0
-								? "Review proof, sender name, phone, amount, and transaction reference before approval."
+								? "Review proof, sender name, phone, amount, and transaction last 6 before approval."
 								: "Payment requests are clear. Monitor ledger movements and payment account status."}
 						</div>
 					</div>

@@ -5,6 +5,7 @@ import { MobileBetSlip } from "./components/mobile-bet-slip";
 import { NumberBoard } from "./components/number-board";
 import { PendingSidebar } from "./components/pending-sidebar";
 import { type InitialBetSelection, useBetSlip } from "./hooks/use-bet-slip";
+import { SectionCard } from "@/components/premium";
 import { useTranslation } from "react-i18next";
 
 export function BetPage({ initialSelection }: { initialSelection?: InitialBetSelection }) {
@@ -50,7 +51,7 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 			/>
 
 			<section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] xl:gap-5">
-				<div className="premium-card min-w-0 p-3 sm:p-5">
+				<div className="premium-system-card min-w-0 p-3 sm:p-5">
 					<DrawPickerCard
 						isBusy={placeManyBets.isPending}
 						limits={limits}
@@ -74,13 +75,11 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 				</div>
 
 				<aside className="hidden space-y-4 lg:sticky lg:top-28 lg:block lg:self-start">
-					<section className="premium-card p-4">
-						<div className="section-eyebrow">{t("bets.slip.betSlip")}</div>
-						<h2 className="type-title-sm mt-1 font-semibold">
-							{t("bets.slip.selectedNumbers")}
-						</h2>
-
-						<div className="mt-4">
+					<SectionCard
+						eyebrow={t("bets.slip.betSlip")}
+						title={t("bets.slip.selectedNumbers")}
+					>
+						<div className="p-4">
 							<BetSlipFields
 								amount={amount}
 								feedback={feedback}
@@ -101,20 +100,21 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 								</div>
 							) : null}
 						</div>
-					</section>
+					</SectionCard>
 
-					<section className="premium-card p-4">
-						<div className="section-eyebrow">{t("bets.slip.liveTickets")}</div>
-						<h3 className="mt-1 text-base font-semibold">
-							{t("bets.slip.pendingBets")}
-							<span className="numeric ml-2 rounded-full border border-white/10 bg-white/7 px-2 py-0.5 text-xs text-muted-foreground">
+					<SectionCard
+						action={
+							<span className="subtle-count-chip numeric">
 								{pendingBets.length}
 							</span>
-						</h3>
-						<div className="mt-4">
+						}
+						eyebrow={t("bets.slip.liveTickets")}
+						title={t("bets.slip.pendingBets")}
+					>
+						<div className="p-4">
 							<PendingSidebar drawsById={drawsById} rows={pendingBets} />
 						</div>
-					</section>
+					</SectionCard>
 				</aside>
 			</section>
 

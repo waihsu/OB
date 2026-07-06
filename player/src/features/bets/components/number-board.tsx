@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Plus, Shuffle, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ChipSelector } from "@/components/premium";
 import { Button } from "@/components/ui/button";
 import type { DrawGameType } from "@/entities/operations/types";
 import { StakeCounter } from "./stake-counter";
@@ -75,7 +76,7 @@ export function NumberBoard({
 					</div>
 				</div>
 				<div className="flex flex-wrap items-center gap-2">
-					<div className="rounded-lg border border-white/10 bg-white/7 px-3 py-2 text-sm font-semibold text-muted-foreground">
+					<div className="subtle-count-chip min-h-[38px] rounded-lg px-3 text-sm">
 						<StakeCounter
 							className="text-foreground"
 							format={(value) => String(value)}
@@ -136,25 +137,11 @@ export function NumberBoard({
 					</Button>
 				</div>
 			) : null}
-			<div className="flex flex-wrap gap-2">
-				{quickNumbers.map((value) => (
-					<motion.button
-						aria-pressed={selectedNumbers.includes(value)}
-						whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-						className={[
-							"quick-number-chip inline-flex h-9 items-center rounded-lg border px-3 text-sm font-semibold transition",
-							selectedNumbers.includes(value)
-								? "border-emerald-300 bg-emerald-400 text-slate-950"
-								: "border-white/10 bg-white/7 hover:border-emerald-300/80 hover:bg-emerald-400/14 hover:text-emerald-100",
-						].join(" ")}
-						key={value}
-						onClick={() => onToggleNumber(value)}
-						type="button"
-					>
-						{value}
-					</motion.button>
-				))}
-			</div>
+			<ChipSelector
+				onToggle={onToggleNumber}
+				options={quickNumbers.map((value) => ({ label: value, value }))}
+				selectedValues={selectedNumbers}
+			/>
 			{gameType === "two_d" ? (
 				<div className="space-y-1.5 min-[380px]:space-y-2">
 					{twoDNumberRows.map((row) => (
@@ -169,7 +156,7 @@ export function NumberBoard({
 										aria-label={t("bets.board.selectNumber", { number: value })}
 										aria-pressed={selected}
 										className={[
-											"number-tile focus-visible:ring-[3px] focus-visible:ring-emerald-300/40",
+											"number-tile focus-visible:ring-[3px] focus-visible:ring-ring/40",
 											selected ? "number-tile-selected" : "",
 										].join(" ")}
 										key={value}

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { WalletRequestType } from "@/entities/operations/types";
 
 export function RequestTypeSelector({
@@ -9,9 +10,11 @@ export function RequestTypeSelector({
 	onChange: (type: WalletRequestType) => void;
 	type: WalletRequestType;
 }) {
+	const { t } = useTranslation();
+
 	return (
 		<div className="space-y-2">
-			<span className="text-sm font-medium">Type</span>
+			<span className="text-sm font-medium">{t("wallet.form.type")}</span>
 			<div className="grid w-full grid-cols-2 gap-3">
 				{(["deposit", "withdrawal"] as WalletRequestType[]).map(
 					(requestType) => (
@@ -27,7 +30,7 @@ export function RequestTypeSelector({
 							onClick={() => onChange(requestType)}
 							type="button"
 						>
-							{requestType}
+							{t(`wallet.request.${requestType}`)}
 						</button>
 					),
 				)}

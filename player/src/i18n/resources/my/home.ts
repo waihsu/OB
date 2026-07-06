@@ -1,6 +1,7 @@
 export const home = {
 	home: {
 		actions: {
+			betNow: "Bet တင်မည်",
 			viewAll: "အားလုံးကြည့်မည်",
 		},
 		aria: {

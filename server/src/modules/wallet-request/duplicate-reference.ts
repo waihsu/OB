@@ -4,4 +4,4 @@ export const isDuplicatePaymentReferenceError = (error: unknown) =>
 	"code" in error &&
 	error.code === "23505" &&
 	"constraint" in error &&
-	error.constraint === "wallet_requests_unique_payment_reference_idx";
+	error.constraint === "wallet_requests_unique_payment_reference_fingerprint_idx";

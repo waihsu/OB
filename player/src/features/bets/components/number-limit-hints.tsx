@@ -45,10 +45,12 @@ export function NumberLimitHints({
 					return (
 						<div
 							className={[
-								"rounded-lg border px-3 py-3 text-sm",
+								"limit-hint-card",
 								severity === "blocked"
-									? "border-amber-300/30 bg-amber-300/12 text-amber-100"
-									: "border-white/10 bg-white/5 text-muted-foreground",
+									? "limit-hint-card-blocked"
+									: severity === "warning"
+										? "limit-hint-card-warning"
+										: "",
 							].join(" ")}
 							key={limit.number}
 						>
@@ -59,10 +61,10 @@ export function NumberLimitHints({
 									</span>
 									{limit.isCustom ? (
 										<span
-											className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+											className={`limit-status-badge ${
 												limit.isBlocked
-													? "bg-rose-300/15 text-rose-100"
-													: "bg-emerald-300/15 text-emerald-100"
+													? "limit-status-badge-closed"
+													: "limit-status-badge-open"
 											}`}
 										>
 											{limit.isBlocked

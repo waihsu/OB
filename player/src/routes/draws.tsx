@@ -8,7 +8,7 @@ export const Route = createFileRoute("/draws")({
 
 function DrawsRoute() {
 	return (
-		<AuthenticatedRoute title="Results">
+		<AuthenticatedRoute titleKey="pageTitles.results">
 			<DrawsPage />
 		</AuthenticatedRoute>
 	);

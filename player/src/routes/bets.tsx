@@ -8,7 +8,7 @@ export const Route = createFileRoute("/bets")({
 
 function BetsRoute() {
 	return (
-		<AuthenticatedRoute title="My Bets">
+		<AuthenticatedRoute titleKey="pageTitles.bets">
 			<BetsPage />
 		</AuthenticatedRoute>
 	);

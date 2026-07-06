@@ -1,27 +1,39 @@
+import { useTranslation } from "react-i18next";
 import { formatAmount } from "../utils/wallet-formatters";
 
 export function AmountField({
 	amount,
 	disabled,
+	minAmount = 1,
 	onChange,
 }: {
 	amount: string;
 	disabled: boolean;
+	minAmount?: number;
 	onChange: (amount: string) => void;
 }) {
+	const { t } = useTranslation();
+
 	return (
 		<>
 			<label className="space-y-2">
-				<span className="text-sm font-medium">Amount</span>
+				<span className="text-sm font-medium">{t("wallet.form.amount")}</span>
 				<input
 					className="input-premium"
 					disabled={disabled}
-					min={1}
+					min={minAmount}
 					onChange={(event) => onChange(event.target.value)}
 					required
 					type="number"
 					value={amount}
 				/>
+				{minAmount > 1 ? (
+					<span className="block text-xs text-muted-foreground">
+						{t("wallet.form.minimumDeposit", {
+							amount: formatAmount(minAmount),
+						})}
+					</span>
+				) : null}
 			</label>
 			<div className="flex flex-wrap gap-2">
 				{[1000, 5000, 10_000, 50_000].map((quickAmount) => (

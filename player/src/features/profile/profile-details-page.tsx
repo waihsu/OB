@@ -3,15 +3,17 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, Save, UserRound } from "lucide-react";
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/toast-context";
 import { operationsApi } from "@/entities/operations/api";
 import { queryKeys } from "@/shared/api/query-keys";
 
 const getErrorMessage = (error: unknown) =>
-	error instanceof Error ? error.message : "Something went wrong";
+	error instanceof Error ? error.message : null;
 
 export function ProfileDetailsPage() {
+	const { t } = useTranslation();
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
 	const [name, setName] = useState("");
@@ -25,15 +27,15 @@ export function ProfileDetailsPage() {
 			queryClient.setQueryData(queryKeys.me(), updatedProfile);
 			await queryClient.invalidateQueries({ queryKey: queryKeys.dashboard() });
 			showToast({
-				message: "Your display name was updated.",
-				title: "Profile saved",
+				message: t("profile.details.savedMessage"),
+				title: t("profile.details.savedTitle"),
 				tone: "success",
 			});
 		},
 		onError: (error) => {
 			showToast({
-				message: getErrorMessage(error),
-				title: "Could not save profile",
+				message: getErrorMessage(error) ?? t("profile.common.somethingWrong"),
+				title: t("profile.details.saveError"),
 				tone: "error",
 			});
 		},
@@ -59,22 +61,26 @@ export function ProfileDetailsPage() {
 					</Link>
 				</Button>
 				<div>
-					<div className="section-eyebrow">Profile</div>
-					<h1 className="type-title font-semibold">Player details</h1>
+					<div className="section-eyebrow">{t("profile.common.profile")}</div>
+					<h1 className="type-title font-semibold">{t("profile.details.playerDetails")}</h1>
 				</div>
 			</div>
 
 			<section className="premium-card overflow-hidden">
 				<div className="border-b border-white/10 px-4 py-3">
-					<h2 className="text-base font-semibold">Display information</h2>
+					<h2 className="text-base font-semibold">
+						{t("profile.details.displayInformation")}
+					</h2>
 					<p className="mt-1 text-sm text-muted-foreground">
-						This name appears in your player account and support conversations.
+						{t("profile.details.description")}
 					</p>
 				</div>
 
 				<form className="space-y-4 p-4" onSubmit={submit}>
 					<label className="block space-y-2">
-						<span className="text-sm font-medium">Display name</span>
+						<span className="text-sm font-medium">
+							{t("profile.details.displayName")}
+						</span>
 						<input
 							autoComplete="name"
 							className="input-premium"
@@ -96,7 +102,7 @@ export function ProfileDetailsPage() {
 						) : (
 							<Save className="size-4" />
 						)}
-						<span>Save changes</span>
+						<span>{t("profile.common.saveChanges")}</span>
 					</Button>
 				</form>
 			</section>
@@ -107,9 +113,14 @@ export function ProfileDetailsPage() {
 						<UserRound className="size-5 text-muted-foreground" />
 					</div>
 					<div className="min-w-0">
-						<div className="text-sm font-semibold">Account record</div>
+						<div className="text-sm font-semibold">
+							{t("profile.details.accountRecord")}
+						</div>
 						<div className="mt-2 grid gap-2 text-sm text-muted-foreground">
-							<div className="truncate">Email: {profile.data?.email ?? "Loading"}</div>
+							<div className="truncate">
+								{t("profile.common.email")}:{" "}
+								{profile.data?.email ?? t("profile.common.loading")}
+							</div>
 						</div>
 					</div>
 				</div>

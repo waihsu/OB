@@ -29,7 +29,7 @@ export function BetsPage() {
 	} = useBetsPage();
 
 	return (
-		<div className="space-y-5">
+		<div className="operations-page operations-page-bets space-y-3 sm:space-y-4">
 			<BetsHeader
 				dateFrom={dateFrom}
 				dateTo={dateTo}

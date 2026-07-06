@@ -8,7 +8,7 @@ export const Route = createFileRoute("/wallet")({
 
 function WalletRoute() {
 	return (
-		<AuthenticatedRoute title="Wallet">
+		<AuthenticatedRoute titleKey="pageTitles.wallet">
 			<WalletPage />
 		</AuthenticatedRoute>
 	);
