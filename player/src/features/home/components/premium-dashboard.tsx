@@ -7,7 +7,7 @@ import {
 	Gift,
 	ShieldCheck,
 } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { Variants } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -125,6 +125,45 @@ function useLiveMyanmarTime() {
 	return useMemo(() => formatMyanmarClockTime(now), [now]);
 }
 
+function LiveDigit({
+	digit,
+	index,
+	prefersReducedMotion,
+}: {
+	digit: string;
+	index: number;
+	prefersReducedMotion: boolean | null;
+}) {
+	return (
+		<span className="live-digit-card">
+			<AnimatePresence initial={false} mode="popLayout">
+				<motion.span
+					animate={{ opacity: 1, rotateX: 0, y: 0 }}
+					className="live-digit-glyph"
+					exit={
+						prefersReducedMotion
+							? { opacity: 0 }
+							: { opacity: 0, rotateX: 42, y: -16 }
+					}
+					initial={
+						prefersReducedMotion
+							? { opacity: 1 }
+							: { opacity: 0, rotateX: -42, y: 16 }
+					}
+					key={`${index}-${digit}`}
+					transition={{
+						delay: prefersReducedMotion ? 0 : index * 0.045,
+						duration: prefersReducedMotion ? 0 : 0.28,
+						ease: [0.2, 0.86, 0.2, 1],
+					}}
+				>
+					{digit}
+				</motion.span>
+			</AnimatePresence>
+		</span>
+	);
+}
+
 function SidebarSection({
 	children,
 	title,
@@ -235,31 +274,20 @@ function CurrentRoundCard({
 							</div>
 							<motion.div
 								animate={{ opacity: 1, rotateX: 0, y: 0 }}
+								aria-label={liveTwod}
 								aria-live="polite"
 								className="home-live-number-wrap"
 								initial={prefersReducedMotion ? false : { opacity: 0, rotateX: -24, y: 12 }}
-								key={liveTwod}
 								transition={{ duration: prefersReducedMotion ? 0 : 0.36, ease: "easeOut" }}
 							>
 								<div className="live-digit-rack numeric">
 									{liveDigits.map((digit, index) => (
-										<motion.span
-											animate={{ opacity: 1, rotateX: 0, y: 0 }}
-											className="live-digit-card"
-											initial={
-												prefersReducedMotion
-													? false
-													: { opacity: 0.3, rotateX: -72, y: 18 }
-											}
-											key={`${digit}-${index}-${liveTwod}`}
-											transition={{
-												delay: prefersReducedMotion ? 0 : index * 0.08,
-												duration: prefersReducedMotion ? 0 : 0.42,
-												ease: "easeOut",
-											}}
-										>
-											{digit}
-										</motion.span>
+										<LiveDigit
+											digit={digit}
+											index={index}
+											key={index}
+											prefersReducedMotion={prefersReducedMotion}
+										/>
 									))}
 								</div>
 								<div className="live-action-stream" aria-hidden="true">
@@ -284,7 +312,7 @@ function CurrentRoundCard({
 								<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.set")}</span>
 								<motion.strong
 									animate={{ opacity: 1, scale: 1 }}
-									className="numeric mt-2 block text-2xl text-foreground"
+									className="live-metric-value numeric mt-2 block text-2xl text-foreground"
 									initial={prefersReducedMotion ? false : { opacity: 0.35, scale: 0.94 }}
 									key={thaiLive?.set ?? "set-empty"}
 									transition={{ duration: 0.4, ease: "easeOut" }}
@@ -299,7 +327,7 @@ function CurrentRoundCard({
 								<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.value")}</span>
 								<motion.strong
 									animate={{ opacity: 1, scale: 1 }}
-									className="numeric mt-2 block text-2xl text-foreground"
+									className="live-metric-value numeric mt-2 block text-2xl text-foreground"
 									initial={prefersReducedMotion ? false : { opacity: 0.35, scale: 0.94 }}
 									key={thaiLive?.value ?? "value-empty"}
 									transition={{ duration: 0.4, ease: "easeOut" }}
@@ -314,7 +342,7 @@ function CurrentRoundCard({
 								<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.sourceTime")}</span>
 								<motion.strong
 									animate={{ opacity: 1, scale: 1 }}
-									className="mt-2 block text-lg text-foreground"
+									className="live-metric-value mt-2 block text-lg text-foreground"
 									initial={prefersReducedMotion ? false : { opacity: 0.35, scale: 0.94 }}
 									key={sourceUpdatedAt}
 									transition={{ duration: 0.4, ease: "easeOut" }}
@@ -329,7 +357,7 @@ function CurrentRoundCard({
 								<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.currentTime")}</span>
 								<motion.strong
 									animate={{ opacity: 1, scale: 1 }}
-									className="mt-2 block text-lg text-foreground"
+									className="live-metric-value mt-2 block text-lg text-foreground"
 									initial={prefersReducedMotion ? false : { opacity: 0.35, scale: 0.94 }}
 									transition={{ duration: 0.4, ease: "easeOut" }}
 								>
