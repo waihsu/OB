@@ -1,12 +1,12 @@
 import {
 	useMutation,
 	useQueries,
-	useQuery,
 	useQueryClient,
 } from "@tanstack/react-query";
 import type { FormEvent } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MAX_BET_NUMBERS_PER_BATCH } from "shared";
 import { useToast } from "@/components/toast-context";
 import { operationsApi } from "@/entities/operations/api";
 import type {
@@ -14,7 +14,11 @@ import type {
 	PlayerProfile,
 } from "@/entities/operations/types";
 import { queryKeys } from "@/shared/api/query-keys";
-import type { SelectedNumberLimitInfo } from "../types";
+import type {
+	BetSlipRejectedNumber,
+	BetSlipReviewStatus,
+	SelectedNumberLimitInfo,
+} from "../types";
 import {
 	createClientIdempotencyKey,
 	formatAmount,
@@ -45,6 +49,23 @@ const normalizeInitialNumber = (
 
 const normalizeStakeInput = (value: string) =>
 	value.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+
+type BetSlipReviewSnapshot = {
+	amount: number;
+	drawId: string;
+	limits: SelectedNumberLimitInfo[];
+	numbers: string[];
+};
+
+const createReviewKey = (input: {
+	amount: number;
+	drawId: string;
+	numbers: string[];
+}) => JSON.stringify({
+	amount: input.amount,
+	drawId: input.drawId,
+	numbers: [...new Set(input.numbers)].sort(),
+});
 
 export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 	const { t } = useTranslation();
@@ -115,7 +136,10 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 
 		return initialNumber ? [initialNumber] : [];
 	});
+	const selectedNumbersRef = useRef(selectedNumbers);
 	const [feedback, setFeedback] = useState<string | null>(null);
+	const [reviewSnapshot, setReviewSnapshot] =
+		useState<BetSlipReviewSnapshot | null>(null);
 	const selectedDraw = selectedDrawId ? drawsById.get(selectedDrawId) : undefined;
 	const selectedNumberLength =
 		(selectedDraw?.gameType ?? selectedGameType) === "three_d" ? 3 : 2;
@@ -130,9 +154,14 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 	const amountValue = Number(amount || 0);
 	const minBet = limits?.minBet ?? 1;
 	const walletBalance = player?.walletBalance ?? 0;
+	const hasTooManyNumbers = selectedNumbers.length > MAX_BET_NUMBERS_PER_BATCH;
 	const hasInsufficientBalance = selectedNumbers.length > 0 && totalStake > walletBalance;
 	const hasAmountBelowMinimum = amountValue > 0 && amountValue < minBet;
-	const slipWarning = hasInsufficientBalance
+	const slipWarning = hasTooManyNumbers
+		? t("bets.toast.tooManyNumbersMessage", {
+				count: MAX_BET_NUMBERS_PER_BATCH,
+			})
+		: hasInsufficientBalance
 		? t("bets.toast.insufficientBalanceMessage", {
 				balance: formatAmount(walletBalance),
 				needed: formatAmount(totalStake),
@@ -142,50 +171,103 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 					amount: formatAmount(minBet),
 				})
 		: null;
-	const removeNumber = (value: string) =>
-		setSelectedNumbers((current) => current.filter((item) => item !== value));
+	const removeNumber = useCallback((value: string) => {
+		setSelectedNumbers((current) => {
+			const nextNumbers = current.filter((item) => item !== value);
+			selectedNumbersRef.current = nextNumbers;
+			return nextNumbers;
+		});
+	}, []);
 	const selectedNumberLimitKey = useMemo(
 		() => [...new Set(selectedNumbers)].sort(),
 		[selectedNumbers],
 	);
-	const numberLimitsQuery = useQuery({
-		enabled: Boolean(selectedDrawId && selectedNumberLimitKey.length > 0),
-		queryFn: () =>
-			operationsApi.getNumberLimits({
+	const currentReviewKey = useMemo(
+		() =>
+			createReviewKey({
+				amount: amountValue,
 				drawId: selectedDrawId,
 				numbers: selectedNumberLimitKey,
 			}),
-		queryKey: queryKeys.numberLimits(selectedNumberLimitKey, selectedDrawId),
-		staleTime: 15_000,
+		[amountValue, selectedDrawId, selectedNumberLimitKey],
+	);
+	const snapshotReviewKey = reviewSnapshot
+		? createReviewKey(reviewSnapshot)
+		: "";
+	const isReviewFresh =
+		Boolean(reviewSnapshot) && snapshotReviewKey === currentReviewKey;
+	const reviewNumberLimits = useMutation({
+		mutationFn: async (input: {
+			amount: number;
+			drawId: string;
+			numbers: string[];
+		}) => {
+			if (!input.drawId || input.numbers.length === 0) {
+				return { input, limits: [] };
+			}
+
+			const limitRows = await operationsApi.getNumberLimits({
+				drawId: input.drawId,
+				numbers: input.numbers,
+			});
+
+			return { input, limits: limitRows };
+		},
+		onSuccess: ({ input, limits: data }) => {
+			setReviewSnapshot({
+				amount: input.amount,
+				drawId: input.drawId,
+				limits: data.map((limit) => {
+					const effectiveMaxBet =
+						limit.effectiveMaxBet ?? limit.maxBet ?? limits?.maxBet ?? 0;
+					const effectivePerNumberCap =
+						limit.effectivePerNumberCap ??
+						limit.perNumberCap ??
+						limits?.perNumberCap ??
+						0;
+
+					return {
+						effectiveMaxBet,
+						effectivePerNumberCap,
+						isBlocked: Boolean(limit.isBlocked),
+						isCustom: Boolean(
+							limit.isBlocked || limit.maxBet || limit.perNumberCap,
+						),
+						isLoading: false,
+						number: limit.number,
+						pendingStake: limit.pendingStake ?? 0,
+						remainingStake:
+							limit.remainingStake ?? Math.max(0, effectivePerNumberCap),
+					};
+				}),
+				numbers: input.numbers,
+			});
+		},
 	});
 	const numberLimitsByNumber = useMemo(
 		() =>
-			new Map((numberLimitsQuery.data ?? []).map((limit) => [limit.number, limit])),
-		[numberLimitsQuery.data],
+			new Map(
+				(isReviewFresh ? reviewSnapshot?.limits ?? [] : []).map((limit) => [
+					limit.number,
+					limit,
+				]),
+			),
+		[isReviewFresh, reviewSnapshot],
 	);
 	const selectedNumberLimits: SelectedNumberLimitInfo[] = selectedNumbers.map(
 		(number) => {
 			const data = numberLimitsByNumber.get(number);
 			const effectiveMaxBet =
-				data?.effectiveMaxBet ?? data?.maxBet ?? limits?.maxBet ?? 0;
+				data?.effectiveMaxBet ?? limits?.maxBet ?? 0;
 			const effectivePerNumberCap =
-				data?.effectivePerNumberCap ??
-				data?.perNumberCap ??
-				limits?.perNumberCap ??
-				0;
+				data?.effectivePerNumberCap ?? limits?.perNumberCap ?? 0;
 
 			return {
 				effectiveMaxBet,
 				effectivePerNumberCap,
 				isBlocked: Boolean(data?.isBlocked),
-				isCustom: Boolean(data?.isBlocked || data?.maxBet || data?.perNumberCap),
-				isLoading: Boolean(
-					!limits ||
-						(selectedDrawId &&
-							(numberLimitsQuery.isLoading ||
-								numberLimitsQuery.isFetching ||
-								!data)),
-				),
+				isCustom: Boolean(data?.isCustom),
+				isLoading: Boolean(reviewNumberLimits.isPending),
 				number,
 				pendingStake: data?.pendingStake ?? 0,
 				remainingStake:
@@ -194,7 +276,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 		},
 	);
 	const limitWarnings =
-		amountValue > 0
+		isReviewFresh && amountValue > 0
 			? selectedNumberLimits.flatMap((limit) => {
 				if (limit.isLoading) {
 					return [];
@@ -228,6 +310,74 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 	const isCheckingNumberLimits = selectedNumberLimits.some(
 		(limit) => limit.isLoading,
 	);
+	const rejectedNumbers = isReviewFresh
+		? selectedNumberLimits
+				.filter(
+					(limit) =>
+						limit.isBlocked ||
+						amountValue > limit.effectiveMaxBet ||
+						amountValue > limit.remainingStake,
+				)
+				.map((limit) => limit.number)
+		: [];
+	const rejectedNumberDetails: BetSlipRejectedNumber[] = isReviewFresh
+		? selectedNumberLimits.flatMap((limit) => {
+				if (limit.isBlocked) {
+					return [
+						{
+							number: limit.number,
+							reason: t("bets.review.reason.blocked"),
+						},
+					];
+				}
+
+				if (amountValue > limit.effectiveMaxBet) {
+					return [
+						{
+							number: limit.number,
+							reason: t("bets.review.reason.max", {
+								amount: formatAmount(limit.effectiveMaxBet),
+							}),
+						},
+					];
+				}
+
+				if (amountValue > limit.remainingStake) {
+					return [
+						{
+							number: limit.number,
+							reason: t("bets.review.reason.remaining", {
+								amount: formatAmount(limit.remainingStake),
+							}),
+						},
+					];
+				}
+
+				return [];
+			})
+		: [];
+	const reviewStatus: BetSlipReviewStatus =
+		selectedNumbers.length === 0
+			? "empty"
+			: reviewNumberLimits.isPending
+				? "checking"
+				: !isReviewFresh
+					? "stale"
+					: limitWarnings.length > 0
+						? "invalid"
+						: "valid";
+	const reviewMessage =
+		reviewNumberLimits.error
+			? getErrorMessage(reviewNumberLimits.error)
+			: reviewStatus === "valid"
+				? t("bets.review.validMessage", { count: selectedNumbers.length })
+				: reviewStatus === "invalid"
+					? t("bets.review.invalidMessage", { count: rejectedNumbers.length })
+					: reviewStatus === "checking"
+						? t("bets.review.checkingMessage")
+						: selectedNumbers.length > 0
+							? t("bets.review.requiredMessage")
+							: t("bets.review.emptyMessage");
 
 	useEffect(() => {
 		if (drawsQuery.isLoading) {
@@ -265,10 +415,64 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 	}, [drawsQuery.isLoading, openDraws, selectedDrawId, selectedGameType, visibleOpenDraws, drawsById]);
 
 	useEffect(() => {
-		setSelectedNumbers((current) =>
-			current.filter((number) => number.length === selectedNumberLength),
-		);
+		selectedNumbersRef.current = selectedNumbers;
+	}, [selectedNumbers]);
+
+	useEffect(() => {
+		setSelectedNumbers((current) => {
+			const nextNumbers = current.filter(
+				(number) => number.length === selectedNumberLength,
+			);
+			selectedNumbersRef.current = nextNumbers;
+			return nextNumbers;
+		});
 	}, [selectedNumberLength]);
+
+	const reviewSlip = () => {
+		setFeedback(null);
+
+		if (!selectedDrawId || selectedNumbers.length === 0) {
+			const message = t("bets.toast.slipIncompleteFeedback");
+			setFeedback(message);
+			showToast({
+				message,
+				title: t("bets.toast.slipIncomplete"),
+				tone: "info",
+			});
+			return;
+		}
+
+		if (slipWarning) {
+			setFeedback(slipWarning);
+			showToast({
+				message: slipWarning,
+				title: t("bets.review.cannotReview"),
+				tone: "error",
+			});
+			return;
+		}
+
+		reviewNumberLimits.mutate({
+			amount: amountValue,
+			drawId: selectedDrawId,
+			numbers: selectedNumberLimitKey,
+		});
+	};
+
+	const removeRejectedNumbers = () => {
+		if (rejectedNumbers.length === 0) {
+			return;
+		}
+
+		const rejected = new Set(rejectedNumbers);
+		setSelectedNumbers((current) => {
+			const nextNumbers = current.filter((number) => !rejected.has(number));
+			selectedNumbersRef.current = nextNumbers;
+			return nextNumbers;
+		});
+		setReviewSnapshot(null);
+		setFeedback(t("bets.review.rejectedRemoved", { count: rejectedNumbers.length }));
+	};
 
 	const placeManyBets = useMutation({
 		mutationFn: async (input: {
@@ -286,9 +490,11 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 				queryClient.invalidateQueries({ queryKey: ["number-limits"] }),
 			]);
 			const placedNumbers = new Set(result.entries.map((entry) => entry.bet.number));
-			setSelectedNumbers((current) =>
-				current.filter((number) => !placedNumbers.has(number)),
-			);
+			setSelectedNumbers((current) => {
+				const nextNumbers = current.filter((number) => !placedNumbers.has(number));
+				selectedNumbersRef.current = nextNumbers;
+				return nextNumbers;
+			});
 
 			const count = result.entries.length;
 			setFeedback(t("bets.toast.placedSuccessfully", { count }));
@@ -313,19 +519,97 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 		placeManyBets.isPending ||
 		!selectedDrawId ||
 		selectedNumbers.length === 0 ||
+		hasTooManyNumbers ||
 		amountValue < minBet ||
 		hasInsufficientBalance ||
 		isCheckingNumberLimits ||
+		reviewStatus !== "valid" ||
 		limitWarnings.length > 0;
 
 	const toggleNumber = (value: string) => {
-		setSelectedNumbers((current) =>
-			current.includes(value)
-				? current.filter((item) => item !== value)
-				: [...current, value],
-		);
+		setSelectedNumbers((current) => {
+			if (current.includes(value)) {
+				const nextNumbers = current.filter((item) => item !== value);
+				selectedNumbersRef.current = nextNumbers;
+				return nextNumbers;
+			}
+
+			if (current.length >= MAX_BET_NUMBERS_PER_BATCH) {
+				showToast({
+					message: t("bets.toast.tooManyNumbersMessage", {
+						count: MAX_BET_NUMBERS_PER_BATCH,
+					}),
+					title: t("bets.toast.tooManyNumbers"),
+					tone: "error",
+				});
+				return current;
+			}
+
+			const nextNumbers = [...current, value];
+			selectedNumbersRef.current = nextNumbers;
+			return nextNumbers;
+		});
 	};
-	const clearNumbers = () => setSelectedNumbers([]);
+	const addNumbers = (numbers: string[]) => {
+		const normalizedNumbers = [
+			...new Set(numbers.filter((number) => number.length === selectedNumberLength)),
+		].sort();
+
+		if (normalizedNumbers.length === 0) {
+			return 0;
+		}
+
+		const currentNumbers = selectedNumbersRef.current;
+		const existingNumbers = new Set(currentNumbers);
+		const addedNumbers = normalizedNumbers.filter(
+			(number) => !existingNumbers.has(number),
+		);
+		const availableSlots = Math.max(0, MAX_BET_NUMBERS_PER_BATCH - currentNumbers.length);
+		const acceptedNumbers = addedNumbers.slice(0, availableSlots);
+		const hitLimit = acceptedNumbers.length < addedNumbers.length;
+
+		if (acceptedNumbers.length === 0 && addedNumbers.length > 0) {
+			showToast({
+				message: t("bets.toast.tooManyNumbersMessage", {
+					count: MAX_BET_NUMBERS_PER_BATCH,
+				}),
+				title: t("bets.toast.tooManyNumbers"),
+				tone: "error",
+			});
+			return 0;
+		}
+
+		if (acceptedNumbers.length > 0) {
+			const nextNumbers = [...currentNumbers, ...acceptedNumbers];
+			selectedNumbersRef.current = nextNumbers;
+			setSelectedNumbers(nextNumbers);
+		}
+
+		const message = t("bets.patternEntry.addedMessage", {
+			count: acceptedNumbers.length,
+		});
+		setFeedback(message);
+		showToast({
+			message,
+			title: t("bets.patternEntry.added"),
+			tone: acceptedNumbers.length > 0 ? "success" : "info",
+		});
+		if (hitLimit) {
+			showToast({
+				message: t("bets.toast.tooManyNumbersMessage", {
+					count: MAX_BET_NUMBERS_PER_BATCH,
+				}),
+				title: t("bets.toast.tooManyNumbers"),
+				tone: "info",
+			});
+		}
+
+		return acceptedNumbers.length;
+	};
+	const clearNumbers = () => {
+		selectedNumbersRef.current = [];
+		setSelectedNumbers([]);
+	};
 
 	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -353,6 +637,19 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 			return;
 		}
 
+		if (hasTooManyNumbers) {
+			const message = t("bets.toast.tooManyNumbersMessage", {
+				count: MAX_BET_NUMBERS_PER_BATCH,
+			});
+			setFeedback(message);
+			showToast({
+				message,
+				title: t("bets.toast.tooManyNumbers"),
+				tone: "error",
+			});
+			return;
+		}
+
 		if (amountValue < minBet) {
 			const message = t("bets.toast.minimumBetMessage", {
 				amount: formatAmount(minBet),
@@ -370,6 +667,13 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 			const message = limitWarnings[0];
 			setFeedback(message);
 			showToast({ message, title: t("bets.toast.limitExceeded"), tone: "error" });
+			return;
+		}
+
+		if (reviewStatus !== "valid") {
+			const message = t("bets.review.requiredBeforeSubmit");
+			setFeedback(message);
+			showToast({ message, title: t("bets.review.requiredTitle"), tone: "info" });
 			return;
 		}
 
@@ -391,6 +695,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 	return {
 		amount,
 		amountValue,
+		addNumbers,
 		clearNumbers,
 		drawsById,
 		drawGameCounts,
@@ -403,7 +708,14 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 		player,
 		recentNumbers,
 		refreshBetSlipData,
+		rejectedNumberDetails,
+		rejectedNumbers,
 		removeNumber,
+		removeRejectedNumbers,
+		reviewError: reviewNumberLimits.error,
+		reviewMessage,
+		reviewSlip,
+		reviewStatus,
 		selectedDraw,
 		selectedDrawId,
 		selectedGameType,

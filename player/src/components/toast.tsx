@@ -14,9 +14,9 @@ type Toast = {
 };
 
 const toneClass: Record<ToastTone, string> = {
-	error: "border-destructive/35 bg-destructive/12 text-rose-100",
-	info: "border-sky-300/25 bg-sky-300/12 text-sky-100",
-	success: "border-emerald-300/30 bg-emerald-300/12 text-emerald-100",
+	error: "toast-card-error",
+	info: "toast-card-info",
+	success: "toast-card-success",
 };
 
 const toneIcon: Record<ToastTone, typeof CheckCircle2> = {
@@ -70,7 +70,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 								<div className="min-w-0 flex-1">
 									<div className="text-sm font-semibold">{toast.title}</div>
 									{toast.message ? (
-										<div className="mt-1 text-sm text-white/72">
+										<div className="toast-message mt-1 text-sm">
 											{toast.message}
 										</div>
 									) : null}

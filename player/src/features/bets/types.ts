@@ -8,3 +8,16 @@ export type SelectedNumberLimitInfo = {
 	pendingStake: number;
 	remainingStake: number;
 };
+
+export type BetSlipReviewStatus =
+	| "checking"
+	| "empty"
+	| "invalid"
+	| "ready"
+	| "stale"
+	| "valid";
+
+export type BetSlipRejectedNumber = {
+	number: string;
+	reason: string;
+};

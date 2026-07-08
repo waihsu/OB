@@ -31,7 +31,8 @@ export type LoginSearch = {
 	redirect?: string;
 };
 
-const demoLoginEnabled = import.meta.env.VITE_ENABLE_DEMO_LOGIN === "true";
+const demoLoginEnabled =
+	import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_LOGIN === "true";
 const demoPlayerCredentials =
 	demoLoginEnabled &&
 	import.meta.env.VITE_DEMO_PLAYER_EMAIL &&
@@ -213,28 +214,26 @@ export function LoginPage() {
 				{ label: t("auth.metrics.history"), value: t("auth.metrics.myBets") },
 			]}
 		>
-					<form
-						autoComplete="off"
-						onSubmit={submit}
-					>
-						<AuthCard
-							description={t("auth.login.description")}
-							title={t("auth.login.title")}
-						>
-
-						{error ? (
-							<AuthAlert>{error}</AuthAlert>
-						) : null}
+			<form
+				autoComplete="off"
+				className="w-full max-w-[27rem]"
+				onSubmit={submit}
+			>
+				<AuthCard
+					description={t("auth.login.description")}
+					title={t("auth.login.title")}
+				>
+					{error ? <AuthAlert>{error}</AuthAlert> : null}
 
 						{verificationEmail ? (
-							<div className="space-y-3 rounded-lg border border-sky-300/25 bg-sky-300/10 p-3 text-sm text-sky-100">
+							<div className="auth-info-card space-y-3 rounded-lg border p-3 text-sm">
 								<div className="flex items-start gap-2">
 									<MailCheck className="mt-0.5 size-4 shrink-0" />
 									<div>
-										<div className="font-medium">
+										<div className="auth-info-card-title font-medium">
 											{t("auth.login.emailVerificationRequired")}
 										</div>
-										<div className="mt-1 text-sky-100/78">
+										<div className="auth-info-card-copy mt-1">
 											{t("auth.login.verificationInbox", {
 												email: verificationEmail,
 											})}
@@ -259,9 +258,9 @@ export function LoginPage() {
 						) : null}
 
 						{demoPlayerCredentials ? (
-							<div className="space-y-3 rounded-lg border border-emerald-300/25 bg-emerald-300/10 p-3 text-sm">
+							<div className="auth-demo-card space-y-3 rounded-lg border p-3 text-sm">
 								<div className="flex items-center justify-between gap-3">
-									<div className="font-medium text-emerald-100">
+									<div className="auth-demo-card-title font-medium">
 										{t("auth.login.demoPlayer")}
 									</div>
 									<div className="flex items-center gap-2">
@@ -269,7 +268,7 @@ export function LoginPage() {
 											{demoFilled ? (
 												<motion.span
 													animate={{ opacity: 1, scale: 1, y: 0 }}
-													className="rounded-full border border-emerald-300/25 bg-emerald-300/15 px-2 py-1 text-xs font-semibold text-emerald-100"
+													className="auth-demo-filled rounded-full border px-2 py-1 text-xs font-semibold"
 													exit={{ opacity: 0, scale: 0.9, y: -4 }}
 													initial={{ opacity: 0, scale: 0.9, y: 4 }}
 												>
@@ -288,7 +287,7 @@ export function LoginPage() {
 										</Button>
 									</div>
 								</div>
-								<div className="grid gap-2 text-emerald-100/85">
+								<div className="auth-demo-credentials grid gap-2">
 									<div className="flex min-w-0 items-center gap-2">
 										<MailCheck className="size-4 shrink-0" />
 										<span className="truncate">
@@ -384,9 +383,9 @@ export function LoginPage() {
 							</Link>
 						</div>
 
-						<AuthFooterLinks />
-						</AuthCard>
-					</form>
+					<AuthFooterLinks />
+				</AuthCard>
+			</form>
 		</AuthShell>
 	);
 }

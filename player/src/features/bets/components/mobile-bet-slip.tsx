@@ -1,9 +1,13 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { CheckCircle2, ChevronUp, Loader2, Plus, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, Plus, ShieldCheck, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import type { SelectedNumberLimitInfo } from "../types";
+import type {
+	BetSlipRejectedNumber,
+	BetSlipReviewStatus,
+	SelectedNumberLimitInfo,
+} from "../types";
 import { NumberLimitHints } from "./number-limit-hints";
 import { SelectedNumbers } from "./selected-numbers";
 import { StakeCounter } from "./stake-counter";
@@ -19,7 +23,13 @@ export function MobileBetSlip({
 	numberLimits,
 	onAmountChange,
 	onNumberRemove,
+	onRejectedNumbersRemove,
+	onReview,
 	placeError,
+	rejectedNumberDetails,
+	rejectedNumbers,
+	reviewMessage,
+	reviewStatus,
 	selectedNumbers,
 	slipWarning,
 	totalStake,
@@ -34,7 +44,13 @@ export function MobileBetSlip({
 	numberLimits: SelectedNumberLimitInfo[];
 	onAmountChange: (value: string) => void;
 	onNumberRemove: (value: string) => void;
+	onRejectedNumbersRemove: () => void;
+	onReview: () => void;
 	placeError: unknown;
+	rejectedNumberDetails: BetSlipRejectedNumber[];
+	rejectedNumbers: string[];
+	reviewMessage: string;
+	reviewStatus: BetSlipReviewStatus;
 	selectedNumbers: string[];
 	slipWarning: string | null;
 	totalStake: number;
@@ -44,6 +60,20 @@ export function MobileBetSlip({
 	const [isOpen, setIsOpen] = useState(false);
 	const reduceMotion = useReducedMotion();
 	const isSuccess = Boolean(feedback) && !placeError && !isBusy;
+	const isReviewing = reviewStatus === "checking";
+	const reviewTone =
+		reviewStatus === "valid"
+			? "valid"
+			: reviewStatus === "invalid"
+				? "invalid"
+				: "neutral";
+	const compactActionLabel =
+		isSuccess
+			? t("bets.actions.done")
+			: reviewStatus !== "valid"
+				? t("bets.review.shortAction")
+				: t("bets.actions.place");
+	const ReviewIcon = reviewStatus === "valid" ? ShieldCheck : AlertTriangle;
 
 	return (
 		<>
@@ -62,115 +92,228 @@ export function MobileBetSlip({
 
 			<motion.section
 				animate={{ y: 0 }}
-				className="fixed inset-x-0 bottom-[calc(5.6rem+env(safe-area-inset-bottom))] z-50 px-3 lg:hidden"
+				className="fixed inset-x-0 bottom-[calc(5.15rem+env(safe-area-inset-bottom))] z-50 px-3 lg:hidden"
 				initial={reduceMotion ? false : { y: 18 }}
 				transition={{ damping: 28, stiffness: 320, type: "spring" }}
 			>
-				<div className="premium-card mx-auto max-w-md p-3 shadow-soft">
-					<button
-						aria-expanded={isOpen}
-						aria-label={
-							isOpen
-								? t("bets.actions.collapseSlip")
-								: t("bets.actions.expandSlip")
-						}
-						className="bet-mobile-grabber mx-auto mb-2"
-						onClick={() => setIsOpen((value) => !value)}
-						type="button"
-					>
-						<span />
-					</button>
-
-				<div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
-					<label className="min-w-0 space-y-1">
-						<span className="text-xs font-medium text-muted-foreground">
-							{t("bets.slip.amountPerNumber")}
-						</span>
-						<input
-							className="input-premium numeric h-10 min-w-0"
-							min={limits?.minBet ?? 1}
-							onChange={(event) => onAmountChange(event.target.value)}
-							required
-							type="number"
-							value={amount}
-						/>
-					</label>
-					<Button
-						className="h-10 shrink-0 px-4"
-						disabled={isSubmitDisabled}
-						type="submit"
-					>
-						<AnimatePresence initial={false} mode="wait">
-							<motion.span
-								animate={{ opacity: 1, scale: 1 }}
-								exit={{ opacity: 0, scale: 0.8 }}
-								initial={{ opacity: 0, scale: 0.8 }}
-								key={isBusy ? "busy" : isSuccess ? "success" : "ready"}
-								transition={{ duration: 0.16 }}
+				<div className={["mobile-bet-slip-shell mx-auto max-w-md", isOpen ? "mobile-bet-slip-shell-open" : ""].join(" ")}>
+					{!isOpen ? (
+						<div className="mobile-bet-slip-compact">
+							<button
+								aria-expanded={isOpen}
+								className="mobile-bet-slip-summary"
+								onClick={() => setIsOpen(true)}
+								type="button"
 							>
-								{isBusy ? (
-									<Loader2 className="size-4 animate-spin" />
-								) : isSuccess ? (
-									<CheckCircle2 className="size-4" />
-								) : (
-									<Plus className="size-4" />
-								)}
-							</motion.span>
-						</AnimatePresence>
-						<span>{isSuccess ? t("bets.actions.done") : t("bets.actions.place")}</span>
-					</Button>
-				</div>
-
-				<div className="mt-2 flex gap-1.5 overflow-x-auto pb-1">
-					{[100, 500, 1000, 5000].map((quickAmount) => (
-						<button
-							aria-pressed={amount === String(quickAmount)}
-							className={[
-								"quick-amount-chip",
-								amount === String(quickAmount) ? "quick-amount-chip-active" : "",
-							].join(" ")}
-							key={quickAmount}
-							onClick={() => onAmountChange(String(quickAmount))}
-							type="button"
-						>
-							{formatAmount(quickAmount)}
-						</button>
-					))}
-				</div>
-
-				<button
-					aria-expanded={isOpen}
-					className="bet-slip-summary-toggle mt-2 flex items-center justify-between gap-3"
-					onClick={() => setIsOpen((value) => !value)}
-					type="button"
-				>
-						<div className="min-w-0">
-							<div className="section-eyebrow">{t("bets.slip.betSlip")}</div>
-							<div className="mt-1 flex items-center gap-2">
-								<span className="type-title-sm font-semibold text-foreground">
-									<StakeCounter value={totalStake} />
+								<span className="section-eyebrow">{t("bets.slip.betSlip")}</span>
+								<span className="mt-0.5 flex items-center gap-2">
+									<strong className="numeric text-base text-foreground">
+										<StakeCounter value={totalStake} />
+									</strong>
+									<span className="text-xs text-muted-foreground">
+										{t("bets.slip.numberCount", { count: selectedNumbers.length })}
+									</span>
 								</span>
-								<span className="text-xs text-muted-foreground">
-									{t("bets.slip.numberCount", { count: selectedNumbers.length })}
+								<span className={`mobile-bet-slip-review-pill mobile-bet-slip-review-pill-${reviewTone}`}>
+									{reviewStatus === "valid"
+										? t("bets.review.readyShort")
+										: reviewStatus === "invalid"
+											? t("bets.review.invalidShort")
+											: t("bets.review.needsReviewShort")}
 								</span>
-							</div>
+							</button>
+							<button
+								aria-expanded={isOpen}
+								className="mobile-bet-slip-amount numeric"
+								onClick={() => setIsOpen(true)}
+								type="button"
+							>
+								<span>{t("bets.slip.amountShort")}</span>
+								<strong>{formatAmount(amountValue || 0)}</strong>
+							</button>
+							<Button
+								className="mobile-bet-slip-place"
+								disabled={reviewStatus === "valid" && isSubmitDisabled}
+								onClick={
+									reviewStatus === "valid" ? undefined : () => setIsOpen(true)
+								}
+								type={reviewStatus === "valid" ? "submit" : "button"}
+							>
+								<AnimatePresence initial={false} mode="wait">
+									<motion.span
+										animate={{ opacity: 1, scale: 1 }}
+										exit={{ opacity: 0, scale: 0.8 }}
+										initial={{ opacity: 0, scale: 0.8 }}
+										key={isBusy ? "busy" : isSuccess ? "success" : "ready"}
+										transition={{ duration: 0.16 }}
+									>
+										{isBusy ? (
+											<Loader2 className="size-4 animate-spin" />
+										) : isSuccess ? (
+											<CheckCircle2 className="size-4" />
+										) : (
+											<Plus className="size-4" />
+										)}
+									</motion.span>
+								</AnimatePresence>
+								<span>{compactActionLabel}</span>
+							</Button>
 						</div>
-						<span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-							{isOpen ? t("bets.actions.close") : t("bets.actions.details")}
-							{isOpen ? <X className="size-3.5" /> : <ChevronUp className="size-3.5" />}
-						</span>
-				</button>
+					) : (
+						<>
+							<button
+								aria-expanded={isOpen}
+								aria-label={t("bets.actions.collapseSlip")}
+								className="bet-mobile-grabber mx-auto mb-2"
+								onClick={() => setIsOpen(false)}
+								type="button"
+							>
+								<span />
+							</button>
 
-				<AnimatePresence initial={false}>
-					{isOpen ? (
-						<motion.div
-							animate={{ height: "auto", opacity: 1 }}
-							className="overflow-hidden"
-							exit={{ height: 0, opacity: 0 }}
-							initial={{ height: 0, opacity: 0 }}
-							transition={{ duration: reduceMotion ? 0 : 0.22, ease: "easeOut" }}
-						>
-							<div className="mt-3 max-h-[56vh] space-y-3 overflow-y-auto border-t border-border pt-3">
+							<div className="flex items-start justify-between gap-3">
+								<div>
+									<div className="section-eyebrow">{t("bets.slip.betSlip")}</div>
+									<div className="mt-1 text-lg font-black text-foreground">
+										{t("bets.slip.selectedNumbers")}
+									</div>
+								</div>
+								<button
+									aria-label={t("bets.actions.close")}
+									className="mobile-bet-slip-close"
+									onClick={() => setIsOpen(false)}
+									type="button"
+								>
+									<X className="size-4" />
+								</button>
+							</div>
+
+							<div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+								<label className="min-w-0 space-y-1">
+									<span className="text-xs font-medium text-muted-foreground">
+										{t("bets.slip.amountPerNumber")}
+									</span>
+									<input
+										className="input-premium numeric h-12 min-w-0 text-base"
+										min={limits?.minBet ?? 1}
+										onChange={(event) => onAmountChange(event.target.value)}
+										required
+										type="number"
+										value={amount}
+									/>
+								</label>
+								<Button
+									className="h-12 shrink-0 px-4"
+									disabled={isSubmitDisabled}
+									type="submit"
+								>
+									<AnimatePresence initial={false} mode="wait">
+										<motion.span
+											animate={{ opacity: 1, scale: 1 }}
+											exit={{ opacity: 0, scale: 0.8 }}
+											initial={{ opacity: 0, scale: 0.8 }}
+											key={isBusy ? "busy" : isSuccess ? "success" : "ready"}
+											transition={{ duration: 0.16 }}
+										>
+											{isBusy ? (
+												<Loader2 className="size-4 animate-spin" />
+											) : isSuccess ? (
+												<CheckCircle2 className="size-4" />
+											) : (
+												<Plus className="size-4" />
+											)}
+										</motion.span>
+									</AnimatePresence>
+									<span>{isSuccess ? t("bets.actions.done") : t("bets.actions.place")}</span>
+								</Button>
+							</div>
+
+							<div className="mt-2 flex gap-1.5 overflow-x-auto pb-1">
+								{[100, 500, 1000, 5000].map((quickAmount) => (
+									<button
+										aria-pressed={amount === String(quickAmount)}
+										className={[
+											"quick-amount-chip",
+											amount === String(quickAmount) ? "quick-amount-chip-active" : "",
+										].join(" ")}
+										key={quickAmount}
+										onClick={() => onAmountChange(String(quickAmount))}
+										type="button"
+									>
+										{formatAmount(quickAmount)}
+									</button>
+								))}
+							</div>
+
+							<div className={`bet-slip-review-card bet-slip-review-card-${reviewTone} mt-3`}>
+								<div className="flex items-start gap-3">
+									<div className="bet-slip-review-icon">
+										{isReviewing ? (
+											<Loader2 className="size-4 animate-spin" />
+										) : (
+											<ReviewIcon className="size-4" />
+										)}
+									</div>
+									<div className="min-w-0 flex-1">
+										<div className="text-sm font-black text-foreground">
+											{t("bets.review.title")}
+										</div>
+										<div className="mt-1 text-xs text-muted-foreground">
+											{reviewMessage}
+										</div>
+										{rejectedNumberDetails.length > 0 ? (
+											<div className="review-rejected-list mt-2">
+												{rejectedNumberDetails.slice(0, 5).map((item) => (
+													<div className="review-rejected-row" key={item.number}>
+														<span className="review-rejected-chip numeric">
+															{item.number}
+														</span>
+														<span>{item.reason}</span>
+													</div>
+												))}
+												{rejectedNumberDetails.length > 5 ? (
+													<div className="review-rejected-more">
+														{t("bets.review.moreRejected", {
+															count: rejectedNumberDetails.length - 5,
+														})}
+													</div>
+												) : null}
+											</div>
+										) : null}
+									</div>
+								</div>
+								<div className="mt-3 grid grid-cols-2 gap-2">
+									<Button
+										className="h-10"
+										disabled={isReviewing || selectedNumbers.length === 0}
+										onClick={onReview}
+										type="button"
+										variant={reviewStatus === "valid" ? "outline" : "default"}
+									>
+										{isReviewing ? (
+											<Loader2 className="size-4 animate-spin" />
+										) : (
+											<ShieldCheck className="size-4" />
+										)}
+										<span>
+											{reviewStatus === "valid"
+												? t("bets.review.recheck")
+												: t("bets.review.action")}
+										</span>
+									</Button>
+									<Button
+										className="h-10"
+										disabled={rejectedNumbers.length === 0}
+										onClick={onRejectedNumbersRemove}
+										type="button"
+										variant="outline"
+									>
+										<span>{t("bets.review.removeRejectedShort")}</span>
+									</Button>
+								</div>
+							</div>
+
+							<div className="mobile-bet-slip-body mt-3 max-h-[52vh] space-y-3 overflow-y-auto border-t border-border pt-3">
 								<SelectedNumbers numbers={selectedNumbers} onRemove={onNumberRemove} />
 								<NumberLimitHints
 									amount={amountValue}
@@ -211,9 +354,8 @@ export function MobileBetSlip({
 									</div>
 								) : null}
 							</div>
-						</motion.div>
-					) : null}
-				</AnimatePresence>
+						</>
+					)}
 			</div>
 		</motion.section>
 		</>

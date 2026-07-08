@@ -1,5 +1,6 @@
 import type { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
+import { MAX_BET_NUMBERS_PER_BATCH } from "shared";
 import { z } from "zod";
 import { ok } from "../../http/response";
 import {
@@ -45,7 +46,7 @@ const placePlayerBetsSchema = z.object({
 	amount: positiveIntSchema,
 	drawId: z.string().min(1),
 	idempotencyKey: z.string().min(8).max(120).optional(),
-	numbers: z.array(drawNumberSchema).min(1).max(100),
+	numbers: z.array(drawNumberSchema).min(1).max(MAX_BET_NUMBERS_PER_BATCH),
 });
 
 const playerBetQuerySchema = paginationQuerySchema.extend({
@@ -63,7 +64,7 @@ const playerNumberLimitQuerySchema = z.object({
 
 const playerNumberLimitsSchema = z.object({
 	drawId: z.string().min(1).optional(),
-	numbers: z.array(drawNumberSchema).min(1).max(100),
+	numbers: z.array(drawNumberSchema).min(1).max(MAX_BET_NUMBERS_PER_BATCH),
 });
 
 const updatePlayerProfileSchema = z.object({

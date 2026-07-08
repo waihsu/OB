@@ -3,8 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
 import { authClient } from "@/entities/auth/auth-client";
 import { operationsApi } from "@/entities/operations/api";
+import { ApiError } from "@/shared/api/http";
 import { queryKeys } from "@/shared/api/query-keys";
 import { usePlayerEventStream } from "@/shared/realtime/use-player-event-stream";
 import { PlayerLayout } from "@/app/layouts/player-layout";
@@ -62,8 +64,34 @@ export function AuthenticatedRoute({
 		);
 	}
 
-	if (player.isError || !player.data) {
+	if (
+		player.isError &&
+		player.error instanceof ApiError &&
+		(player.error.status === 401 || player.error.status === 403)
+	) {
 		return <Navigate search={{ redirect: pathname }} to="/login" />;
+	}
+
+	if (player.isError || !player.data) {
+		return (
+			<div className="flex min-h-screen items-center justify-center bg-background px-4">
+				<div className="premium-system-card max-w-sm p-5 text-center">
+					<div className="type-title-sm font-semibold text-foreground">
+						{t("auth.accountLoadFailed")}
+					</div>
+					<p className="mt-2 text-sm text-muted-foreground">
+						{t("auth.accountLoadFailedDescription")}
+					</p>
+					<Button
+						className="mt-4"
+						onClick={() => void player.refetch()}
+						type="button"
+					>
+						{t("auth.retry")}
+					</Button>
+				</div>
+			</div>
+		);
 	}
 
 	return (

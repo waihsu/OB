@@ -1,10 +1,14 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Loader2, Plus } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, Plus, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef } from "react";
 import { ChipSelector, StatTile } from "@/components/premium";
 import { Button } from "@/components/ui/button";
-import type { SelectedNumberLimitInfo } from "../types";
+import type {
+	BetSlipRejectedNumber,
+	BetSlipReviewStatus,
+	SelectedNumberLimitInfo,
+} from "../types";
 import { NumberLimitHints } from "./number-limit-hints";
 import { SelectedNumbers } from "./selected-numbers";
 import { StakeCounter } from "./stake-counter";
@@ -19,7 +23,13 @@ export function BetSlipFields({
 	numberLimits,
 	onAmountChange,
 	onNumberRemove,
+	onRejectedNumbersRemove,
+	onReview,
 	placeError,
+	rejectedNumberDetails,
+	rejectedNumbers,
+	reviewMessage,
+	reviewStatus,
 	selectedNumbers,
 	totalStake,
 	warnings,
@@ -32,7 +42,13 @@ export function BetSlipFields({
 	numberLimits: SelectedNumberLimitInfo[];
 	onAmountChange: (value: string) => void;
 	onNumberRemove: (value: string) => void;
+	onRejectedNumbersRemove: () => void;
+	onReview: () => void;
 	placeError: unknown;
+	rejectedNumberDetails: BetSlipRejectedNumber[];
+	rejectedNumbers: string[];
+	reviewMessage: string;
+	reviewStatus: BetSlipReviewStatus;
 	selectedNumbers: string[];
 	totalStake: number;
 	warnings: string[];
@@ -44,15 +60,41 @@ export function BetSlipFields({
 	const quickAmounts = [...new Set([minBet, 100, 500, 1000, 5000])]
 		.filter((quickAmount) => quickAmount >= minBet)
 		.sort((left, right) => left - right);
+	const isReviewing = reviewStatus === "checking";
+	const reviewTone =
+		reviewStatus === "valid"
+			? "valid"
+			: reviewStatus === "invalid"
+				? "invalid"
+				: "neutral";
+	const ReviewIcon = reviewStatus === "valid" ? ShieldCheck : AlertTriangle;
+	const placeLabel = isSuccess
+		? t("bets.actions.submitted")
+		: selectedNumbers.length === 0
+			? t("bets.actions.selectNumbers")
+			: reviewStatus !== "valid"
+				? t("bets.review.reviewFirst")
+				: t("bets.actions.placeBets");
 
 	const wrapperRef = useRef<HTMLDivElement | null>(null);
+	const previousSelectedCountRef = useRef(selectedNumbers.length);
 
 	useEffect(() => {
 		const el = wrapperRef.current;
 		if (!el) return;
 
-		// smooth-scroll the ticket area to the bottom when selections change
-		el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+		const previousCount = previousSelectedCountRef.current;
+		const addedCount = Math.max(0, selectedNumbers.length - previousCount);
+		previousSelectedCountRef.current = selectedNumbers.length;
+
+		if (selectedNumbers.length === 0 || addedCount === 0) {
+			return;
+		}
+
+		el.scrollTo({
+			behavior: addedCount > 1 ? "auto" : "smooth",
+			top: el.scrollHeight,
+		});
 	}, [selectedNumbers.length]);
 
 	return (
@@ -88,6 +130,75 @@ export function BetSlipFields({
 					limits={numberLimits}
 					warnings={warnings}
 				/>
+			</div>
+
+			<div className={`bet-slip-review-card bet-slip-review-card-${reviewTone}`}>
+				<div className="flex items-start gap-3">
+					<div className="bet-slip-review-icon">
+						{isReviewing ? (
+							<Loader2 className="size-4 animate-spin" />
+						) : (
+							<ReviewIcon className="size-4" />
+						)}
+					</div>
+					<div className="min-w-0 flex-1">
+						<div className="text-sm font-black text-foreground">
+							{t("bets.review.title")}
+						</div>
+						<div className="mt-1 text-xs text-muted-foreground">
+							{reviewMessage}
+						</div>
+						{rejectedNumberDetails.length > 0 ? (
+							<div className="review-rejected-list mt-2">
+								{rejectedNumberDetails.slice(0, 5).map((item) => (
+									<div className="review-rejected-row" key={item.number}>
+										<span className="review-rejected-chip numeric">
+											{item.number}
+										</span>
+										<span>{item.reason}</span>
+									</div>
+								))}
+								{rejectedNumberDetails.length > 5 ? (
+									<div className="review-rejected-more">
+										{t("bets.review.moreRejected", {
+											count: rejectedNumberDetails.length - 5,
+										})}
+									</div>
+								) : null}
+							</div>
+						) : null}
+					</div>
+				</div>
+				<div className="mt-3 grid gap-2 sm:grid-cols-2">
+					<Button
+						disabled={
+							isReviewing ||
+							selectedNumbers.length === 0
+						}
+						onClick={onReview}
+						type="button"
+						variant={reviewStatus === "valid" ? "outline" : "default"}
+					>
+						{isReviewing ? (
+							<Loader2 className="size-4 animate-spin" />
+						) : (
+							<ShieldCheck className="size-4" />
+						)}
+						<span>
+							{reviewStatus === "valid"
+								? t("bets.review.recheck")
+								: t("bets.review.action")}
+						</span>
+					</Button>
+					<Button
+						disabled={rejectedNumbers.length === 0}
+						onClick={onRejectedNumbersRemove}
+						type="button"
+						variant="outline"
+					>
+						<span>{t("bets.review.removeRejected")}</span>
+					</Button>
+				</div>
 			</div>
 
 			<div className="grid grid-cols-2 gap-2">
@@ -130,7 +241,7 @@ export function BetSlipFields({
 					</motion.span>
 				</AnimatePresence>
 				<span>
-					{isSuccess ? t("bets.actions.submitted") : t("bets.actions.placeBets")}
+					{placeLabel}
 				</span>
 			</Button>
 

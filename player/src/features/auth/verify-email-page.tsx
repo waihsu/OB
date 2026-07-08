@@ -156,22 +156,22 @@ export function VerifyEmailPage() {
 						{isVerified ? (
 							<AuthAlert tone="success">{t("auth.verify.success")}</AuthAlert>
 						) : (
-							<div className="space-y-3 rounded-lg border border-sky-300/25 bg-sky-300/10 p-3 text-sm text-sky-100">
+							<div className="auth-info-card space-y-3 rounded-lg border p-3 text-sm">
 								<div className="flex items-center gap-3">
-									<div className="auth-envelope-pulse flex size-10 shrink-0 items-center justify-center rounded-lg border border-sky-300/25 bg-sky-300/10">
+									<div className="auth-envelope-pulse auth-info-icon flex size-10 shrink-0 items-center justify-center rounded-lg border">
 										<MailCheck className="size-5" />
 									</div>
 									<div>
-										<div className="font-medium">{t("auth.verify.waiting")}</div>
-										<div className="mt-1 text-sky-100/78">
+										<div className="auth-info-card-title font-medium">{t("auth.verify.waiting")}</div>
+										<div className="auth-info-card-copy mt-1">
 											{t("auth.verify.waitingDescription")}
 										</div>
 									</div>
 								</div>
-								<div className="h-1 overflow-hidden rounded-full bg-sky-100/10">
+								<div className="auth-info-progress h-1 overflow-hidden rounded-full">
 									<motion.div
 										animate={reduceMotion ? { x: "0%" } : { x: ["-30%", "130%"] }}
-										className="h-full w-1/3 rounded-full bg-sky-200/80"
+										className="auth-info-progress-bar h-full w-1/3 rounded-full"
 										transition={{
 											duration: reduceMotion ? 0 : 1.8,
 											ease: "easeInOut",
