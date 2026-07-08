@@ -1,6 +1,9 @@
 export const auth = {
 	auth: {
 		accountRecovery: "Account recovery",
+		accountLoadFailed: "Could not load account",
+		accountLoadFailedDescription:
+			"The connection may be slow or the server may be taking longer than usual. Try again.",
 		checkingEmailStatus: "Checking email status",
 		checkingSession: "Checking session",
 		emailSecurity: "Email security",
@@ -68,6 +71,7 @@ export const auth = {
 			toastSuccessMessage: "You can sign in with your new password.",
 			toastSuccessTitle: "Password updated",
 		},
+		retry: "Try again",
 		signup: {
 			ageConfirm:
 				"I confirm that I meet the age requirement for using this service.",

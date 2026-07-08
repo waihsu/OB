@@ -180,15 +180,12 @@ export function SignupPage() {
 				{ label: t("auth.metrics.results"), value: t("auth.metrics.live") },
 			]}
 		>
-					<form onSubmit={submit}>
-						<AuthCard
-							description={t("auth.signup.description")}
-							title={t("auth.signup.title")}
-						>
-
-						{error ? (
-							<AuthAlert>{error}</AuthAlert>
-						) : null}
+			<form className="w-full max-w-[27rem]" onSubmit={submit}>
+				<AuthCard
+					description={t("auth.signup.description")}
+					title={t("auth.signup.title")}
+				>
+					{error ? <AuthAlert>{error}</AuthAlert> : null}
 
 						{googleLoginEnabled ? (
 							<>
@@ -248,11 +245,11 @@ export function SignupPage() {
 						</AuthField>
 						<PasswordRequirementList password={password} />
 
-						<div className="space-y-3 rounded-lg border border-white/10 bg-white/5 p-3 text-sm">
-							<label className="flex items-start gap-3">
+						<div className="auth-consent-card space-y-3 rounded-lg border p-3 text-sm">
+							<label className="auth-consent-row flex items-start gap-3">
 								<input
 									checked={confirmAge}
-									className="mt-1"
+									className="mt-1 accent-primary"
 									onChange={(event) => setConfirmAge(event.target.checked)}
 									type="checkbox"
 								/>
@@ -260,10 +257,10 @@ export function SignupPage() {
 									{t("auth.signup.ageConfirm")}
 								</span>
 							</label>
-							<label className="flex items-start gap-3">
+							<label className="auth-consent-row flex items-start gap-3">
 								<input
 									checked={acceptTerms}
-									className="mt-1"
+									className="mt-1 accent-primary"
 									onChange={(event) => setAcceptTerms(event.target.checked)}
 									type="checkbox"
 								/>
@@ -305,9 +302,9 @@ export function SignupPage() {
 								{t("actions.signIn")}
 							</Link>
 						</div>
-						<AuthFooterLinks />
-						</AuthCard>
-					</form>
+					<AuthFooterLinks />
+				</AuthCard>
+			</form>
 		</AuthShell>
 	);
 }

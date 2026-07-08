@@ -27,11 +27,9 @@ describe("getRateLimitPolicy", () => {
 		});
 	});
 
-	test("falls back to global buckets for reads", () => {
-		expect(getRateLimitPolicy("GET", "/player/dashboard")).toMatchObject({
-			identity: "ip",
-			name: "global",
-		});
+	test("skips read requests", () => {
+		expect(getRateLimitPolicy("GET", "/player/dashboard")).toBeNull();
+		expect(getRateLimitPolicy("HEAD", "/health")).toBeNull();
 	});
 });
 

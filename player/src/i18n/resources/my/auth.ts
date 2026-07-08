@@ -1,6 +1,9 @@
 export const auth = {
 	auth: {
 		accountRecovery: "အကောင့်ပြန်လည်ရယူရန်",
+		accountLoadFailed: "အကောင့်ဖွင့်မရသေးပါ",
+		accountLoadFailedDescription:
+			"Connection မကောင်းခြင်း သို့မဟုတ် server အချိန်ယူနေခြင်း ဖြစ်နိုင်ပါသည်။ ထပ်စမ်းကြည့်ပါ။",
 		checkingEmailStatus: "အီးမေးလ်အခြေအနေ စစ်နေသည်",
 		checkingSession: "Session စစ်နေသည်",
 		emailSecurity: "အီးမေးလ်လုံခြုံရေး",
@@ -69,6 +72,7 @@ export const auth = {
 			toastSuccessMessage: "စကားဝှက်အသစ်ဖြင့် အကောင့်ဝင်နိုင်ပါပြီ။",
 			toastSuccessTitle: "စကားဝှက်ပြောင်းပြီးပါပြီ",
 		},
+		retry: "ထပ်စမ်းမည်",
 		signup: {
 			ageConfirm:
 				"ဤ service အသုံးပြုရန် အသက်ကန့်သတ်ချက်ပြည့်မီကြောင်း အတည်ပြုပါသည်။",

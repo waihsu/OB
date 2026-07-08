@@ -10,20 +10,8 @@ import {
 } from "shared";
 import { Button } from "@/components/ui/button";
 
-const keypadDigits = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
-const primaryPatternKinds: TwoDPatternKind[] = [
-	"direct",
-	"reverse",
-	"front",
-	"back",
-	"double",
-	"brake",
-	"round",
-	"evenEven",
-	"oddOdd",
-	"oddEven",
-	"evenOdd",
-];
+const keypadDigits = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+const methodOrder = TWO_D_PATTERNS.map((pattern) => pattern.kind);
 
 const patternByKind = new Map(
 	TWO_D_PATTERNS.map((pattern) => [pattern.kind, pattern]),
@@ -50,11 +38,15 @@ export function TwoDKeypadEntry({
 	const hasPreview = preview.numbers.length > 0;
 	const visiblePreviewNumbers = preview.numbers.slice(0, 24);
 	const hiddenPreviewCount = Math.max(0, preview.numbers.length - visiblePreviewNumbers.length);
+	const activePatternLabel = t(`bets.patternEntry.patterns.${preview.kind}`);
+	const inputMode = patternByKind.get(preview.kind)?.inputMode ?? "twoDigits";
 
 	const patternButtons = useMemo(
 		() =>
-			primaryPatternKinds.map((kind) => ({
+			methodOrder.map((kind) => ({
 				kind,
+				description: t(`bets.patternEntry.patternDescriptions.${kind}`),
+				example: t(`bets.patternEntry.patternExamples.${kind}`),
 				label: t(`bets.patternEntry.patterns.${kind}`),
 				mode: patternByKind.get(kind)?.inputMode ?? "none",
 			})),
@@ -116,102 +108,145 @@ export function TwoDKeypadEntry({
 		setPreview({ kind, numbers: result.numbers });
 	};
 
+	const getModeLabel = (mode: "none" | "oneDigit" | "twoDigits") => {
+		if (mode === "none") {
+			return t("bets.patternEntry.noInput");
+		}
+
+		if (mode === "oneDigit") {
+			return t("bets.patternEntry.oneDigit");
+		}
+
+		return t("bets.patternEntry.twoDigits");
+	};
+
 	const addPreviewNumbers = () => {
 		if (preview.numbers.length === 0) {
 			setError(t("bets.patternEntry.errors.previewRequired"));
 			return;
 		}
 
-		onAddNumbers(preview.numbers);
-		setPreview((current) => ({ ...current, numbers: [] }));
+		const addedCount = onAddNumbers(preview.numbers);
+
+		if (addedCount > 0) {
+			setPreview((current) => ({ ...current, numbers: [] }));
+		}
 	};
 
 	return (
 		<div className="two-d-entry-shell">
-			<div className="two-d-betting-pad">
-				<div className="two-d-entry-display">
+			<div className="two-d-composer-panel">
+				<div className="two-d-composer-head">
 					<div>
-						<div className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-							{t("bets.patternEntry.current")}
+						<div className="text-sm font-black text-foreground">
+							{t("bets.patternEntry.title")}
 						</div>
-						<div className="numeric mt-1 text-4xl font-black text-foreground">
-							{displayValue}
+						<div className="text-xs text-muted-foreground">
+							{t("bets.patternEntry.methodHint")}
 						</div>
 					</div>
-					<div className="text-right">
-						<div className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-							{hasPreview
-								? t(`bets.patternEntry.patterns.${preview.kind}`)
-								: t("bets.patternEntry.chooseMethod")}
-						</div>
-						<div className="mt-1 text-sm font-semibold text-[var(--premium-text)]">
+					<div className="two-d-composer-summary">
+						<span>{hasPreview ? activePatternLabel : t("bets.patternEntry.chooseMethod")}</span>
+						<strong className="numeric">
 							{hasPreview
 								? t("bets.patternEntry.previewCount", { count: preview.numbers.length })
 								: t("bets.patternEntry.waiting")}
-						</div>
+						</strong>
 					</div>
 				</div>
 
-				<div className="two-d-method-grid" aria-label={t("bets.patternEntry.method")}>
-					{patternButtons.map((item) => {
-						const active = hasPreview && preview.kind === item.kind;
+				<div className="two-d-method-ring">
+					<div className="two-d-keypad-hub">
+						<div className="two-d-entry-display">
+							<div>
+								<div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+									{t("bets.patternEntry.current")}
+								</div>
+								<div className="numeric mt-1 text-5xl font-black leading-none text-foreground">
+									{displayValue}
+								</div>
+							</div>
+							<div className="two-d-entry-status">
+								<div className="text-xs font-semibold text-muted-foreground">
+									{getModeLabel(inputMode)}
+								</div>
+								<div className="text-xs font-bold text-[var(--success-text)]">
+									{t("bets.patternEntry.inputHint")}
+								</div>
+							</div>
+						</div>
 
-						return (
+						<div className="two-d-keypad-grid" aria-label={t("bets.patternEntry.digitPad")}>
+							{keypadDigits.map((digit) => (
+								<button
+									className="two-d-keypad-key numeric"
+									key={digit}
+									onClick={() => pushDigit(digit)}
+									type="button"
+								>
+									{digit}
+								</button>
+							))}
 							<button
-								aria-pressed={active}
-								className={[
-									"two-d-method-key",
-									active ? "two-d-method-key-active" : "",
-								].join(" ")}
-								key={item.kind}
-								onClick={() => applyPattern(item.kind)}
+								aria-label={t("bets.patternEntry.backspace")}
+								className="two-d-keypad-key two-d-keypad-tool"
+								onClick={backspace}
 								type="button"
 							>
-								<span>{item.label}</span>
-								<small>
-									{item.mode === "none"
-										? t("bets.patternEntry.noInput")
-										: item.mode === "oneDigit"
-											? t("bets.patternEntry.oneDigit")
-											: t("bets.patternEntry.twoDigits")}
-								</small>
+								<Delete className="size-5" />
 							</button>
-						);
-					})}
-				</div>
+							<button
+								className="two-d-keypad-key numeric"
+								onClick={() => pushDigit("0")}
+								type="button"
+							>
+								0
+							</button>
+							<button
+								aria-label={t("bets.actions.clear")}
+								className="two-d-keypad-key two-d-keypad-tool"
+								onClick={clear}
+								type="button"
+							>
+								<RotateCcw className="size-5" />
+							</button>
+						</div>
+					</div>
 
-				<div className="two-d-keypad-grid">
-					{keypadDigits.map((digit) => (
-						<button
-							className="two-d-keypad-key numeric"
-							key={digit}
-							onClick={() => pushDigit(digit)}
-							type="button"
-						>
-							{digit}
-						</button>
-					))}
-					<button
-						aria-label={t("bets.patternEntry.backspace")}
-						className="two-d-keypad-key"
-						onClick={backspace}
-						type="button"
-					>
-						<Delete className="size-4" />
-					</button>
-					<button
-						aria-label={t("bets.actions.clear")}
-						className="two-d-keypad-key"
-						onClick={clear}
-						type="button"
-					>
-						<RotateCcw className="size-4" />
-					</button>
+					<div className="two-d-method-grid" aria-label={t("bets.patternEntry.method")}>
+						{patternButtons.map((item) => {
+							const active = hasPreview && preview.kind === item.kind;
+
+							return (
+								<button
+									aria-label={`${item.label} ${item.description}`}
+									aria-pressed={active}
+									className={[
+										"two-d-method-key",
+										`two-d-method-key-${item.kind}`,
+										active ? "two-d-method-key-active" : "",
+									].join(" ")}
+									key={item.kind}
+									onClick={() => applyPattern(item.kind)}
+									type="button"
+								>
+									<span className="two-d-method-top">
+										<span className="two-d-method-label">{item.label}</span>
+										<small className="two-d-method-mode">
+											{getModeLabel(item.mode)}
+										</small>
+									</span>
+									<span className="two-d-method-description">{item.description}</span>
+									<em>{item.example}</em>
+								</button>
+							);
+						})}
+					</div>
 				</div>
 			</div>
 
 			<div className="two-d-preview-panel">
-				<div className="flex flex-wrap items-center justify-between gap-2">
+				<div className="two-d-preview-head">
 					<div>
 						<div className="text-sm font-semibold">{t("bets.patternEntry.preview")}</div>
 						<div className="text-xs text-muted-foreground">
@@ -251,6 +286,7 @@ export function TwoDKeypadEntry({
 
 				<div className="mt-3 flex justify-end">
 					<Button
+						className="two-d-preview-add-button"
 						disabled={preview.numbers.length === 0}
 						onClick={addPreviewNumbers}
 						type="button"

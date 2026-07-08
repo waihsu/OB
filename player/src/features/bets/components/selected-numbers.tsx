@@ -1,8 +1,9 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { TicketCheck, X } from "lucide-react";
+import { memo } from "react";
 import { useTranslation } from "react-i18next";
 
-export function SelectedNumbers({
+export const SelectedNumbers = memo(function SelectedNumbers({
 	numbers,
 	onRemove,
 }: {
@@ -11,6 +12,7 @@ export function SelectedNumbers({
 }) {
 	const { t } = useTranslation();
 	const reduceMotion = useReducedMotion();
+	const shouldAnimate = !reduceMotion && numbers.length <= 8;
 
 	if (numbers.length === 0) {
 		return (
@@ -33,27 +35,41 @@ export function SelectedNumbers({
 	}
 
 	return (
-		<motion.div className="selected-number-list" layout>
-			<AnimatePresence initial={false}>
-				{numbers.map((number) => (
-					<motion.button
-						animate={{ opacity: 1, scale: 1, y: 0 }}
+		<div className="selected-number-list">
+			{shouldAnimate ? (
+				<AnimatePresence initial={false}>
+					{numbers.map((number) => (
+						<motion.button
+							animate={{ opacity: 1, scale: 1, y: 0 }}
+							className="selected-number-token focus-visible:ring-[3px] focus-visible:ring-ring/40"
+							exit={{ opacity: 0, scale: 0.94, y: -4 }}
+							initial={{ opacity: 0, scale: 0.94, y: 4 }}
+							key={number}
+							onClick={() => onRemove(number)}
+							title={t("bets.selected.remove", { number })}
+							transition={{ duration: 0.14 }}
+							type="button"
+							whileTap={{ scale: 0.96 }}
+						>
+							<span className="numeric">{number}</span>
+							<X className="size-3.5" />
+						</motion.button>
+					))}
+				</AnimatePresence>
+			) : (
+				numbers.map((number) => (
+					<button
 						className="selected-number-token focus-visible:ring-[3px] focus-visible:ring-ring/40"
-						exit={reduceMotion ? undefined : { opacity: 0, scale: 0.92, y: -6 }}
-						initial={reduceMotion ? false : { opacity: 0, scale: 0.92, y: 6 }}
 						key={number}
-						layout
 						onClick={() => onRemove(number)}
 						title={t("bets.selected.remove", { number })}
-						transition={{ damping: 24, stiffness: 380, type: "spring" }}
 						type="button"
-						whileTap={reduceMotion ? undefined : { scale: 0.96 }}
 					>
 						<span className="numeric">{number}</span>
 						<X className="size-3.5" />
-					</motion.button>
-				))}
-			</AnimatePresence>
-		</motion.div>
+					</button>
+				))
+			)}
+		</div>
 	);
-}
+});

@@ -22,6 +22,10 @@ export const getRateLimitPolicy = (
 		return null;
 	}
 
+	if (method === "GET" || method === "HEAD") {
+		return null;
+	}
+
 	if (
 		pathname.startsWith("/api/uploadthing") ||
 		pathname === "/player/wallet-proof"

@@ -9,10 +9,10 @@ import {
 import type { ComponentProps, ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import brandBadgeImage from "@/assets/2.png";
-import marketLineImage from "@/assets/3.png";
-import numberFieldImage from "@/assets/4.png";
-import obLogo from "@/assets/logo.png";
+import brandBadgeImage from "@/assets/2.webp";
+import marketLineImage from "@/assets/3.webp";
+import numberFieldImage from "@/assets/4.webp";
+import obLogo from "@/assets/logo.webp";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -32,61 +32,68 @@ export function AuthShell({
 
 	return (
 		<div className="auth-shell min-h-screen">
-			<div className="auth-shell-grid mx-auto grid min-h-screen max-w-7xl lg:grid-cols-[1.15fr_0.85fr]">
-				<section className="auth-hero flex flex-col justify-between border-b border-white/10 px-6 py-10 lg:border-r lg:border-b-0 lg:px-10 lg:py-12">
-					<div>
-						<div className="mb-6 flex justify-end gap-2 lg:hidden">
-							<ThemeToggle />
-							<LanguageSwitcher />
+			<div className="auth-utility-dock">
+				<ThemeToggle />
+				<LanguageSwitcher />
+			</div>
+			<div className="auth-shell-grid mx-auto grid min-h-screen max-w-7xl lg:grid-cols-[minmax(0,1.04fr)_minmax(420px,0.76fr)]">
+				<section className="auth-hero flex flex-col border-b border-white/10 px-6 py-10 lg:border-r lg:border-b-0 lg:px-10 lg:py-12">
+					<div className="auth-brand-lockup">
+						<div className="auth-logo-tile" aria-hidden="true">
+							<img alt="" src={obLogo} />
 						</div>
-						<div className="section-eyebrow">{eyebrow}</div>
-						<div className="type-display-sm mt-2 font-semibold">OB 2D / 3D</div>
-						<p className="mt-3 max-w-lg text-base font-medium text-muted-foreground">
-							{description}
-						</p>
+						<div className="min-w-0">
+							<div className="section-eyebrow">{eyebrow}</div>
+							<h1 className="auth-title type-display-sm mt-2 font-semibold">
+								OB 2D / 3D
+							</h1>
+							<p className="auth-description mt-3 max-w-lg text-base font-medium text-muted-foreground">
+								{description}
+							</p>
+						</div>
 					</div>
 
-					<div className={metrics && metrics.length > 1 ? "grid gap-4 sm:grid-cols-3" : ""}>
-						{(metrics ?? []).map((metric) => (
-							<div className="premium-panel px-4 py-5" key={metric.label}>
-								<div className="text-sm text-muted-foreground">{metric.label}</div>
-								<div className="type-title numeric mt-2 font-semibold">
-									{metric.value}
+					<div className="auth-hero-body">
+						<div className={metrics && metrics.length > 1 ? "auth-metrics-grid" : ""}>
+							{(metrics ?? []).map((metric) => (
+								<div className="premium-panel px-4 py-5" key={metric.label}>
+									<div className="text-sm text-muted-foreground">
+										{metric.label}
+									</div>
+									<div className="type-title numeric mt-2 font-semibold">
+										{metric.value}
+									</div>
+								</div>
+							))}
+						</div>
+
+						<div className="auth-visual-stack" aria-hidden="true">
+							<div className="auth-market-card">
+								<img
+									alt=""
+									className="auth-market-image"
+									loading="eager"
+									src={marketLineImage}
+								/>
+								<div className="auth-market-overlay">
+									<span className="section-eyebrow">{t("visuals.liveMarket")}</span>
+									<strong className="numeric">22 45 77</strong>
 								</div>
 							</div>
-						))}
-					</div>
-
-					<div className="auth-visual-stack" aria-hidden="true">
-						<div className="auth-market-card">
-							<img
-								alt=""
-								className="auth-market-image"
-								loading="eager"
-								src={marketLineImage}
-							/>
-							<div className="auth-market-overlay">
-								<span className="section-eyebrow">{t("visuals.liveMarket")}</span>
-								<strong className="numeric">22 45 77</strong>
+							<div className="auth-brand-card">
+								<img alt="" loading="eager" src={obLogo} />
 							</div>
-						</div>
-						<div className="auth-brand-card">
-							<img alt="" loading="eager" src={obLogo} />
-						</div>
-						<div className="auth-ticket-card">
-							<img alt="" loading="lazy" src={brandBadgeImage} />
-						</div>
-						<div className="auth-number-card">
-							<img alt="" loading="lazy" src={numberFieldImage} />
+							<div className="auth-ticket-card">
+								<img alt="" loading="lazy" src={brandBadgeImage} />
+							</div>
+							<div className="auth-number-card">
+								<img alt="" loading="lazy" src={numberFieldImage} />
+							</div>
 						</div>
 					</div>
 				</section>
 
-				<main className="auth-form-stage flex items-center justify-center px-6 py-10 lg:px-10">
-					<div className="absolute top-6 right-6 hidden gap-2 lg:flex">
-						<ThemeToggle />
-						<LanguageSwitcher />
-					</div>
+				<main className="auth-form-stage flex items-center justify-center px-5 py-24 sm:px-6 lg:px-10">
 					{children}
 				</main>
 			</div>
@@ -104,8 +111,8 @@ export function AuthCard({
 	title: string;
 }) {
 	return (
-		<div className="auth-card premium-card w-full max-w-sm p-5">
-			<div>
+		<div className="auth-card premium-card w-full max-w-[27rem] p-5 sm:p-6">
+			<div className="auth-card-header">
 				<h1 className="type-title font-semibold">{title}</h1>
 				<p className="mt-2 text-sm text-muted-foreground">{description}</p>
 			</div>
@@ -141,15 +148,15 @@ export function AuthAlert({
 		tone === "success" ? CheckCircle2 : tone === "info" ? MailCheck : AlertTriangle;
 	const toneClass =
 		tone === "success"
-			? "border-emerald-300/30 bg-emerald-300/10 text-emerald-100"
+			? "auth-alert-success"
 			: tone === "info"
-				? "border-sky-300/25 bg-sky-300/10 text-sky-100"
-				: "border-destructive/30 bg-destructive/10 text-destructive";
+				? "auth-alert-info"
+				: "auth-alert-error";
 
 	return (
 		<motion.div
 			animate={{ opacity: 1, x: 0, y: 0 }}
-			className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${toneClass}`}
+			className={`auth-alert flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${toneClass}`}
 			initial={reduceMotion ? false : { opacity: 0, x: tone === "error" ? -6 : 0, y: 4 }}
 			transition={
 				reduceMotion
@@ -225,12 +232,12 @@ export function PasswordRequirementList({ password }: { password: string }) {
 	];
 
 	return (
-		<div className="grid gap-2 rounded-lg border border-white/10 bg-white/5 p-3 text-xs">
+		<div className="auth-requirements-card grid gap-2 rounded-lg border p-3 text-xs">
 			{requirements.map((requirement) => (
 				<div
 					className={[
 						"flex items-center gap-2 transition-colors",
-						requirement.met ? "text-emerald-100" : "text-muted-foreground",
+						requirement.met ? "auth-requirement-met" : "text-muted-foreground",
 					].join(" ")}
 					key={requirement.label}
 				>
