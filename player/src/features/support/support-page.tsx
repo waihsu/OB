@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MessageCircle, Send, ShieldCheck } from "lucide-react";
+import { CheckCheck, Loader2, MessageCircle, Paperclip, Send, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/toast-context";
@@ -22,36 +23,34 @@ const MessageBubble = ({ message }: { message: SupportChatMessage }) => {
 	const isPlayer = message.senderKind === "player";
 
 	return (
-		<div className={`flex ${isPlayer ? "justify-end" : "justify-start"}`}>
-			<div
-				className={[
-					"max-w-[82%] rounded-lg border px-3 py-2 shadow-sm sm:max-w-[68%]",
-					isPlayer
-						? "border-emerald-300/20 bg-emerald-400 text-slate-950"
-						: "border-white/10 bg-white/8 text-foreground",
-				].join(" ")}
-			>
-				<div className="whitespace-pre-wrap break-words text-sm font-medium">
-					{message.body}
+		<motion.div
+			animate={{ opacity: 1, y: 0 }}
+			className={`support-message-row ${isPlayer ? "support-message-player" : "support-message-admin"}`}
+			exit={{ opacity: 0 }}
+			initial={{ opacity: 0, y: 10 }}
+			role="group"
+			transition={{ duration: 0.2, ease: "easeOut" }}
+		>
+			<div className="support-message-bubble">
+				<div className="support-message-author">
+					{isPlayer ? t("support.you") : (message.senderName ?? t("support.supportDesk"))}
 				</div>
-				<div
-					className={[
-						"mt-1 text-[11px]",
-						isPlayer ? "text-slate-900/70" : "text-muted-foreground",
-					].join(" ")}
-				>
-					{isPlayer ? t("support.you") : (message.senderName ?? t("support.support"))} ·{" "}
-					{formatTime(message.createdAt)}
+				<div className="support-message-body">{message.body}</div>
+				<div className="support-message-meta">
+					<span>{formatTime(message.createdAt)}</span>
+					{isPlayer ? <CheckCheck className="size-3.5" aria-hidden="true" /> : null}
 				</div>
 			</div>
-		</div>
+		</motion.div>
 	);
 };
 
 export function SupportPage() {
 	const { t } = useTranslation();
 	const [body, setBody] = useState("");
-	const bottomRef = useRef<HTMLDivElement | null>(null);
+	const shouldReduceMotion = useReducedMotion();
+	const messagesContainerRef = useRef<HTMLDivElement | null>(null);
+	const liveRegionRef = useRef<HTMLDivElement | null>(null);
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
 	const chat = useQuery({
@@ -75,12 +74,40 @@ export function SupportPage() {
 			await queryClient.invalidateQueries({ queryKey: queryKeys.chat() });
 		},
 	});
-	const messages = chat.data?.messages ?? [];
+	const messages = useMemo(() => chat.data?.messages ?? [], [chat.data?.messages]);
 	const open = chat.data?.thread?.status !== "closed";
+	const quickReplies = useMemo(
+		() => [
+			t("support.quick.deposit"),
+			t("support.quick.withdraw"),
+			t("support.quick.betTicket"),
+			t("support.quick.account"),
+		],
+		[t],
+	);
 
 	useEffect(() => {
-		bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-	}, [messages.length]);
+		const container = messagesContainerRef.current;
+
+		if (!container) {
+			return;
+		}
+
+		container.scrollTo({
+			behavior: shouldReduceMotion ? "auto" : "smooth",
+			top: container.scrollHeight,
+		});
+	}, [messages.length, shouldReduceMotion]);
+
+	useEffect(() => {
+		const lastMessage = messages[messages.length - 1];
+
+		if (!liveRegionRef.current || !lastMessage) {
+			return;
+		}
+
+		liveRegionRef.current.textContent = `${lastMessage.senderName ?? t("support.supportDesk")}: ${lastMessage.body}`;
+	}, [messages, t]);
 
 	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -94,13 +121,13 @@ export function SupportPage() {
 	};
 
 	return (
-		<div className="space-y-4">
-			<section className="surface-header flex items-start gap-3 p-4 sm:p-5">
-				<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-400 text-slate-950 sm:size-11">
+		<div className="operations-page support-workspace space-y-4 sm:space-y-5">
+			<section className="surface-header support-hero">
+				<div className="support-hero-icon">
 					<MessageCircle className="size-5" />
 				</div>
 				<div className="min-w-0">
-					<div className="text-xs font-bold uppercase tracking-[0.12em] text-emerald-300">
+					<div className="section-eyebrow">
 						{t("support.support")}
 					</div>
 					<h1 className="mt-1 text-xl font-semibold sm:text-2xl">
@@ -110,33 +137,45 @@ export function SupportPage() {
 						{t("support.description")}
 					</p>
 				</div>
+				<div className="support-hero-status">
+					<ShieldCheck className="size-4" />
+					<span>{t("support.operatorMonitored")}</span>
+				</div>
 			</section>
 
-			<section className="premium-card support-chat-card overflow-hidden">
-				<div className="border-b border-white/10 px-4 py-3">
-					<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+			<section className="support-messenger-shell">
+				<header className="support-chat-header">
+					<div className="flex min-w-0 items-center gap-3">
+						<div className="support-avatar">
+							<span>SD</span>
+							<span className={`support-avatar-dot ${open ? "support-avatar-dot-open" : "support-avatar-dot-closed"}`} />
+						</div>
 						<div>
 							<div className="font-semibold">{t("support.supportDesk")}</div>
 							<div className="text-xs text-muted-foreground">
-								{chat.data?.thread ? t("support.open") : t("support.newConversation")}
+								{chat.data?.thread ? t("support.responseNote") : t("support.newConversation")}
 							</div>
 						</div>
-						<div className="inline-flex w-fit items-center gap-2 rounded-lg border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-xs font-semibold text-emerald-200">
-							<ShieldCheck className="size-4" />
-							{t("support.operatorMonitored")}
-						</div>
 					</div>
-				</div>
+					<div className={`support-status-chip ${open ? "support-status-open" : "support-status-closed"}`}>
+						{open ? t("support.open") : t("support.closed")}
+					</div>
+				</header>
 
-				<div className="support-message-list min-h-[300px] space-y-3 px-3 py-3 sm:min-h-[420px] sm:px-4 sm:py-4">
+				<div
+					aria-label={t("support.messageThread")}
+					className="support-message-list"
+					ref={messagesContainerRef}
+				>
 					{chat.isLoading ? (
-						<div className="py-16 text-center text-sm text-muted-foreground">
-							{t("support.loading")}
+						<div className="support-chat-state">
+							<Loader2 className="size-4 animate-spin" />
+							<span>{t("support.loading")}</span>
 						</div>
 					) : messages.length === 0 ? (
-						<div className="mx-auto flex max-w-sm flex-col items-center justify-center py-16 text-center">
-							<div className="flex size-12 items-center justify-center rounded-lg border border-white/10 bg-white/8">
-								<MessageCircle className="size-5 text-emerald-300" />
+						<div className="support-empty-state">
+							<div className="support-empty-icon">
+								<MessageCircle className="size-5" />
 							</div>
 							<div className="mt-3 font-semibold">{t("support.emptyTitle")}</div>
 							<p className="mt-1 text-sm text-muted-foreground">
@@ -144,37 +183,76 @@ export function SupportPage() {
 							</p>
 						</div>
 					) : (
-						messages.map((message) => (
-							<MessageBubble key={message.id} message={message} />
-						))
+						<AnimatePresence initial={false}>
+							{messages.map((message) => (
+								<MessageBubble key={message.id} message={message} />
+							))}
+						</AnimatePresence>
 					)}
-					<div ref={bottomRef} />
 				</div>
 
 				<form
-					className="support-chat-form border-t border-white/10 bg-slate-950/40 p-3"
+					aria-label={t("support.replyComposer")}
+					className="support-chat-form"
 					onSubmit={submit}
 				>
-					<div className="flex gap-2">
+					<div className="support-composer-box">
 						<textarea
-							className="input-premium min-h-11 flex-1 resize-none py-2"
+							aria-label={t("support.placeholder")}
+							className="support-composer-input"
 							disabled={!open || sendMessage.isPending}
+							id="support-editor"
 							onChange={(event) => setBody(event.target.value)}
 							placeholder={t("support.placeholder")}
-							rows={1}
+							rows={2}
 							value={body}
 						/>
-						<Button
-							className="h-11 shrink-0 px-3 sm:px-4"
-							disabled={!body.trim() || !open || sendMessage.isPending}
-							type="submit"
-						>
-							<Send className="size-4" />
-							<span className="hidden sm:inline">{t("support.send")}</span>
-						</Button>
+						<div className="support-quick-replies">
+							{quickReplies.map((reply) => (
+								<button
+									className="support-quick-reply"
+									disabled={!open || sendMessage.isPending}
+									key={reply}
+									onClick={() => setBody(reply)}
+									type="button"
+								>
+									{reply}
+								</button>
+							))}
+						</div>
+						<div className="support-composer-actions">
+							<Button
+								aria-label={t("support.attachProof")}
+								className="support-icon-button"
+								disabled={!open || sendMessage.isPending}
+								title={t("support.attachProof")}
+								type="button"
+								variant="ghost"
+							>
+								<Paperclip className="size-4" />
+							</Button>
+							<Button
+								aria-label={t("support.send")}
+								className="support-send-button"
+								disabled={!body.trim() || !open || sendMessage.isPending}
+								type="submit"
+							>
+								{sendMessage.isPending ? (
+									<Loader2 className="size-4 animate-spin" />
+								) : (
+									<Send className="size-4" />
+								)}
+							</Button>
+						</div>
 					</div>
 				</form>
 			</section>
+			<div
+				aria-atomic="true"
+				aria-live="polite"
+				className="sr-only"
+				ref={liveRegionRef}
+			/>
 		</div>
 	);
 }

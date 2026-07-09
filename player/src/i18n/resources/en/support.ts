@@ -1,15 +1,25 @@
 export const support = {
 	support: {
 		closed: "Conversation is closed",
+		attachProof: "Attach proof",
 		description: "Send wallet, bet, or account questions to the operations team.",
 		emptyDescription:
 			"Type your issue below. Keep payment references or bet numbers ready.",
 		emptyTitle: "No messages yet",
 		loading: "Loading messages",
+		messageThread: "Support message thread",
 		newConversation: "Start a new conversation",
 		open: "Conversation is open",
 		operatorMonitored: "Operator monitored",
 		placeholder: "Write a message",
+		quick: {
+			account: "Account help",
+			betTicket: "Bet ticket problem",
+			deposit: "Deposit issue",
+			withdraw: "Withdraw pending",
+		},
+		replyComposer: "Support reply composer",
+		responseNote: "Admin support usually replies in this thread.",
 		send: "Send",
 		sendFailed: "Send failed",
 		sendFailedMessage: "Message could not be sent.",
