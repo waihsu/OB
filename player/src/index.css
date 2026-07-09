@@ -7696,22 +7696,34 @@
     }
 
     .support-messenger-shell {
-      height: clamp(30rem, calc(100dvh - 11rem), 42rem);
+      height: clamp(32rem, calc(100dvh - 10rem), 44rem);
       border-radius: var(--radius-lg);
     }
 
     .support-chat-header {
-      align-items: flex-start;
-      flex-direction: column;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding: 0.75rem 0.8rem;
+    }
+
+    .support-avatar {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    .support-status-chip {
+      min-height: 1.8rem;
+      padding-inline: 0.65rem;
     }
 
     .support-message-list,
     .support-chat-form {
-      padding: 0.8rem;
+      padding: 0.65rem;
     }
 
     .support-message-bubble {
-      max-width: 92%;
+      max-width: 90%;
     }
 
     .support-composer-box {
@@ -7720,11 +7732,33 @@
         "input"
         "quick"
         "actions";
+      gap: 0.5rem;
+      padding: 0.65rem;
+    }
+
+    .support-composer-input {
+      min-height: 2.75rem;
+      max-height: 5.5rem;
+    }
+
+    .support-quick-replies {
+      gap: 0.35rem;
+    }
+
+    .support-quick-reply {
+      min-height: 1.7rem;
+      padding-inline: 0.55rem;
     }
 
     .support-composer-actions {
       flex-direction: row;
       justify-content: flex-end;
+    }
+
+    .support-icon-button,
+    .support-send-button {
+      width: 2.45rem;
+      height: 2.45rem;
     }
   }
 
