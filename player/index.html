@@ -38,6 +38,89 @@
     />
     <meta name="twitter:image" content="https://player.hsuwai.space/og.svg" />
     <title>OB 2D Player | Live Draws, Wallet, Bets</title>
+    <script>
+      (() => {
+        const reloadKey = "ob-player-stale-build-reload-at";
+        const recoveryParam = "__ob_refresh";
+        const cooldownMs = 30000;
+        const patterns = [
+          "Failed to fetch dynamically imported module",
+          "Failed to load module script",
+          "Importing a module script failed",
+          "error loading dynamically imported module",
+          "Expected a JavaScript-or-Wasm module script",
+          "MIME type of \"text/html\"",
+          "MIME type of 'text/html'",
+          "MIME type ('text/html')",
+          "Strict MIME type checking",
+          "Cannot read properties of undefined (reading 'component')",
+          "Cannot read property 'component' of undefined",
+          "vite:preloadError",
+        ];
+        const textFrom = (value) => {
+          if (!value) return "";
+          if (typeof value === "string") return value;
+          if (value instanceof Error) return `${value.name}: ${value.message}`;
+          return [value.type, value.message, value.reason]
+            .filter(Boolean)
+            .map(String)
+            .join(" ");
+        };
+        const isRecoverable = (value) => {
+          const text = textFrom(value);
+          return patterns.some((pattern) => text.includes(pattern));
+        };
+        const isAssetTarget = (target) => {
+          if (!target) return false;
+          const tagName = target.tagName;
+          return (
+            (tagName === "SCRIPT" && target.src?.includes("/assets/")) ||
+            (tagName === "LINK" && target.href?.includes("/assets/"))
+          );
+        };
+        const reload = () => {
+          const now = Date.now();
+          let lastReloadAt = 0;
+          try {
+            lastReloadAt = Number(sessionStorage.getItem(reloadKey) || 0);
+          } catch {
+            lastReloadAt = 0;
+          }
+          if (now - lastReloadAt < cooldownMs) return;
+          try {
+            sessionStorage.setItem(reloadKey, String(now));
+          } catch {
+            // Ignore storage failures; a one-time URL bust is still useful.
+          }
+          const url = new URL(window.location.href);
+          url.searchParams.set(recoveryParam, String(now));
+          window.location.replace(url);
+        };
+        window.addEventListener("vite:preloadError", (event) => {
+          event.preventDefault();
+          reload();
+        });
+        window.addEventListener("unhandledrejection", (event) => {
+          if (isRecoverable(event.reason)) {
+            event.preventDefault();
+            reload();
+          }
+        });
+        window.addEventListener(
+          "error",
+          (event) => {
+            if (
+              isAssetTarget(event.target) ||
+              isRecoverable(event.error || event.message)
+            ) {
+              event.preventDefault();
+              reload();
+            }
+          },
+          true,
+        );
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

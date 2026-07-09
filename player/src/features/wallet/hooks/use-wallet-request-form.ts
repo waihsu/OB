@@ -22,7 +22,7 @@ import {
 } from "../utils/wallet-formatters";
 import { uploadWalletProof } from "../utils/wallet-proof-upload";
 
-export function useWalletRequestForm() {
+export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY) {
 	const { t } = useTranslation();
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
@@ -64,7 +64,10 @@ export function useWalletRequestForm() {
 				Boolean(senderPhone.trim()) &&
 				hasValidPaymentReference &&
 				Boolean(paymentProofUrl.trim())
-			: Boolean(paymentMethodState) && Boolean(senderAccountName.trim()) && Boolean(senderPhone.trim()));
+			: numericAmount <= availableBalance &&
+				Boolean(paymentMethodState) &&
+				Boolean(senderAccountName.trim()) &&
+				Boolean(senderPhone.trim()));
 	const groupedAccounts = useMemo(() => {
 		const groups = new Map<Exclude<WalletPaymentMethod, "cash">, PaymentAccount[]>();
 
@@ -209,6 +212,19 @@ export function useWalletRequestForm() {
 
 			if (!numericAmount || numericAmount <= 0) {
 				const message = t("wallet.toast.invalidAmount");
+				setFeedback(message);
+				showToast({
+					message,
+					title: t("wallet.toast.invalidAmountTitle"),
+					tone: "error",
+				});
+				return;
+			}
+
+			if (numericAmount > availableBalance) {
+				const message = t("wallet.toast.insufficientBalance", {
+					amount: formatAmount(availableBalance),
+				});
 				setFeedback(message);
 				showToast({
 					message,

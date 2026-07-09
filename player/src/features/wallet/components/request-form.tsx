@@ -1,7 +1,17 @@
-import { Loader2, Plus } from "lucide-react";
+import {
+	ArrowDownToLine,
+	ArrowUpFromLine,
+	CheckCircle2,
+	Clock3,
+	CreditCard,
+	Loader2,
+	Plus,
+	ShieldCheck,
+	WalletCards,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
 import { ConfirmActionButton } from "@/components/confirm-action";
+import { Button } from "@/components/ui/button";
 import { AmountField } from "./amount-field";
 import { PaymentAccountSelect } from "./payment-account-select";
 import { ProofUploadField } from "./proof-upload-field";
@@ -18,148 +28,258 @@ import {
 
 export function RequestForm({ walletBalance }: { walletBalance?: number }) {
 	const { t } = useTranslation();
-	const form = useWalletRequestForm();
-
 	const balance = walletBalance ?? 0;
+	const form = useWalletRequestForm(balance);
+	const amount = form.numericAmount || 0;
+	const balanceAfter =
+		form.type === "withdrawal" ? balance - amount : balance + amount;
+	const isWithdrawalOverBalance = form.type === "withdrawal" && amount > balance;
+	const canSubmit =
+		form.canSubmit &&
+		!form.createRequest.isPending &&
+		!form.isUploading &&
+		!isWithdrawalOverBalance;
+	const requestIcon =
+		form.type === "withdrawal" ? (
+			<ArrowUpFromLine className="size-4" />
+		) : (
+			<ArrowDownToLine className="size-4" />
+		);
 
 	return (
 		<form className="premium-card wallet-request-form" onSubmit={form.submit}>
-			<div className="wallet-request-form-header flex flex-col gap-3 border-b border-white/10 px-4 py-4 sm:flex-row sm:items-start sm:justify-between">
-				<div>
-					<div className="section-eyebrow">{t("wallet.form.walletDesk")}</div>
-					<h2 className="text-base font-semibold">{t("wallet.form.title")}</h2>
-					<p className="mt-1 text-sm text-muted-foreground">
-						{t("wallet.form.description")}
-					</p>
-				</div>
-				<div className="rounded-lg border border-white/10 bg-white/6 px-3 py-2 text-sm">
-					<div className="text-xs text-muted-foreground">
-						{t("wallet.form.requestAmount")}
+			<div className="wallet-request-form-header border-b border-white/10 px-4 py-4">
+				<div className="wallet-form-heading">
+					<div>
+						<div className="section-eyebrow">{t("wallet.form.walletDesk")}</div>
+						<h2 className="text-base font-semibold">{t("wallet.form.title")}</h2>
+						<p className="mt-1 text-sm text-muted-foreground">
+							{t("wallet.form.description")}
+						</p>
 					</div>
-					<div className="numeric mt-1 font-semibold">
-						{formatAmount(form.numericAmount || 0)}
+					<div className="wallet-request-mini-ledger" aria-label={t("wallet.form.requestAmount")}>
+						<div>
+							<span>{t("wallet.form.requestAmount")}</span>
+							<strong className="numeric">{formatAmount(amount)}</strong>
+						</div>
+						<div>
+							<span>{t("wallet.form.afterApproval")}</span>
+							<strong
+								className={`numeric ${
+									isWithdrawalOverBalance ? "text-destructive" : ""
+								}`}
+							>
+								{formatAmount(Math.max(balanceAfter, 0))}
+							</strong>
+						</div>
 					</div>
 				</div>
 			</div>
-			<div className="wallet-request-form-body grid gap-5 p-4 md:grid-cols-[minmax(0,1fr)_minmax(280px,0.42fr)]">
-				<div className="space-y-4">
-					{form.type === "deposit" ? (
-						<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+			<div className="wallet-request-form-body grid gap-5 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.38fr)]">
+				<div className="wallet-form-main space-y-4">
+					<section className="wallet-form-section">
+						<div className="wallet-form-step">
+							<span>1</span>
+							<div>
+								<h3>{t("wallet.form.requestSetup")}</h3>
+								<p>{t("wallet.form.requestSetupHint")}</p>
+							</div>
+						</div>
+						<div className="wallet-form-control-grid">
 							<RequestTypeSelector
 								disabled={form.createRequest.isPending}
 								onChange={form.setType}
 								type={form.type}
 							/>
-							<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4 ">
-								<div className="">
-									<PaymentAccountSelect
-										disabled={form.createRequest.isPending}
-										groupedAccounts={form.groupedAccounts}
-										isLoading={form.paymentAccounts.isPending}
-										onChange={form.setPaymentAccountId}
-										value={form.paymentAccountId}
-									/>
+							<div className="wallet-balance-tile">
+								<div className="flex items-center gap-2 text-xs text-muted-foreground">
+									<WalletCards className="size-4" />
+									<span>{t("wallet.form.availableBalance")}</span>
 								</div>
-								<div className="shrink-0">
-									<div className="rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-sm sm:border-l sm:border-white/6 sm:pl-4">
-										<div className="flex items-center gap-2">
-											<span className="inline-flex items-center justify-center w-5 h-5 rounded bg-white/6 text-xs">👛</span>
-											<div className="text-xs text-muted-foreground">
-												{t("wallet.form.availableBalance")}
-											</div>
-										</div>
-										<div className="numeric mt-1 font-semibold">{formatAmount(balance)}</div>
-									</div>
+								<div className="numeric mt-1 text-lg font-semibold">
+									{formatAmount(balance)}
 								</div>
 							</div>
 						</div>
-					) : (
-						<div className="grid gap-3 items-center sm:grid-cols-3">
-							<RequestTypeSelector
+					</section>
+
+					<section className="wallet-form-section">
+						<div className="wallet-form-step">
+							<span>2</span>
+							<div>
+								<h3>{t("wallet.form.amount")}</h3>
+								<p>
+									{form.type === "withdrawal"
+										? t("wallet.form.withdrawalHint")
+										: t("wallet.form.minimumDeposit", {
+												amount: formatAmount(MIN_DEPOSIT_AMOUNT),
+											})}
+								</p>
+							</div>
+						</div>
+						<div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+							<AmountField
+								amount={form.amount}
 								disabled={form.createRequest.isPending}
-								onChange={form.setType}
-								type={form.type}
+								helperText={t("wallet.form.afterApproval")}
+								minAmount={form.type === "deposit" ? MIN_DEPOSIT_AMOUNT : 1}
+								onChange={form.setAmount}
 							/>
-							<div className="space-y-2 sm:space-y-0 sm:flex sm:items-center sm:gap-2">
-								<span className="text-sm font-medium">
-									{t("wallet.form.paymentMethod")}
-								</span>
-									<div className="flex gap-2">
+							{form.type === "withdrawal" ? (
+								<Button
+									className="h-11 w-full shrink-0 sm:w-auto"
+									onClick={() => form.setAmount(String(balance))}
+									type="button"
+									variant="outline"
+								>
+									{t("wallet.actions.max")}
+								</Button>
+							) : null}
+						</div>
+						{isWithdrawalOverBalance ? (
+							<div className="wallet-field-alert">
+								{t("wallet.toast.insufficientBalance", {
+									amount: formatAmount(balance),
+								})}
+							</div>
+						) : null}
+					</section>
+
+					<section className="wallet-form-section">
+						<div className="wallet-form-step">
+							<span>3</span>
+							<div>
+								<h3>
+									{form.type === "withdrawal"
+										? t("wallet.form.payoutDetails")
+										: t("wallet.form.transferDetails")}
+								</h3>
+								<p>
+									{form.type === "withdrawal"
+										? t("wallet.form.payoutDetailsHint")
+										: t("wallet.form.transferDetailsHint")}
+								</p>
+							</div>
+						</div>
+
+						{form.type === "deposit" ? (
+							<div className="grid gap-4">
+								<PaymentAccountSelect
+									disabled={form.createRequest.isPending}
+									groupedAccounts={form.groupedAccounts}
+									isLoading={form.paymentAccounts.isPending}
+									onChange={form.setPaymentAccountId}
+									value={form.paymentAccountId}
+								/>
+								<SenderFields
+									disabled={form.createRequest.isPending}
+									onPaymentReferenceChange={form.setPaymentReference}
+									onSenderAccountNameChange={form.setSenderAccountName}
+									onSenderPhoneChange={form.setSenderPhone}
+									paymentReference={form.paymentReference}
+									senderAccountName={form.senderAccountName}
+									senderPhone={form.senderPhone}
+								/>
+							</div>
+						) : (
+							<div className="grid gap-4">
+								<div className="space-y-2">
+									<span className="text-sm font-medium">
+										{t("wallet.form.paymentMethod")}
+									</span>
+									<div className="wallet-method-grid">
 										{(["kpay", "wavepay"] as const).map((method) => (
 											<button
-												key={method}
-												type="button"
 												className={[
-													"h-11 min-w-[96px] rounded-lg border px-3 text-sm font-semibold capitalize transition flex items-center justify-center",
+													"wallet-method-button",
 													form.selectedPaymentMethod === method
-														? "border-emerald-300 bg-emerald-400 text-slate-950 shadow-md"
-														: "border-white/10 bg-white/7 text-muted-foreground hover:bg-white/10 hover:text-foreground",
+														? "wallet-method-button-active"
+														: "",
 												].join(" ")}
+												key={method}
 												onClick={() => form.setPaymentMethod(method)}
+												type="button"
 											>
-												<span className="inline-flex items-center justify-center w-5 h-5 rounded bg-white/8 text-xs mr-2">
-													{method === "kpay" ? "K" : "W"}
-												</span>
-												{paymentMethodLabel(method)}
+												<CreditCard className="size-4" />
+												<span>{paymentMethodLabel(method)}</span>
 											</button>
 										))}
 									</div>
-							</div>
-							<div className="rounded-lg border border-white/10 bg-white/6 px-3 py-2 text-sm sm:justify-self-end sm:border-l sm:border-white/6 sm:pl-4">
-								<div className="text-xs text-muted-foreground">
-									{t("wallet.form.availableBalance")}
 								</div>
-								<div className="numeric mt-1 font-semibold">{formatAmount(balance)}</div>
+								<SenderFields
+									disabled={form.createRequest.isPending}
+									nameLabel={t("wallet.form.recipientName")}
+									onPaymentReferenceChange={() => {}}
+									onSenderAccountNameChange={form.setSenderAccountName}
+									onSenderPhoneChange={form.setSenderPhone}
+									paymentReference=""
+									phoneLabel={t("wallet.form.recipientPhone")}
+									senderAccountName={form.senderAccountName}
+									senderPhone={form.senderPhone}
+									showReference={false}
+								/>
 							</div>
-						</div>
-					)}
+						)}
+					</section>
 
-					<div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-						<AmountField
-							amount={form.amount}
+					<label className="block space-y-2">
+						<span className="text-sm font-medium">{t("wallet.form.note")}</span>
+						<input
+							className="input-premium"
 							disabled={form.createRequest.isPending}
-							minAmount={form.type === "deposit" ? MIN_DEPOSIT_AMOUNT : 1}
-							onChange={form.setAmount}
+							maxLength={500}
+							onChange={(event) => form.setNote(event.target.value)}
+							placeholder={t("wallet.form.notePlaceholder")}
+							value={form.note}
 						/>
-						{form.type === "withdrawal" ? (
-							<Button
-								className="h-11 w-full sm:w-auto"
-								variant="outline"
-								type="button"
-								onClick={() => form.setAmount(String(balance))}
-							>
-								{t("wallet.actions.max")}
-							</Button>
-						) : null}
-					</div>
-
-					{form.type === "deposit" ? (
-						<SenderFields
-							disabled={form.createRequest.isPending}
-							onPaymentReferenceChange={form.setPaymentReference}
-							onSenderAccountNameChange={form.setSenderAccountName}
-							onSenderPhoneChange={form.setSenderPhone}
-							paymentReference={form.paymentReference}
-							senderAccountName={form.senderAccountName}
-							senderPhone={form.senderPhone}
-						/>
-					) : (
-						<SenderFields
-							disabled={form.createRequest.isPending}
-							onPaymentReferenceChange={() => {}}
-							onSenderAccountNameChange={form.setSenderAccountName}
-							onSenderPhoneChange={form.setSenderPhone}
-							paymentReference={""}
-							senderAccountName={form.senderAccountName}
-							senderPhone={form.senderPhone}
-							nameLabel={t("wallet.form.recipientName")}
-							phoneLabel={t("wallet.form.recipientPhone")}
-							showReference={false}
-						/>
-					)}
+					</label>
 				</div>
 
-				<div className="space-y-4">
+				<aside className="wallet-summary-rail space-y-4">
+					<div className="wallet-summary-card">
+						<div className="wallet-summary-card-header">
+							<div className="wallet-summary-icon">{requestIcon}</div>
+							<div>
+								<div className="section-eyebrow">{t("wallet.form.review")}</div>
+								<h3>{t(`wallet.request.${form.type}`)}</h3>
+							</div>
+						</div>
+						<div className="wallet-summary-rows">
+							<div>
+								<span>{t("wallet.form.currentBalance")}</span>
+								<strong className="numeric">{formatAmount(balance)}</strong>
+							</div>
+							<div>
+								<span>{t("wallet.form.requestAmount")}</span>
+								<strong className="numeric">{formatAmount(amount)}</strong>
+							</div>
+							<div>
+								<span>{t("wallet.form.afterApproval")}</span>
+								<strong
+									className={`numeric ${
+										isWithdrawalOverBalance ? "text-destructive" : ""
+									}`}
+								>
+									{formatAmount(Math.max(balanceAfter, 0))}
+								</strong>
+							</div>
+						</div>
+						<div className="wallet-summary-status">
+							{canSubmit ? (
+								<>
+									<CheckCircle2 className="size-4 text-emerald-200" />
+									<span>{t("wallet.form.readyToSubmit")}</span>
+								</>
+							) : (
+								<>
+									<Clock3 className="size-4 text-amber-200" />
+									<span>{t("wallet.form.needsDetails")}</span>
+								</>
+							)}
+						</div>
+					</div>
+
 					{form.type === "deposit" ? (
 						<>
 							<ReceiverCard
@@ -174,95 +294,72 @@ export function RequestForm({ walletBalance }: { walletBalance?: number }) {
 								uploadProof={form.uploadProof}
 							/>
 						</>
-					) : null}
-				</div>
-
-				<label className="space-y-2 lg:col-span-2">
-					<span className="text-sm font-medium">{t("wallet.form.note")}</span>
-					<input
-						className="input-premium"
-						disabled={form.createRequest.isPending}
-						maxLength={500}
-						onChange={(event) => form.setNote(event.target.value)}
-						placeholder={t("wallet.form.notePlaceholder")}
-						value={form.note}
-					/>
-				</label>
-			</div>
-			    <div className="wallet-request-form-footer flex flex-col gap-3 border-t border-white/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-					<div className="text-sm text-muted-foreground">
-						{form.type === "withdrawal"
-							? t("wallet.form.withdrawalHint")
-							: t("wallet.form.description")}
-					</div>
-				    <div className="flex items-center justify-end">
-				    {form.type === "withdrawal" ? (
-						(() => {
-							const amt = Number(form.amount) || 0;
-							const after = balance - amt;
-							const disabled =
-								form.createRequest.isPending ||
-								form.isUploading ||
-								!form.canSubmit ||
-								amt <= 0 ||
-								amt > balance;
-
-							return (
-								<ConfirmActionButton
-									className="h-11 w-full sm:w-auto"
-									disabled={disabled}
-									isBusy={form.createRequest.isPending}
-									onConfirm={() => void form.submitRequest()}
-									title={t("wallet.actions.confirmWithdrawal")}
-									description={
-										<div className="text-sm">
-											<div>
-												{t("wallet.form.amount")}: {formatAmount(amt)}
-											</div>
-											<div className="mt-2">
-												{t("wallet.form.balanceAfter")}: {formatAmount(after)}
-											</div>
-										</div>
-									}
-									confirmLabel={t("wallet.actions.confirmWithdrawal")}
-									cancelLabel={t("wallet.actions.cancel")}
-								>
-									{form.createRequest.isPending ? (
-										<Loader2 className="size-4 animate-spin" />
-									) : (
-										<Plus className="size-4" />
-									)}
-									<span>{t("wallet.actions.requestWithdrawal")}</span>
-								</ConfirmActionButton>
-							);
-						})()
 					) : (
-						<Button
-							className="h-11 w-full sm:w-auto"
-							disabled={
-								form.createRequest.isPending || form.isUploading || !form.canSubmit
-							}
-							type="submit"
-						>
-							{form.createRequest.isPending ? (
-								<Loader2 className="size-4 animate-spin" />
-							) : (
-								<Plus className="size-4" />
-							)}
-							<span>{t("wallet.actions.submit")}</span>
-						</Button>
+						<div className="wallet-summary-card wallet-summary-note">
+							<ShieldCheck className="size-5 text-emerald-200" />
+							<div>
+								<h3>{t("wallet.form.withdrawalReview")}</h3>
+								<p>{t("wallet.form.withdrawalReviewHint")}</p>
+							</div>
+						</div>
 					)}
+				</aside>
 			</div>
+
+			<div className="wallet-request-form-footer flex flex-col gap-3 border-t border-white/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+				<div className="text-sm text-muted-foreground">
+					{form.type === "withdrawal"
+						? t("wallet.form.withdrawalHint")
+						: t("wallet.form.description")}
+				</div>
+				{form.type === "withdrawal" ? (
+					<ConfirmActionButton
+						cancelLabel={t("wallet.actions.cancel")}
+						className="h-11 w-full sm:w-auto"
+						confirmLabel={t("wallet.actions.confirmWithdrawal")}
+						description={
+							<div className="text-sm">
+								<div>
+									{t("wallet.form.amount")}: {formatAmount(amount)}
+								</div>
+								<div className="mt-2">
+									{t("wallet.form.balanceAfter")}:{" "}
+									{formatAmount(Math.max(balanceAfter, 0))}
+								</div>
+							</div>
+						}
+						disabled={!canSubmit}
+						isBusy={form.createRequest.isPending}
+						onConfirm={() => void form.submitRequest()}
+						title={t("wallet.actions.confirmWithdrawal")}
+					>
+						{form.createRequest.isPending ? (
+							<Loader2 className="size-4 animate-spin" />
+						) : (
+							<Plus className="size-4" />
+						)}
+						<span>{t("wallet.actions.requestWithdrawal")}</span>
+					</ConfirmActionButton>
+				) : (
+					<Button className="h-11 w-full sm:w-auto" disabled={!canSubmit} type="submit">
+						{form.createRequest.isPending ? (
+							<Loader2 className="size-4 animate-spin" />
+						) : (
+							<Plus className="size-4" />
+						)}
+						<span>{t("wallet.actions.submit")}</span>
+					</Button>
+				)}
 			</div>
 			{form.createRequest.isError || form.feedback ? (
 				<div
-					role="status"
 					aria-live="polite"
 					className={`border-t border-white/10 px-4 py-3 text-sm ${
 						form.createRequest.isError
 							? "text-destructive"
 							: "text-muted-foreground"
 					}`}
+					role="status"
 				>
 					{form.createRequest.isError
 						? getErrorMessage(form.createRequest.error)

@@ -47,9 +47,12 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 	} = useBetSlip(initialSelection);
 
 	return (
-		<form className="space-y-5 pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-0" onSubmit={submit}>
+		<form
+			className="bet-workspace space-y-5 pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-0"
+			onSubmit={submit}
+		>
 			<section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] xl:gap-5">
-				<div className="premium-system-card min-w-0 p-3 sm:p-5">
+				<div className="premium-system-card bet-main-panel min-w-0 p-3 sm:p-5">
 					<DrawPickerCard
 						isBusy={placeManyBets.isPending}
 						limits={limits}

@@ -41,6 +41,395 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+@layer components {
+  .player-app-shell {
+    --app-accent: #16a34a;
+    --app-accent-strong: #0f8f3f;
+    --app-live: #22c55e;
+    --app-info: #38bdf8;
+    --app-warning: #f59e0b;
+    --app-danger: #ef4444;
+    --app-board: rgba(11, 18, 26, 0.94);
+    --app-panel: rgba(17, 24, 34, 0.92);
+    --app-panel-raised: rgba(25, 33, 44, 0.9);
+    --app-border: rgba(148, 163, 184, 0.16);
+    --app-border-strong: rgba(34, 197, 94, 0.28);
+    --app-shadow: 0 18px 44px rgba(0, 0, 0, 0.2);
+    background:
+      radial-gradient(circle at 12% 12%, rgba(34, 197, 94, 0.08), transparent 32rem),
+      radial-gradient(circle at 92% 18%, rgba(56, 189, 248, 0.06), transparent 30rem),
+      linear-gradient(180deg, rgba(7, 11, 17, 0.98), rgba(10, 15, 22, 0.98));
+  }
+
+  .player-app-main {
+    position: relative;
+  }
+
+  .player-app-shell .player-topbar {
+    border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+    background:
+      linear-gradient(180deg, rgba(9, 13, 20, 0.98), rgba(12, 18, 27, 0.94)),
+      var(--app-board);
+    box-shadow: 0 1px 0 rgba(34, 197, 94, 0.1);
+  }
+
+  .player-app-shell .player-brand-mark,
+  .player-app-shell .player-desktop-nav,
+  .player-app-shell .player-mobile-nav-inner,
+  .player-app-shell .player-balance-chip,
+  .player-app-shell .player-avatar-chip {
+    border-color: var(--app-border);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.055), transparent),
+      rgba(18, 24, 33, 0.88);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 10px 24px rgba(0, 0, 0, 0.14);
+  }
+
+  .player-app-shell .player-nav-link,
+  .player-app-shell .player-mobile-nav-link {
+    color: color-mix(in oklch, var(--foreground) 70%, var(--muted-foreground));
+  }
+
+  .player-app-shell .player-nav-link-active,
+  .player-app-shell .player-mobile-nav-link-active {
+    color: #bbf7d0;
+  }
+
+  .player-app-shell .player-nav-active-pill,
+  .player-app-shell .player-mobile-nav-active-pill {
+    border: 1px solid rgba(34, 197, 94, 0.38);
+    background:
+      linear-gradient(180deg, rgba(34, 197, 94, 0.24), rgba(34, 197, 94, 0.12)),
+      rgba(34, 197, 94, 0.08);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 10px 22px rgba(34, 197, 94, 0.12);
+  }
+
+  .player-app-shell .player-mobile-nav {
+    background: linear-gradient(180deg, transparent, rgba(8, 12, 19, 0.94) 42%);
+  }
+
+  .player-app-shell .designer-dashboard-shell {
+    gap: 1rem;
+  }
+
+  .player-app-shell .premium-card,
+  .player-app-shell .premium-panel,
+  .player-app-shell .surface-header,
+  .player-app-shell .stats-panel,
+  .player-app-shell .premium-side-card,
+  .player-app-shell .home-workstation,
+  .player-app-shell .market-brief-panel,
+  .player-app-shell .empty-premium-row,
+  .player-app-shell .side-row,
+  .player-app-shell .ticket-premium-row,
+  .player-app-shell .result-tile,
+  .player-app-shell .metric-tile,
+  .player-app-shell .live-market-card,
+  .player-app-shell .live-stat-card,
+  .player-app-shell .live-result-tile {
+    border-color: var(--app-border);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.01)),
+      var(--app-panel);
+    box-shadow:
+      var(--app-shadow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  }
+
+  .player-app-shell .premium-side-card {
+    overflow: hidden;
+  }
+
+  .player-app-shell .premium-side-card:hover,
+  .player-app-shell .side-row:hover,
+  .player-app-shell .ticket-premium-row:hover,
+  .player-app-shell .result-tile:hover {
+    border-color: color-mix(in oklch, var(--app-accent) 36%, var(--app-border));
+    background:
+      linear-gradient(180deg, rgba(34, 197, 94, 0.08), rgba(56, 189, 248, 0.025)),
+      var(--app-panel);
+  }
+
+  .player-app-shell .home-workstation {
+    border-color: color-mix(in oklch, var(--app-accent) 24%, var(--app-border));
+    background:
+      radial-gradient(circle at 18% 18%, rgba(34, 197, 94, 0.13), transparent 28rem),
+      radial-gradient(circle at 96% 10%, rgba(56, 189, 248, 0.08), transparent 22rem),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent),
+      rgba(14, 21, 31, 0.94);
+  }
+
+  .player-app-shell .home-workstation::before {
+    height: 3px;
+    background: linear-gradient(90deg, var(--app-accent), var(--app-info), transparent);
+    opacity: 0.9;
+  }
+
+  .player-app-shell .home-workstation-header {
+    gap: 1rem;
+    padding: 0.35rem 0.35rem 0.9rem;
+  }
+
+  .player-app-shell .home-workstation-header h1.home-title-gradient,
+  .player-app-shell .home-title-gradient {
+    color: var(--foreground);
+    font-size: clamp(1.45rem, 1.05rem + 0.9vw, 2rem);
+    font-weight: 850;
+    letter-spacing: 0;
+  }
+
+  .player-app-shell .home-bet-cta {
+    min-height: 44px;
+    border: 1px solid rgba(34, 197, 94, 0.42);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent),
+      linear-gradient(135deg, #22c55e, #16a34a);
+    color: #03160a;
+    box-shadow:
+      0 12px 26px rgba(34, 197, 94, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
+
+  .player-app-shell .market-brief-panel {
+    min-height: 280px;
+    border-color: rgba(56, 189, 248, 0.17);
+    background:
+      radial-gradient(circle at 16% 46%, rgba(34, 197, 94, 0.18), transparent 18rem),
+      linear-gradient(90deg, rgba(34, 197, 94, 0.11), transparent 48%),
+      rgba(9, 16, 24, 0.78);
+  }
+
+  .player-app-shell .market-brief-panel::before {
+    opacity: 0.22;
+  }
+
+  .player-app-shell .live-digit-card {
+    border-color: rgba(34, 197, 94, 0.34);
+    background:
+      linear-gradient(180deg, rgba(134, 239, 172, 0.14), rgba(34, 197, 94, 0.045)),
+      rgba(9, 30, 20, 0.64);
+    color: #86efac;
+    text-shadow: 0 12px 34px rgba(34, 197, 94, 0.26);
+  }
+
+  .player-app-shell .market-stat-tile,
+  .player-app-shell .home-market-facts > div,
+  .player-app-shell .home-market-action-copy,
+  .player-app-shell .home-ticket-summary > div {
+    border-color: rgba(148, 163, 184, 0.14);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015)),
+      rgba(20, 28, 38, 0.66);
+  }
+
+  .player-app-shell .home-live-result-sync,
+  .player-app-shell .live-refresh-meter {
+    border-color: rgba(148, 163, 184, 0.13);
+  }
+
+  .player-app-shell .stats-panel {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    padding: 0.85rem 1rem;
+  }
+
+  .player-app-shell .stat-item {
+    min-height: 68px;
+    padding: 0.5rem 1rem;
+  }
+
+  .player-app-shell .stat-icon {
+    border-width: 1px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .player-app-shell .premium-status-pill,
+  .player-app-shell .live-badge {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .player-app-shell .premium-system-eyebrow,
+  .player-app-shell .eyebrow,
+  .player-app-shell .home-workstation-header .eyebrow {
+    color: #4ade80;
+  }
+
+  @media (max-width: 767px) {
+    .player-app-shell .player-topbar .mx-auto {
+      min-height: 5.25rem;
+    }
+
+    .player-app-shell .player-brand-mark {
+      width: 3.25rem;
+      height: 3.25rem;
+    }
+
+    .player-app-shell .player-balance-chip {
+      min-height: 3rem;
+      min-width: 5rem;
+      text-align: center;
+    }
+
+    .player-app-shell .home-workstation {
+      padding: 0.9rem;
+    }
+
+    .player-app-shell .home-workstation-header {
+      align-items: flex-start;
+    }
+
+    .player-app-shell .market-brief-panel {
+      min-height: 360px;
+      padding: 1rem;
+    }
+
+    .player-app-shell .stats-panel {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 0.75rem;
+    }
+
+    .player-app-shell .stat-item {
+      min-height: 64px;
+      padding: 0.6rem;
+    }
+  }
+}
+
+@layer utilities {
+  .light .player-app-shell {
+    --app-board: rgba(255, 255, 255, 0.92);
+    --app-panel: rgba(255, 255, 255, 0.86);
+    --app-panel-raised: rgba(248, 250, 252, 0.92);
+    --app-border: rgba(15, 23, 42, 0.1);
+    --app-border-strong: rgba(22, 163, 74, 0.24);
+    --app-shadow: 0 14px 34px rgba(15, 23, 42, 0.075);
+    background:
+      radial-gradient(circle at 10% 12%, rgba(22, 163, 74, 0.1), transparent 32rem),
+      radial-gradient(circle at 94% 18%, rgba(14, 165, 233, 0.07), transparent 30rem),
+      linear-gradient(180deg, #f8fbf9, #eef5f0) !important;
+  }
+
+  .light .player-app-shell .player-topbar {
+    border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(249, 251, 250, 0.92)),
+      var(--app-board) !important;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.05) !important;
+  }
+
+  .light .player-app-shell .player-brand-mark,
+  .light .player-app-shell .player-desktop-nav,
+  .light .player-app-shell .player-mobile-nav-inner,
+  .light .player-app-shell .player-balance-chip,
+  .light .player-app-shell .player-avatar-chip {
+    border-color: var(--app-border) !important;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(250, 252, 250, 0.94)),
+      var(--app-panel) !important;
+    box-shadow:
+      0 10px 24px rgba(15, 23, 42, 0.055),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+  }
+
+  .light .player-app-shell .player-nav-link,
+  .light .player-app-shell .player-mobile-nav-link {
+    color: #5f6b64 !important;
+  }
+
+  .light .player-app-shell .player-nav-link-active,
+  .light .player-app-shell .player-mobile-nav-link-active {
+    color: #057a3d !important;
+  }
+
+  .light .player-app-shell .player-nav-active-pill,
+  .light .player-app-shell .player-mobile-nav-active-pill {
+    border-color: rgba(22, 163, 74, 0.34) !important;
+    background:
+      linear-gradient(180deg, rgba(34, 197, 94, 0.18), rgba(34, 197, 94, 0.08)),
+      rgba(34, 197, 94, 0.06) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+  }
+
+  .light .player-app-shell .player-mobile-nav {
+    background: linear-gradient(180deg, transparent, rgba(248, 251, 249, 0.96) 42%) !important;
+  }
+
+  .light .player-app-shell .premium-card,
+  .light .player-app-shell .premium-panel,
+  .light .player-app-shell .surface-header,
+  .light .player-app-shell .stats-panel,
+  .light .player-app-shell .premium-side-card,
+  .light .player-app-shell .home-workstation,
+  .light .player-app-shell .market-brief-panel,
+  .light .player-app-shell .empty-premium-row,
+  .light .player-app-shell .side-row,
+  .light .player-app-shell .ticket-premium-row,
+  .light .player-app-shell .result-tile,
+  .light .player-app-shell .metric-tile,
+  .light .player-app-shell .live-market-card,
+  .light .player-app-shell .live-stat-card,
+  .light .player-app-shell .live-result-tile {
+    border-color: var(--app-border) !important;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(250, 252, 250, 0.9)),
+      var(--app-panel) !important;
+    box-shadow:
+      var(--app-shadow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.86) !important;
+  }
+
+  .light .player-app-shell .home-workstation {
+    border-color: rgba(22, 163, 74, 0.18) !important;
+    background:
+      radial-gradient(circle at 18% 18%, rgba(34, 197, 94, 0.12), transparent 28rem),
+      radial-gradient(circle at 96% 10%, rgba(14, 165, 233, 0.07), transparent 22rem),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(250, 252, 250, 0.92)) !important;
+  }
+
+  .light .player-app-shell .home-workstation-header h1.home-title-gradient,
+  .light .player-app-shell .home-title-gradient {
+    color: #102018 !important;
+  }
+
+  .light .player-app-shell .market-brief-panel {
+    border-color: rgba(15, 23, 42, 0.1) !important;
+    background:
+      radial-gradient(circle at 16% 46%, rgba(34, 197, 94, 0.15), transparent 18rem),
+      linear-gradient(90deg, rgba(34, 197, 94, 0.09), transparent 48%),
+      rgba(255, 255, 255, 0.82) !important;
+  }
+
+  .light .player-app-shell .live-digit-card {
+    border-color: rgba(22, 163, 74, 0.28) !important;
+    background:
+      linear-gradient(180deg, rgba(220, 252, 231, 0.92), rgba(240, 253, 244, 0.86)),
+      rgba(255, 255, 255, 0.9) !important;
+    color: #16a34a !important;
+    text-shadow: 0 10px 26px rgba(22, 163, 74, 0.16) !important;
+  }
+
+  .light .player-app-shell .market-stat-tile,
+  .light .player-app-shell .home-market-facts > div,
+  .light .player-app-shell .home-market-action-copy,
+  .light .player-app-shell .home-ticket-summary > div {
+    border-color: rgba(15, 23, 42, 0.08) !important;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(248, 250, 252, 0.86)),
+      rgba(255, 255, 255, 0.82) !important;
+  }
+
+  .light .player-app-shell .premium-system-eyebrow,
+  .light .player-app-shell .eyebrow,
+  .light .player-app-shell .home-workstation-header .eyebrow {
+    color: #047a3d !important;
+  }
+}
+
 :root {
   --radius: 0.5rem;
   --space-1: 0.25rem;
@@ -2697,6 +3086,53 @@
     font-size: clamp(1.8rem, 2.4vw, 2.35rem) !important;
   }
 
+  .wallet-form-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, auto);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .wallet-request-mini-ledger {
+    display: grid;
+    min-width: 220px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .wallet-request-mini-ledger > div,
+  .wallet-balance-tile,
+  .wallet-form-section,
+  .wallet-summary-card {
+    border: 1px solid var(--border-normal);
+    background:
+      linear-gradient(180deg, color-mix(in oklch, white 7%, transparent), transparent),
+      color-mix(in oklch, var(--surface-2) 48%, transparent);
+  }
+
+  .wallet-request-mini-ledger > div {
+    border-radius: var(--radius-md);
+    padding: 0.62rem 0.7rem;
+  }
+
+  .wallet-request-mini-ledger span,
+  .wallet-summary-rows span,
+  .wallet-amount-helper {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: var(--type-caption);
+    line-height: 1.25;
+  }
+
+  .wallet-request-mini-ledger strong {
+    display: block;
+    margin-top: 0.18rem;
+    color: var(--foreground);
+    font-size: var(--type-body-sm);
+    font-weight: 750;
+    line-height: 1.1;
+  }
+
   .wallet-request-form-header,
   .wallet-request-table-header {
     padding: 0.85rem 1rem;
@@ -2722,6 +3158,209 @@
 
   .wallet-request-form .input-premium {
     height: 2.55rem;
+  }
+
+  .wallet-form-main {
+    min-width: 0;
+  }
+
+  .wallet-form-section {
+    border-radius: var(--radius-lg);
+    padding: 0.85rem;
+  }
+
+  .wallet-form-step {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.65rem;
+    align-items: start;
+    margin-bottom: 0.8rem;
+  }
+
+  .wallet-form-step > span {
+    display: inline-flex;
+    width: 1.55rem;
+    height: 1.55rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--success-border);
+    border-radius: 999px;
+    background: var(--success-soft);
+    color: var(--success-text);
+    font-size: var(--type-caption);
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .wallet-form-step h3,
+  .wallet-summary-card h3 {
+    margin: 0;
+    color: var(--foreground);
+    font-size: var(--type-body);
+    font-weight: 750;
+    line-height: 1.2;
+  }
+
+  .wallet-form-step p,
+  .wallet-summary-note p {
+    margin-top: 0.18rem;
+    color: var(--muted-foreground);
+    font-size: var(--type-body-sm);
+    line-height: 1.35;
+  }
+
+  .wallet-form-control-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 0.36fr);
+    gap: 0.85rem;
+    align-items: end;
+  }
+
+  .wallet-balance-tile {
+    min-height: 4.75rem;
+    border-radius: var(--radius-md);
+    padding: 0.75rem;
+  }
+
+  .wallet-amount-field {
+    display: grid;
+    min-width: 0;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(180px, 0.58fr) minmax(220px, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+  }
+
+  .wallet-quick-amount-grid,
+  .wallet-method-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .wallet-quick-amount,
+  .wallet-method-button {
+    display: inline-flex;
+    min-width: 0;
+    height: 2.55rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: 1px solid var(--border-normal);
+    border-radius: var(--radius-md);
+    background: color-mix(in oklch, var(--surface-2) 48%, transparent);
+    color: var(--foreground);
+    font-size: var(--type-body-sm);
+    font-weight: 750;
+    line-height: 1;
+    transition:
+      transform 160ms ease,
+      border-color 160ms ease,
+      background 160ms ease,
+      color 160ms ease;
+  }
+
+  .wallet-quick-amount:hover,
+  .wallet-method-button:hover {
+    transform: translateY(-1px);
+    border-color: var(--success-border);
+    background: var(--success-soft);
+    color: var(--success-text);
+  }
+
+  .wallet-quick-amount-active,
+  .wallet-method-button-active {
+    border-color: color-mix(in oklch, var(--premium-primary) 72%, white) !important;
+    background: linear-gradient(180deg, #63e6af, var(--premium-primary)) !important;
+    color: #03140e !important;
+    box-shadow: 0 10px 24px rgba(16, 217, 156, 0.22);
+  }
+
+  .wallet-method-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wallet-field-alert {
+    border: 1px solid color-mix(in oklch, var(--destructive) 40%, transparent);
+    border-radius: var(--radius-md);
+    background: color-mix(in oklch, var(--destructive) 12%, transparent);
+    padding: 0.65rem 0.75rem;
+    color: var(--destructive);
+    font-size: var(--type-body-sm);
+    font-weight: 650;
+  }
+
+  .wallet-summary-rail {
+    min-width: 0;
+  }
+
+  .wallet-summary-card {
+    border-radius: var(--radius-lg);
+    padding: 0.85rem;
+  }
+
+  .wallet-summary-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .wallet-summary-icon {
+    display: inline-flex;
+    width: 2.35rem;
+    height: 2.35rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--success-border);
+    border-radius: var(--radius-md);
+    background: var(--success-soft);
+    color: var(--success-text);
+  }
+
+  .wallet-summary-rows {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+  }
+
+  .wallet-summary-rows > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 0.5rem;
+  }
+
+  .wallet-summary-rows > div:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .wallet-summary-rows strong {
+    color: var(--foreground);
+    font-size: var(--type-body-sm);
+    font-weight: 800;
+    text-align: right;
+  }
+
+  .wallet-summary-status {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.85rem;
+    border-radius: var(--radius-md);
+    background: color-mix(in oklch, var(--surface-1) 72%, transparent);
+    padding: 0.62rem 0.7rem;
+    color: var(--muted-foreground);
+    font-size: var(--type-body-sm);
+    font-weight: 700;
+  }
+
+  .wallet-summary-note {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.65rem;
   }
 
   .wallet-request-form [data-slot="button"],
@@ -2757,6 +3396,19 @@
 
   .wallet-request-primary {
     min-width: 0;
+  }
+
+  .wallet-request-type-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--surface-2) 54%, transparent);
+    padding: 0.3rem 0.55rem;
+    color: var(--foreground);
+    font-size: var(--type-caption);
+    font-weight: 800;
+    line-height: 1;
   }
 
   .wallet-request-amount {
@@ -5142,6 +5794,17 @@
     .wallet-request-detail-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .wallet-form-heading,
+    .wallet-form-control-grid,
+    .wallet-amount-field {
+      grid-template-columns: 1fr;
+    }
+
+    .wallet-request-mini-ledger {
+      width: 100%;
+      min-width: 0;
+    }
   }
 }
 
@@ -5171,6 +5834,28 @@
 
     .wallet-request-form-footer {
       padding: 0.75rem 0.8rem;
+    }
+
+    .wallet-form-section,
+    .wallet-summary-card {
+      padding: 0.75rem;
+    }
+
+    .wallet-form-step {
+      gap: 0.55rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .wallet-request-mini-ledger,
+    .wallet-quick-amount-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .wallet-quick-amount,
+    .wallet-method-button {
+      height: 2.6rem;
+      padding-inline: 0.5rem;
+      font-size: var(--type-caption);
     }
 
     .wallet-proof-upload {
@@ -5976,6 +6661,66 @@
     color: var(--primary-foreground) !important;
   }
 
+  .light .bet-workspace .bet-main-panel,
+  .light .bet-workspace .premium-card,
+  .light .bet-workspace .premium-side-card {
+    background:
+      radial-gradient(circle at 8% 0%, color-mix(in oklch, #38bdf8 9%, transparent), transparent 34%),
+      radial-gradient(circle at 92% 14%, color-mix(in oklch, var(--premium-primary) 9%, transparent), transparent 28%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 252, 249, 0.94)) !important;
+    border-color: color-mix(in oklch, #38bdf8 18%, var(--glass-border)) !important;
+    box-shadow:
+      0 16px 42px rgba(15, 23, 42, 0.075),
+      var(--glass-inset) !important;
+  }
+
+  .light .bet-workspace .bet-draw-summary,
+  .light .bet-workspace .two-d-composer-panel,
+  .light .bet-workspace .two-d-preview-panel,
+  .light .bet-workspace .mobile-bet-slip-shell {
+    background:
+      linear-gradient(135deg, color-mix(in oklch, #38bdf8 7%, transparent), color-mix(in oklch, var(--premium-primary) 5%, transparent)),
+      rgba(255, 255, 255, 0.96) !important;
+    border-color: color-mix(in oklch, #38bdf8 20%, var(--glass-border)) !important;
+    box-shadow:
+      0 12px 30px rgba(15, 23, 42, 0.065),
+      var(--glass-inset) !important;
+  }
+
+  .light .bet-workspace .two-d-keypad-hub,
+  .light .bet-workspace .two-d-entry-display {
+    background:
+      radial-gradient(circle at 50% 28%, color-mix(in oklch, var(--premium-primary) 13%, transparent), transparent 54%),
+      rgba(255, 255, 255, 0.92) !important;
+    border-color: color-mix(in oklch, var(--premium-primary) 26%, var(--glass-border)) !important;
+  }
+
+  .light .bet-workspace .two-d-keypad-key,
+  .light .bet-workspace .two-d-method-key,
+  .light .bet-workspace .draw-info-card,
+  .light .bet-workspace .mobile-bet-slip-summary,
+  .light .bet-workspace .mobile-bet-slip-amount,
+  .light .bet-workspace .bet-slip-review-card,
+  .light .bet-workspace .selected-number-empty {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(247, 250, 248, 0.92)) !important;
+    border-color: color-mix(in oklch, #38bdf8 14%, var(--glass-border)) !important;
+    color: var(--foreground) !important;
+    box-shadow: var(--glass-inset) !important;
+  }
+
+  .light .bet-workspace .two-d-method-key-active,
+  .light .bet-workspace .quick-amount-chip-active,
+  .light .bet-workspace .selected-number-token,
+  .light .bet-workspace .number-tile-selected {
+    background: linear-gradient(135deg, #22c55e, #16a34a) !important;
+    border-color: #16a34a !important;
+    color: #04110a !important;
+    box-shadow:
+      0 10px 22px rgba(22, 163, 74, 0.18),
+      var(--glass-inset) !important;
+  }
+
   .light .section-eyebrow,
   .light .designer-kicker,
   .light .home-title-gradient,
@@ -6111,9 +6856,27 @@
 
   .light .bet-history-values > div,
   .light .draw-info-card,
-  .light .wallet-proof-upload {
+  .light .wallet-proof-upload,
+  .light .wallet-request-mini-ledger > div,
+  .light .wallet-balance-tile,
+  .light .wallet-form-section,
+  .light .wallet-summary-card,
+  .light .wallet-quick-amount,
+  .light .wallet-method-button {
     background: #f7faf7 !important;
     border-color: var(--glass-border) !important;
+  }
+
+  .light .wallet-summary-status,
+  .light .wallet-request-type-chip {
+    background: #eef6ef !important;
+  }
+
+  .light .wallet-quick-amount-active,
+  .light .wallet-method-button-active {
+    border-color: color-mix(in oklch, var(--premium-primary) 44%, white) !important;
+    background: linear-gradient(180deg, #65e6ad, #16c78f) !important;
+    color: #032018 !important;
   }
 
   .light .support-message-list {
@@ -6427,6 +7190,187 @@
     gap: 1rem;
     border-bottom: 1px solid var(--premium-border);
     padding: 1rem;
+  }
+
+  .bet-workspace {
+    --bet-accent: #22c55e;
+    --bet-accent-strong: #16a34a;
+    --bet-info: #38bdf8;
+    --bet-warning: #f59e0b;
+    --bet-surface: color-mix(in oklch, var(--surface-1) 86%, transparent);
+    --bet-surface-raised: color-mix(in oklch, var(--surface-2) 72%, transparent);
+    --bet-border: color-mix(in oklch, var(--bet-accent) 24%, var(--border-normal));
+  }
+
+  .dark .bet-workspace {
+    --bet-surface: rgba(13, 19, 27, 0.92);
+    --bet-surface-raised: rgba(24, 32, 43, 0.9);
+    --bet-border: rgba(56, 189, 248, 0.18);
+  }
+
+  .bet-workspace .bet-main-panel,
+  .bet-workspace .premium-side-card,
+  .bet-workspace .premium-card {
+    border-color: var(--bet-border);
+    background:
+      radial-gradient(circle at 8% 0%, color-mix(in oklch, var(--bet-info) 10%, transparent), transparent 34%),
+      radial-gradient(circle at 92% 14%, color-mix(in oklch, var(--bet-accent) 10%, transparent), transparent 28%),
+      linear-gradient(180deg, color-mix(in oklch, white 5%, transparent), transparent),
+      var(--bet-surface);
+    box-shadow:
+      0 18px 48px color-mix(in oklch, var(--foreground) 13%, transparent),
+      var(--glass-inset);
+  }
+
+  .bet-workspace .bet-draw-summary {
+    border-color: color-mix(in oklch, var(--bet-info) 26%, var(--border-normal));
+    background:
+      linear-gradient(90deg, color-mix(in oklch, var(--bet-info) 12%, transparent), transparent 44%),
+      linear-gradient(180deg, color-mix(in oklch, var(--bet-accent) 7%, transparent), transparent),
+      var(--bet-surface-raised);
+  }
+
+  .bet-workspace .draw-game-badge {
+    border-color: color-mix(in oklch, var(--bet-warning) 34%, transparent);
+    background: color-mix(in oklch, var(--bet-warning) 14%, transparent);
+    color: color-mix(in oklch, var(--bet-warning) 78%, var(--foreground));
+  }
+
+  .bet-workspace .draw-info-card,
+  .bet-workspace .two-d-preview-panel,
+  .bet-workspace .number-entry-panel {
+    border-color: color-mix(in oklch, var(--bet-info) 18%, var(--border-normal));
+    background:
+      linear-gradient(180deg, color-mix(in oklch, white 6%, transparent), transparent),
+      var(--bet-surface-raised);
+  }
+
+  .bet-workspace .input-premium {
+    border-color: color-mix(in oklch, var(--bet-info) 18%, var(--border-normal));
+    background: color-mix(in oklch, var(--surface-2) 64%, transparent);
+  }
+
+  .dark .bet-workspace .input-premium {
+    background: rgba(17, 24, 34, 0.92);
+  }
+
+  .bet-workspace .input-premium:focus {
+    border-color: color-mix(in oklch, var(--bet-info) 54%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--bet-info) 15%, transparent);
+  }
+
+  .bet-workspace .two-d-composer-panel {
+    border-color: color-mix(in oklch, var(--bet-info) 22%, var(--border-normal));
+    background:
+      radial-gradient(circle at 50% 35%, color-mix(in oklch, var(--bet-accent) 14%, transparent), transparent 38%),
+      radial-gradient(circle at 5% 8%, color-mix(in oklch, var(--bet-info) 12%, transparent), transparent 32%),
+      linear-gradient(180deg, color-mix(in oklch, white 5%, transparent), transparent),
+      var(--bet-surface-raised);
+  }
+
+  .bet-workspace .two-d-keypad-hub {
+    border-color: color-mix(in oklch, var(--bet-accent) 22%, var(--border-normal));
+    background:
+      radial-gradient(circle at 50% 32%, color-mix(in oklch, var(--bet-accent) 16%, transparent), transparent 52%),
+      color-mix(in oklch, var(--surface-1) 44%, transparent);
+  }
+
+  .bet-workspace .two-d-entry-display {
+    border-color: color-mix(in oklch, var(--bet-accent) 28%, var(--border-normal));
+    background:
+      radial-gradient(circle at 18% 28%, color-mix(in oklch, var(--bet-accent) 20%, transparent), transparent 52%),
+      linear-gradient(180deg, color-mix(in oklch, white 5%, transparent), transparent),
+      color-mix(in oklch, var(--surface-1) 66%, transparent);
+  }
+
+  .bet-workspace .two-d-keypad-key {
+    border-color: color-mix(in oklch, var(--bet-info) 18%, var(--border-normal));
+    background:
+      linear-gradient(180deg, color-mix(in oklch, white 9%, transparent), transparent),
+      color-mix(in oklch, var(--surface-2) 70%, transparent);
+    box-shadow:
+      0 10px 20px color-mix(in oklch, var(--foreground) 12%, transparent),
+      var(--glass-inset);
+  }
+
+  .bet-workspace .two-d-keypad-key:hover,
+  .bet-workspace .two-d-keypad-key:focus-visible {
+    border-color: color-mix(in oklch, var(--bet-accent) 48%, transparent);
+    background: color-mix(in oklch, var(--bet-accent) 16%, var(--surface-2));
+    color: var(--success-text);
+  }
+
+  .bet-workspace .two-d-method-key {
+    border-color: color-mix(in oklch, var(--bet-info) 14%, var(--border-normal));
+    background:
+      linear-gradient(180deg, color-mix(in oklch, white 5%, transparent), transparent),
+      color-mix(in oklch, var(--surface-2) 58%, transparent);
+  }
+
+  .bet-workspace .two-d-method-key:hover {
+    border-color: color-mix(in oklch, var(--bet-info) 42%, transparent);
+    background: color-mix(in oklch, var(--bet-info) 12%, var(--surface-2));
+  }
+
+  .bet-workspace .two-d-method-key-active {
+    border-color: color-mix(in oklch, var(--bet-accent) 58%, transparent);
+    background:
+      linear-gradient(135deg, color-mix(in oklch, var(--bet-accent) 22%, transparent), color-mix(in oklch, var(--bet-info) 9%, transparent)),
+      color-mix(in oklch, var(--surface-2) 72%, transparent);
+    box-shadow:
+      0 12px 26px color-mix(in oklch, var(--bet-accent) 12%, transparent),
+      var(--glass-inset);
+  }
+
+  .bet-workspace .two-d-composer-summary,
+  .bet-workspace .two-d-method-key-active .two-d-method-mode {
+    border-color: color-mix(in oklch, var(--bet-accent) 42%, transparent);
+    background: color-mix(in oklch, var(--bet-accent) 15%, transparent);
+  }
+
+  .bet-workspace .two-d-preview-add-button,
+  .bet-workspace .mobile-bet-slip-place,
+  .bet-workspace button[type="submit"] {
+    background:
+      linear-gradient(180deg, color-mix(in oklch, white 10%, transparent), transparent),
+      linear-gradient(135deg, var(--bet-accent), var(--bet-accent-strong));
+    color: #04110a;
+    box-shadow:
+      0 14px 28px color-mix(in oklch, var(--bet-accent) 20%, transparent),
+      var(--glass-inset);
+  }
+
+  .bet-workspace .quick-amount-chip-active,
+  .bet-workspace .selected-number-token,
+  .bet-workspace .number-tile-selected {
+    border-color: var(--bet-accent);
+    background: linear-gradient(135deg, var(--bet-accent), var(--bet-accent-strong));
+    color: #04110a;
+  }
+
+  .bet-workspace .selected-number-empty,
+  .bet-workspace .bet-slip-review-card,
+  .bet-workspace .mobile-bet-slip-summary,
+  .bet-workspace .mobile-bet-slip-amount {
+    border-color: color-mix(in oklch, var(--bet-info) 16%, var(--border-normal));
+    background: color-mix(in oklch, var(--surface-2) 58%, transparent);
+  }
+
+  .bet-workspace .mobile-bet-slip-shell {
+    border-color: color-mix(in oklch, var(--bet-accent) 28%, var(--border-normal));
+    background:
+      linear-gradient(180deg, color-mix(in oklch, var(--bet-info) 7%, transparent), transparent),
+      color-mix(in oklch, var(--surface-1) 96%, transparent);
+    box-shadow:
+      0 -18px 44px color-mix(in oklch, var(--foreground) 18%, transparent),
+      0 0 0 1px color-mix(in oklch, var(--bet-accent) 12%, transparent),
+      var(--glass-inset);
+  }
+
+  .dark .bet-workspace .mobile-bet-slip-shell {
+    background:
+      linear-gradient(180deg, rgba(56, 189, 248, 0.06), transparent),
+      rgba(12, 18, 27, 0.96);
   }
 
   @media (min-width: 640px) {

@@ -4,20 +4,29 @@ import { formatAmount } from "../utils/wallet-formatters";
 export function AmountField({
 	amount,
 	disabled,
+	helperText,
 	minAmount = 1,
 	onChange,
+	quickAmounts = [1000, 5000, 10_000, 50_000],
 }: {
 	amount: string;
 	disabled: boolean;
+	helperText?: string;
 	minAmount?: number;
 	onChange: (amount: string) => void;
+	quickAmounts?: number[];
 }) {
 	const { t } = useTranslation();
 
 	return (
-		<>
-			<label className="space-y-2">
-				<span className="text-sm font-medium">{t("wallet.form.amount")}</span>
+		<div className="wallet-amount-field">
+			<label className="wallet-amount-input space-y-2">
+				<div className="flex items-center justify-between gap-3">
+					<span className="text-sm font-medium">{t("wallet.form.amount")}</span>
+					{helperText ? (
+						<span className="wallet-amount-helper">{helperText}</span>
+					) : null}
+				</div>
 				<input
 					className="input-premium"
 					disabled={disabled}
@@ -35,14 +44,14 @@ export function AmountField({
 					</span>
 				) : null}
 			</label>
-			<div className="flex flex-wrap gap-2">
-				{[1000, 5000, 10_000, 50_000].map((quickAmount) => (
+			<div className="wallet-quick-amount-grid" aria-label={t("wallet.form.quickAmount")}>
+				{quickAmounts.map((quickAmount) => (
 					<button
 						className={[
-							"inline-flex h-9 min-w-[84px] items-center rounded-lg border px-3 text-sm font-semibold transition justify-center",
+							"wallet-quick-amount",
 							amount === String(quickAmount)
-								? "border-emerald-300 bg-emerald-400 text-slate-950"
-								: "border-white/10 bg-white/7 hover:border-emerald-300/80 hover:bg-emerald-400/14 hover:text-emerald-100",
+								? "wallet-quick-amount-active"
+								: "",
 						].join(" ")}
 						disabled={disabled}
 						key={quickAmount}
@@ -53,6 +62,6 @@ export function AmountField({
 					</button>
 				))}
 			</div>
-		</>
+		</div>
 	);
 }

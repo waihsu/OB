@@ -1,4 +1,4 @@
-import { Loader2, XCircle } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Loader2, XCircle } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ConfirmActionButton } from "@/components/confirm-action";
@@ -6,7 +6,13 @@ import { useToast } from "@/components/toast-context";
 import { operationsApi } from "@/entities/operations/api";
 import type { WalletRequest } from "@/entities/operations/types";
 import { queryKeys } from "@/shared/api/query-keys";
-import { formatAmount, formatDateTime, getErrorMessage, paymentMethodLabel, statusClass } from "../utils/wallet-formatters";
+import {
+	formatAmount,
+	formatDateTime,
+	getErrorMessage,
+	paymentMethodLabel,
+	statusClass,
+} from "../utils/wallet-formatters";
 
 export function RequestTable({
 	isLoading,
@@ -71,10 +77,19 @@ export function RequestTable({
 						<div className="wallet-request-row-main">
 							<div className="wallet-request-primary">
 								<div className="flex flex-wrap items-center gap-2">
-									<div className="text-sm text-muted-foreground capitalize">
+									<div className="wallet-request-type-chip capitalize">
+										{request.type === "deposit" ? (
+											<ArrowDownToLine className="size-3.5" />
+										) : (
+											<ArrowUpFromLine className="size-3.5" />
+										)}
 										{t(`wallet.request.${request.type}`)}
 									</div>
-									<div className={`status-pill wallet-request-status capitalize ${statusClass(request.status)}`}>
+									<div
+										className={`status-pill wallet-request-status capitalize ${statusClass(
+											request.status,
+										)}`}
+									>
 										{request.status}
 									</div>
 								</div>

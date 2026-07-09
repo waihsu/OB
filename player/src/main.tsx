@@ -2,29 +2,51 @@ import { StrictMode } from "react";
 import ReactDOM from "react-dom/client";
 import { AppProviders } from "./app/providers";
 import { applyInitialTheme } from "./app/theme";
+import {
+	isRecoverableStaleBuildError,
+	isStaleAssetLoadTarget,
+	reloadForFreshBuild,
+	stripStaleBuildRecoveryParam,
+} from "./app/stale-build-recovery";
 import "./i18n";
 import "./index.css";
 
-const staleAssetReloadKey = "ob-player-stale-asset-reload";
-
 window.addEventListener("vite:preloadError", (event) => {
 	event.preventDefault();
-
-	if (sessionStorage.getItem(staleAssetReloadKey) === "1") {
-		return;
-	}
-
-	sessionStorage.setItem(staleAssetReloadKey, "1");
-	window.location.reload();
+	reloadForFreshBuild();
 });
 
-window.addEventListener("load", () => {
-	sessionStorage.removeItem(staleAssetReloadKey);
+window.addEventListener("unhandledrejection", (event) => {
+	if (isRecoverableStaleBuildError(event.reason)) {
+		event.preventDefault();
+		reloadForFreshBuild();
+	}
+});
+
+window.addEventListener(
+	"error",
+	(event) => {
+		if (
+			isStaleAssetLoadTarget(event.target) ||
+			isRecoverableStaleBuildError(event.error ?? event.message)
+		) {
+			event.preventDefault();
+			reloadForFreshBuild();
+		}
+	},
+	true,
+);
+
+window.addEventListener("securitypolicyviolation", (event) => {
+	if (event.blockedURI.includes("/assets/")) {
+		reloadForFreshBuild();
+	}
 });
 
 const rootElement = document.getElementById("root");
 
 applyInitialTheme();
+stripStaleBuildRecoveryParam();
 
 if (!rootElement) {
 	throw new Error(
