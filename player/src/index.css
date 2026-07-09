@@ -6397,6 +6397,98 @@
     animation: live-panel-sweep 9s ease-in-out infinite;
   }
 
+  .market-brief-panel > :not(.market-holographic-wall) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .market-holographic-wall {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .market-holographic-wall::before,
+  .market-holographic-wall::after,
+  .market-holographic-orbit {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .market-holographic-wall::before {
+    background:
+      radial-gradient(circle at var(--holo-x, 68%) var(--holo-y, 34%), rgba(134, 239, 172, 0.24), transparent 16rem),
+      radial-gradient(circle at calc(var(--holo-x, 68%) + 8%) calc(var(--holo-y, 34%) + 14%), rgba(56, 189, 248, 0.12), transparent 18rem);
+    opacity: var(--holo-opacity, 0.62);
+    transition: opacity 180ms ease;
+    mix-blend-mode: screen;
+  }
+
+  .market-holographic-wall::after {
+    background:
+      linear-gradient(90deg, rgba(134, 239, 172, 0.08) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
+    background-size: 54px 54px;
+    mask-image: radial-gradient(circle at var(--holo-x, 68%) var(--holo-y, 34%), black 0 24%, transparent 62%);
+    opacity: 0.7;
+  }
+
+  .market-holographic-orbit {
+    inset: 10% 6%;
+    border: 1px solid rgba(134, 239, 172, 0.12);
+    border-radius: 999px;
+    filter: blur(0.2px);
+    opacity: 0.55;
+    transform: rotate(-8deg);
+  }
+
+  .market-holographic-orbit::before,
+  .market-holographic-orbit::after {
+    content: "";
+    position: absolute;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .market-holographic-orbit::before {
+    inset: 18% 2%;
+    border: 1px solid rgba(56, 189, 248, 0.1);
+  }
+
+  .market-holographic-orbit::after {
+    inset: 31% 14%;
+    border: 1px solid rgba(250, 204, 21, 0.08);
+  }
+
+  .market-holographic-token {
+    position: absolute;
+    left: var(--holo-token-x);
+    top: var(--holo-token-y);
+    display: inline-flex;
+    min-width: 2.4rem;
+    height: 1.45rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(134, 239, 172, 0.13);
+    border-radius: 999px;
+    background: rgba(3, 15, 12, 0.26);
+    color: rgba(187, 247, 208, 0.34);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1;
+    text-shadow: 0 0 14px rgba(34, 197, 94, 0.28);
+    transform: translate(-50%, -50%) scale(var(--holo-scale));
+    animation: market-holographic-flicker 4.8s ease-in-out infinite;
+    animation-delay: var(--holo-delay);
+  }
+
   .live-scanline {
     position: absolute;
     inset: 43% 1.25rem auto;
@@ -6613,6 +6705,25 @@
     animation: none;
     transform: scaleX(1);
   }
+
+  @media (max-width: 767px) {
+    .market-holographic-token {
+      min-width: 2rem;
+      height: 1.25rem;
+      font-size: 0.6rem;
+      opacity: 0.76;
+    }
+
+    .market-holographic-token:nth-child(n+24) {
+      display: none;
+    }
+
+    .market-holographic-wall::before {
+      background:
+        radial-gradient(circle at var(--holo-x, 64%) var(--holo-y, 32%), rgba(134, 239, 172, 0.18), transparent 12rem),
+        radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.08), transparent 13rem);
+    }
+  }
 }
 
 @keyframes live-refresh-fill {
@@ -6712,6 +6823,24 @@
   }
 }
 
+@keyframes market-holographic-flicker {
+
+  0%,
+  100% {
+    opacity: 0.22;
+    filter: saturate(0.8);
+  }
+
+  42% {
+    opacity: 0.5;
+    filter: saturate(1.35);
+  }
+
+  72% {
+    opacity: 0.31;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .live-action-stream span,
@@ -6719,6 +6848,7 @@
   .live-scanline,
   .live-scanline::before,
   .live-signal-bars span,
+  .market-holographic-token,
   .market-brief-panel::before,
   .market-brief-panel::after,
   .market-stat-tile::after {
@@ -6980,6 +7110,36 @@
   .light .market-brief-panel::after,
   .light .market-stat-tile::after {
     opacity: 0.18 !important;
+  }
+
+  .light .market-holographic-wall::before {
+    background:
+      radial-gradient(circle at var(--holo-x, 68%) var(--holo-y, 34%), color-mix(in oklch, var(--premium-primary) 18%, transparent), transparent 16rem),
+      radial-gradient(circle at calc(var(--holo-x, 68%) + 8%) calc(var(--holo-y, 34%) + 14%), rgba(14, 165, 233, 0.08), transparent 18rem) !important;
+    mix-blend-mode: multiply;
+  }
+
+  .light .market-holographic-wall::after {
+    background:
+      linear-gradient(90deg, color-mix(in oklch, var(--premium-primary) 12%, transparent) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(14, 165, 233, 0.08) 1px, transparent 1px) !important;
+    opacity: 0.46 !important;
+  }
+
+  .light .market-holographic-orbit {
+    border-color: color-mix(in oklch, var(--premium-primary) 16%, transparent) !important;
+    opacity: 0.44;
+  }
+
+  .light .market-holographic-orbit::before {
+    border-color: rgba(14, 165, 233, 0.12) !important;
+  }
+
+  .light .market-holographic-token {
+    border-color: color-mix(in oklch, var(--premium-primary) 18%, transparent) !important;
+    background: color-mix(in oklch, white 68%, transparent) !important;
+    color: color-mix(in oklch, var(--premium-primary) 46%, transparent) !important;
+    text-shadow: none !important;
   }
 
   .light .market-stat-tile {

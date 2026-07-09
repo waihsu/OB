@@ -10,7 +10,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { Variants } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Bet, Draw, ThaiStockLive } from "@/entities/operations/types";
 import { StatusBadge } from "./status-badge";
@@ -65,6 +65,33 @@ const statTileItem: Variants = {
 };
 
 const URGENT_THRESHOLD_MS = 5 * 60 * 1000;
+const MARKET_HOLOGRAPHIC_TOKENS = [
+	"2D",
+	"3D",
+	"SET",
+	"VALUE",
+	"LIVE",
+	"OPEN",
+	"AM",
+	"PM",
+	"x80",
+	"09",
+	"12",
+	"24",
+	"39",
+	"57",
+	"72",
+	"88",
+	"99",
+	"MAX",
+];
+const MARKET_HOLOGRAPHIC_CELLS = Array.from({ length: 36 }, (_, index) => ({
+	delay: `${(index % 9) * 120}ms`,
+	scale: (0.78 + (index % 5) * 0.08).toFixed(2),
+	token: MARKET_HOLOGRAPHIC_TOKENS[index % MARKET_HOLOGRAPHIC_TOKENS.length],
+	x: `${6 + ((index * 23) % 88)}%`,
+	y: `${8 + ((index * 31) % 84)}%`,
+}));
 
 const formatClock = (closeAt?: string) => {
 	if (!closeAt) {
@@ -164,6 +191,36 @@ function LiveDigit({
 	);
 }
 
+function MarketHolographicWall({
+	prefersReducedMotion,
+}: {
+	prefersReducedMotion: boolean | null;
+}) {
+	return (
+		<div
+			aria-hidden="true"
+			className="market-holographic-wall"
+			data-reduced-motion={prefersReducedMotion ? "true" : "false"}
+		>
+			<div className="market-holographic-orbit" />
+			{MARKET_HOLOGRAPHIC_CELLS.map((cell, index) => (
+				<span
+					className="market-holographic-token"
+					key={`${cell.token}-${index}`}
+					style={{
+						"--holo-delay": cell.delay,
+						"--holo-scale": cell.scale,
+						"--holo-token-x": cell.x,
+						"--holo-token-y": cell.y,
+					} as CSSProperties}
+				>
+					{cell.token}
+				</span>
+			))}
+		</div>
+	);
+}
+
 function SidebarSection({
 	children,
 	title,
@@ -220,9 +277,30 @@ function CurrentRoundCard({
 	const checkedAt = formatCheckedTime(thaiStockLiveUpdatedAt);
 	const liveMyanmarTime = useLiveMyanmarTime();
 	const prefersReducedMotion = useReducedMotion();
+	const [wallPointer, setWallPointer] = useState({ active: false, x: 68, y: 34 });
 	const betSearch = nextDraw
 		? { drawId: nextDraw.id, gameType: nextDraw.gameType }
 		: {};
+	const wallPointerStyle = {
+		"--holo-opacity": wallPointer.active ? "1" : "0.62",
+		"--holo-x": `${wallPointer.x}%`,
+		"--holo-y": `${wallPointer.y}%`,
+	} as CSSProperties;
+	const handleWallPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+		if (prefersReducedMotion) {
+			return;
+		}
+
+		const rect = event.currentTarget.getBoundingClientRect();
+		setWallPointer({
+			active: true,
+			x: ((event.clientX - rect.left) / rect.width) * 100,
+			y: ((event.clientY - rect.top) / rect.height) * 100,
+		});
+	};
+	const handleWallPointerLeave = () => {
+		setWallPointer((current) => ({ ...current, active: false }));
+	};
 
 	return (
 		<motion.section
@@ -264,7 +342,13 @@ function CurrentRoundCard({
 			</div>
 
 			<div className="home-workstation-grid">
-				<div className="market-brief-panel">
+				<div
+					className="market-brief-panel"
+					onPointerLeave={handleWallPointerLeave}
+					onPointerMove={handleWallPointerMove}
+					style={wallPointerStyle}
+				>
+					<MarketHolographicWall prefersReducedMotion={prefersReducedMotion} />
 					<div className="live-scanline" aria-hidden="true" />
 					<div className="grid gap-5 lg:grid-cols-[minmax(0,0.78fr)_minmax(320px,1fr)] lg:items-center">
 						<div className="min-w-0">
