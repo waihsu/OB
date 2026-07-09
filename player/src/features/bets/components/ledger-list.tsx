@@ -1,4 +1,4 @@
-import { Loader2 } from "lucide-react";
+import { Loader2, WalletCards } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { LedgerEntry } from "@/entities/operations/types";
 import {
@@ -26,19 +26,24 @@ export function LedgerList({
 				{t("bets.ledger.title")}
 			</div>
 			{isLoading ? (
-				<div className="flex items-center gap-2 px-4 py-4 text-sm text-muted-foreground">
+				<div className="ledger-state">
 					<Loader2 className="size-4 animate-spin" />
 					<span>{t("bets.ledger.loading")}</span>
 				</div>
 			) : isError ? (
-				<div className="px-4 py-4 text-sm text-destructive">
+				<div className="ledger-state text-destructive">
 					{getErrorMessage(error)}
+				</div>
+			) : rows.length === 0 ? (
+				<div className="ledger-empty">
+					<WalletCards className="size-6" />
+					<span>{t("bets.ledger.empty")}</span>
 				</div>
 			) : (
 				<div className="grid gap-3 p-3 sm:p-4">
 					{rows.map((entry) => (
 						<div
-							className="premium-panel flex min-w-0 items-center justify-between gap-3 p-4"
+							className="premium-panel ledger-row"
 							key={entry.id}
 						>
 							<div className="min-w-0">
