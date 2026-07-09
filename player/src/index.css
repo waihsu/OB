@@ -7415,7 +7415,8 @@
 
   .support-messenger-shell {
     display: flex;
-    min-height: min(680px, calc(100vh - 11rem));
+    height: clamp(34rem, calc(100dvh - 18rem), 46rem);
+    min-height: 0;
     overflow: hidden;
     flex-direction: column;
     border: 1px solid var(--border-normal);
@@ -7428,6 +7429,7 @@
 
   .support-chat-header {
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
@@ -7478,11 +7480,13 @@
   .support-message-list {
     display: flex;
     min-height: 0;
-    flex: 1;
+    flex: 1 1 auto;
     flex-direction: column;
     gap: 0.8rem;
+    overscroll-behavior: contain;
     overflow-y: auto;
     padding: 1rem;
+    scrollbar-gutter: stable;
     background:
       linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent),
       rgba(2, 6, 12, 0.22);
@@ -7587,6 +7591,7 @@
   }
 
   .support-chat-form {
+    flex: 0 0 auto;
     border-top: 1px solid var(--border-normal);
     background: color-mix(in oklch, var(--surface-2) 32%, transparent);
     padding: 1rem;
@@ -7691,7 +7696,7 @@
     }
 
     .support-messenger-shell {
-      min-height: min(620px, calc(100vh - 8rem));
+      height: clamp(30rem, calc(100dvh - 11rem), 42rem);
       border-radius: var(--radius-lg);
     }
 
