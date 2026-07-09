@@ -2,19 +2,28 @@ import { Link } from "@tanstack/react-router";
 import {
 	ArrowRight,
 	BadgeDollarSign,
+	CalendarClock,
 	Clock3,
 	Dices,
 	Gift,
 	ShieldCheck,
+	TicketCheck,
+	Trophy,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { Variants } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Bet, Draw, ThaiStockLive } from "@/entities/operations/types";
 import { StatusBadge } from "./status-badge";
-import { formatAmount, formatDateTime, getResultTime } from "../utils/home-formatters";
+import {
+	formatAmount,
+	formatDateTime,
+	getDrawTimingLabel,
+	getResultTime,
+	isBettableDraw,
+} from "../utils/home-formatters";
 
 const isResultNumber = (value: string) => /^\d{2,3}$/.test(value);
 
@@ -38,6 +47,12 @@ const formatLiveSourceTime = (value?: string) => {
 	const [, timePart] = value.split(" ");
 	return timePart ?? value;
 };
+
+const formatShortTime = (value: string) =>
+	new Intl.DateTimeFormat("en", {
+		hour: "2-digit",
+		minute: "2-digit",
+	}).format(new Date(value));
 
 const formatMyanmarClockTime = (value: number) =>
 	new Intl.DateTimeFormat("en", {
@@ -65,6 +80,33 @@ const statTileItem: Variants = {
 };
 
 const URGENT_THRESHOLD_MS = 5 * 60 * 1000;
+const MARKET_HOLOGRAPHIC_TOKENS = [
+	"2D",
+	"3D",
+	"SET",
+	"VALUE",
+	"LIVE",
+	"OPEN",
+	"AM",
+	"PM",
+	"x80",
+	"09",
+	"12",
+	"24",
+	"39",
+	"57",
+	"72",
+	"88",
+	"99",
+	"MAX",
+];
+const MARKET_HOLOGRAPHIC_CELLS = Array.from({ length: 36 }, (_, index) => ({
+	delay: `${(index % 9) * 120}ms`,
+	scale: (0.78 + (index % 5) * 0.08).toFixed(2),
+	token: MARKET_HOLOGRAPHIC_TOKENS[index % MARKET_HOLOGRAPHIC_TOKENS.length],
+	x: `${6 + ((index * 23) % 88)}%`,
+	y: `${8 + ((index * 31) % 84)}%`,
+}));
 
 const formatClock = (closeAt?: string) => {
 	if (!closeAt) {
@@ -164,6 +206,36 @@ function LiveDigit({
 	);
 }
 
+function MarketHolographicWall({
+	prefersReducedMotion,
+}: {
+	prefersReducedMotion: boolean | null;
+}) {
+	return (
+		<div
+			aria-hidden="true"
+			className="market-holographic-wall"
+			data-reduced-motion={prefersReducedMotion ? "true" : "false"}
+		>
+			<div className="market-holographic-orbit" />
+			{MARKET_HOLOGRAPHIC_CELLS.map((cell, index) => (
+				<span
+					className="market-holographic-token"
+					key={`${cell.token}-${index}`}
+					style={{
+						"--holo-delay": cell.delay,
+						"--holo-scale": cell.scale,
+						"--holo-token-x": cell.x,
+						"--holo-token-y": cell.y,
+					} as CSSProperties}
+				>
+					{cell.token}
+				</span>
+			))}
+		</div>
+	);
+}
+
 function SidebarSection({
 	children,
 	title,
@@ -220,9 +292,30 @@ function CurrentRoundCard({
 	const checkedAt = formatCheckedTime(thaiStockLiveUpdatedAt);
 	const liveMyanmarTime = useLiveMyanmarTime();
 	const prefersReducedMotion = useReducedMotion();
+	const [wallPointer, setWallPointer] = useState({ active: false, x: 68, y: 34 });
 	const betSearch = nextDraw
 		? { drawId: nextDraw.id, gameType: nextDraw.gameType }
 		: {};
+	const wallPointerStyle = {
+		"--holo-opacity": wallPointer.active ? "1" : "0.62",
+		"--holo-x": `${wallPointer.x}%`,
+		"--holo-y": `${wallPointer.y}%`,
+	} as CSSProperties;
+	const handleWallPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+		if (prefersReducedMotion) {
+			return;
+		}
+
+		const rect = event.currentTarget.getBoundingClientRect();
+		setWallPointer({
+			active: true,
+			x: ((event.clientX - rect.left) / rect.width) * 100,
+			y: ((event.clientY - rect.top) / rect.height) * 100,
+		});
+	};
+	const handleWallPointerLeave = () => {
+		setWallPointer((current) => ({ ...current, active: false }));
+	};
 
 	return (
 		<motion.section
@@ -264,7 +357,13 @@ function CurrentRoundCard({
 			</div>
 
 			<div className="home-workstation-grid">
-				<div className="market-brief-panel">
+				<div
+					className="market-brief-panel"
+					onPointerLeave={handleWallPointerLeave}
+					onPointerMove={handleWallPointerMove}
+					style={wallPointerStyle}
+				>
+					<MarketHolographicWall prefersReducedMotion={prefersReducedMotion} />
 					<div className="live-scanline" aria-hidden="true" />
 					<div className="grid gap-5 lg:grid-cols-[minmax(0,0.78fr)_minmax(320px,1fr)] lg:items-center">
 						<div className="min-w-0">
@@ -465,6 +564,101 @@ function StatsGrid({
 	);
 }
 
+function MarketTimeline({
+	nextDraw,
+	openDraws,
+	recentResults,
+}: {
+	nextDraw?: Draw;
+	openDraws: Draw[];
+	recentResults: Draw[];
+}) {
+	const { t } = useTranslation();
+	const timelineDraws = useMemo(() => {
+		const seen = new Set<string>();
+		const ordered = [nextDraw, ...openDraws, ...recentResults].filter(
+			(draw): draw is Draw => Boolean(draw),
+		);
+
+		return ordered.filter((draw) => {
+			if (seen.has(draw.id)) {
+				return false;
+			}
+
+			seen.add(draw.id);
+			return true;
+		}).slice(0, 5);
+	}, [nextDraw, openDraws, recentResults]);
+
+	if (timelineDraws.length === 0) {
+		return (
+			<section className="market-timeline-panel">
+				<div className="market-timeline-header">
+					<div>
+						<div className="premium-system-eyebrow">{t("home.timeline.kicker")}</div>
+						<h2>{t("home.timeline.title")}</h2>
+					</div>
+					<CalendarClock className="size-5" aria-hidden="true" />
+				</div>
+				<div className="empty-premium-row">{t("home.empty.noMarketTimeline")}</div>
+			</section>
+		);
+	}
+
+	return (
+		<motion.section
+			animate="show"
+			className="market-timeline-panel"
+			initial="hidden"
+			transition={{ delay: 0.1, duration: 0.32 }}
+			variants={sectionMotion}
+		>
+			<div className="market-timeline-header">
+				<div>
+					<div className="premium-system-eyebrow">{t("home.timeline.kicker")}</div>
+					<h2>{t("home.timeline.title")}</h2>
+				</div>
+				<Link className="market-timeline-link focus-visible-ring" to="/draws">
+					{t("home.actions.viewAll")}
+					<ArrowRight className="size-3.5" aria-hidden="true" />
+				</Link>
+			</div>
+			<ul className="market-timeline-list">
+				{timelineDraws.map((draw) => {
+					const isOpen = isBettableDraw(draw);
+					const tone = isOpen ? "open" : draw.status;
+					const gameLabel = draw.gameType === "three_d" ? "3D" : "2D";
+					const timingLabel = isOpen
+						? getDrawTimingLabel(draw)
+						: draw.result
+							? t("home.timeline.resulted")
+							: t("home.timeline.closed");
+
+					return (
+						<li className="market-timeline-item" data-status={tone} key={draw.id}>
+							<div className="market-timeline-node" aria-hidden="true" />
+							<div className="min-w-0">
+								<div className="market-timeline-title-row">
+									<span className="market-timeline-game">{gameLabel}</span>
+									<strong>{draw.name}</strong>
+								</div>
+								<div className="market-timeline-meta">
+									<span>{t("home.timeline.close")} {formatShortTime(draw.closeAt)}</span>
+									<span>{t("home.timeline.result")} {formatShortTime(getResultTime(draw))}</span>
+								</div>
+							</div>
+							<div className="market-timeline-state">
+								<span>{isOpen ? t("home.status.open") : t(`home.status.${draw.status}`)}</span>
+								<strong>{timingLabel}</strong>
+							</div>
+						</li>
+					);
+				})}
+			</ul>
+		</motion.section>
+	);
+}
+
 function OpenRoundsList({
 	emptyLabel,
 	openDraws,
@@ -525,18 +719,31 @@ function TicketsList({ drawsById, pendingBets }: { drawsById: Map<string, Draw>;
 				const draw = drawsById.get(bet.drawId);
 
 				return (
-					<li className="ticket-premium-row" key={bet.id}>
-						<div className="flex items-start justify-between gap-3">
-							<div className="min-w-0">
+					<li className="ticket-premium-row ticket-receipt-row" key={bet.id}>
+						<div className="ticket-receipt-top">
+							<div className="ticket-receipt-icon" aria-hidden="true">
+								<TicketCheck className="size-4" />
+							</div>
+							<div className="min-w-0 flex-1">
 								<div className="truncate text-sm font-semibold">
 									{draw?.name ?? t("home.empty.drawUnavailable")}
 								</div>
-								<div className="mt-1 text-xs text-muted-foreground">
-									{t("home.ticket.number")} <span className="numeric text-foreground">{bet.number}</span> · {t("home.ticket.stake")}{" "}
-									<span className="numeric text-foreground">{formatAmount(bet.amount)}</span>
+								<div className="ticket-receipt-meta">
+									<span>{t("home.ticket.stake")} <strong className="numeric">{formatAmount(bet.amount)}</strong></span>
+									<span>{t("home.ticket.odds")} <strong className="numeric">{bet.odds}x</strong></span>
 								</div>
 							</div>
 							<StatusBadge status={bet.status} />
+						</div>
+						<div className="ticket-receipt-bottom">
+							<div>
+								<span>{t("home.ticket.number")}</span>
+								<strong className="numeric ticket-receipt-number">{bet.number}</strong>
+							</div>
+							<div>
+								<span>{t("home.ticket.payout")}</span>
+								<strong className="numeric">{formatAmount(bet.payout)}</strong>
+							</div>
 						</div>
 					</li>
 				);
@@ -553,14 +760,16 @@ function ResultsStrip({ recentResults }: { recentResults: Draw[] }) {
 	}
 
 	return (
-		<ul className="grid grid-cols-2 gap-2">
+		<ul className="result-scoreboard-grid">
 			{recentResults.slice(0, 2).map((draw) => (
-				<li className="result-tile" key={draw.id}>
-					<div className="numeric text-lg font-bold">{draw.result ?? "--"}</div>
-					<div className="mt-1 text-xs text-muted-foreground">
-						{new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(
-							new Date(getResultTime(draw)),
-						)}
+				<li className="result-tile result-scoreboard-tile" key={draw.id}>
+					<div className="result-scoreboard-head">
+						<span>{draw.gameType === "three_d" ? "3D" : "2D"}</span>
+						<Trophy className="size-3.5" aria-hidden="true" />
+					</div>
+					<div className="numeric result-scoreboard-number">{draw.result ?? "--"}</div>
+					<div className="result-scoreboard-time">
+						{formatShortTime(getResultTime(draw))}
 					</div>
 				</li>
 			))}
@@ -601,6 +810,11 @@ export function PremiumDashboard({
 					thaiStockLive={thaiStockLive}
 					thaiStockLiveRefreshing={thaiStockLiveRefreshing}
 					thaiStockLiveUpdatedAt={thaiStockLiveUpdatedAt}
+				/>
+				<MarketTimeline
+					nextDraw={nextDraw}
+					openDraws={openDraws}
+					recentResults={recentResults}
 				/>
 				<StatsGrid
 					pendingBets={pendingBets}

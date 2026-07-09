@@ -3,20 +3,30 @@
   "name": "ob-api",
   "main": "src/worker.ts",
   "compatibility_date": "2026-06-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "send_metrics": false,
   "observability": {
-    "enabled": true
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true
+    }
   },
- "define": {
+  "define": {
     "__CLOUDFLARE_WORKER_BUILD__": "true",
   },
-   "minify": true,
+  "minify": true,
   "placement": {
     "mode": "smart",
   },
   "triggers": {
-    "crons": ["*/5 * * * *"]
+    "crons": [
+      "*/5 * * * *"
+    ]
   },
   "durable_objects": {
     "bindings": [
@@ -29,7 +39,9 @@
   "migrations": [
     {
       "tag": "v1_realtime_hub",
-      "new_sqlite_classes": ["RealtimeHub"]
+      "new_sqlite_classes": [
+        "RealtimeHub"
+      ]
     }
   ],
   "workers_dev": false,

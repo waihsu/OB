@@ -13,6 +13,7 @@ export const home = {
 		},
 		empty: {
 			drawUnavailable: "Draw မရနိုင်ပါ",
+			noMarketTimeline: "Market schedule မရှိသေးပါ။",
 			noOpenRounds: "လက်ရှိဖွင့်ထားသော round မရှိသေးပါ။",
 			noPendingTickets: "Pending ticket မရှိသေးပါ။",
 			noQueuedRounds: "လက်ရှိ market ပြီးနောက် queue မရှိသေးပါ။",
@@ -65,7 +66,17 @@ export const home = {
 		},
 		ticket: {
 			number: "နံပါတ်",
+			odds: "Odds",
+			payout: "Payout",
 			stake: "Stake",
+		},
+		timeline: {
+			close: "ပိတ်ချိန်",
+			closed: "ပိတ်ထား",
+			kicker: "ယနေ့",
+			result: "ရလဒ်",
+			resulted: "ရလဒ်ထွက်ပြီး",
+			title: "Market timeline",
 		},
 	},
 } as const;
