@@ -2656,6 +2656,106 @@
       color-mix(in oklch, var(--surface-2) 42%, transparent);
   }
 
+  .bet-draw-picker-toolbar {
+    position: relative;
+  }
+
+  .bet-draw-summary-product {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bet-draw-summary-product::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(34, 197, 94, 0.12) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+    background-size: 44px 44px;
+    opacity: 0.16;
+    pointer-events: none;
+  }
+
+  .bet-draw-summary-product > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .bet-draw-limit-strip {
+    border: 1px solid color-mix(in oklch, var(--success) 18%, var(--border-normal));
+    border-radius: var(--radius-md);
+    background: color-mix(in oklch, var(--surface-1) 26%, transparent);
+    padding: 0.45rem 0.55rem;
+  }
+
+  .bet-number-workbench-header {
+    border: 1px solid color-mix(in oklch, var(--info) 16%, var(--border-normal));
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(circle at 0% 0%, color-mix(in oklch, var(--success) 10%, transparent), transparent 18rem),
+      linear-gradient(180deg, color-mix(in oklch, white 5%, transparent), transparent),
+      color-mix(in oklch, var(--surface-2) 36%, transparent);
+    padding: 0.75rem;
+    box-shadow: var(--glass-inset);
+  }
+
+  .bet-slip-command-panel {
+    display: grid;
+    gap: 0.75rem;
+    overflow: hidden;
+    border: 1px solid color-mix(in oklch, var(--success) 20%, var(--border-normal));
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(circle at 12% 0%, color-mix(in oklch, var(--success) 14%, transparent), transparent 16rem),
+      radial-gradient(circle at 88% 0%, color-mix(in oklch, var(--info) 9%, transparent), transparent 14rem),
+      linear-gradient(180deg, color-mix(in oklch, white 5%, transparent), transparent),
+      color-mix(in oklch, var(--surface-2) 44%, transparent);
+    padding: 0.85rem;
+    box-shadow:
+      0 12px 28px color-mix(in oklch, var(--foreground) 11%, transparent),
+      var(--glass-inset);
+  }
+
+  .bet-slip-command-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .bet-slip-command-head strong {
+    display: block;
+    margin-top: 0.12rem;
+    color: var(--foreground);
+    font-size: var(--type-body-sm);
+    font-weight: 850;
+    line-height: 1.2;
+  }
+
+  .bet-slip-amount-field .input-premium {
+    height: 3.25rem;
+    border-color: color-mix(in oklch, var(--success) 26%, var(--border-normal));
+    background: color-mix(in oklch, var(--surface-1) 62%, transparent);
+    font-size: 1.35rem;
+    font-weight: 850;
+    text-align: center;
+  }
+
+  .bet-slip-exposure-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .bet-slip-submit-button {
+    border-radius: var(--radius-lg);
+    font-weight: 900;
+    box-shadow:
+      0 14px 28px color-mix(in oklch, var(--success) 18%, transparent),
+      var(--glass-inset);
+  }
+
   .quick-amount-chip {
     display: inline-flex;
     min-height: 32px;
@@ -6397,6 +6497,21 @@
     animation: live-panel-sweep 9s ease-in-out infinite;
   }
 
+  @media (max-width: 767px) {
+    .bet-number-workbench-header {
+      padding: 0.65rem;
+    }
+
+    .bet-draw-limit-strip {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .bet-slip-exposure-grid {
+      gap: 0.45rem;
+    }
+  }
+
   .market-brief-panel > :not(.market-holographic-wall) {
     position: relative;
     z-index: 1;
@@ -7242,6 +7357,8 @@
   }
 
   .light .bet-workspace .bet-draw-summary,
+  .light .bet-workspace .bet-number-workbench-header,
+  .light .bet-workspace .bet-slip-command-panel,
   .light .bet-workspace .two-d-composer-panel,
   .light .bet-workspace .two-d-preview-panel,
   .light .bet-workspace .mobile-bet-slip-shell {
@@ -7252,6 +7369,16 @@
     box-shadow:
       0 12px 30px rgba(15, 23, 42, 0.065),
       var(--glass-inset) !important;
+  }
+
+  .light .bet-workspace .bet-draw-summary-product::before {
+    opacity: 0.1;
+  }
+
+  .light .bet-workspace .bet-draw-limit-strip,
+  .light .bet-workspace .bet-slip-amount-field .input-premium {
+    background: rgba(255, 255, 255, 0.82) !important;
+    border-color: color-mix(in oklch, var(--premium-primary) 22%, var(--glass-border)) !important;
   }
 
   .light .bet-workspace .two-d-keypad-hub,

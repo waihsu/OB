@@ -99,28 +99,59 @@ export function BetSlipFields({
 
 	return (
 		<div className="space-y-4">
-			<label className="space-y-2">
-				<span className="text-sm font-medium">{t("bets.slip.amountPerNumber")}</span>
-				<input
-					className="input-premium numeric"
-					inputMode="numeric"
-					min={minBet}
-					onChange={(event) => onAmountChange(event.target.value)}
-					required
-					step={1}
-					type="number"
-					value={amount}
-				/>
-			</label>
+			<div className="bet-slip-command-panel">
+				<div className="bet-slip-command-head">
+					<div>
+						<span className="section-eyebrow">{t("bets.slip.betSlip")}</span>
+						<strong>{t("bets.slip.amountPerNumber")}</strong>
+					</div>
+					<div className={`mobile-bet-slip-review-pill mobile-bet-slip-review-pill-${reviewTone}`}>
+						{reviewStatus === "valid"
+							? t("bets.review.readyShort")
+							: reviewStatus === "invalid"
+								? t("bets.review.invalidShort")
+								: t("bets.review.needsReviewShort")}
+					</div>
+				</div>
+				<label className="bet-slip-amount-field">
+					<input
+						className="input-premium numeric"
+						inputMode="numeric"
+						min={minBet}
+						onChange={(event) => onAmountChange(event.target.value)}
+						required
+						step={1}
+						type="number"
+						value={amount}
+					/>
+				</label>
 
-			<ChipSelector
-				onToggle={(quickAmount) => onAmountChange(String(quickAmount))}
-				options={quickAmounts.map((quickAmount) => ({
-					label: formatAmount(quickAmount),
-					value: quickAmount,
-				}))}
-				selectedValues={[amountValue]}
-			/>
+				<ChipSelector
+					onToggle={(quickAmount) => onAmountChange(String(quickAmount))}
+					options={quickAmounts.map((quickAmount) => ({
+						label: formatAmount(quickAmount),
+						value: quickAmount,
+					}))}
+					selectedValues={[amountValue]}
+				/>
+			</div>
+
+			<div className="bet-slip-exposure-grid">
+				<StatTile
+					className="min-h-16 gap-3 p-3"
+					icon={CheckCircle2}
+					label={t("bets.slip.numbers")}
+					tone="info"
+					value={<StakeCounter format={(value) => String(value)} value={selectedNumbers.length} />}
+				/>
+				<StatTile
+					className="min-h-16 gap-3 p-3"
+					icon={Plus}
+					label={t("bets.slip.totalStake")}
+					tone="success"
+					value={<StakeCounter value={totalStake} />}
+				/>
+			</div>
 
 			<div className="bet-slip-ticket-scroll" ref={wrapperRef}>
 				<SelectedNumbers numbers={selectedNumbers} onRemove={onNumberRemove} />
@@ -201,25 +232,8 @@ export function BetSlipFields({
 				</div>
 			</div>
 
-			<div className="grid grid-cols-2 gap-2">
-				<StatTile
-					className="min-h-16 gap-3 p-3"
-					icon={CheckCircle2}
-					label={t("bets.slip.numbers")}
-					tone="info"
-					value={<StakeCounter format={(value) => String(value)} value={selectedNumbers.length} />}
-				/>
-				<StatTile
-					className="min-h-16 gap-3 p-3"
-					icon={Plus}
-					label={t("bets.slip.totalStake")}
-					tone="success"
-					value={<StakeCounter value={totalStake} />}
-				/>
-			</div>
-
 			<Button
-				className="h-12 w-full"
+				className="bet-slip-submit-button h-12 w-full"
 				disabled={isSubmitDisabled}
 				type="submit"
 			>

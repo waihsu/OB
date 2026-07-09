@@ -48,7 +48,7 @@ export function DrawPickerCard({
 
 	return (
 		<>
-			<div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
+			<div className="bet-draw-picker-toolbar grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
 				<div className="min-w-0 space-y-2.5">
 					<SegmentedControl
 						className="max-w-3xl"
@@ -102,7 +102,7 @@ export function DrawPickerCard({
 			{isBusy && !selectedDraw ? (
 				<DrawPickerSkeleton />
 			) : selectedDraw ? (
-				<div className="premium-panel bet-draw-summary mt-3 p-3">
+				<div className="premium-panel bet-draw-summary bet-draw-summary-product mt-3 p-3">
 					<div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
 						<div className="min-w-0">
 							<div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -128,7 +128,7 @@ export function DrawPickerCard({
 								<strong>{formatDateTime(getResultTime(selectedDraw))}</strong>
 							</div>
 						</div>
-						<div className="flex shrink-0 flex-wrap items-center gap-2">
+						<div className="bet-draw-limit-strip flex shrink-0 flex-wrap items-center gap-2">
 							<StatusBadge closeAt={selectedDraw.closeAt} status={selectedDraw.status} />
 							<span className="text-sm text-muted-foreground">
 								{t("bets.drawPicker.min")} {formatAmount(limits?.minBet)} /{" "}
