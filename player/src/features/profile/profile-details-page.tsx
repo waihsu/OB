@@ -53,9 +53,9 @@ export function ProfileDetailsPage() {
 	};
 
 	return (
-		<div className="space-y-4 pb-3 sm:space-y-5 sm:pb-0">
-			<div className="flex items-center gap-3">
-				<Button asChild size="icon" variant="outline">
+		<div className="profile-page-shell grid gap-4 pb-3 sm:gap-5 sm:pb-0">
+			<div className="profile-subpage-header">
+				<Button asChild className="profile-back-button" size="icon" variant="outline">
 					<Link to="/profile">
 						<ArrowLeft className="size-4" />
 					</Link>
@@ -66,8 +66,8 @@ export function ProfileDetailsPage() {
 				</div>
 			</div>
 
-			<section className="premium-card overflow-hidden">
-				<div className="border-b border-white/10 px-4 py-3">
+			<section className="profile-panel-card overflow-hidden">
+				<div className="profile-panel-header">
 					<h2 className="text-base font-semibold">
 						{t("profile.details.displayInformation")}
 					</h2>
@@ -76,9 +76,9 @@ export function ProfileDetailsPage() {
 					</p>
 				</div>
 
-				<form className="space-y-4 p-4" onSubmit={submit}>
-					<label className="block space-y-2">
-						<span className="text-sm font-medium">
+				<form className="profile-form-body" onSubmit={submit}>
+					<label className="profile-field">
+						<span className="profile-field-label">
 							{t("profile.details.displayName")}
 						</span>
 						<input
@@ -107,9 +107,9 @@ export function ProfileDetailsPage() {
 				</form>
 			</section>
 
-			<section className="premium-card p-4">
+			<section className="profile-record-card">
 				<div className="flex items-start gap-3">
-					<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/8 ring-1 ring-white/10">
+					<div className="profile-record-icon">
 						<UserRound className="size-5 text-muted-foreground" />
 					</div>
 					<div className="min-w-0">
@@ -117,7 +117,7 @@ export function ProfileDetailsPage() {
 							{t("profile.details.accountRecord")}
 						</div>
 						<div className="mt-2 grid gap-2 text-sm text-muted-foreground">
-							<div className="truncate">
+							<div className="profile-record-value">
 								{t("profile.common.email")}:{" "}
 								{profile.data?.email ?? t("profile.common.loading")}
 							</div>

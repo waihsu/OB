@@ -138,9 +138,9 @@ export function ProfileSecurityPage() {
 		sessions.data?.filter((session) => !session.isCurrent).length ?? 0;
 
 	return (
-		<div className="space-y-4 pb-3 sm:space-y-5 sm:pb-0">
-			<div className="flex items-center gap-3">
-				<Button asChild size="icon" variant="outline">
+		<div className="profile-page-shell grid gap-4 pb-3 sm:gap-5 sm:pb-0">
+			<div className="profile-subpage-header">
+				<Button asChild className="profile-back-button" size="icon" variant="outline">
 					<Link to="/profile">
 						<ArrowLeft className="size-4" />
 					</Link>
@@ -153,10 +153,10 @@ export function ProfileSecurityPage() {
 				</div>
 			</div>
 
-			<section className="grid gap-3 sm:grid-cols-2">
-				<div className="premium-card p-4">
+			<section className="profile-security-summary-grid">
+				<div className="profile-security-tile">
 					<div className="flex items-start gap-3">
-						<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/8 ring-1 ring-white/10">
+						<div className="profile-record-icon">
 							<MailCheck className="size-5 text-muted-foreground" />
 						</div>
 						<div>
@@ -164,7 +164,7 @@ export function ProfileSecurityPage() {
 							<div className="mt-1 text-sm text-muted-foreground">
 								{security.data?.email ?? t("profile.common.loading")}
 							</div>
-							<div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/7 px-2 py-1 text-xs">
+							<div className="profile-security-chip mt-2">
 								{security.data?.emailVerified ? (
 									<CheckCircle2 className="size-3.5 text-emerald-300" />
 								) : (
@@ -180,9 +180,9 @@ export function ProfileSecurityPage() {
 					</div>
 				</div>
 
-				<div className="premium-card p-4">
+				<div className="profile-security-tile">
 					<div className="flex items-start gap-3">
-						<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/8 ring-1 ring-white/10">
+						<div className="profile-record-icon">
 							<ShieldCheck className="size-5 text-muted-foreground" />
 						</div>
 						<div>
@@ -193,7 +193,7 @@ export function ProfileSecurityPage() {
 								{security.data?.linkedProviders.length ? (
 									security.data.linkedProviders.map((provider) => (
 										<span
-											className="rounded-full border border-white/10 bg-white/7 px-2 py-1 text-xs text-muted-foreground"
+											className="profile-security-chip"
 											key={provider}
 										>
 											{providerLabel(provider, t)}
@@ -210,8 +210,8 @@ export function ProfileSecurityPage() {
 				</div>
 			</section>
 
-			<section className="premium-card overflow-hidden">
-				<div className="border-b border-white/10 px-4 py-3">
+			<section className="profile-panel-card overflow-hidden">
+				<div className="profile-panel-header">
 					<h2 className="text-base font-semibold">
 						{t("profile.security.changePassword")}
 					</h2>
@@ -220,22 +220,22 @@ export function ProfileSecurityPage() {
 					</p>
 				</div>
 
-				<form className="space-y-4 p-4" onSubmit={submit}>
+				<form className="profile-form-body" onSubmit={submit}>
 					{formError ? (
-						<div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+						<div className="profile-alert profile-alert-error">
 							<AlertTriangle className="size-4" />
 							<span>{formError}</span>
 						</div>
 					) : null}
 
 					{!security.isPending && !hasPassword ? (
-						<div className="rounded-lg border border-amber-300/30 bg-amber-300/10 px-3 py-2 text-sm text-amber-100">
+						<div className="profile-alert profile-alert-warning">
 							{t("profile.security.passwordNotEnabled")}
 						</div>
 					) : null}
 
-					<label className="block space-y-2">
-						<span className="text-sm font-medium">
+					<label className="profile-field">
+						<span className="profile-field-label">
 							{t("profile.security.currentPassword")}
 						</span>
 						<PasswordInput
@@ -248,8 +248,8 @@ export function ProfileSecurityPage() {
 						/>
 					</label>
 
-					<label className="block space-y-2">
-						<span className="text-sm font-medium">
+					<label className="profile-field">
+						<span className="profile-field-label">
 							{t("profile.security.newPassword")}
 						</span>
 						<PasswordInput
@@ -263,8 +263,8 @@ export function ProfileSecurityPage() {
 						/>
 					</label>
 
-					<label className="block space-y-2">
-						<span className="text-sm font-medium">
+					<label className="profile-field">
+						<span className="profile-field-label">
 							{t("profile.security.confirmPassword")}
 						</span>
 						<PasswordInput
@@ -293,8 +293,8 @@ export function ProfileSecurityPage() {
 				</form>
 			</section>
 
-			<section className="premium-card overflow-hidden">
-				<div className="flex flex-col gap-3 border-b border-white/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+			<section className="profile-panel-card overflow-hidden">
+				<div className="profile-panel-header profile-panel-header-actions">
 					<div>
 						<h2 className="text-base font-semibold">
 							{t("profile.security.activeSessions")}
@@ -324,17 +324,17 @@ export function ProfileSecurityPage() {
 
 				<div className="grid gap-2 p-3 sm:gap-3 sm:p-4">
 					{sessions.isPending ? (
-						<div className="rounded-lg border border-white/10 bg-white/6 px-3 py-3 text-sm text-muted-foreground">
+						<div className="profile-session-row text-sm text-muted-foreground">
 							{t("profile.common.loading")}
 						</div>
 					) : sessions.data?.length ? (
 						sessions.data.map((session) => (
 							<div
-								className="rounded-lg border border-white/10 bg-white/6 px-3 py-3"
+								className="profile-session-row"
 								key={session.id}
 							>
 								<div className="flex items-start gap-3">
-									<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/8 ring-1 ring-white/10">
+									<div className="profile-session-icon">
 										<MonitorSmartphone className="size-4 text-muted-foreground" />
 									</div>
 									<div className="min-w-0 flex-1">
@@ -343,7 +343,7 @@ export function ProfileSecurityPage() {
 												{formatDevice(session.userAgent, t)}
 											</div>
 											{session.isCurrent ? (
-												<span className="rounded-full border border-emerald-300/30 bg-emerald-300/10 px-2 py-0.5 text-xs text-emerald-100">
+												<span className="profile-current-session">
 													{t("profile.security.current")}
 												</span>
 											) : null}
@@ -362,7 +362,7 @@ export function ProfileSecurityPage() {
 							</div>
 						))
 					) : (
-						<div className="rounded-lg border border-white/10 bg-white/6 px-3 py-3 text-sm text-muted-foreground">
+						<div className="profile-session-row text-sm text-muted-foreground">
 							{t("profile.security.noActiveSessions")}
 						</div>
 					)}
