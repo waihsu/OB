@@ -8400,6 +8400,389 @@
 }
 
 @layer components {
+  .market-timeline-panel {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(56, 189, 248, 0.14);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.09), transparent 26rem),
+      radial-gradient(circle at 92% 12%, rgba(34, 197, 94, 0.08), transparent 22rem),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)),
+      rgba(17, 24, 34, 0.92);
+    padding: 1rem;
+    box-shadow:
+      0 16px 38px rgba(0, 0, 0, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  }
+
+  .market-timeline-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(134, 239, 172, 0.045) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+    background-size: 42px 42px;
+    opacity: 0.28;
+    pointer-events: none;
+  }
+
+  .market-timeline-panel > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .market-timeline-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .market-timeline-header h2 {
+    margin-top: 0.15rem;
+    color: var(--foreground);
+    font-size: 1.05rem;
+    font-weight: 820;
+    letter-spacing: 0;
+    line-height: 1.15;
+  }
+
+  .market-timeline-link {
+    display: inline-flex;
+    min-height: 34px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: 1px solid rgba(34, 197, 94, 0.24);
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.09);
+    padding: 0 0.75rem;
+    color: #bbf7d0;
+    font-size: var(--type-caption);
+    font-weight: 780;
+  }
+
+  .market-timeline-list {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .market-timeline-item {
+    position: relative;
+    display: grid;
+    min-height: 72px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.85rem;
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.13);
+    border-radius: var(--radius-md);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.014)),
+      rgba(12, 18, 27, 0.72);
+    padding: 0.75rem;
+    transition:
+      border-color 160ms ease,
+      background 160ms ease,
+      transform 160ms ease;
+  }
+
+  .market-timeline-item:hover {
+    border-color: rgba(34, 197, 94, 0.3);
+    background:
+      linear-gradient(180deg, rgba(34, 197, 94, 0.085), rgba(56, 189, 248, 0.02)),
+      rgba(12, 18, 27, 0.78);
+    transform: translateY(-1px);
+  }
+
+  .market-timeline-node {
+    width: 0.72rem;
+    height: 0.72rem;
+    border: 2px solid rgba(148, 163, 184, 0.45);
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.2);
+    box-shadow: 0 0 0 5px rgba(148, 163, 184, 0.07);
+  }
+
+  .market-timeline-item[data-status="open"] .market-timeline-node {
+    border-color: #86efac;
+    background: #22c55e;
+    box-shadow:
+      0 0 0 5px rgba(34, 197, 94, 0.12),
+      0 0 22px rgba(34, 197, 94, 0.3);
+  }
+
+  .market-timeline-item[data-status="resulted"] .market-timeline-node,
+  .market-timeline-item[data-status="settled"] .market-timeline-node {
+    border-color: #facc15;
+    background: #f59e0b;
+    box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.1);
+  }
+
+  .market-timeline-title-row {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .market-timeline-title-row strong {
+    overflow: hidden;
+    color: var(--foreground);
+    font-size: var(--type-body-sm);
+    font-weight: 780;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .market-timeline-game {
+    display: inline-flex;
+    min-width: 2.15rem;
+    min-height: 1.55rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(34, 197, 94, 0.24);
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.1);
+    color: #bbf7d0;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 850;
+    line-height: 1;
+  }
+
+  .market-timeline-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.65rem;
+    margin-top: 0.35rem;
+    color: var(--muted-foreground);
+    font-size: var(--type-caption);
+    font-weight: 620;
+  }
+
+  .market-timeline-state {
+    min-width: 6rem;
+    text-align: right;
+  }
+
+  .market-timeline-state span {
+    display: inline-flex;
+    min-height: 1.45rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.08);
+    padding: 0 0.55rem;
+    color: var(--muted-foreground);
+    font-size: 0.68rem;
+    font-weight: 780;
+  }
+
+  .market-timeline-item[data-status="open"] .market-timeline-state span {
+    border-color: rgba(34, 197, 94, 0.3);
+    background: rgba(34, 197, 94, 0.12);
+    color: #bbf7d0;
+  }
+
+  .market-timeline-state strong {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--foreground);
+    font-family: var(--font-mono);
+    font-size: var(--type-caption);
+    font-weight: 780;
+    line-height: 1.2;
+  }
+
+  .ticket-receipt-row {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .ticket-receipt-top,
+  .ticket-receipt-bottom {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .ticket-receipt-icon {
+    display: inline-flex;
+    width: 2.15rem;
+    height: 2.15rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(34, 197, 94, 0.22);
+    border-radius: var(--radius-md);
+    background: rgba(34, 197, 94, 0.09);
+    color: #86efac;
+  }
+
+  .ticket-receipt-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.65rem;
+    margin-top: 0.3rem;
+    color: var(--muted-foreground);
+    font-size: var(--type-caption);
+  }
+
+  .ticket-receipt-meta strong {
+    color: var(--foreground);
+  }
+
+  .ticket-receipt-bottom {
+    border-top: 1px dashed rgba(148, 163, 184, 0.18);
+    padding-top: 0.7rem;
+  }
+
+  .ticket-receipt-bottom > div {
+    min-width: 0;
+  }
+
+  .ticket-receipt-bottom span {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+
+  .ticket-receipt-bottom strong {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--foreground);
+    font-size: var(--type-body-sm);
+    font-weight: 820;
+  }
+
+  .ticket-receipt-number {
+    color: #86efac !important;
+    font-size: 1.05rem !important;
+  }
+
+  .result-scoreboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .result-scoreboard-tile {
+    min-height: 96px;
+    padding: 0.75rem;
+  }
+
+  .result-scoreboard-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.68rem;
+    font-weight: 820;
+  }
+
+  .result-scoreboard-number {
+    margin-top: 0.45rem;
+    color: #86efac;
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 0.95;
+  }
+
+  .result-scoreboard-time {
+    margin-top: 0.35rem;
+    color: var(--muted-foreground);
+    font-size: var(--type-caption);
+    font-weight: 650;
+  }
+
+  @media (max-width: 767px) {
+    .market-timeline-panel {
+      padding: 0.85rem;
+    }
+
+    .market-timeline-header {
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .market-timeline-item {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.7rem;
+    }
+
+    .market-timeline-state {
+      grid-column: 2;
+      min-width: 0;
+      text-align: left;
+    }
+
+    .market-timeline-state strong {
+      display: inline-block;
+      margin-top: 0.25rem;
+    }
+
+    .ticket-receipt-top {
+      align-items: flex-start;
+    }
+
+    .ticket-receipt-bottom {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .light .market-timeline-panel {
+    border-color: var(--glass-border);
+    background:
+      radial-gradient(circle at 12% 0%, rgba(14, 165, 233, 0.08), transparent 26rem),
+      radial-gradient(circle at 92% 12%, rgba(22, 163, 74, 0.08), transparent 22rem),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(250, 252, 250, 0.9)),
+      var(--glass-surface-strong);
+    box-shadow:
+      0 10px 28px rgba(15, 23, 42, 0.055),
+      var(--glass-inset);
+  }
+
+  .light .market-timeline-panel::before {
+    opacity: 0.18;
+  }
+
+  .light .market-timeline-item,
+  .light .ticket-receipt-icon,
+  .light .ticket-receipt-row,
+  .light .result-scoreboard-tile {
+    border-color: var(--glass-border);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(249, 251, 249, 0.76)),
+      var(--glass-surface);
+  }
+
+  .light .market-timeline-link,
+  .light .market-timeline-game,
+  .light .market-timeline-item[data-status="open"] .market-timeline-state span {
+    color: var(--success-text);
+  }
+
+  .light .ticket-receipt-icon,
+  .light .ticket-receipt-number,
+  .light .result-scoreboard-number {
+    color: var(--success-text) !important;
+  }
+}
+
+@layer components {
   .premium-system-card {
     position: relative;
     border: 1px solid transparent;

@@ -13,6 +13,7 @@ export const home = {
 		},
 		empty: {
 			drawUnavailable: "Draw unavailable",
+			noMarketTimeline: "No market schedule is available yet.",
 			noOpenRounds: "No open rounds right now.",
 			noPendingTickets: "No pending tickets.",
 			noQueuedRounds: "No queued rounds after the current market.",
@@ -65,7 +66,17 @@ export const home = {
 		},
 		ticket: {
 			number: "Number",
+			odds: "Odds",
+			payout: "Payout",
 			stake: "Stake",
+		},
+		timeline: {
+			close: "Close",
+			closed: "Closed",
+			kicker: "Today",
+			result: "Result",
+			resulted: "Resulted",
+			title: "Market timeline",
 		},
 	},
 } as const;
