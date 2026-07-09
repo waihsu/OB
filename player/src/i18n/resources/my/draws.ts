@@ -41,5 +41,13 @@ export const draws = {
 			prev: "နောက်သို့",
 			showing: "{{start}}-{{end}} ပြထားသည်",
 		},
+		status: {
+			cancelled: "ပယ်ဖျက်ပြီး",
+			closed: "ပိတ်ထား",
+			draft: "Draft",
+			open: "ဖွင့်ထား",
+			resulted: "ရလဒ်ထွက်ပြီး",
+			settled: "ရှင်းပြီး",
+		},
 	},
 } as const;

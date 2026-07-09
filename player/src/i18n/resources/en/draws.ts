@@ -41,5 +41,13 @@ export const draws = {
 			prev: "Prev",
 			showing: "Showing {{start}}-{{end}}",
 		},
+		status: {
+			cancelled: "Cancelled",
+			closed: "Closed",
+			draft: "Draft",
+			open: "Open",
+			resulted: "Resulted",
+			settled: "Settled",
+		},
 	},
 } as const;
