@@ -1,4 +1,11 @@
-import { ChevronLeft, ChevronRight, Loader2, Undo2 } from "lucide-react";
+import {
+	ChevronLeft,
+	ChevronRight,
+	Clock3,
+	Loader2,
+	ReceiptText,
+	Undo2,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ConfirmActionButton } from "@/components/confirm-action";
 import { Button } from "@/components/ui/button";
@@ -46,6 +53,31 @@ function ReceiptDetail({
 	);
 }
 
+const getOutcomeKey = (status: Bet["status"]) => {
+	switch (status) {
+		case "won":
+			return "paidOut";
+		case "lost":
+			return "noReturn";
+		case "cancelled":
+			return "refunded";
+		case "pending":
+			return "potentialReturn";
+	}
+};
+
+const getOutcomeAmount = (bet: Bet) => {
+	switch (bet.status) {
+		case "won":
+		case "pending":
+			return bet.payout;
+		case "cancelled":
+			return bet.amount;
+		case "lost":
+			return 0;
+	}
+};
+
 export function BetHistory({
 	betRows,
 	cancelBet,
@@ -84,45 +116,55 @@ export function BetHistory({
 				</div>
 			</div>
 			{isLoading ? (
-				<div className="flex items-center gap-2 px-4 py-4 text-sm text-muted-foreground">
+				<div className="bet-history-state">
 					<Loader2 className="size-4 animate-spin" />
 					<span>{t("bets.history.loading")}</span>
 				</div>
 			) : isError ? (
-				<div className="px-4 py-4 text-sm text-destructive">
+				<div className="bet-history-state text-destructive">
 					{getErrorMessage(error)}
 				</div>
 			) : betRows.length === 0 ? (
-				<div className="px-4 py-8 text-center text-sm text-muted-foreground">
-					{t("bets.history.noMatches")}
+				<div className="bet-history-empty">
+					<ReceiptText className="size-6" />
+					<div>
+						<div className="font-semibold text-foreground">
+							{t("bets.history.noMatchesTitle")}
+						</div>
+						<p>{t("bets.history.noMatches")}</p>
+					</div>
 				</div>
 			) : (
 				<>
 					<div className="grid gap-2 p-2 sm:p-3">
 						{betRows.map((bet) => {
 							const draw = drawsById.get(bet.drawId);
+							const outcomeKey = getOutcomeKey(bet.status);
+							const outcomeAmount = getOutcomeAmount(bet);
 
 							return (
 								<div
-									className="bet-history-row"
+									className={`bet-history-row bet-history-row-${bet.status}`}
 									key={bet.id}
 								>
 									<div className="bet-history-main">
 										<div className="bet-history-row-top">
-											<DrawContext
-												draw={draw}
-												fallbackId={bet.drawId}
-												showStatus={false}
-											/>
-											<div className="bet-history-values">
-												<div>
-													<div className="text-muted-foreground">
-														{t("bets.history.number")}
-													</div>
-													<div className="numeric mt-0.5 font-semibold text-foreground">
-														{bet.number}
-													</div>
+											<div className="bet-ticket-number-card">
+												<div className="bet-ticket-number-label">
+													{t("bets.history.number")}
 												</div>
+												<div className="bet-ticket-number numeric">
+													{bet.number}
+												</div>
+											</div>
+											<div className="bet-ticket-market">
+												<DrawContext
+													draw={draw}
+													fallbackId={bet.drawId}
+													showStatus={false}
+												/>
+											</div>
+											<div className="bet-history-values">
 												<div>
 													<div className="text-muted-foreground">
 														{t("bets.history.stake")}
@@ -141,10 +183,29 @@ export function BetHistory({
 												</div>
 												<div>
 													<div className="text-muted-foreground">
-														{t("bets.history.payout")}
+														{t(`bets.history.${outcomeKey}`)}
 													</div>
-													<div className="numeric mt-0.5 font-semibold text-foreground">
-														{formatAmount(bet.payout)}
+													<div
+														className={`numeric mt-0.5 font-semibold ${
+															bet.status === "won"
+																? "text-emerald-200"
+																: bet.status === "lost" || bet.status === "cancelled"
+																	? "text-muted-foreground"
+																	: "text-foreground"
+														}`}
+													>
+														{formatAmount(outcomeAmount)}
+													</div>
+												</div>
+												<div>
+													<div className="text-muted-foreground">
+														{t("bets.history.accepted")}
+													</div>
+													<div className="mt-0.5 flex items-center gap-1.5 truncate font-semibold text-foreground">
+														<Clock3 className="size-3.5 shrink-0 text-muted-foreground" />
+														<span className="truncate">
+															{formatDateTime(bet.createdAt)}
+														</span>
 													</div>
 												</div>
 											</div>
