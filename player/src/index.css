@@ -7595,6 +7595,9 @@
   .support-composer-box {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "input actions"
+      "quick actions";
     gap: 0.75rem;
     align-items: end;
     border: 1px solid var(--border-normal);
@@ -7604,6 +7607,7 @@
   }
 
   .support-composer-input {
+    grid-area: input;
     min-height: 4rem;
     width: 100%;
     resize: none;
@@ -7620,6 +7624,7 @@
   }
 
   .support-quick-replies {
+    grid-area: quick;
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
@@ -7649,9 +7654,11 @@
   }
 
   .support-composer-actions {
+    grid-area: actions;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    justify-content: flex-end;
   }
 
   .support-icon-button,
@@ -7704,6 +7711,10 @@
 
     .support-composer-box {
       grid-template-columns: 1fr;
+      grid-template-areas:
+        "input"
+        "quick"
+        "actions";
     }
 
     .support-composer-actions {
