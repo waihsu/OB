@@ -1,6 +1,12 @@
-const staleBuildReloadKey = "ob-player-stale-build-reload-at";
-const staleBuildReloadCooldownMs = 30_000;
+const staleBuildRecoveryStateKey = "ob-player-stale-build-recovery";
+const staleBuildRecoveryWindowMs = 30_000;
+const staleBuildRecoveryMaxAttempts = 2;
 const staleBuildRecoveryParam = "__ob_refresh";
+
+type StaleBuildRecoveryState = {
+	attempts: number;
+	startedAt: number;
+};
 
 const recoverableErrorPatterns = [
 	"Failed to fetch dynamically imported module",
@@ -71,17 +77,34 @@ type ReloadForFreshBuildOptions = {
 	force?: boolean;
 };
 
-const readLastReloadAt = () => {
+const readRecoveryState = (): StaleBuildRecoveryState | null => {
 	try {
-		return Number(sessionStorage.getItem(staleBuildReloadKey) ?? 0);
+		const value = sessionStorage.getItem(staleBuildRecoveryStateKey);
+
+		if (!value) {
+			return null;
+		}
+
+		const state = JSON.parse(value) as Partial<StaleBuildRecoveryState>;
+
+		if (
+			!state ||
+			typeof state !== "object" ||
+			typeof state.attempts !== "number" ||
+			typeof state.startedAt !== "number"
+		) {
+			return null;
+		}
+
+		return state as StaleBuildRecoveryState;
 	} catch {
-		return 0;
+		return null;
 	}
 };
 
-const writeLastReloadAt = (value: number) => {
+const writeRecoveryState = (state: StaleBuildRecoveryState) => {
 	try {
-		sessionStorage.setItem(staleBuildReloadKey, String(value));
+		sessionStorage.setItem(staleBuildRecoveryStateKey, JSON.stringify(state));
 	} catch {
 		// Storage can be blocked in private or hardened browser modes.
 	}
@@ -102,14 +125,20 @@ export const reloadForFreshBuild = ({
 	cacheBust = true,
 	force = false,
 }: ReloadForFreshBuildOptions = {}) => {
-	const lastReloadAt = readLastReloadAt();
 	const now = Date.now();
+	const previousState = readRecoveryState();
+	const isNewRecoveryWindow =
+		!previousState || now - previousState.startedAt > staleBuildRecoveryWindowMs;
+	const attempts = isNewRecoveryWindow ? 0 : previousState.attempts;
 
-	if (!force && now - lastReloadAt < staleBuildReloadCooldownMs) {
+	if (!force && attempts >= staleBuildRecoveryMaxAttempts) {
 		return false;
 	}
 
-	writeLastReloadAt(now);
+	writeRecoveryState({
+		attempts: force ? 1 : attempts + 1,
+		startedAt: isNewRecoveryWindow || force ? now : previousState.startedAt,
+	});
 
 	if (cacheBust) {
 		const url = new URL(window.location.href);

@@ -40,9 +40,10 @@
     <title>OB 2D Player | Live Draws, Wallet, Bets</title>
     <script>
       (() => {
-        const reloadKey = "ob-player-stale-build-reload-at";
+        const recoveryStateKey = "ob-player-stale-build-recovery";
         const recoveryParam = "__ob_refresh";
-        const cooldownMs = 30000;
+        const recoveryWindowMs = 30000;
+        const maxRecoveryAttempts = 2;
         const patterns = [
           "Failed to fetch dynamically imported module",
           "Failed to load module script",
@@ -80,15 +81,32 @@
         };
         const reload = () => {
           const now = Date.now();
-          let lastReloadAt = 0;
+          let recoveryState = null;
           try {
-            lastReloadAt = Number(sessionStorage.getItem(reloadKey) || 0);
+            const value = sessionStorage.getItem(recoveryStateKey);
+            recoveryState = value ? JSON.parse(value) : null;
           } catch {
-            lastReloadAt = 0;
+            recoveryState = null;
           }
-          if (now - lastReloadAt < cooldownMs) return;
+
+          const hasValidState =
+            recoveryState &&
+            typeof recoveryState.attempts === "number" &&
+            typeof recoveryState.startedAt === "number";
+          const isNewWindow =
+            !hasValidState || now - recoveryState.startedAt > recoveryWindowMs;
+          const attempts = isNewWindow ? 0 : recoveryState.attempts;
+
+          if (attempts >= maxRecoveryAttempts) return;
+
           try {
-            sessionStorage.setItem(reloadKey, String(now));
+            sessionStorage.setItem(
+              recoveryStateKey,
+              JSON.stringify({
+                attempts: attempts + 1,
+                startedAt: isNewWindow ? now : recoveryState.startedAt,
+              }),
+            );
           } catch {
             // Ignore storage failures; a one-time URL bust is still useful.
           }
