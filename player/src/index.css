@@ -7872,6 +7872,34 @@
     max-width: min(100%, 1060px);
   }
 
+  .player-app-shell-support {
+    display: flex;
+    height: 100dvh;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .player-app-shell-support .player-topbar {
+    flex: 0 0 auto;
+  }
+
+  .player-app-main-support {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .player-app-main-support .support-workspace {
+    display: grid;
+    width: 100%;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 1rem;
+  }
+
   .support-hero {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -7912,7 +7940,7 @@
 
   .support-messenger-shell {
     display: flex;
-    height: clamp(34rem, calc(100dvh - 18rem), 46rem);
+    height: auto;
     min-height: 0;
     overflow: hidden;
     flex-direction: column;
@@ -8183,17 +8211,20 @@
   }
 
   @media (max-width: 767px) {
-    .support-hero {
-      grid-template-columns: auto minmax(0, 1fr);
+    .player-app-main-support {
+      padding-bottom: calc(5.8rem + env(safe-area-inset-bottom));
     }
 
-    .support-hero-status {
-      grid-column: 1 / -1;
-      justify-self: start;
+    .player-app-main-support .support-workspace {
+      gap: 0;
+    }
+
+    .support-hero {
+      display: none;
     }
 
     .support-messenger-shell {
-      height: clamp(32rem, calc(100dvh - 10rem), 44rem);
+      height: 100%;
       border-radius: var(--radius-lg);
     }
 

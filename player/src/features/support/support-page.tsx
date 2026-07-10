@@ -121,7 +121,7 @@ export function SupportPage() {
 	};
 
 	return (
-		<div className="operations-page support-workspace space-y-4 sm:space-y-5">
+		<div className="operations-page support-workspace">
 			<section className="surface-header support-hero">
 				<div className="support-hero-icon">
 					<MessageCircle className="size-5" />

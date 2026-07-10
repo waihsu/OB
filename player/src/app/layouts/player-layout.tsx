@@ -75,6 +75,7 @@ export function PlayerLayout({
 }) {
 	const navigate = useNavigate();
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
+	const isSupportRoute = pathname === "/support";
 	const queryClient = useQueryClient();
 	const reduceMotion = useReducedMotion();
 	const { t } = useTranslation();
@@ -92,7 +93,12 @@ export function PlayerLayout({
 	};
 
 	return (
-		<div className="player-app-shell min-h-screen text-foreground">
+		<div
+			className={[
+				"player-app-shell min-h-screen text-foreground",
+				isSupportRoute ? "player-app-shell-support" : "",
+			].join(" ")}
+		>
 			<header className="player-topbar sticky top-0 z-30">
 				<div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
 					<div className="flex min-w-0 items-center gap-3">
@@ -182,7 +188,12 @@ export function PlayerLayout({
 				</div>
 			</header>
 
-			<main className="player-app-main mx-auto max-w-[1440px] px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 md:pb-10 lg:px-8">
+			<main
+				className={[
+					"player-app-main mx-auto max-w-[1440px] px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 md:pb-10 lg:px-8",
+					isSupportRoute ? "player-app-main-support" : "",
+				].join(" ")}
+			>
 				{children}
 			</main>
 
