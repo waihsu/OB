@@ -42,6 +42,304 @@
 }
 
 @layer components {
+  .app-loading-shell {
+    display: grid;
+    min-height: 100dvh;
+    place-items: center;
+    overflow: hidden;
+    background:
+      linear-gradient(180deg, color-mix(in oklch, var(--background) 90%, #07120c), var(--background));
+    padding: 1rem;
+  }
+
+  .app-loading-frame {
+    width: min(100%, 980px);
+    overflow: hidden;
+    border: 1px solid var(--border-normal);
+    border-radius: var(--radius-xl);
+    background:
+      linear-gradient(180deg, color-mix(in oklch, white 4%, transparent), transparent),
+      color-mix(in oklch, var(--surface-2) 76%, transparent);
+    box-shadow: var(--glass-shadow), var(--glass-inset);
+  }
+
+  .app-loading-topbar {
+    display: flex;
+    min-height: 4.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--border-normal);
+    padding: 0.85rem 1rem;
+  }
+
+  .app-loading-brand {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .app-loading-brand-mark {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid var(--success-border);
+    border-radius: var(--radius-md);
+    background: var(--success-soft);
+    padding: 0.45rem;
+  }
+
+  .app-loading-brand-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .app-loading-brand-name {
+    color: var(--foreground);
+    font-size: var(--type-body-sm);
+    font-weight: 850;
+    line-height: 1.2;
+  }
+
+  .app-loading-brand-subline {
+    width: 4.75rem;
+    height: 0.55rem;
+    margin-top: 0.4rem;
+  }
+
+  .app-loading-controls,
+  .app-loading-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .app-loading-controls > .app-loading-line {
+    width: 2.4rem;
+    height: 2.25rem;
+  }
+
+  .app-loading-nav {
+    border-bottom: 1px solid var(--border-normal);
+    padding: 0.65rem 1rem;
+  }
+
+  .app-loading-nav > .app-loading-line {
+    width: 4.25rem;
+    height: 1.85rem;
+  }
+
+  .app-loading-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(15rem, 0.7fr);
+    gap: 0.75rem;
+    padding: 0.9rem;
+  }
+
+  .app-loading-primary-card,
+  .app-loading-stat-grid > div,
+  .app-loading-list-card {
+    border: 1px solid var(--border-normal);
+    border-radius: var(--radius-lg);
+    background: color-mix(in oklch, var(--surface-1) 64%, transparent);
+  }
+
+  .app-loading-primary-card {
+    display: flex;
+    min-height: 12.5rem;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    grid-row: span 2;
+    padding: 1rem;
+  }
+
+  .app-loading-primary-copy {
+    display: grid;
+    width: min(13rem, 62%);
+    gap: 0.65rem;
+  }
+
+  .app-loading-primary-copy .app-loading-line:nth-child(1) {
+    width: 4.5rem;
+    height: 0.65rem;
+  }
+
+  .app-loading-primary-copy .app-loading-line:nth-child(2) {
+    width: 100%;
+    height: 1.4rem;
+  }
+
+  .app-loading-primary-copy .app-loading-line:nth-child(3) {
+    width: 72%;
+    height: 0.75rem;
+  }
+
+  .app-loading-primary-number .app-loading-line {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .app-loading-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .app-loading-stat-grid > div {
+    display: grid;
+    min-height: 5.6rem;
+    align-content: center;
+    gap: 0.6rem;
+    padding: 0.75rem;
+  }
+
+  .app-loading-stat-grid .app-loading-line:first-child {
+    width: 58%;
+    height: 0.6rem;
+  }
+
+  .app-loading-stat-grid .app-loading-line:last-child {
+    width: 82%;
+    height: 1rem;
+  }
+
+  .app-loading-list-card {
+    display: grid;
+    gap: 0.65rem;
+    padding: 0.75rem;
+  }
+
+  .app-loading-list-card > div {
+    display: flex;
+    min-height: 2.4rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid color-mix(in oklch, var(--border-normal) 72%, transparent);
+  }
+
+  .app-loading-list-card > div:last-child {
+    border-bottom: 0;
+  }
+
+  .app-loading-list-card .app-loading-line:first-child {
+    width: 58%;
+    height: 0.65rem;
+  }
+
+  .app-loading-list-card .app-loading-line:last-child {
+    width: 2.3rem;
+    height: 1.5rem;
+  }
+
+  .app-loading-line {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background:
+      linear-gradient(90deg, transparent, color-mix(in oklch, white 11%, transparent), transparent),
+      color-mix(in oklch, var(--surface-3) 72%, transparent);
+    background-size: 200% 100%;
+    animation: app-loading-shimmer 1.3s linear infinite;
+  }
+
+  .app-loading-status {
+    display: flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    border-top: 1px solid var(--border-normal);
+    color: var(--muted-foreground);
+    font-size: var(--type-caption);
+    font-weight: 750;
+  }
+
+  .app-loading-status-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--premium-primary);
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--premium-primary) 48%, transparent);
+    animation: app-loading-pulse 1.8s ease-out infinite;
+  }
+
+  @keyframes app-loading-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+
+  @keyframes app-loading-pulse {
+    70%, 100% { box-shadow: 0 0 0 0.65rem transparent; }
+  }
+
+  @media (max-width: 640px) {
+    .app-loading-shell {
+      padding: 0.7rem;
+    }
+
+    .app-loading-topbar {
+      min-height: 4.25rem;
+      padding: 0.7rem 0.8rem;
+    }
+
+    .app-loading-controls > .app-loading-line:nth-child(3),
+    .app-loading-nav > .app-loading-line:nth-child(4) {
+      display: none;
+    }
+
+    .app-loading-nav {
+      overflow: hidden;
+      padding: 0.55rem 0.8rem;
+    }
+
+    .app-loading-content {
+      grid-template-columns: 1fr;
+      padding: 0.7rem;
+    }
+
+    .app-loading-primary-card {
+      min-height: 10.5rem;
+      grid-row: auto;
+    }
+
+    .app-loading-list-card {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-loading-line,
+    .app-loading-status-dot {
+      animation: none;
+    }
+  }
+
+  .light .app-loading-shell {
+    background: linear-gradient(180deg, #f8fbf9, #edf5ef);
+  }
+
+  .light .app-loading-frame,
+  .light .app-loading-primary-card,
+  .light .app-loading-stat-grid > div,
+  .light .app-loading-list-card {
+    border-color: var(--glass-border);
+    background: rgba(255, 255, 255, 0.86);
+    box-shadow: var(--glass-inset);
+  }
+
+  .light .app-loading-line {
+    background:
+      linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.07), transparent),
+      rgba(15, 23, 42, 0.07);
+    background-size: 200% 100%;
+  }
+
   .player-app-shell {
     --app-accent: #16a34a;
     --app-accent-strong: #0f8f3f;

@@ -1,6 +1,5 @@
 import { Navigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -10,6 +9,7 @@ import { ApiError } from "@/shared/api/http";
 import { queryKeys } from "@/shared/api/query-keys";
 import { usePlayerEventStream } from "@/shared/realtime/use-player-event-stream";
 import { PlayerLayout } from "@/app/layouts/player-layout";
+import { AppLoadingShell } from "@/app/app-loading-shell";
 
 export function AuthenticatedRoute({
 	children,
@@ -36,14 +36,7 @@ export function AuthenticatedRoute({
 		session.isPending ||
 		(session.data?.user?.emailVerified && player.isPending)
 	) {
-		return (
-			<div className="flex min-h-screen items-center justify-center bg-background">
-				<div className="flex items-center gap-3 text-sm text-muted-foreground">
-					<Loader2 className="size-4 animate-spin" />
-					<span>{t("auth.loadingAccount")}</span>
-				</div>
-			</div>
-		);
+		return <AppLoadingShell label={t("auth.loadingAccount")} />;
 	}
 
 	if (!session.data?.user) {
