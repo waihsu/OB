@@ -8362,6 +8362,60 @@
     pointer-events: none;
   }
 
+  .profile-wallet-action {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    align-self: flex-start;
+    border: 1px solid rgba(187, 247, 208, 0.22);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.07);
+    padding: 0.45rem 0.65rem 0.45rem 0.75rem;
+    color: #ecfdf5;
+    font-size: var(--type-caption);
+    font-weight: 800;
+    line-height: 1;
+    transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+  }
+
+  .profile-wallet-action:hover {
+    border-color: rgba(187, 247, 208, 0.42);
+    background: rgba(255, 255, 255, 0.13);
+    transform: translateY(-1px);
+  }
+
+  .profile-quick-actions-grid {
+    display: grid;
+    gap: 0.7rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .profile-quick-action {
+    display: flex;
+    min-width: 0;
+    min-height: 5.5rem;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid var(--profile-border);
+    border-radius: var(--radius-lg);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.052), rgba(255, 255, 255, 0.018)),
+      var(--profile-surface);
+    padding: 0.8rem;
+    box-shadow: var(--profile-shadow);
+    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  }
+
+  .profile-quick-action:hover {
+    border-color: rgba(34, 197, 94, 0.24);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(34, 197, 94, 0.06) inset;
+    transform: translateY(-2px);
+  }
+
   .profile-wallet-icon,
   .profile-avatar,
   .profile-icon-frame {
@@ -8606,6 +8660,14 @@
     .profile-record-value {
       white-space: normal;
     }
+
+    .profile-quick-actions-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .profile-quick-action {
+      min-height: 4.75rem;
+    }
   }
 
   .profile-list-row:last-child {
@@ -8727,6 +8789,16 @@
     box-shadow:
       0 14px 32px rgba(15, 23, 42, 0.14),
       inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .light .profile-quick-action {
+    border-color: var(--glass-border);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(249, 251, 249, 0.88)),
+      var(--glass-surface-strong);
+    box-shadow:
+      0 8px 22px rgba(15, 23, 42, 0.045),
+      var(--glass-inset);
   }
 }
 

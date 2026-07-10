@@ -1,6 +1,7 @@
 import {
 	Activity,
 	BadgeCheck,
+	ChevronRight,
 	KeyRound,
 	LifeBuoy,
 	LockKeyhole,
@@ -82,10 +83,14 @@ function PlayerIdentityCard({
 	isLoading,
 	player,
 	realtimeLabel,
+	securityLabel,
+	securityStatus,
 }: {
 	isLoading: boolean;
 	player: PlayerProfile;
 	realtimeLabel: string;
+	securityLabel: string;
+	securityStatus: "settled" | "waiting";
 }) {
 	const { t } = useTranslation();
 
@@ -119,6 +124,7 @@ function PlayerIdentityCard({
 					<div className="mt-4 flex flex-wrap gap-2">
 						<StatusPill label={t("profile.overview.active")} status="open" />
 						<StatusPill label={realtimeLabel} status="live" />
+						<StatusPill label={securityLabel} status={securityStatus} />
 					</div>
 				</div>
 			</div>
@@ -166,7 +172,76 @@ function WalletHeroCard({
 						{t("profile.overview.secureWallet")}
 					</div>
 				</div>
+				<Link className="profile-wallet-action focus-visible-ring" to="/wallet">
+					<span>{t("pageTitles.wallet")}</span>
+					<ChevronRight className="size-4" />
+				</Link>
 			</div>
+		</motion.section>
+	);
+}
+
+function ProfileQuickActions() {
+	const { t } = useTranslation();
+	const actions: {
+		description: string;
+		icon: typeof WalletCards;
+		label: string;
+		to: ProfileActionTo;
+		tone: "info" | "success" | "warning";
+	}[] = [
+		{
+			description: t("profile.overview.balanceAndRequests"),
+			icon: WalletCards,
+			label: t("pageTitles.wallet"),
+			to: "/wallet",
+			tone: "success",
+		},
+		{
+			description: t("profile.overview.ticketHistory"),
+			icon: Activity,
+			label: t("pageTitles.bets"),
+			to: "/bets",
+			tone: "warning",
+		},
+		{
+			description: t("profile.overview.operationsHelpDesk"),
+			icon: LifeBuoy,
+			label: t("pageTitles.support"),
+			to: "/support",
+			tone: "info",
+		},
+	];
+
+	return (
+		<motion.section className="profile-quick-actions-grid" variants={cardMotion}>
+			{actions.map((action) => {
+				const Icon = action.icon;
+
+				return (
+					<Link
+						className="profile-quick-action focus-visible-ring"
+						key={action.to}
+						to={action.to}
+					>
+						<span
+							aria-hidden="true"
+							className={`premium-icon-box premium-tone-${action.tone}`}
+						>
+							<Icon className="size-5" />
+						</span>
+						<span className="min-w-0 flex-1">
+							<span className="block truncate text-sm font-semibold text-foreground">
+								{action.label}
+							</span>
+							<span className="mt-1 block truncate text-xs font-medium text-muted-foreground">
+								{action.description}
+							</span>
+						</span>
+						<ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+					</Link>
+				);
+			})}
 		</motion.section>
 	);
 }
@@ -227,8 +302,20 @@ export function ProfilePage() {
 		queryFn: operationsApi.getMe,
 		queryKey: queryKeys.me(),
 	});
+	const security = useQuery({
+		queryFn: operationsApi.getSecuritySummary,
+		queryKey: queryKeys.security(),
+	});
 	const profile = player.data ?? demoProfile;
 	const isLoading = player.isLoading;
+	const securityLabel = security.isPending
+		? t("profile.common.loading")
+		: security.data?.emailVerified
+			? t("profile.security.verified")
+			: security.isError
+				? t("profile.overview.protected")
+				: t("profile.security.notVerified");
+	const securityStatus = security.data?.emailVerified ? "settled" : "waiting";
 	const overviewRows = useMemo(
 		() => [
 			{ icon: Mail, label: t("profile.overview.email"), tone: "info" as const, value: profile.email },
@@ -244,10 +331,10 @@ export function ProfilePage() {
 				icon: LockKeyhole,
 				label: t("pageTitles.security"),
 				tone: "warning" as const,
-				value: t("profile.overview.protected"),
+				value: securityLabel,
 			},
 		],
-		[profile.email, profile.walletBalance, realtime.label, t],
+		[profile.email, profile.walletBalance, realtime.label, securityLabel, t],
 	);
 
 	const signOut = async () => {
@@ -273,9 +360,13 @@ export function ProfilePage() {
 					isLoading={isLoading}
 					player={profile}
 					realtimeLabel={realtime.label}
+					securityLabel={securityLabel}
+					securityStatus={securityStatus}
 				/>
 				<WalletHeroCard isLoading={isLoading} value={profile.walletBalance} />
 			</div>
+
+			<ProfileQuickActions />
 
 			{player.isError ? <ProfileErrorState onRetry={() => void player.refetch()} /> : null}
 
