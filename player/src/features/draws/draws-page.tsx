@@ -2,12 +2,12 @@ import {
 	ChevronLeft,
 	ChevronRight,
 	Clock3,
-	Loader2,
 	RefreshCcw,
 	Trophy,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { operationsApi } from "@/entities/operations/api";
@@ -26,6 +26,8 @@ const statusTone: Record<DrawStatus, string> = {
 };
 
 const PAGE_SIZE = 12;
+
+type DrawGameFilter = "all" | "three_d" | "two_d";
 
 const formatDateTime = (value: string) =>
 	new Intl.DateTimeFormat("en", {
@@ -89,13 +91,19 @@ function DrawStat({ label, value }: { label: string; value: string }) {
 	);
 }
 
-function DrawCard({ draw }: { draw: Draw }) {
+function DrawCard({ draw, index }: { draw: Draw; index: number }) {
 	const { t } = useTranslation();
+	const reduceMotion = useReducedMotion();
 	const status = displayStatus(draw);
 	const hasResult = Boolean(draw.result);
 
 	return (
-		<div className={`draw-result-row draw-result-row-${status}`}>
+		<motion.div
+			animate={{ opacity: 1, y: 0 }}
+			className={`draw-result-row draw-result-row-${status}`}
+			initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+			transition={reduceMotion ? { duration: 0 } : { delay: Math.min(index * 0.035, 0.2), duration: 0.2 }}
+		>
 			<div className="draw-result-row-main">
 				<div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.46fr)] lg:items-center">
 					<div className="min-w-0">
@@ -148,10 +156,38 @@ function DrawCard({ draw }: { draw: Draw }) {
 						</div>
 					</div>
 					<div className="draw-result-number-box">
-						<span className="numeric">{draw.result ?? "--"}</span>
+						<motion.span
+							animate={{ opacity: 1, scale: 1 }}
+							className="numeric"
+							initial={reduceMotion ? false : { opacity: 0, scale: 0.82 }}
+							key={draw.result ?? "pending"}
+							transition={
+								reduceMotion
+									? { duration: 0 }
+									: { damping: 18, stiffness: 280, type: "spring" }
+							}
+						>
+							{draw.result ?? "--"}
+						</motion.span>
 					</div>
 				</div>
 			</div>
+		</motion.div>
+	);
+}
+
+function DrawResultSkeleton() {
+	return (
+		<div aria-hidden="true" className="draw-result-skeleton">
+			<div className="draw-result-skeleton-copy">
+				<span />
+				<span />
+			</div>
+			<div className="draw-result-skeleton-meta">
+				<span />
+				<span />
+			</div>
+			<div className="draw-result-skeleton-number" />
 		</div>
 	);
 }
@@ -160,6 +196,7 @@ export function DrawsPage() {
 	const { t } = useTranslation();
 	const queryClient = useQueryClient();
 	const [page, setPage] = useState(0);
+	const [gameFilter, setGameFilter] = useState<DrawGameFilter>("all");
 	const drawFilters = {
 		limit: PAGE_SIZE + 1,
 		offset: page * PAGE_SIZE,
@@ -168,21 +205,38 @@ export function DrawsPage() {
 		queryFn: () => operationsApi.listDraws(drawFilters),
 		queryKey: queryKeys.draws(drawFilters),
 	});
-	const rows = (draws.data ?? []).slice(0, PAGE_SIZE);
+	const allRows = (draws.data ?? []).slice(0, PAGE_SIZE);
+	const rows = useMemo(
+		() =>
+			gameFilter === "all"
+				? allRows
+				: allRows.filter((draw) => draw.gameType === gameFilter),
+		[allRows, gameFilter],
+	);
 	const hasNextPage = (draws.data?.length ?? 0) > PAGE_SIZE;
 	const start = page * PAGE_SIZE + 1;
 	const end = start + rows.length - 1;
-	const liveCount = rows.filter((draw) => isBettableDraw(draw)).length;
-	const resultedCount = rows.filter((draw) =>
+	const liveCount = allRows.filter((draw) => isBettableDraw(draw)).length;
+	const resultedCount = allRows.filter((draw) =>
 		["resulted", "settled"].includes(draw.status),
 	).length;
-	const latestResult = rows.find((draw) => draw.result);
+	const latestResult = allRows.find((draw) => draw.result);
+	const filters: { label: string; value: DrawGameFilter }[] = [
+		{ label: t("draws.filters.all"), value: "all" },
+		{ label: t("draws.filters.twoD"), value: "two_d" },
+		{ label: t("draws.filters.threeD"), value: "three_d" },
+	];
+
+	const selectGameFilter = (value: DrawGameFilter) => {
+		setGameFilter(value);
+		setPage(0);
+	};
 
 	return (
 		<div className="operations-page operations-page-draws space-y-4 sm:space-y-5">
 			<ThaiStockLivePanel />
 
-			<section className="surface-header">
+			<section className="surface-header results-command-header">
 				<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
 					<div>
 						<div className="section-eyebrow">{t("draws.header.market")}</div>
@@ -197,9 +251,38 @@ export function DrawsPage() {
 						<DrawStat label={t("draws.header.latest")} value={latestResult?.result ?? "--"} />
 					</div>
 				</div>
-				<div className="mt-4 flex justify-end">
+				<div className="results-command-footer">
+					<div
+						aria-label={t("draws.filters.label")}
+						className="results-filter-tabs"
+						role="tablist"
+					>
+						{filters.map((filter) => {
+							const isActive = gameFilter === filter.value;
+
+							return (
+								<button
+									aria-selected={isActive}
+									className="results-filter-tab"
+									key={filter.value}
+									onClick={() => selectGameFilter(filter.value)}
+									role="tab"
+									type="button"
+								>
+									{isActive ? (
+										<motion.span
+											className="results-filter-active-pill"
+											layoutId="draws-game-filter"
+											transition={{ damping: 26, stiffness: 350, type: "spring" }}
+										/>
+									) : null}
+									<span>{filter.label}</span>
+								</button>
+							);
+						})}
+					</div>
 					<Button
-						className="w-full sm:w-auto"
+						className="results-refresh-button w-full sm:w-auto"
 						onClick={() =>
 							void queryClient.invalidateQueries({ queryKey: queryKeys.draws() })
 						}
@@ -213,14 +296,33 @@ export function DrawsPage() {
 			</section>
 
 			{draws.isError ? (
-				<div className="draws-state text-destructive">{getErrorMessage(draws.error)}</div>
+				<div className="draws-state draws-state-error" role="alert">
+					<span>{getErrorMessage(draws.error)}</span>
+					<Button
+						onClick={() =>
+							void queryClient.invalidateQueries({ queryKey: queryKeys.draws() })
+						}
+						size="sm"
+						type="button"
+						variant="outline"
+					>
+						<RefreshCcw className="size-3.5" />
+						<span>{t("draws.header.refresh")}</span>
+					</Button>
+				</div>
 			) : null}
 
-			<section className="premium-card draws-board-card overflow-hidden">
+			{!draws.isError ? (
+				<section className="premium-card draws-board-card overflow-hidden">
 				<div className="draws-board-header">
-					<div className="flex items-center gap-2 text-sm font-semibold">
+					<div className="min-w-0">
+						<div className="flex items-center gap-2 text-sm font-semibold">
 						<Trophy className="size-4 text-emerald-200" />
 						<span>{t("draws.board.title")}</span>
+						</div>
+						<div className="draws-board-subtitle">
+							{t("draws.board.officialCount", { count: resultedCount })}
+						</div>
 					</div>
 					<div className="flex items-center gap-2 text-xs text-muted-foreground">
 						<Clock3 className="size-3" />
@@ -229,19 +331,21 @@ export function DrawsPage() {
 				</div>
 
 				{draws.isPending ? (
-					<div className="draws-state">
-						<Loader2 className="size-4 animate-spin" />
-						<span>{t("draws.board.loading")}</span>
+					<div className="draws-skeleton-list" aria-label={t("draws.board.loading")}>
+						<DrawResultSkeleton />
+						<DrawResultSkeleton />
+						<DrawResultSkeleton />
 					</div>
 				) : rows.length === 0 ? (
 					<div className="draws-empty">
 						<Trophy className="size-6" />
-						{t("draws.board.empty")}
+						<span>{t("draws.board.empty")}</span>
+						<span className="draws-empty-hint">{t("draws.board.emptyHint")}</span>
 					</div>
 				) : (
 					<div className="grid gap-2 p-2 sm:p-3">
-						{rows.map((draw) => (
-							<DrawCard draw={draw} key={draw.id} />
+						{rows.map((draw, index) => (
+							<DrawCard draw={draw} index={index} key={draw.id} />
 						))}
 					</div>
 				)}
@@ -277,7 +381,8 @@ export function DrawsPage() {
 						</div>
 					</div>
 				) : null}
-			</section>
+				</section>
+			) : null}
 		</div>
 	);
 }

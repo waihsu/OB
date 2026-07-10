@@ -3,8 +3,16 @@ export const draws = {
 		board: {
 			autoRefresh: "အလိုအလျောက် ပြန်တင်",
 			empty: "Draw မရှိသေးပါ။",
+			emptyHint: "အခြားဂိမ်းကိုရွေးပါ သို့မဟုတ် နောက် draw ပြီးလျှင် ပြန်စစ်ပါ။",
 			loading: "Draws များဖွင့်နေသည်",
+			officialCount: "ဤစာရင်းတွင် တရားဝင်ရလဒ် {{count}} ခု",
 			title: "Draw board",
+		},
+		filters: {
+			all: "အားလုံး",
+			label: "ဂိမ်းအလိုက် ရလဒ်စစ်ရန်",
+			threeD: "3D",
+			twoD: "2D",
 		},
 		card: {
 			awaiting: "စောင့်ဆိုင်း",

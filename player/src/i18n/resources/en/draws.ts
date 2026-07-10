@@ -3,8 +3,16 @@ export const draws = {
 		board: {
 			autoRefresh: "Auto refresh",
 			empty: "No draws available yet.",
+			emptyHint: "Try another game filter or check back after the next draw.",
 			loading: "Loading draws",
+			officialCount: "{{count}} official results in this view",
 			title: "Draw board",
+		},
+		filters: {
+			all: "All draws",
+			label: "Filter results by game",
+			threeD: "3D",
+			twoD: "2D",
 		},
 		card: {
 			awaiting: "Awaiting",
