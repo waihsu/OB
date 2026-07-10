@@ -12,10 +12,12 @@ const formatDrawSelectLabel = (draw: Draw, closesLabel: string) => {
 	const drawTime = new Intl.DateTimeFormat("en", {
 		hour: "2-digit",
 		minute: "2-digit",
+		timeZone: "Asia/Yangon",
 	}).format(new Date(draw.openAt));
 	const closeTime = new Intl.DateTimeFormat("en", {
 		hour: "2-digit",
 		minute: "2-digit",
+		timeZone: "Asia/Yangon",
 	}).format(new Date(draw.closeAt));
 
 	return `${gameType} · ${drawTime} · ${closesLabel} ${closeTime}`;
@@ -23,6 +25,7 @@ const formatDrawSelectLabel = (draw: Draw, closesLabel: string) => {
 
 export function DrawPickerCard({
 	isBusy,
+	isLoading,
 	limits,
 	onRefresh,
 	onSelectedGameTypeChange,
@@ -34,6 +37,7 @@ export function DrawPickerCard({
 	selectedGameType,
 }: {
 	isBusy: boolean;
+	isLoading: boolean;
 	limits?: { maxBet: number; minBet: number };
 	onRefresh: () => void;
 	onSelectedGameTypeChange: (gameType: DrawGameType) => void;
@@ -70,7 +74,7 @@ export function DrawPickerCard({
 						</span>
 						<select
 							className="input-premium min-w-0 truncate"
-							disabled={openDraws.length === 0 || isBusy}
+							disabled={openDraws.length === 0 || isBusy || isLoading}
 							onChange={(event) => onSelectedDrawChange(event.target.value)}
 							value={selectedDrawId}
 						>
@@ -88,18 +92,18 @@ export function DrawPickerCard({
 					</label>
 				</div>
 				<Button
-					aria-busy={isBusy}
+				aria-busy={isBusy || isLoading}
 					className="h-11 self-end md:min-w-40"
-					disabled={isBusy}
+				disabled={isBusy || isLoading}
 					onClick={onRefresh}
 					type="button"
 					variant="outline"
 				>
-					<RefreshCcw className={["size-4", isBusy ? "animate-spin" : ""].join(" ")} />
+					<RefreshCcw className={["size-4", isBusy || isLoading ? "animate-spin" : ""].join(" ")} />
 					<span>{t("bets.actions.refresh")}</span>
 				</Button>
 			</div>
-			{isBusy && !selectedDraw ? (
+			{isLoading && !selectedDraw ? (
 				<DrawPickerSkeleton />
 			) : selectedDraw ? (
 				<div className="premium-panel bet-draw-summary bet-draw-summary-product mt-3 p-3">

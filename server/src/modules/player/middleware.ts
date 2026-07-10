@@ -1,22 +1,16 @@
 import type { MiddlewareHandler } from "hono";
 import { unauthorized } from "../../lib/errors";
-import { enforceActiveSessionLimit } from "../auth/session-policy";
+import { appendServerTiming } from "../../http/middleware/server-timing";
 import { getSessionFromHeaders, playerAuthScope } from "../auth/session";
 
 export const requirePlayerSession: MiddlewareHandler = async (c, next) => {
+	const sessionStartedAt = performance.now();
 	const session = await getSessionFromHeaders(c.req.raw.headers, playerAuthScope);
+	appendServerTiming(c, "session", sessionStartedAt);
 
 	if (!session?.user?.id) {
 		throw unauthorized();
 	}
-
-	await enforceActiveSessionLimit({
-		currentSessionId: session.session.id,
-		ipAddress: c.req.header("x-forwarded-for"),
-		scope: "player",
-		userAgent: c.req.header("user-agent"),
-		userId: session.user.id,
-	});
 
 	c.set("playerActor", {
 		email: session.user.email,

@@ -14,6 +14,7 @@ export const bets = {
 			refresh: "Refresh",
 			selectNumbers: "နံပါတ်ရွေးပါ",
 			submitted: "Submitted",
+			viewTickets: "View tickets",
 		},
 		board: {
 			add3dLabel: "3D number",
@@ -154,6 +155,14 @@ export const bets = {
 			shortAction: "Review",
 			title: "Slip review",
 			validMessage: "{{count}} number is ready to place.",
+		},
+		receipt: {
+			balance: "New balance",
+			confirmed: "Ticket confirmed",
+			description: "{{count}} ticket has been added to your active bets.",
+			stake: "Total stake",
+			tickets: "Tickets",
+			title: "Bets placed successfully",
 		},
 		patternEntry: {
 			added: "နံပါတ်များ ထည့်ပြီးပါပြီ",

@@ -1,4 +1,5 @@
 import { BetSlipFields } from "./components/bet-slip-fields";
+import { BetPageHeader } from "./components/bet-page-header";
 import { DrawPickerCard } from "./components/draw-picker-card";
 import { MobileBetSlip } from "./components/mobile-bet-slip";
 import { NumberBoard } from "./components/number-board";
@@ -14,13 +15,19 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 		amount,
 		amountValue,
 		clearNumbers,
+		dismissReceipt,
 		drawsById,
 		drawGameCounts,
 		feedback,
+		isDrawsLoading,
+		isDrawsRefreshing,
 		limitWarnings,
 		limits,
+		lastReceipt,
+		openDraws,
 		pendingBets,
 		placeManyBets,
+		player,
 		recentNumbers,
 		refreshBetSlipData,
 		rejectedNumberDetails,
@@ -51,10 +58,17 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 			className="bet-workspace space-y-5 pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-0"
 			onSubmit={submit}
 		>
+			<BetPageHeader
+				openDrawCount={openDraws.length}
+				pendingBetCount={pendingBets.length}
+				player={player}
+			/>
+
 			<section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] xl:gap-5">
 				<div className="premium-system-card bet-main-panel min-w-0 p-3 sm:p-5">
 					<DrawPickerCard
-						isBusy={placeManyBets.isPending}
+						isBusy={placeManyBets.isPending || isDrawsRefreshing}
+						isLoading={isDrawsLoading}
 						limits={limits}
 						onRefresh={() => void refreshBetSlipData()}
 						onSelectedGameTypeChange={setSelectedGameType}
@@ -78,38 +92,35 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 				</div>
 
 				<aside className="hidden space-y-4 lg:sticky lg:top-28 lg:block lg:self-start">
-					<SectionCard
-						eyebrow={t("bets.slip.betSlip")}
-						title={t("bets.slip.selectedNumbers")}
-					>
-						<div className="p-4">
-							<BetSlipFields
-								amount={amount}
-								feedback={feedback}
-								isBusy={placeManyBets.isPending}
-								isSubmitDisabled={submitDisabled}
-								limits={limits}
-								numberLimits={selectedNumberLimits}
-								onAmountChange={setAmount}
-								onNumberRemove={removeNumber}
-								onRejectedNumbersRemove={removeRejectedNumbers}
-								onReview={reviewSlip}
-								placeError={placeManyBets.error}
-								rejectedNumberDetails={rejectedNumberDetails}
-								rejectedNumbers={rejectedNumbers}
-								reviewMessage={reviewMessage}
-								reviewStatus={reviewStatus}
-								selectedNumbers={selectedNumbers}
-								totalStake={totalStake}
-								warnings={limitWarnings}
-							/>
-							{slipWarning ? (
-								<div className="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-									{slipWarning}
-								</div>
-							) : null}
-						</div>
-					</SectionCard>
+					<section className="premium-system-card bet-slip-desktop-card p-4">
+						<BetSlipFields
+							amount={amount}
+							dismissReceipt={dismissReceipt}
+							feedback={feedback}
+							isBusy={placeManyBets.isPending}
+							isSubmitDisabled={submitDisabled}
+							limits={limits}
+							lastReceipt={lastReceipt}
+							numberLimits={selectedNumberLimits}
+							onAmountChange={setAmount}
+							onNumberRemove={removeNumber}
+							onRejectedNumbersRemove={removeRejectedNumbers}
+							onReview={reviewSlip}
+							placeError={placeManyBets.error}
+							rejectedNumberDetails={rejectedNumberDetails}
+							rejectedNumbers={rejectedNumbers}
+							reviewMessage={reviewMessage}
+							reviewStatus={reviewStatus}
+							selectedNumbers={selectedNumbers}
+							totalStake={totalStake}
+							warnings={limitWarnings}
+						/>
+						{slipWarning ? (
+							<div className="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+								{slipWarning}
+							</div>
+						) : null}
+					</section>
 
 					<SectionCard
 						action={
@@ -130,10 +141,12 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 			<MobileBetSlip
 				amount={amount}
 				amountValue={amountValue}
+				dismissReceipt={dismissReceipt}
 				feedback={feedback}
 				isBusy={placeManyBets.isPending}
 				isSubmitDisabled={submitDisabled}
 				limits={limits}
+				lastReceipt={lastReceipt}
 				numberLimits={selectedNumberLimits}
 				onAmountChange={setAmount}
 				onNumberRemove={removeNumber}

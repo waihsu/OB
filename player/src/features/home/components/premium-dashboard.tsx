@@ -3,9 +3,11 @@ import {
 	ArrowRight,
 	BadgeDollarSign,
 	CalendarClock,
+	ChevronDown,
 	Clock3,
 	Dices,
 	Gift,
+	RefreshCcw,
 	ShieldCheck,
 	TicketCheck,
 	Trophy,
@@ -15,6 +17,7 @@ import type { Variants } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
 import type { Bet, Draw, ThaiStockLive } from "@/entities/operations/types";
 import { StatusBadge } from "./status-badge";
 import {
@@ -67,18 +70,6 @@ const sectionMotion: Variants = {
 	show: { opacity: 1, y: 0 },
 };
 
-const statTileContainer: Variants = {
-	hidden: {},
-	show: {
-		transition: { staggerChildren: 0.07, delayChildren: 0.08 },
-	},
-};
-
-const statTileItem: Variants = {
-	hidden: { opacity: 0, y: 10 },
-	show: { opacity: 1, y: 0, transition: { duration: 0.32, ease: "easeOut" } },
-};
-
 const URGENT_THRESHOLD_MS = 5 * 60 * 1000;
 const MARKET_HOLOGRAPHIC_TOKENS = [
 	"2D",
@@ -110,7 +101,7 @@ const MARKET_HOLOGRAPHIC_CELLS = Array.from({ length: 36 }, (_, index) => ({
 
 const formatClock = (closeAt?: string) => {
 	if (!closeAt) {
-		return { major: "--", minor: "--", isUrgent: false, isClosed: true, srLabel: "No market open" };
+		return { full: "--", major: "--", minor: "--", isUrgent: false, isClosed: true, srLabel: "No market open" };
 	}
 
 	const remainingMs = Math.max(0, Date.parse(closeAt) - Date.now());
@@ -123,6 +114,7 @@ const formatClock = (closeAt?: string) => {
 
 	if (hours > 0) {
 		return {
+			full: `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`,
 			major: `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`,
 			minor: `${String(seconds).padStart(2, "0")} sec`,
 			isUrgent,
@@ -132,6 +124,7 @@ const formatClock = (closeAt?: string) => {
 	}
 
 	return {
+		full: `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`,
 		major: `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`,
 		minor: "min sec",
 		isUrgent,
@@ -271,20 +264,74 @@ function SidebarSection({
 	);
 }
 
+function MarketDetails({
+	liveMyanmarTime,
+	sourceUpdatedAt,
+	thaiLive,
+}: {
+	liveMyanmarTime: string;
+	sourceUpdatedAt: string;
+	thaiLive?: ThaiStockLive["live"];
+}) {
+	const { t } = useTranslation();
+
+	return (
+		<div className="market-details-grid">
+			<div className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4">
+				<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.set")}</span>
+				<strong className="live-metric-value numeric mt-2 block text-2xl text-foreground">
+					{thaiLive?.set ?? "--"}
+				</strong>
+			</div>
+			<div className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4">
+				<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.value")}</span>
+				<strong className="live-metric-value numeric mt-2 block text-2xl text-foreground">
+					{thaiLive?.value ?? "--"}
+				</strong>
+			</div>
+			<div className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4">
+				<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.sourceTime")}</span>
+				<strong className="live-metric-value mt-2 block text-lg text-foreground">
+					{sourceUpdatedAt}
+				</strong>
+			</div>
+			<div className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4">
+				<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.currentTime")}</span>
+				<strong className="live-metric-value mt-2 block text-lg text-foreground">
+					{liveMyanmarTime}
+				</strong>
+			</div>
+		</div>
+	);
+}
+
 function CurrentRoundCard({
 	nextDraw,
+	openDraws,
 	thaiStockLive,
 	thaiStockLiveRefreshing,
 	thaiStockLiveUpdatedAt,
 }: {
 	nextDraw?: Draw;
+	openDraws: Draw[];
 	thaiStockLive?: ThaiStockLive;
 	thaiStockLiveRefreshing?: boolean;
 	thaiStockLiveUpdatedAt?: number;
 }) {
 	const { t } = useTranslation();
-	const countdown = useCountdown(nextDraw?.closeAt);
-	const gameLabel = nextDraw?.gameType === "three_d" ? "3D" : "2D";
+	const [selectedMarketId, setSelectedMarketId] = useState(nextDraw?.id ?? "");
+
+	useEffect(() => {
+		if (openDraws.some((draw) => draw.id === selectedMarketId)) {
+			return;
+		}
+
+		setSelectedMarketId(nextDraw?.id ?? "");
+	}, [nextDraw?.id, openDraws, selectedMarketId]);
+
+	const activeDraw = openDraws.find((draw) => draw.id === selectedMarketId) ?? nextDraw;
+	const countdown = useCountdown(activeDraw?.closeAt);
+	const gameLabel = activeDraw?.gameType === "three_d" ? "3D" : "2D";
 	const thaiLive = thaiStockLive?.live;
 	const liveTwod = thaiLive?.twod && isResultNumber(thaiLive.twod) ? thaiLive.twod : "--";
 	const liveDigits = liveTwod.padStart(2, "-").slice(-2).split("");
@@ -292,9 +339,9 @@ function CurrentRoundCard({
 	const checkedAt = formatCheckedTime(thaiStockLiveUpdatedAt);
 	const liveMyanmarTime = useLiveMyanmarTime();
 	const prefersReducedMotion = useReducedMotion();
-	const [wallPointer, setWallPointer] = useState({ active: false, x: 68, y: 34 });
-	const betSearch = nextDraw
-		? { drawId: nextDraw.id, gameType: nextDraw.gameType }
+	const [wallPointer, setWallPointer] = useState({ active: false, x: 50, y: 38 });
+	const betSearch = activeDraw
+		? { drawId: activeDraw.id, gameType: activeDraw.gameType }
 		: {};
 	const wallPointerStyle = {
 		"--holo-opacity": wallPointer.active ? "1" : "0.62",
@@ -334,7 +381,7 @@ function CurrentRoundCard({
 				</div>
 				<div className="home-market-state">
 					<Link
-						className="home-bet-cta premium-cta inline-flex h-9 items-center justify-center gap-2 px-3 text-sm focus-visible-ring"
+						className="home-bet-cta home-bet-cta-desktop premium-cta inline-flex h-9 items-center justify-center gap-2 px-3 text-sm focus-visible-ring"
 						search={betSearch}
 						to="/bet"
 					>
@@ -368,8 +415,13 @@ function CurrentRoundCard({
 					<div className="grid gap-5 lg:grid-cols-[minmax(0,0.78fr)_minmax(320px,1fr)] lg:items-center">
 						<div className="min-w-0">
 							<div className="market-brief-topline">
-								<span>{t("home.live.currentTwoDigit")}</span>
-								<strong>2D</strong>
+								<span className="market-brief-label-desktop">{t("home.live.currentTwoDigit")}</span>
+								<span className="market-brief-label-mobile">{t("home.live.latestSetTwoDigit")}</span>
+								<strong className="market-brief-game-badge">2D</strong>
+								<span className={`market-brief-live-state${thaiStockLiveRefreshing ? "" : " is-live"}`} role="status">
+									<span aria-hidden="true" />
+									{thaiStockLiveRefreshing ? t("home.live.syncing") : t("home.live.live")}
+								</span>
 							</div>
 							<motion.div
 								animate={{ opacity: 1, rotateX: 0, y: 0 }}
@@ -398,73 +450,75 @@ function CurrentRoundCard({
 								</div>
 							</motion.div>
 						</div>
-						<motion.div
-							animate="show"
-							className="grid gap-3 sm:grid-cols-2"
-							initial="hidden"
-							variants={statTileContainer}
-						>
-							<motion.div
-								className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4"
-								variants={statTileItem}
-							>
-								<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.set")}</span>
-								<motion.strong
-									animate={{ opacity: 1, scale: 1 }}
-									className="live-metric-value numeric mt-2 block text-2xl text-foreground"
-									initial={prefersReducedMotion ? false : { opacity: 0.35, scale: 0.94 }}
-									key={thaiLive?.set ?? "set-empty"}
-									transition={{ duration: 0.4, ease: "easeOut" }}
-								>
-									{thaiLive?.set ?? "--"}
-								</motion.strong>
-							</motion.div>
-							<motion.div
-								className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4"
-								variants={statTileItem}
-							>
-								<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.value")}</span>
-								<motion.strong
-									animate={{ opacity: 1, scale: 1 }}
-									className="live-metric-value numeric mt-2 block text-2xl text-foreground"
-									initial={prefersReducedMotion ? false : { opacity: 0.35, scale: 0.94 }}
-									key={thaiLive?.value ?? "value-empty"}
-									transition={{ duration: 0.4, ease: "easeOut" }}
-								>
-									{thaiLive?.value ?? "--"}
-								</motion.strong>
-							</motion.div>
-							<motion.div
-								className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4"
-								variants={statTileItem}
-							>
-								<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.sourceTime")}</span>
-								<motion.strong
-									animate={{ opacity: 1, scale: 1 }}
-									className="live-metric-value mt-2 block text-lg text-foreground"
-									initial={prefersReducedMotion ? false : { opacity: 0.35, scale: 0.94 }}
-									key={sourceUpdatedAt}
-									transition={{ duration: 0.4, ease: "easeOut" }}
-								>
-									{sourceUpdatedAt}
-								</motion.strong>
-							</motion.div>
-							<motion.div
-								className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4"
-								variants={statTileItem}
-							>
-								<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.currentTime")}</span>
-								<motion.strong
-									animate={{ opacity: 1, scale: 1 }}
-									className="live-metric-value mt-2 block text-lg text-foreground"
-									initial={prefersReducedMotion ? false : { opacity: 0.35, scale: 0.94 }}
-									transition={{ duration: 0.4, ease: "easeOut" }}
-								>
-									{liveMyanmarTime}
-								</motion.strong>
-							</motion.div>
-						</motion.div>
+						<div className="market-details-desktop">
+							<MarketDetails
+								liveMyanmarTime={liveMyanmarTime}
+								sourceUpdatedAt={sourceUpdatedAt}
+								thaiLive={thaiLive}
+							/>
+						</div>
 					</div>
+
+					<div className="home-mobile-market-action">
+						<div className="home-mobile-countdown">
+							<span>{t("home.live.bettingClosesFor")}</span>
+							<strong className="home-mobile-market-name">
+								{activeDraw ? `${gameLabel} · ${activeDraw.name}` : t("home.live.closed")}
+							</strong>
+							<strong
+								aria-label={countdown.srLabel}
+								className={countdown.isUrgent ? "home-countdown-urgent-text numeric" : "numeric"}
+							>
+								{activeDraw ? countdown.full : t("home.live.closed")}
+							</strong>
+						</div>
+						{openDraws.length > 1 ? (
+							<div className="home-mobile-market-picker">
+								<span>{t("home.live.openMarkets")}</span>
+								<div>
+									{openDraws.slice(0, 3).map((draw) => {
+										const drawGameLabel = draw.gameType === "three_d" ? "3D" : "2D";
+										const isSelected = draw.id === activeDraw?.id;
+
+										return (
+											<button
+												aria-pressed={isSelected}
+												className={isSelected ? "is-selected" : undefined}
+												key={draw.id}
+												onClick={() => setSelectedMarketId(draw.id)}
+												type="button"
+											>
+												<span>{drawGameLabel}</span>
+												<strong>{draw.name}</strong>
+											</button>
+										);
+									})}
+								</div>
+							</div>
+						) : null}
+						<Link
+							className="home-mobile-bet-cta premium-cta focus-visible-ring"
+							search={betSearch}
+							to="/bet"
+						>
+							<span>{t("home.actions.betNow")}</span>
+							<ArrowRight className="size-4" />
+						</Link>
+					</div>
+
+					<details className="market-details-mobile">
+						<summary>
+							<span>{t("home.live.marketDetails")}</span>
+							<ChevronDown className="size-4" aria-hidden="true" />
+						</summary>
+						<div className="market-details-mobile-body">
+							<MarketDetails
+								liveMyanmarTime={liveMyanmarTime}
+								sourceUpdatedAt={sourceUpdatedAt}
+								thaiLive={thaiLive}
+							/>
+						</div>
+					</details>
 
 					<motion.div
 						animate="show"
@@ -484,7 +538,7 @@ function CurrentRoundCard({
 						<div>
 							<span>{t("home.live.openMarket")}</span>
 							<strong className={countdown.isUrgent ? "home-countdown-urgent-text" : undefined}>
-								{nextDraw ? `${gameLabel} · ${countdown.major}` : t("home.live.closed")}
+								{activeDraw ? `${gameLabel} · ${countdown.major}` : t("home.live.closed")}
 							</strong>
 						</div>
 					</motion.div>
@@ -683,6 +737,7 @@ function OpenRoundsList({
 							time: new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(new Date(draw.closeAt)),
 						})}
 						className="side-row focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+						search={{ drawId: draw.id, gameType: draw.gameType }}
 						to="/bet"
 					>
 						<div className="side-row-icon" data-game={draw.gameType} aria-hidden="true">
@@ -779,7 +834,10 @@ function ResultsStrip({ recentResults }: { recentResults: Draw[] }) {
 
 export function PremiumDashboard({
 	drawsById,
+	isError = false,
+	isLoading = false,
 	nextDraw,
+	onRetry,
 	openDraws,
 	pendingBets,
 	recentBets,
@@ -790,7 +848,10 @@ export function PremiumDashboard({
 	wonBetCount,
 }: {
 	drawsById: Map<string, Draw>;
+	isError?: boolean;
+	isLoading?: boolean;
 	nextDraw?: Draw;
+	onRetry?: () => void;
 	openDraws: Draw[];
 	pendingBets: Bet[];
 	recentBets: Bet[];
@@ -802,11 +863,20 @@ export function PremiumDashboard({
 }) {
 	const { t } = useTranslation();
 
+	if (isLoading) {
+		return <HomeDashboardSkeleton />;
+	}
+
+	if (isError) {
+		return <HomeDashboardError onRetry={onRetry} />;
+	}
+
 	return (
 		<div className="designer-dashboard-shell grid gap-5 xl:grid-cols-[minmax(0,9fr)_minmax(330px,3fr)]">
 			<div className="min-w-0 space-y-5">
 				<CurrentRoundCard
 					nextDraw={nextDraw}
+					openDraws={openDraws}
 					thaiStockLive={thaiStockLive}
 					thaiStockLiveRefreshing={thaiStockLiveRefreshing}
 					thaiStockLiveUpdatedAt={thaiStockLiveUpdatedAt}
@@ -827,12 +897,11 @@ export function PremiumDashboard({
 				<SidebarSection title={t("home.sections.openRounds")} to="/bet">
 					<OpenRoundsList openDraws={openDraws.slice(0, 3)} />
 				</SidebarSection>
-				<SidebarSection title={t("home.sections.marketQueue")} to="/draws">
-					<OpenRoundsList
-						emptyLabel={t("home.empty.noQueuedRounds")}
-						openDraws={openDraws.slice(3, 6)}
-					/>
-				</SidebarSection>
+				{openDraws.length > 3 ? (
+					<SidebarSection title={t("home.sections.marketQueue")} to="/draws">
+						<OpenRoundsList openDraws={openDraws.slice(3, 6)} />
+					</SidebarSection>
+				) : null}
 				<SidebarSection title={t("home.sections.myTickets")} to="/bets">
 					<TicketsList drawsById={drawsById} pendingBets={pendingBets} />
 				</SidebarSection>
@@ -841,5 +910,61 @@ export function PremiumDashboard({
 				</SidebarSection>
 			</aside>
 		</div>
+	);
+}
+
+function HomeLoadingLine({ className = "" }: { className?: string }) {
+	return <span aria-hidden="true" className={`home-dashboard-loading-line ${className}`} />;
+}
+
+function HomeDashboardSkeleton() {
+	return (
+		<div aria-busy="true" aria-label="Loading dashboard" className="home-dashboard-loading">
+			<div className="home-dashboard-loading-main">
+				<HomeLoadingLine className="home-dashboard-loading-kicker" />
+				<HomeLoadingLine className="home-dashboard-loading-title" />
+				<div className="home-dashboard-loading-number">
+					<HomeLoadingLine />
+					<HomeLoadingLine />
+				</div>
+				<div className="home-dashboard-loading-stats">
+					<HomeLoadingLine />
+					<HomeLoadingLine />
+					<HomeLoadingLine />
+					<HomeLoadingLine />
+				</div>
+			</div>
+			<div className="home-dashboard-loading-timeline">
+				<HomeLoadingLine className="home-dashboard-loading-title" />
+				<HomeLoadingLine />
+				<HomeLoadingLine />
+				<HomeLoadingLine />
+			</div>
+			<div className="home-dashboard-loading-side">
+				<HomeLoadingLine />
+				<HomeLoadingLine />
+				<HomeLoadingLine />
+			</div>
+		</div>
+	);
+}
+
+function HomeDashboardError({ onRetry }: { onRetry?: () => void }) {
+	const { t } = useTranslation();
+
+	return (
+		<section className="home-dashboard-error" role="alert">
+			<div>
+				<div className="designer-kicker">{t("home.state.unavailable")}</div>
+				<h1>{t("home.state.title")}</h1>
+				<p>{t("home.state.description")}</p>
+			</div>
+			{onRetry ? (
+				<Button className="gap-2" onClick={onRetry} type="button">
+					<RefreshCcw className="size-4" />
+					{t("home.state.retry")}
+				</Button>
+			) : null}
+		</section>
 	);
 }

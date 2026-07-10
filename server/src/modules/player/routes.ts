@@ -3,6 +3,7 @@ import { streamSSE } from "hono/streaming";
 import { MAX_BET_NUMBERS_PER_BATCH } from "shared";
 import { z } from "zod";
 import { ok } from "../../http/response";
+import { appendServerTiming } from "../../http/middleware/server-timing";
 import {
 	drawNumberSchema,
 	parseJson,
@@ -117,7 +118,10 @@ export const registerPlayerRoutes = (app: Hono) => {
 
 	app.get("/player/me", requirePlayerSession, async (c) => {
 		const actor = getPlayerActor(c);
-		return ok(c, await getPlayerMe(actor.userId));
+		const profileStartedAt = performance.now();
+		const player = await getPlayerMe(actor.userId);
+		appendServerTiming(c, "profile", profileStartedAt);
+		return ok(c, player);
 	});
 
 	app.patch("/player/me", requirePlayerSession, async (c) => {

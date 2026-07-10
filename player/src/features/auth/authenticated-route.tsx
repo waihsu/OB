@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { authClient } from "@/entities/auth/auth-client";
 import { operationsApi } from "@/entities/operations/api";
 import { ApiError } from "@/shared/api/http";
 import { queryKeys } from "@/shared/api/query-keys";
@@ -21,33 +20,24 @@ export function AuthenticatedRoute({
 	titleKey?: string;
 }) {
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
-	const session = authClient.useSession();
 	const { t } = useTranslation();
 	const player = useQuery({
-		enabled: Boolean(session.data?.user?.emailVerified),
 		queryFn: operationsApi.getMe,
 		queryKey: queryKeys.me(),
 		retry: false,
 	});
 
-	usePlayerEventStream(Boolean(session.data?.user && player.data));
+	usePlayerEventStream(Boolean(player.data));
 
-	if (
-		session.isPending ||
-		(session.data?.user?.emailVerified && player.isPending)
-	) {
+	if (player.isPending) {
 		return <AppLoadingShell label={t("auth.loadingAccount")} />;
 	}
 
-	if (!session.data?.user) {
-		return <Navigate search={{ redirect: pathname }} to="/login" />;
-	}
-
-	if (!session.data.user.emailVerified) {
+	if (player.data && !player.data.emailVerified) {
 		return (
 			<Navigate
 				search={{
-					email: session.data.user.email,
+					email: player.data.email,
 					error: undefined,
 					redirect: pathname,
 					status: undefined,
@@ -57,11 +47,7 @@ export function AuthenticatedRoute({
 		);
 	}
 
-	if (
-		player.isError &&
-		player.error instanceof ApiError &&
-		(player.error.status === 401 || player.error.status === 403)
-	) {
+	if (player.error instanceof ApiError && (player.error.status === 401 || player.error.status === 403)) {
 		return <Navigate search={{ redirect: pathname }} to="/login" />;
 	}
 

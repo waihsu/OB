@@ -26,6 +26,7 @@ export const getPlayerMe = async (userId: string) => {
 	const [player] = await db
 		.select({
 			email: user.email,
+			emailVerified: user.emailVerified,
 			name: user.name,
 			userId: user.id,
 			walletBalance: wallets.balance,

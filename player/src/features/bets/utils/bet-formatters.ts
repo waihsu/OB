@@ -1,6 +1,8 @@
 import { ApiError } from "@/shared/api/http";
 import type { Draw } from "@/entities/operations/types";
 
+const MYANMAR_TIME_ZONE = "Asia/Yangon";
+
 export const formatAmount = (value: number | null | undefined) =>
 	new Intl.NumberFormat("en-US").format(value ?? 0);
 
@@ -13,6 +15,7 @@ export const formatDateTime = (value: string) =>
 	new Intl.DateTimeFormat("en", {
 		dateStyle: "medium",
 		timeStyle: "short",
+		timeZone: MYANMAR_TIME_ZONE,
 	}).format(new Date(value));
 
 const getMyanmarClock = (value: string) =>
@@ -20,7 +23,7 @@ const getMyanmarClock = (value: string) =>
 		hour: "2-digit",
 		hourCycle: "h23",
 		minute: "2-digit",
-		timeZone: "Asia/Yangon",
+		timeZone: MYANMAR_TIME_ZONE,
 	}).format(new Date(value));
 
 const getTwoDResultOffsetMinutes = (closeAt: string) => {

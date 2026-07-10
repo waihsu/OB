@@ -34,6 +34,7 @@ type ProfileActionTo = "/bets" | "/profile/details" | "/profile/security" | "/su
 
 const demoProfile: PlayerProfile = {
 	email: "demo@ob.app",
+	emailVerified: true,
 	name: "Demo Player",
 	userId: "demo",
 	walletBalance: 50_700,

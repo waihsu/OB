@@ -17,6 +17,7 @@ export type PaginationFilters = {
 
 export type PlayerProfile = {
 	email: string;
+	emailVerified: boolean;
 	name: string;
 	userId: string;
 	walletBalance: number | null;

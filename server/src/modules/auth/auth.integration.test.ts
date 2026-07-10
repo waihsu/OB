@@ -79,6 +79,35 @@ describe("auth integration", () => {
 		expect(wallet?.balance).toBe(0);
 	});
 
+	integrationTest("enforces the console session cap when a new session is created", async () => {
+		const { authSchema, db } = await loadIntegrationDb();
+		const { consoleAuth } = await import("./auth");
+		const email = "console-session-cap@example.test";
+		const headers = new Headers({ origin: "http://localhost:3000" });
+		const signup = await consoleAuth.api.signUpEmail({
+			body: {
+				email,
+				name: "Console Session Cap",
+				password: "password123",
+			},
+			headers,
+		});
+
+		for (let index = 0; index < 5; index += 1) {
+			await consoleAuth.api.signInEmail({
+				body: { email, password: "password123" },
+				headers,
+			});
+		}
+
+		const sessions = await db
+			.select({ id: authSchema.session.id })
+			.from(authSchema.session)
+			.where(eq(authSchema.session.userId, signup.user.id));
+
+		expect(sessions).toHaveLength(5);
+	});
+
 	integrationTest("requires player signup legal confirmations", async () => {
 		const { createApp } = await import("../../app");
 		const app = createApp();

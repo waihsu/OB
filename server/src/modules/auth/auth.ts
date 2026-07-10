@@ -6,6 +6,10 @@ import * as authSchema from "../../database/schema/auth";
 import { ensureWallet } from "../wallet/service";
 import { sendResetPasswordEmail, sendVerificationEmail } from "./email";
 import { hashPassword, verifyPassword } from "./password";
+import {
+	enforceActiveSessionLimit,
+	type SessionPolicyScope,
+} from "./session-policy";
 
 const createScopedAuth = (input: {
 	autoSignIn: boolean;
@@ -13,6 +17,7 @@ const createScopedAuth = (input: {
 	cookiePrefix: string;
 	requireEmailVerification: boolean;
 	sendVerificationOnSignUp: boolean;
+	sessionPolicyScope: SessionPolicyScope;
 	socialProviders?: {
 		google?: {
 			clientId: string;
@@ -29,6 +34,21 @@ const createScopedAuth = (input: {
 		schema: authSchema,
 	}),
 	databaseHooks: {
+		session: {
+			create: {
+				after: async (createdSession, context) => {
+					const headers = context?.headers;
+
+					await enforceActiveSessionLimit({
+						currentSessionId: createdSession.id,
+						ipAddress: headers?.get("x-forwarded-for"),
+						scope: input.sessionPolicyScope,
+						userAgent: headers?.get("user-agent"),
+						userId: createdSession.userId,
+					});
+				},
+			},
+		},
 		user: {
 			create: {
 				after: async (createdUser) => {
@@ -70,6 +90,7 @@ export const consoleAuth = createScopedAuth({
 	cookiePrefix: "ob-console",
 	requireEmailVerification: false,
 	sendVerificationOnSignUp: false,
+	sessionPolicyScope: "console",
 });
 
 export const playerAuth = createScopedAuth({
@@ -78,6 +99,7 @@ export const playerAuth = createScopedAuth({
 	cookiePrefix: "ob-player",
 	requireEmailVerification: true,
 	sendVerificationOnSignUp: true,
+	sessionPolicyScope: "player",
 	socialProviders:
 		env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
 			? {

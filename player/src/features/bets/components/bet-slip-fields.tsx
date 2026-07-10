@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { ChipSelector, StatTile } from "@/components/premium";
 import { Button } from "@/components/ui/button";
 import type {
+	BetPlacementReceipt,
 	BetSlipRejectedNumber,
 	BetSlipReviewStatus,
 	SelectedNumberLimitInfo,
@@ -12,14 +13,17 @@ import type {
 import { NumberLimitHints } from "./number-limit-hints";
 import { SelectedNumbers } from "./selected-numbers";
 import { StakeCounter } from "./stake-counter";
+import { BetSuccessReceipt } from "./bet-success-receipt";
 import { formatAmount, getErrorMessage } from "../utils/bet-formatters";
 
 export function BetSlipFields({
 	amount,
+	dismissReceipt,
 	feedback,
 	isBusy,
 	isSubmitDisabled,
 	limits,
+	lastReceipt,
 	numberLimits,
 	onAmountChange,
 	onNumberRemove,
@@ -35,10 +39,12 @@ export function BetSlipFields({
 	warnings,
 }: {
 	amount: string;
+	dismissReceipt: () => void;
 	feedback: string | null;
 	isBusy: boolean;
 	isSubmitDisabled: boolean;
 	limits?: { minBet: number };
+	lastReceipt: BetPlacementReceipt | null;
 	numberLimits: SelectedNumberLimitInfo[];
 	onAmountChange: (value: string) => void;
 	onNumberRemove: (value: string) => void;
@@ -99,6 +105,9 @@ export function BetSlipFields({
 
 	return (
 		<div className="space-y-4">
+			{lastReceipt ? (
+				<BetSuccessReceipt onDismiss={dismissReceipt} receipt={lastReceipt} />
+			) : null}
 			<div className="bet-slip-command-panel">
 				<div className="bet-slip-command-head">
 					<div>
@@ -176,7 +185,7 @@ export function BetSlipFields({
 						<div className="text-sm font-black text-foreground">
 							{t("bets.review.title")}
 						</div>
-						<div className="mt-1 text-xs text-muted-foreground">
+					<div aria-live="polite" className="mt-1 text-xs text-muted-foreground">
 							{reviewMessage}
 						</div>
 						{rejectedNumberDetails.length > 0 ? (
@@ -261,6 +270,7 @@ export function BetSlipFields({
 
 			{feedback || placeError ? (
 				<div
+					aria-live={placeError ? "assertive" : "polite"}
 					className={`rounded-lg border px-3 py-2 text-sm ${placeError
 							? "border-destructive/30 bg-destructive/10 text-destructive"
 							: "bg-muted/40 text-muted-foreground"

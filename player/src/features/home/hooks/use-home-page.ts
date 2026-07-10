@@ -3,9 +3,26 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { operationsApi } from "@/entities/operations/api";
 import type { PlayerHomeDashboard } from "@/entities/operations/types";
 import { queryKeys } from "@/shared/api/query-keys";
-import { getWonBetCount, isBettableDraw } from "../utils/home-formatters";
+import {
+	getWonBetCount,
+	isBettableDraw,
+	isTodayInMyanmar,
+} from "../utils/home-formatters";
 
 const LIVE_REFRESH_MS = 30_000;
+
+const withoutDuplicateIds = <Item extends { id: string }>(items: Item[]) => {
+	const seen = new Set<string>();
+
+	return items.filter((item) => {
+		if (seen.has(item.id)) {
+			return false;
+		}
+
+		seen.add(item.id);
+		return true;
+	});
+};
 
 export function useHomePage() {
 	const queryClient = useQueryClient();
@@ -37,9 +54,9 @@ export function useHomePage() {
 		staleTime: LIVE_REFRESH_MS,
 	});
 	const player = dashboardQuery.data?.player;
-	const draws = dashboardQuery.data?.draws ?? [];
-	const pendingBets = dashboardQuery.data?.pendingBets ?? [];
-	const allBets = dashboardQuery.data?.recentBets ?? [];
+	const draws = withoutDuplicateIds(dashboardQuery.data?.draws ?? []);
+	const pendingBets = withoutDuplicateIds(dashboardQuery.data?.pendingBets ?? []);
+	const allBets = withoutDuplicateIds(dashboardQuery.data?.recentBets ?? []);
 	const now = Date.now();
 	const openDraws = draws
 		.filter((draw) => isBettableDraw(draw, now))
@@ -48,8 +65,10 @@ export function useHomePage() {
 	const latestVisibleDraw = draws[0];
 	const drawsById = new Map(draws.map((draw) => [draw.id, draw]));
 	const recentResults = draws
+		.filter((draw) => isTodayInMyanmar(draw.closeAt, now))
 		.filter((draw) => ["resulted", "settled"].includes(draw.status))
 		.slice(0, 2);
+	const todayBets = allBets.filter((bet) => isTodayInMyanmar(bet.createdAt, now));
 
 	return {
 		allBets,
@@ -63,6 +82,7 @@ export function useHomePage() {
 		recentResults,
 		thaiStockLive: thaiStockLiveQuery.data ?? dashboardQuery.data?.thaiStockLive,
 		thaiStockLiveQuery,
-		wonBetCount: getWonBetCount(allBets),
+		todayBets,
+		wonBetCount: getWonBetCount(todayBets),
 	};
 }

@@ -1,5 +1,7 @@
 import type { Bet, Draw } from "@/entities/operations/types";
 
+const MYANMAR_TIME_ZONE = "Asia/Yangon";
+
 export const formatAmount = (value: number | null | undefined) =>
 	new Intl.NumberFormat("en-US").format(value ?? 0);
 
@@ -7,7 +9,24 @@ export const formatDateTime = (value: string) =>
 	new Intl.DateTimeFormat("en", {
 		dateStyle: "medium",
 		timeStyle: "short",
+		timeZone: MYANMAR_TIME_ZONE,
 	}).format(new Date(value));
+
+export const getMyanmarDayKey = (value: Date | number | string = new Date()) => {
+	const date = new Date(value);
+	const parts = new Intl.DateTimeFormat("en", {
+		day: "2-digit",
+		month: "2-digit",
+		timeZone: MYANMAR_TIME_ZONE,
+		year: "numeric",
+	}).formatToParts(date);
+	const byType = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+
+	return `${byType.year ?? "1970"}-${byType.month ?? "01"}-${byType.day ?? "01"}`;
+};
+
+export const isTodayInMyanmar = (value: Date | number | string, now = Date.now()) =>
+	getMyanmarDayKey(value) === getMyanmarDayKey(now);
 
 const getMyanmarClock = (value: string) =>
 	new Intl.DateTimeFormat("en-GB", {

@@ -14,6 +14,7 @@ export const bets = {
 			refresh: "ပြန်တင်မည်",
 			selectNumbers: "နံပါတ်ရွေးပါ",
 			submitted: "တင်ပြီးပါပြီ",
+			viewTickets: "Tickets ကြည့်မည်",
 		},
 		board: {
 			add3dLabel: "3D နံပါတ်",
@@ -155,6 +156,14 @@ export const bets = {
 			shortAction: "စစ်",
 			title: "Slip စစ်ဆေးမှု",
 			validMessage: "နံပါတ် {{count}} ခု တင်ရန်အသင့်ဖြစ်ပါပြီ။",
+		},
+		receipt: {
+			balance: "လက်ကျန်အသစ်",
+			confirmed: "Ticket အတည်ပြုပြီး",
+			description: "{{count}} ticket ကို active bets ထဲသို့ ထည့်ပြီးပါပြီ။",
+			stake: "စုစုပေါင်း stake",
+			tickets: "Tickets",
+			title: "Bets တင်ပြီးပါပြီ",
 		},
 		patternEntry: {
 			added: "နံပါတ်များ ထည့်ပြီးပါပြီ",

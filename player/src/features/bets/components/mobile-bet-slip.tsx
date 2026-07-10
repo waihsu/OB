@@ -1,9 +1,10 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Loader2, Plus, ShieldCheck, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type {
+	BetPlacementReceipt,
 	BetSlipRejectedNumber,
 	BetSlipReviewStatus,
 	SelectedNumberLimitInfo,
@@ -11,15 +12,18 @@ import type {
 import { NumberLimitHints } from "./number-limit-hints";
 import { SelectedNumbers } from "./selected-numbers";
 import { StakeCounter } from "./stake-counter";
+import { BetSuccessReceipt } from "./bet-success-receipt";
 import { formatAmount, getErrorMessage } from "../utils/bet-formatters";
 
 export function MobileBetSlip({
 	amount,
+	dismissReceipt,
 	amountValue,
 	feedback,
 	isBusy,
 	isSubmitDisabled,
 	limits,
+	lastReceipt,
 	numberLimits,
 	onAmountChange,
 	onNumberRemove,
@@ -36,11 +40,13 @@ export function MobileBetSlip({
 	warnings,
 }: {
 	amount: string;
+	dismissReceipt: () => void;
 	amountValue: number;
 	feedback: string | null;
 	isBusy: boolean;
 	isSubmitDisabled: boolean;
 	limits?: { minBet: number };
+	lastReceipt: BetPlacementReceipt | null;
 	numberLimits: SelectedNumberLimitInfo[];
 	onAmountChange: (value: string) => void;
 	onNumberRemove: (value: string) => void;
@@ -61,6 +67,10 @@ export function MobileBetSlip({
 	const reduceMotion = useReducedMotion();
 	const isSuccess = Boolean(feedback) && !placeError && !isBusy;
 	const isReviewing = reviewStatus === "checking";
+	const minBet = limits?.minBet ?? 1;
+	const quickAmounts = [...new Set([minBet, 100, 500, 1000, 5000])]
+		.filter((quickAmount) => quickAmount >= minBet)
+		.sort((left, right) => left - right);
 	const reviewTone =
 		reviewStatus === "valid"
 			? "valid"
@@ -74,6 +84,12 @@ export function MobileBetSlip({
 				? t("bets.review.shortAction")
 				: t("bets.actions.place");
 	const ReviewIcon = reviewStatus === "valid" ? ShieldCheck : AlertTriangle;
+
+	useEffect(() => {
+		if (lastReceipt) {
+			setIsOpen(true);
+		}
+	}, [lastReceipt]);
 
 	return (
 		<>
@@ -189,13 +205,18 @@ export function MobileBetSlip({
 							</div>
 
 							<div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+								{lastReceipt ? (
+									<div className="col-span-2">
+										<BetSuccessReceipt onDismiss={dismissReceipt} receipt={lastReceipt} />
+									</div>
+								) : null}
 								<label className="min-w-0 space-y-1">
 									<span className="text-xs font-medium text-muted-foreground">
 										{t("bets.slip.amountPerNumber")}
 									</span>
 									<input
 										className="input-premium numeric h-12 min-w-0 text-base"
-										min={limits?.minBet ?? 1}
+									min={minBet}
 										onChange={(event) => onAmountChange(event.target.value)}
 										required
 										type="number"
@@ -229,7 +250,7 @@ export function MobileBetSlip({
 							</div>
 
 							<div className="mt-2 flex gap-1.5 overflow-x-auto pb-1">
-								{[100, 500, 1000, 5000].map((quickAmount) => (
+								{quickAmounts.map((quickAmount) => (
 									<button
 										aria-pressed={amount === String(quickAmount)}
 										className={[
@@ -258,7 +279,7 @@ export function MobileBetSlip({
 										<div className="text-sm font-black text-foreground">
 											{t("bets.review.title")}
 										</div>
-										<div className="mt-1 text-xs text-muted-foreground">
+									<div aria-live="polite" className="mt-1 text-xs text-muted-foreground">
 											{reviewMessage}
 										</div>
 										{rejectedNumberDetails.length > 0 ? (
@@ -339,6 +360,7 @@ export function MobileBetSlip({
 								</div>
 								{feedback || placeError ? (
 									<div
+										aria-live={placeError ? "assertive" : "polite"}
 										className={`rounded-lg border px-3 py-2 text-sm ${
 											placeError
 												? "border-destructive/30 bg-destructive/10 text-destructive"

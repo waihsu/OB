@@ -15,6 +15,7 @@ import type {
 } from "@/entities/operations/types";
 import { queryKeys } from "@/shared/api/query-keys";
 import type {
+	BetPlacementReceipt,
 	BetSlipRejectedNumber,
 	BetSlipReviewStatus,
 	SelectedNumberLimitInfo,
@@ -138,6 +139,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 	});
 	const selectedNumbersRef = useRef(selectedNumbers);
 	const [feedback, setFeedback] = useState<string | null>(null);
+	const [lastReceipt, setLastReceipt] = useState<BetPlacementReceipt | null>(null);
 	const [reviewSnapshot, setReviewSnapshot] =
 		useState<BetSlipReviewSnapshot | null>(null);
 	const selectedDraw = selectedDrawId ? drawsById.get(selectedDrawId) : undefined;
@@ -481,7 +483,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 			idempotencyKey?: string;
 			numbers: string[];
 		}) => operationsApi.placeBets(input),
-		onSuccess: async (result) => {
+		onSuccess: async (result, input) => {
 			await Promise.all([
 				queryClient.invalidateQueries({ queryKey: queryKeys.me() }),
 				queryClient.invalidateQueries({ queryKey: queryKeys.bets() }),
@@ -490,6 +492,17 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 				queryClient.invalidateQueries({ queryKey: ["number-limits"] }),
 			]);
 			const placedNumbers = new Set(result.entries.map((entry) => entry.bet.number));
+			const draw = drawsById.get(input.drawId);
+			const receiptNumbers = result.entries.map((entry) => entry.bet.number);
+			setLastReceipt({
+				balance: result.wallet.balance,
+				drawGameType: draw?.gameType ?? selectedGameType,
+				drawName: draw?.name ?? t("bets.pending.drawUnavailable"),
+				id: result.entries[0]?.bet.id ?? `${input.drawId}-${Date.now()}`,
+				numbers: receiptNumbers,
+				ticketCount: receiptNumbers.length,
+				totalStake: input.amount * receiptNumbers.length,
+			});
 			setSelectedNumbers((current) => {
 				const nextNumbers = current.filter((number) => !placedNumbers.has(number));
 				selectedNumbersRef.current = nextNumbers;
@@ -699,9 +712,16 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 		clearNumbers,
 		drawsById,
 		drawGameCounts,
+		dismissReceipt: () => {
+			setLastReceipt(null);
+			setFeedback(null);
+		},
 		feedback,
+		isDrawsLoading: drawsQuery.isPending,
+		isDrawsRefreshing: drawsQuery.isFetching,
 		limitWarnings,
 		limits,
+		lastReceipt,
 		openDraws,
 		pendingBets,
 		placeManyBets,

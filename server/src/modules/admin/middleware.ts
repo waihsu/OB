@@ -3,7 +3,6 @@ import { eq } from "drizzle-orm";
 import { db } from "../../database/postgres";
 import { profiles } from "../../database/schema/domain";
 import { forbidden, unauthorized } from "../../lib/errors";
-import { enforceActiveSessionLimit } from "../auth/session-policy";
 import { consoleAuthScope, getSessionFromHeaders } from "../auth/session";
 import { hasPermission, type AdminPermission } from "./permissions";
 import { roleRank, type UserRole } from "./types";
@@ -19,14 +18,6 @@ const getAdminActorMiddleware =
 		if (!session?.user?.id) {
 			throw unauthorized();
 		}
-
-		await enforceActiveSessionLimit({
-			currentSessionId: session.session.id,
-			ipAddress: c.req.header("x-forwarded-for"),
-			scope: "console",
-			userAgent: c.req.header("user-agent"),
-			userId: session.user.id,
-		});
 
 		const [profile] = await db
 			.select()
