@@ -29,9 +29,17 @@ export const common = {
 	navigation: {
 		bet: "Bet",
 		home: "Home",
+		primary: "Primary navigation",
 		profile: "Profile",
 		results: "Results",
 		support: "Support",
+		tickets: "Tickets",
+		wallet: "Wallet",
+	},
+	mobileNavigation: {
+		bet: "Bet",
+		home: "Home",
+		profile: "Profile",
 		tickets: "Tickets",
 		wallet: "Wallet",
 	},

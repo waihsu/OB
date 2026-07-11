@@ -43,6 +43,9 @@ const isActiveNavItem = (pathname: string, to: string) =>
 const navTranslationKey = (label: (typeof navItems)[number]["label"]) =>
 	`navigation.${label.toLowerCase()}`;
 
+const mobileNavTranslationKey = (label: (typeof navItems)[number]["label"]) =>
+	`mobileNavigation.${label.toLowerCase()}`;
+
 function AnimatedAmount({ value }: { value: number | null }) {
 	const reduceMotion = useReducedMotion();
 	const safeValue = value ?? 0;
@@ -119,21 +122,26 @@ export function PlayerLayout({
 						</div>
 					</div>
 
-					<nav className="player-desktop-nav hidden min-w-0 flex-1 items-center justify-center gap-1 md:flex">
+					<nav
+						aria-label={t("navigation.primary")}
+						className="player-desktop-nav hidden min-w-0 flex-1 items-center justify-center gap-1 md:flex"
+					>
 						{desktopNavItems.map((item) => {
 							const Icon = item.icon;
 							const active = isActiveNavItem(pathname, item.to);
+							const label = t(navTranslationKey(item.label));
 
 							return (
 								<Link
-									aria-label={t(navTranslationKey(item.label))}
+									aria-current={active ? "page" : undefined}
+									aria-label={label}
 									className={[
 										"player-nav-link relative inline-flex h-10 min-w-10 items-center justify-center gap-2 overflow-hidden px-3 text-sm font-semibold",
 										active ? "player-nav-link-active" : "",
 									].join(" ")}
+									data-tooltip={label}
 									key={item.to}
 									to={item.to}
-									title={t(navTranslationKey(item.label))}
 								>
 									{active ? (
 										<motion.span
@@ -144,7 +152,7 @@ export function PlayerLayout({
 									) : null}
 									<Icon className="relative z-10 size-4" />
 									<span className="relative z-10 hidden lg:inline">
-										{t(navTranslationKey(item.label))}
+										{label}
 									</span>
 								</Link>
 							);
@@ -154,14 +162,18 @@ export function PlayerLayout({
 					<div className="flex shrink-0 items-center gap-2">
 						<ThemeToggle compact />
 						<LanguageSwitcher compact />
-						<div className="player-balance-chip min-w-0 rounded-lg px-2.5 py-2 text-sm font-semibold sm:px-3">
+						<Link
+							aria-label={t("playerLayout.openWallet")}
+							className="player-balance-chip player-balance-link min-w-0 rounded-lg px-2.5 py-2 text-sm font-semibold sm:px-3"
+							to="/wallet"
+						>
 							<span className="hidden text-xs font-medium text-muted-foreground sm:inline">
 								{t("playerLayout.balance")}
 							</span>
 							<span className="numeric block truncate sm:ml-2 sm:inline">
 								<AnimatedAmount value={player.walletBalance} />
 							</span>
-						</div>
+						</Link>
 						<Link
 							aria-label={t("playerLayout.openProfile")}
 							className="player-avatar-chip hidden items-center gap-2 rounded-lg px-2 py-1.5 sm:flex"
@@ -197,15 +209,20 @@ export function PlayerLayout({
 				{children}
 			</main>
 
-			<nav className="player-mobile-nav fixed inset-x-0 bottom-0 z-40 px-3 py-2 pb-safe md:hidden">
+			<nav
+				aria-label={t("navigation.primary")}
+				className="player-mobile-nav fixed inset-x-0 bottom-0 z-40 px-3 py-2 pb-safe md:hidden"
+			>
 				<div className="player-mobile-nav-inner mx-auto grid max-w-md grid-cols-5 gap-1 p-1">
 					{mobileNavItems.map((item) => {
-						const Icon = item.icon;
-						const active = isActiveNavItem(pathname, item.to);
+							const Icon = item.icon;
+							const active = isActiveNavItem(pathname, item.to);
+							const label = t(navTranslationKey(item.label));
 
-						return (
-							<Link
-								aria-label={t(navTranslationKey(item.label))}
+							return (
+								<Link
+									aria-current={active ? "page" : undefined}
+									aria-label={label}
 								className={[
 									"player-mobile-nav-link relative flex tap-target flex-col items-center justify-center gap-1 overflow-hidden px-2 py-2 text-[11px] font-semibold",
 									active ? "player-mobile-nav-link-active" : "",
@@ -233,8 +250,8 @@ export function PlayerLayout({
 								>
 									<Icon className="size-5" />
 								</motion.span>
-								<span className="relative z-10">
-									{t(navTranslationKey(item.label))}
+									<span className="relative z-10">
+										{t(mobileNavTranslationKey(item.label))}
 								</span>
 							</Link>
 						);

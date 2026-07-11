@@ -14,6 +14,11 @@ export const draws = {
 			threeD: "3D",
 			twoD: "2D",
 		},
+		groups: {
+			rounds: "{{count}} ခု",
+			today: "ယနေ့",
+			yesterday: "မနေ့က",
+		},
 		card: {
 			awaiting: "စောင့်ဆိုင်း",
 			closes: "{{time}} တွင်ပိတ်မည်",

@@ -33,6 +33,32 @@ const formatDateTime = (value: string) =>
 	new Intl.DateTimeFormat("en", {
 		dateStyle: "medium",
 		timeStyle: "short",
+		timeZone: "Asia/Yangon",
+	}).format(new Date(value));
+
+const getMyanmarDateKey = (value: string) => {
+	const dateParts = new Intl.DateTimeFormat("en", {
+		day: "2-digit",
+		month: "2-digit",
+		timeZone: "Asia/Yangon",
+		year: "numeric",
+	})
+		.formatToParts(new Date(value))
+		.reduce<Record<string, string>>((parts, part) => {
+			if (part.type !== "literal") {
+				parts[part.type] = part.value;
+			}
+
+			return parts;
+		}, {});
+
+	return `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+};
+
+const formatMyanmarDate = (value: string) =>
+	new Intl.DateTimeFormat("en", {
+		dateStyle: "full",
+		timeZone: "Asia/Yangon",
 	}).format(new Date(value));
 
 const getMyanmarClock = (value: string) =>
@@ -213,6 +239,20 @@ export function DrawsPage() {
 				: allRows.filter((draw) => draw.gameType === gameFilter),
 		[allRows, gameFilter],
 	);
+	const resultGroups = useMemo(() => {
+		const groups = new Map<string, Draw[]>();
+
+		for (const draw of rows) {
+			const key = getMyanmarDateKey(getResultTime(draw));
+			groups.set(key, [...(groups.get(key) ?? []), draw]);
+		}
+
+		return [...groups.entries()].map(([key, groupRows]) => ({
+			key,
+			resultAt: getResultTime(groupRows[0]),
+			rows: groupRows,
+		}));
+	}, [rows]);
 	const hasNextPage = (draws.data?.length ?? 0) > PAGE_SIZE;
 	const start = page * PAGE_SIZE + 1;
 	const end = start + rows.length - 1;
@@ -230,6 +270,23 @@ export function DrawsPage() {
 	const selectGameFilter = (value: DrawGameFilter) => {
 		setGameFilter(value);
 		setPage(0);
+	};
+	const getResultGroupLabel = (resultAt: string) => {
+		const resultDate = getMyanmarDateKey(resultAt);
+		const today = getMyanmarDateKey(new Date().toISOString());
+		const yesterday = getMyanmarDateKey(
+			new Date(Date.now() - 24 * 60 * 60 * 1_000).toISOString(),
+		);
+
+		if (resultDate === today) {
+			return t("draws.groups.today");
+		}
+
+		if (resultDate === yesterday) {
+			return t("draws.groups.yesterday");
+		}
+
+		return formatMyanmarDate(resultAt);
 	};
 
 	return (
@@ -343,9 +400,25 @@ export function DrawsPage() {
 						<span className="draws-empty-hint">{t("draws.board.emptyHint")}</span>
 					</div>
 				) : (
-					<div className="grid gap-2 p-2 sm:p-3">
-						{rows.map((draw, index) => (
-							<DrawCard draw={draw} index={index} key={draw.id} />
+					<div className="draws-result-groups p-2 sm:p-3">
+						{resultGroups.map((group, groupIndex) => (
+							<section className="draws-result-group" key={group.key}>
+								<div className="draws-result-group-header">
+									<span>{getResultGroupLabel(group.resultAt)}</span>
+									<span className="numeric">
+										{t("draws.groups.rounds", { count: group.rows.length })}
+									</span>
+								</div>
+								<div className="grid gap-2">
+									{group.rows.map((draw, index) => (
+										<DrawCard
+											draw={draw}
+											index={groupIndex * PAGE_SIZE + index}
+											key={draw.id}
+										/>
+									))}
+								</div>
+							</section>
 						))}
 					</div>
 				)}

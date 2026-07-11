@@ -4,6 +4,7 @@ export const layout = {
 		defaultTitle: "Player betting",
 		notifications: "Notifications",
 		openProfile: "Open profile",
+		openWallet: "Open wallet",
 		signOut: "Sign out",
 		signOutDescription:
 			"Your current session will end and this device will return to the login screen.",

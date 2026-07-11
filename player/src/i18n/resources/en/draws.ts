@@ -14,6 +14,11 @@ export const draws = {
 			threeD: "3D",
 			twoD: "2D",
 		},
+		groups: {
+			rounds: "{{count}} rounds",
+			today: "Today",
+			yesterday: "Yesterday",
+		},
 		card: {
 			awaiting: "Awaiting",
 			closes: "Closes {{time}}",

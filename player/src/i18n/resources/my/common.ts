@@ -29,11 +29,19 @@ export const common = {
 	navigation: {
 		bet: "Bet တင်ရန်",
 		home: "ပင်မ",
+		primary: "အဓိက စာမျက်နှာများ",
 		profile: "ပရိုဖိုင်",
 		results: "ရလဒ်များ",
 		support: "အကူအညီ",
 		tickets: "လက်မှတ်များ",
 		wallet: "ပိုက်ဆံအိတ်",
+	},
+	mobileNavigation: {
+		bet: "Bet",
+		home: "ပင်မ",
+		profile: "Profile",
+		tickets: "လက်မှတ်",
+		wallet: "Wallet",
 	},
 	pageTitles: {
 		bet: "Bet Workstation",
