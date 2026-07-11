@@ -72,6 +72,9 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 	const { t } = useTranslation();
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
+	const initialGameType = initialSelection?.gameType ?? "two_d";
+	const [selectedGameType, setSelectedGameType] =
+		useState<DrawGameType>(initialGameType);
 	const [meQuery, drawsQuery, betsQuery, limitQuery] = useQueries({
 		queries: [
 			{
@@ -87,8 +90,8 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 				queryKey: queryKeys.bets({ limit: 8, status: "pending" }),
 			},
 			{
-				queryFn: operationsApi.getBetLimit,
-				queryKey: queryKeys.betLimit(),
+				queryFn: () => operationsApi.getBetLimit(selectedGameType),
+				queryKey: queryKeys.betLimit(selectedGameType),
 			},
 		],
 	});
@@ -121,9 +124,6 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 		}),
 		[openDraws],
 	);
-	const initialGameType = initialSelection?.gameType ?? "two_d";
-	const [selectedGameType, setSelectedGameType] =
-		useState<DrawGameType>(initialGameType);
 	const visibleOpenDraws = useMemo(
 		() => openDraws.filter((draw) => draw.gameType === selectedGameType),
 		[openDraws, selectedGameType],

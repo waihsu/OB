@@ -117,19 +117,28 @@ export const draws = pgTable(
 	],
 );
 
-export const betLimits = pgTable("bet_limits", {
-	id: text("id").primaryKey(),
-	minBet: integer("min_bet").default(100).notNull(),
-	maxBet: integer("max_bet").default(100_000).notNull(),
-	perNumberCap: integer("per_number_cap").default(1_000_000).notNull(),
-	defaultOdds: integer("default_odds").default(80).notNull(),
-	isActive: boolean("is_active").default(true).notNull(),
-	createdAt: timestamp("created_at").defaultNow().notNull(),
-	updatedAt: timestamp("updated_at")
-		.defaultNow()
-		.$onUpdate(() => new Date())
-		.notNull(),
-});
+export const betLimits = pgTable(
+	"bet_limits",
+	{
+		id: text("id").primaryKey(),
+		gameType: drawGameType("game_type").default("two_d").notNull(),
+		minBet: integer("min_bet").default(100).notNull(),
+		maxBet: integer("max_bet").default(100_000).notNull(),
+		perNumberCap: integer("per_number_cap").default(1_000_000).notNull(),
+		defaultOdds: integer("default_odds").default(80).notNull(),
+		isActive: boolean("is_active").default(true).notNull(),
+		createdAt: timestamp("created_at").defaultNow().notNull(),
+		updatedAt: timestamp("updated_at")
+			.defaultNow()
+			.$onUpdate(() => new Date())
+			.notNull(),
+	},
+	(table) => [
+		uniqueIndex("bet_limits_active_game_type_idx")
+			.on(table.gameType)
+			.where(sql`${table.isActive} = true`),
+	],
+);
 
 export const betNumberLimits = pgTable("bet_number_limits", {
 	id: text("id").primaryKey(),

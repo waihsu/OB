@@ -9,6 +9,7 @@ import { queryKeys } from "@/shared/api/query-keys";
 
 export function useSupportPage() {
 	const [status, setStatus] = useState<SupportChatThreadStatus | "all">("open");
+	const [searchQuery, setSearchQuery] = useState("");
 	const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
 	const [body, setBody] = useState("");
 	const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -22,7 +23,22 @@ export function useSupportPage() {
 		queryFn: () => operationsApi.listSupportThreads(filters),
 		queryKey: queryKeys.chat(filters),
 	});
-	const selectedId = selectedThreadId ?? threads.data?.[0]?.id ?? null;
+	const visibleThreads = useMemo(() => {
+		const query = searchQuery.trim().toLowerCase();
+
+		if (!query) {
+			return threads.data ?? [];
+		}
+
+		return (threads.data ?? []).filter((thread) =>
+			[thread.playerName, thread.playerEmail, thread.subject, thread.lastMessageBody]
+				.filter(Boolean)
+				.join(" ")
+				.toLowerCase()
+				.includes(query),
+		);
+	}, [searchQuery, threads.data]);
+	const selectedId = selectedThreadId ?? visibleThreads[0]?.id ?? null;
 	const detail = useQuery({
 		enabled: Boolean(selectedId),
 		queryFn: () => operationsApi.getSupportThread(selectedId ?? ""),
@@ -63,10 +79,18 @@ export function useSupportPage() {
 	const open = detail.data?.thread.status === "open";
 
 	useEffect(() => {
-		if (!selectedThreadId && threads.data?.[0]) {
-			setSelectedThreadId(threads.data[0].id);
+		if (!selectedThreadId && visibleThreads[0]) {
+			setSelectedThreadId(visibleThreads[0].id);
+			return;
 		}
-	}, [selectedThreadId, threads.data]);
+
+		if (
+			selectedThreadId &&
+			!visibleThreads.some((thread) => thread.id === selectedThreadId)
+		) {
+			setSelectedThreadId(visibleThreads[0]?.id ?? null);
+		}
+	}, [selectedThreadId, visibleThreads]);
 
 	useEffect(() => {
 		bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -87,6 +111,8 @@ export function useSupportPage() {
 			closeThread.mutate(selectedId);
 		}
 	};
+	const refreshThreads = () =>
+		queryClient.invalidateQueries({ queryKey: queryKeys.chat(filters) });
 
 	return {
 		body,
@@ -96,13 +122,17 @@ export function useSupportPage() {
 		detail,
 		messages,
 		open,
+		refreshThreads,
 		selectedId,
 		setBody,
+		setSearchQuery,
 		setSelectedThreadId,
 		setStatus,
 		status,
 		submit,
 		sendMessage,
+		searchQuery,
 		threads,
+		visibleThreads,
 	};
 }

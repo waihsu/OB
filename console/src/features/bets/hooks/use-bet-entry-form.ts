@@ -29,9 +29,12 @@ export function useBetEntryForm({
 	const [amount, setAmount] = useState("1000");
 	const [odds, setOdds] = useState("");
 	const [feedback, setFeedback] = useState<string | null>(null);
+	const selectedDrawId = drawId || openDraws[0]?.id || "";
+	const selectedDraw = openDraws.find((draw) => draw.id === selectedDrawId);
+	const selectedGameType = selectedDraw?.gameType ?? "two_d";
 	const betLimit = useQuery({
-		queryFn: operationsApi.getBetLimit,
-		queryKey: queryKeys.betLimits(),
+		queryFn: () => operationsApi.getBetLimit(selectedGameType),
+		queryKey: queryKeys.betLimits(selectedGameType),
 	});
 	const placeBet = useMutation({
 		mutationFn: operationsApi.placeBet,
@@ -62,8 +65,6 @@ export function useBetEntryForm({
 			});
 		},
 	});
-	const selectedDrawId = drawId || openDraws[0]?.id || "";
-	const selectedDraw = openDraws.find((draw) => draw.id === selectedDrawId);
 	const numberLength = selectedDraw?.gameType === "three_d" ? 3 : 2;
 	const amountValue = Number(amount || 0);
 	const oddsValue = Number(odds || 0);

@@ -1,10 +1,12 @@
-import { desc, eq, ne } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "../../database/postgres";
 import { betLimits } from "../../database/schema/domain";
 import { notFound } from "../../lib/errors";
 import { createId } from "../../lib/ids";
-import { publishPlayerResources } from "../player/events";
 import { writeAuditLog } from "../audit/service";
+import { publishPlayerResources } from "../player/events";
+
+export type BetGameType = "three_d" | "two_d";
 
 type RequestMeta = {
 	actorUserId: string;
@@ -12,31 +14,55 @@ type RequestMeta = {
 	userAgent?: string | null;
 };
 
-const defaultBetLimitValues = {
-	defaultOdds: 80,
-	isActive: true,
-	maxBet: 100_000,
-	minBet: 100,
-	perNumberCap: 1_000_000,
-} as const;
+const defaultBetLimitValues: Record<
+	BetGameType,
+	{
+		defaultOdds: number;
+		isActive: true;
+		maxBet: number;
+		minBet: number;
+		perNumberCap: number;
+	}
+> = {
+	three_d: {
+		defaultOdds: 500,
+		isActive: true,
+		maxBet: 100_000,
+		minBet: 100,
+		perNumberCap: 1_000_000,
+	},
+	two_d: {
+		defaultOdds: 80,
+		isActive: true,
+		maxBet: 100_000,
+		minBet: 100,
+		perNumberCap: 1_000_000,
+	},
+};
 
-export const getActiveBetLimitConfig = async () => {
+export const getDefaultBetLimit = (gameType: BetGameType) =>
+	defaultBetLimitValues[gameType];
+
+export const getActiveBetLimitConfig = async (gameType: BetGameType) => {
 	const [limit] = await db
 		.select()
 		.from(betLimits)
-		.where(eq(betLimits.isActive, true))
+		.where(
+			and(eq(betLimits.gameType, gameType), eq(betLimits.isActive, true)),
+		)
 		.orderBy(desc(betLimits.updatedAt))
 		.limit(1);
 
 	if (!limit) {
 		return {
 			createdAt: null,
-			defaultOdds: defaultBetLimitValues.defaultOdds,
+			defaultOdds: defaultBetLimitValues[gameType].defaultOdds,
+			gameType,
 			id: null,
 			isActive: true,
-			maxBet: defaultBetLimitValues.maxBet,
-			minBet: defaultBetLimitValues.minBet,
-			perNumberCap: defaultBetLimitValues.perNumberCap,
+			maxBet: defaultBetLimitValues[gameType].maxBet,
+			minBet: defaultBetLimitValues[gameType].minBet,
+			perNumberCap: defaultBetLimitValues[gameType].perNumberCap,
 			updatedAt: null,
 		};
 	}
@@ -45,6 +71,7 @@ export const getActiveBetLimitConfig = async () => {
 };
 
 export const upsertActiveBetLimit = async (
+	gameType: BetGameType,
 	input: {
 		defaultOdds: number;
 		maxBet: number;
@@ -56,21 +83,13 @@ export const upsertActiveBetLimit = async (
 	const [existing] = await db
 		.select()
 		.from(betLimits)
-		.where(eq(betLimits.isActive, true))
+		.where(
+			and(eq(betLimits.gameType, gameType), eq(betLimits.isActive, true)),
+		)
 		.orderBy(desc(betLimits.updatedAt))
 		.limit(1);
 
 	const result = await db.transaction(async (tx) => {
-		if (existing) {
-			await tx
-				.update(betLimits)
-				.set({
-					isActive: false,
-					updatedAt: new Date(),
-				})
-				.where(ne(betLimits.id, existing.id));
-		}
-
 		const [limit] = existing
 			? await tx
 					.update(betLimits)
@@ -88,6 +107,7 @@ export const upsertActiveBetLimit = async (
 					.insert(betLimits)
 					.values({
 						defaultOdds: input.defaultOdds,
+						gameType,
 						id: createId(),
 						isActive: true,
 						maxBet: input.maxBet,
@@ -107,7 +127,7 @@ export const upsertActiveBetLimit = async (
 				entityId: limit.id,
 				entityType: "bet_limit",
 				ipAddress: meta.ipAddress,
-				metadata: input,
+				metadata: { gameType, ...input },
 				userAgent: meta.userAgent,
 			},
 			tx,

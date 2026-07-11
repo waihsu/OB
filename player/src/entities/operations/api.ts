@@ -9,6 +9,7 @@ import type {
 	ChangePlayerPasswordResult,
 	CreateWalletRequestInput,
 	Draw,
+	DrawGameType,
 	DrawFilters,
 	LedgerEntry,
 	LedgerFilters,
@@ -48,7 +49,8 @@ const toQueryString = (
 export const operationsApi = {
 	cancelBet: (betId: string) =>
 		api<BetWriteResult>(`/player/bets/${betId}/cancel`, { method: "POST" }),
-	getBetLimit: () => api<BetLimitConfig>("/player/bet-limits/active"),
+	getBetLimit: (gameType: DrawGameType) =>
+		api<BetLimitConfig>(`/player/bet-limits/active/${gameType}`),
 	getNumberLimit: (number: string, drawId?: string) =>
 		api<BetNumberLimitConfig>(
 			`/player/bet-limits/numbers/${number}${toQueryString({ drawId })}`,

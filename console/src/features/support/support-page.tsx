@@ -1,5 +1,6 @@
 import { ChatWindow } from "./components/chat-window";
 import { ConversationList } from "./components/conversation-list";
+import { SupportContextPanel } from "./components/support-context-panel";
 import { SupportHeader } from "./components/support-header";
 import { useSupportPage } from "./hooks/use-support-page";
 
@@ -7,18 +8,22 @@ export function SupportPage() {
 	const support = useSupportPage();
 
 	return (
-		<div className="space-y-4">
+		<div className="support-workspace-page">
 			<SupportHeader
+				onRefresh={() => void support.refreshThreads()}
 				onStatusChange={support.setStatus}
 				status={support.status}
+				visibleCount={support.visibleThreads.length}
 			/>
 
-			<div className="grid gap-4 xl:grid-cols-[360px_1fr]">
+			<div className="support-workspace-grid">
 				<ConversationList
 					isLoading={support.threads.isLoading}
+					onSearchChange={support.setSearchQuery}
 					onSelectThread={support.setSelectedThreadId}
+					searchQuery={support.searchQuery}
 					selectedId={support.selectedId}
-					threads={support.threads.data}
+					threads={support.visibleThreads}
 				/>
 
 				<ChatWindow
@@ -34,6 +39,11 @@ export function SupportPage() {
 					onSubmit={support.submit}
 					selectedId={support.selectedId}
 					sendDisabled={support.sendMessage.isPending}
+				/>
+
+				<SupportContextPanel
+					isLoading={support.detail.isLoading}
+					thread={support.detail.data?.thread}
 				/>
 			</div>
 		</div>

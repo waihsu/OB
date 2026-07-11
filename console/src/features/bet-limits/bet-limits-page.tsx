@@ -15,7 +15,9 @@ import { useBetLimitsPage } from "./hooks/use-bet-limits-page";
 import { formatAmount, formatDateTime, getErrorMessage } from "./utils/limit-formatters";
 
 export function BetLimitsPage() {
-	const { betLimit, canManage, refreshBetLimits } = useBetLimitsPage();
+	const { betLimit, canManage, gameType, refreshBetLimits, setGameType } =
+		useBetLimitsPage();
+	const gameLabel = gameType === "three_d" ? "3D" : "2D";
 
 	return (
 		<div className="space-y-4">
@@ -23,15 +25,33 @@ export function BetLimitsPage() {
 				<div className="flex flex-col gap-3 border-b border-white/10 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
 					<div>
 						<div className="ops-eyebrow">Controls</div>
-						<h2 className="ops-title mt-1 font-semibold">Bet limits</h2>
+						<h2 className="ops-title mt-1 font-semibold">{gameLabel} bet limits</h2>
 						<p className="mt-1 text-sm text-muted-foreground">
-							Control stake boundaries, number exposure, and payout defaults for new 2D and 3D bets.
+							Control stake boundaries, number exposure, and payout defaults for new {gameLabel} bets.
 						</p>
 					</div>
-					<Button onClick={() => void refreshBetLimits()} type="button" variant="outline">
-						<RefreshCcw className="size-4" />
-						<span>Refresh</span>
-					</Button>
+					<div className="flex flex-wrap items-center gap-2">
+						<div className="inline-flex rounded-sm border border-white/10 bg-white/5 p-1">
+							{(["two_d", "three_d"] as const).map((value) => (
+								<button
+									className={`rounded-sm px-3 py-1.5 text-sm font-semibold transition-colors ${
+										gameType === value
+											? "bg-emerald-300/16 text-emerald-100"
+											: "text-muted-foreground hover:bg-white/8 hover:text-foreground"
+									}`}
+									key={value}
+									onClick={() => setGameType(value)}
+									type="button"
+								>
+									{value === "three_d" ? "3D" : "2D"}
+								</button>
+							))}
+						</div>
+						<Button onClick={() => void refreshBetLimits()} type="button" variant="outline">
+							<RefreshCcw className="size-4" />
+							<span>Refresh</span>
+						</Button>
+					</div>
 				</div>
 
 				{betLimit.data ? <SummaryStrip limit={betLimit.data} /> : null}
@@ -78,7 +98,7 @@ export function BetLimitsPage() {
 							icon={WalletCards}
 							label="Default odds"
 							tone="warning"
-							value={formatAmount(betLimit.data.defaultOdds)}
+							value={`x${formatAmount(betLimit.data.defaultOdds)}`}
 						/>
 					</div>
 
@@ -91,7 +111,11 @@ export function BetLimitsPage() {
 						</div>
 					</div>
 
-					<BetLimitForm canManage={canManage} initialValue={betLimit.data} />
+					<BetLimitForm
+						canManage={canManage}
+						gameType={gameType}
+						initialValue={betLimit.data}
+					/>
 					<div className="mt-4">
 						<PerNumberLimitsPanel canManage={canManage} globalLimit={betLimit.data} />
 					</div>

@@ -1,11 +1,18 @@
 import { CheckCircle2, Send, XCircle } from "lucide-react";
 import type { FormEvent, RefObject } from "react";
+import { ConfirmActionButton } from "@/components/confirm-action";
 import { Button } from "@/components/ui/button";
 import type {
 	SupportChatMessage,
 	SupportChatThread,
 } from "@/entities/operations/types";
 import { MessageBubble } from "./message-bubble";
+
+const quickReplies = [
+	"Thanks for reaching out. We are checking this now.",
+	"Please share the ticket number or transaction reference.",
+	"Your request has been received and is under review.",
+];
 
 export function ChatWindow({
 	body,
@@ -35,7 +42,7 @@ export function ChatWindow({
 	sendDisabled: boolean;
 }) {
 	return (
-		<section className="ops-card flex min-h-[460px] flex-col overflow-hidden md:min-h-[680px]">
+		<section className="support-chat-window ops-card flex min-h-[500px] flex-col overflow-hidden">
 			<div className="border-b border-white/10 px-4 py-3">
 				{detailThread ? (
 					<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -48,14 +55,17 @@ export function ChatWindow({
 							</div>
 						</div>
 						{isOpen ? (
-							<Button
+							<ConfirmActionButton
+								confirmLabel="Close conversation"
+								description="The player will no longer be able to send messages in this thread."
 								disabled={closeDisabled}
-								onClick={onCloseThread}
+								onConfirm={onCloseThread}
+								title="Close this conversation?"
 								variant="outline"
 							>
 								<XCircle className="size-4" />
 								Close
-							</Button>
+							</ConfirmActionButton>
 						) : (
 							<div className="inline-flex items-center gap-2 rounded-sm bg-white/8 px-3 py-1.5 text-xs text-muted-foreground">
 								<CheckCircle2 className="size-4" />
@@ -68,7 +78,7 @@ export function ChatWindow({
 				)}
 			</div>
 
-			<div className="flex-1 space-y-3 overflow-y-auto p-4">
+			<div className="support-thread-scroll flex-1 space-y-3 overflow-y-auto p-4">
 				{!selectedId ? (
 					<div className="py-24 text-center text-sm text-muted-foreground">
 						Select a support chat from the inbox.
@@ -89,7 +99,21 @@ export function ChatWindow({
 				<div ref={bottomRef} />
 			</div>
 
-			<form className="border-t border-white/10 p-3" onSubmit={onSubmit}>
+			<form className="support-reply-composer border-t border-white/10 p-3" onSubmit={onSubmit}>
+				{selectedId && isOpen ? (
+					<div className="mb-2 flex flex-wrap gap-1.5">
+						{quickReplies.map((reply) => (
+							<button
+								className="support-quick-reply"
+								key={reply}
+								onClick={() => onBodyChange(reply)}
+								type="button"
+							>
+								{reply}
+							</button>
+						))}
+					</div>
+				) : null}
 				<div className="flex flex-col gap-2 sm:flex-row">
 					<textarea
 						className="ops-input min-h-10 flex-1 resize-none py-2"

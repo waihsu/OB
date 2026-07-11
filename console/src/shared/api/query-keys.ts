@@ -3,7 +3,8 @@ export const queryKeys = {
 		filters ? (["audit", filters] as const) : (["audit"] as const),
 	bets: (filters?: unknown) =>
 		filters ? (["bets", filters] as const) : (["bets"] as const),
-	betLimits: () => ["bet-limits"] as const,
+	betLimits: (gameType?: "two_d" | "three_d") =>
+		gameType ? (["bet-limits", gameType] as const) : (["bet-limits"] as const),
 	betNumberLimits: () => ["bet-number-limits"] as const,
 	chat: (filters?: unknown) =>
 		filters ? (["support-chat", filters] as const) : (["support-chat"] as const),

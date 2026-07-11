@@ -6,24 +6,30 @@ import {
 	bets,
 } from "../../database/schema/domain";
 import { badRequest, conflict } from "../../lib/errors";
+import type { BetGameType } from "../bet-limit/service";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 export type ActiveBetLimit = Pick<
 	typeof betLimits.$inferSelect,
-	"defaultOdds" | "maxBet" | "minBet" | "perNumberCap"
+	"defaultOdds" | "gameType" | "maxBet" | "minBet" | "perNumberCap"
 >;
 
-export const getActiveBetLimit = async (): Promise<ActiveBetLimit> => {
+export const getActiveBetLimit = async (
+	gameType: BetGameType,
+): Promise<ActiveBetLimit> => {
 	const [limit] = await db
 		.select()
 		.from(betLimits)
-		.where(eq(betLimits.isActive, true))
+		.where(
+			and(eq(betLimits.gameType, gameType), eq(betLimits.isActive, true)),
+		)
 		.limit(1);
 
 	return (
 		limit ?? {
-			defaultOdds: 80,
+			defaultOdds: gameType === "three_d" ? 500 : 80,
+			gameType,
 			maxBet: 100_000,
 			minBet: 100,
 			perNumberCap: 1_000_000,

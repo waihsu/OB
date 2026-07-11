@@ -375,7 +375,8 @@ export const listPlayerLedger = async (
 	filters: { limit?: number; offset?: number } = {},
 ) => listLedgerEntries({ ...filters, userId });
 
-export const getPlayerBetLimit = async () => getActiveBetLimitConfig();
+export const getPlayerBetLimit = async (gameType: "two_d" | "three_d") =>
+	getActiveBetLimitConfig(gameType);
 
 export const listPlayerWalletRequestHistory = async (
 	userId: string,

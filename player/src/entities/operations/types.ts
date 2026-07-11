@@ -175,6 +175,7 @@ export type BetBatchWriteResult = {
 export type BetLimitConfig = {
 	createdAt: string | null;
 	defaultOdds: number;
+	gameType: DrawGameType;
 	id: string | null;
 	isActive: boolean;
 	maxBet: number;

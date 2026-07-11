@@ -76,7 +76,7 @@ export function SummaryStrip({ limit }: { limit: BetLimitConfig }) {
 						</div>
 						<div className="rounded-sm border border-white/10 bg-black/18 px-3 py-2">
 							<div className="text-xs text-muted-foreground">Odds</div>
-							<div className="ops-value mt-1">{limit.defaultOdds}</div>
+							<div className="ops-value mt-1">x{limit.defaultOdds}</div>
 						</div>
 						<div className="rounded-sm border border-white/10 bg-black/18 px-3 py-2">
 							<div className="text-xs text-muted-foreground">Cap slots</div>

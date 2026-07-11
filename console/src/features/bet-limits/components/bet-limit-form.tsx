@@ -5,15 +5,21 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/toast-context";
 import { operationsApi } from "@/entities/operations/api";
-import type { BetLimitConfig, BetLimitUpdateInput } from "@/entities/operations/types";
+import type {
+	BetLimitConfig,
+	BetLimitUpdateInput,
+	DrawGameType,
+} from "@/entities/operations/types";
 import { queryKeys } from "@/shared/api/query-keys";
 import { formatAmount, getErrorMessage } from "../utils/limit-formatters";
 
 export function BetLimitForm({
 	canManage,
+	gameType,
 	initialValue,
 }: {
 	canManage: boolean;
+	gameType: DrawGameType;
 	initialValue: BetLimitConfig;
 }) {
 	const queryClient = useQueryClient();
@@ -40,12 +46,13 @@ export function BetLimitForm({
 	]);
 
 	const updateLimit = useMutation({
-		mutationFn: operationsApi.updateBetLimit,
+		mutationFn: (input: BetLimitUpdateInput) =>
+			operationsApi.updateBetLimit(gameType, input),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({ queryKey: queryKeys.betLimits() });
 			showToast({
 				message: `Min ${formatAmount(form.minBet)}, max ${formatAmount(form.maxBet)}.`,
-				title: "Bet limits saved",
+				title: `${gameType === "three_d" ? "3D" : "2D"} bet limits saved`,
 				tone: "success",
 			});
 		},

@@ -1,19 +1,24 @@
+import { Search } from "lucide-react";
 import type { SupportChatThreadSummary } from "@/entities/operations/types";
 import { ThreadRow } from "./thread-row";
 
 export function ConversationList({
 	isLoading,
+	onSearchChange,
 	onSelectThread,
+	searchQuery,
 	selectedId,
 	threads,
 }: {
 	isLoading: boolean;
+	onSearchChange: (value: string) => void;
 	onSelectThread: (threadId: string) => void;
+	searchQuery: string;
 	selectedId: string | null;
 	threads: SupportChatThreadSummary[] | undefined;
 }) {
 	return (
-		<section className="ops-card overflow-hidden">
+		<section className="support-inbox ops-card flex min-h-0 flex-col overflow-hidden">
 			<div className="border-b border-white/10 px-4 py-3">
 				<div className="flex items-center justify-between">
 					<div className="font-semibold">Conversations</div>
@@ -21,8 +26,16 @@ export function ConversationList({
 						{threads?.length ?? 0} visible
 					</div>
 				</div>
+				<label className="support-search-field mt-3">
+					<Search className="size-4" />
+					<input
+						onChange={(event) => onSearchChange(event.target.value)}
+						placeholder="Search player, subject, message"
+						value={searchQuery}
+					/>
+				</label>
 			</div>
-			<div className="max-h-[360px] space-y-2 overflow-y-auto p-3 md:max-h-[680px]">
+			<div className="support-inbox-scroll min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
 				{isLoading ? (
 					<div className="py-12 text-center text-sm text-muted-foreground">
 						Loading conversations

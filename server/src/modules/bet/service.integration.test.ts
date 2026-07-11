@@ -7,7 +7,7 @@ import {
 } from "../../test/integration-setup";
 import { createId } from "../../lib/ids";
 
-const createOpenDraw = async () => {
+const createOpenDraw = async (gameType: "two_d" | "three_d" = "two_d") => {
 	const { db, domainSchema } = await loadIntegrationDb();
 	const drawId = createId();
 	const now = new Date();
@@ -15,6 +15,7 @@ const createOpenDraw = async () => {
 	await db.insert(domainSchema.draws).values({
 		closeAt: new Date(now.getTime() + 60_000),
 		id: drawId,
+		gameType,
 		name: "Integration draw",
 		openAt: now,
 		status: "open",
@@ -95,6 +96,51 @@ describe("bet service integration", () => {
 		expect(ledgerRows[0]?.type).toBe("bet_debit");
 		expect(ledgerRows[0]?.amount).toBe(-1_000);
 		expect(betAuditRows).toHaveLength(1);
+	});
+
+	integrationTest("uses the 3D payout multiplier for new 3D bets", async () => {
+		const { placeBet } = await import("./service");
+		const drawId = await createOpenDraw("three_d");
+
+		await createTestUser("admin-three-d-odds");
+		await createTestUser("player-three-d-odds");
+		await fundWallet("admin-three-d-odds", "player-three-d-odds");
+
+		const result = await placeBet(
+			{
+				amount: 1_000,
+				drawId,
+				number: "123",
+				userId: "player-three-d-odds",
+			},
+			{ actorUserId: "admin-three-d-odds" },
+		);
+
+		expect(result.bet?.odds).toBe(500);
+	});
+
+	integrationTest("uses the 3D payout multiplier for batch 3D bets", async () => {
+		const { placeBets } = await import("./service");
+		const drawId = await createOpenDraw("three_d");
+
+		await createTestUser("admin-three-d-batch-odds");
+		await createTestUser("player-three-d-batch-odds");
+		await fundWallet(
+			"admin-three-d-batch-odds",
+			"player-three-d-batch-odds",
+		);
+
+		const result = await placeBets(
+			{
+				amount: 1_000,
+				drawId,
+				numbers: ["123", "456"],
+				userId: "player-three-d-batch-odds",
+			},
+			{ actorUserId: "admin-three-d-batch-odds" },
+		);
+
+		expect(result.entries.map((entry) => entry.bet.odds)).toEqual([500, 500]);
 	});
 
 	integrationTest("cancels pending bets with wallet refund and ledger row", async () => {
@@ -412,6 +458,7 @@ describe("bet service integration", () => {
 			20_000,
 		);
 		await upsertActiveBetLimit(
+			"two_d",
 			{
 				defaultOdds: 90,
 				maxBet: 2_000,
@@ -459,6 +506,7 @@ describe("bet service integration", () => {
 		await fundWallet("admin-bet-cap", "player-bet-cap-a", 20_000);
 		await fundWallet("admin-bet-cap", "player-bet-cap-b", 20_000);
 		await upsertActiveBetLimit(
+			"two_d",
 			{
 				defaultOdds: 80,
 				maxBet: 10_000,
@@ -512,6 +560,7 @@ describe("bet service integration", () => {
 			20_000,
 		);
 		await upsertActiveBetLimit(
+			"two_d",
 			{
 				defaultOdds: 80,
 				maxBet: 10_000,

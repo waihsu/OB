@@ -49,6 +49,7 @@ const placePlayerBetsSchema = z.object({
 	idempotencyKey: z.string().min(8).max(120).optional(),
 	numbers: z.array(drawNumberSchema).min(1).max(MAX_BET_NUMBERS_PER_BATCH),
 });
+const betGameTypeSchema = z.enum(["two_d", "three_d"]);
 
 const playerBetQuerySchema = paginationQuerySchema.extend({
 	dateFrom: z.coerce.date().optional(),
@@ -234,7 +235,12 @@ export const registerPlayerRoutes = (app: Hono) => {
 	});
 
 	app.get("/player/bet-limits/active", requirePlayerSession, async (c) => {
-		return ok(c, await getPlayerBetLimit());
+		return ok(c, await getPlayerBetLimit("two_d"));
+	});
+
+	app.get("/player/bet-limits/active/:gameType", requirePlayerSession, async (c) => {
+		const gameType = betGameTypeSchema.parse(c.req.param("gameType"));
+		return ok(c, await getPlayerBetLimit(gameType));
 	});
 
 	app.post("/player/bet-limits/numbers/batch", requirePlayerSession, async (c) => {

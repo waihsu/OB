@@ -266,6 +266,195 @@
   .status-pill {
     @apply inline-flex items-center rounded-md px-2 py-1 text-xs font-medium leading-none ring-1 ring-inset;
   }
+
+  .support-workspace-page {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .support-workspace-grid {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .support-command-bar {
+    position: relative;
+  }
+
+  .support-status-tabs {
+    display: inline-flex;
+    gap: 0.125rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.04);
+    padding: 0.1875rem;
+  }
+
+  .support-status-tab {
+    border-radius: calc(var(--radius-sm) - 1px);
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    padding: 0.3rem 0.55rem;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .support-status-tab[aria-selected="true"] {
+    background: rgba(79, 140, 255, 0.18);
+    color: #dceaff;
+  }
+
+  .support-visible-count {
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .support-search-field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: var(--control-height);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.045);
+    color: var(--muted-foreground);
+    padding: 0 0.625rem;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+
+  .support-search-field:focus-within {
+    border-color: rgba(79, 140, 255, 0.7);
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .support-search-field input {
+    min-width: 0;
+    flex: 1;
+    background: transparent;
+    color: var(--foreground);
+    outline: none;
+  }
+
+  .support-search-field input::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .support-thread-avatar,
+  .support-context-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    border: 1px solid rgba(105, 210, 255, 0.22);
+    border-radius: var(--radius-sm);
+    background: linear-gradient(145deg, rgba(79, 140, 255, 0.24), rgba(30, 203, 143, 0.13));
+    color: #e5f5ff;
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .support-thread-avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .support-context-avatar {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: var(--text-lg);
+  }
+
+  .support-context-list {
+    display: grid;
+    gap: 0.875rem;
+  }
+
+  .support-context-list > div {
+    display: grid;
+    gap: 0.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    padding-bottom: 0.75rem;
+  }
+
+  .support-context-list dt {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+  }
+
+  .support-context-list dd {
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .support-quick-reply {
+    max-width: 100%;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    padding: 0.3rem 0.5rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+
+  .support-quick-reply:hover {
+    border-color: rgba(79, 140, 255, 0.38);
+    background: rgba(79, 140, 255, 0.12);
+    color: #dceaff;
+  }
+
+  .support-message {
+    animation: support-message-enter 180ms ease-out both;
+  }
+}
+
+@media (min-width: 1280px) {
+  .support-workspace-page {
+    height: calc(100dvh - 5rem);
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .support-workspace-grid {
+    min-height: 0;
+    grid-template-columns: minmax(18rem, 22.5rem) minmax(0, 1fr);
+  }
+
+  .support-inbox,
+  .support-chat-window {
+    min-height: 0;
+  }
+
+  .support-inbox-scroll,
+  .support-thread-scroll {
+    overscroll-behavior: contain;
+  }
+}
+
+@media (min-width: 1536px) {
+  .support-workspace-grid {
+    grid-template-columns: minmax(18rem, 21rem) minmax(0, 1fr) minmax(16rem, 18rem);
+  }
+}
+
+@keyframes support-message-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes ops-live-number-flip {

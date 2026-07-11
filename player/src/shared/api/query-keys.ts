@@ -1,5 +1,6 @@
 export const queryKeys = {
-	betLimit: () => ["bet-limit"] as const,
+	betLimit: (gameType?: "two_d" | "three_d") =>
+		gameType ? (["bet-limit", gameType] as const) : (["bet-limit"] as const),
 	bets: (filters?: unknown) =>
 		filters ? (["bets", filters] as const) : (["bets"] as const),
 	chat: () => ["support-chat"] as const,

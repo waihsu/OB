@@ -53,7 +53,7 @@ export const placeBet = async (
 	}
 
 	const normalizedNumber = validateDrawNumber(input.number, draw.gameType);
-	const limit = await getActiveBetLimit();
+	const limit = await getActiveBetLimit(draw.gameType);
 	const odds = input.odds ?? limit.defaultOdds;
 	validateMinimumBetAmount(input.amount, limit);
 
@@ -243,7 +243,7 @@ export const placeBets = async (
 		);
 	}
 
-	const limit = await getActiveBetLimit();
+	const limit = await getActiveBetLimit(draw.gameType);
 	const odds = input.odds ?? limit.defaultOdds;
 	validateMinimumBetAmount(input.amount, limit);
 

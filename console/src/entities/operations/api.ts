@@ -19,6 +19,7 @@ import type {
 	DailyReportSignoff,
 	DailyReportSignoffInput,
 	Draw,
+	DrawGameType,
 	DrawFilters,
 	LedgerEntry,
 	LedgerFilters,
@@ -96,7 +97,8 @@ export const operationsApi = {
 	getSupportThread: (threadId: string) =>
 		api<SupportChatDetail>(`/admin/support-chat/threads/${threadId}`),
 	getPaymentAccounts: () => api<PaymentAccounts>("/admin/payment-accounts"),
-	getBetLimit: () => api<BetLimitConfig>("/admin/bet-limits/active"),
+	getBetLimit: (gameType: DrawGameType) =>
+		api<BetLimitConfig>(`/admin/bet-limits/active/${gameType}`),
 	listNumberLimits: () =>
 		api<BetNumberLimitConfig[]>("/admin/bet-limits/numbers"),
 	getThaiStockLive: () => api<ThaiStockLive>("/admin/thai-stock/live"),
@@ -164,8 +166,8 @@ export const operationsApi = {
 			body: JSON.stringify(input),
 			method: "POST",
 		}),
-	updateBetLimit: (input: BetLimitUpdateInput) =>
-		api<BetLimitConfig>("/admin/bet-limits/active", {
+	updateBetLimit: (gameType: DrawGameType, input: BetLimitUpdateInput) =>
+		api<BetLimitConfig>(`/admin/bet-limits/active/${gameType}`, {
 			body: JSON.stringify(input),
 			method: "PUT",
 		}),

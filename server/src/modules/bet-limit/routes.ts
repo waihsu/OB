@@ -18,15 +18,35 @@ const betLimitSchema = z
 		path: ["maxBet"],
 	});
 
+const betGameTypeSchema = z.enum(["two_d", "three_d"]);
+
 export const registerBetLimitRoutes = (app: Hono) => {
 	app.get("/admin/bet-limits/active", requirePermission("betLimit.read"), async (c) => {
-		return ok(c, await getActiveBetLimitConfig());
+		return ok(c, await getActiveBetLimitConfig("two_d"));
+	});
+
+	app.get("/admin/bet-limits/active/:gameType", requirePermission("betLimit.read"), async (c) => {
+		const gameType = betGameTypeSchema.parse(c.req.param("gameType"));
+		return ok(c, await getActiveBetLimitConfig(gameType));
 	});
 
 	app.put("/admin/bet-limits/active", requirePermission("betLimit.write"), async (c) => {
 		const actor = getActor(c);
 		const body = await parseJson(c, betLimitSchema);
-		const limit = await upsertActiveBetLimit(body, {
+		const limit = await upsertActiveBetLimit("two_d", body, {
+			actorUserId: actor.userId,
+			ipAddress: c.req.header("x-forwarded-for"),
+			userAgent: c.req.header("user-agent"),
+		});
+
+		return ok(c, limit);
+	});
+
+	app.put("/admin/bet-limits/active/:gameType", requirePermission("betLimit.write"), async (c) => {
+		const actor = getActor(c);
+		const gameType = betGameTypeSchema.parse(c.req.param("gameType"));
+		const body = await parseJson(c, betLimitSchema);
+		const limit = await upsertActiveBetLimit(gameType, body, {
 			actorUserId: actor.userId,
 			ipAddress: c.req.header("x-forwarded-for"),
 			userAgent: c.req.header("user-agent"),

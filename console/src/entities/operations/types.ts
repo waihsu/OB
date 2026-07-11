@@ -300,6 +300,7 @@ export type ProfileUpsertInput = {
 export type BetLimitConfig = {
 	createdAt: string | null;
 	defaultOdds: number;
+	gameType: DrawGameType;
 	id: string | null;
 	isActive: boolean;
 	maxBet: number;

@@ -97,8 +97,17 @@ export const getPlayerNumberLimits = async (
 		return [];
 	}
 
+	const [draw] = drawId
+		? await db
+				.select({ gameType: draws.gameType })
+				.from(draws)
+				.where(eq(draws.id, drawId))
+				.limit(1)
+		: [];
+	const gameType = draw?.gameType ?? "two_d";
+
 	const [globalLimit, numberLimits, pendingStakeRows] = await Promise.all([
-		getActiveBetLimitConfig(),
+		getActiveBetLimitConfig(gameType),
 		db
 			.select()
 			.from(betNumberLimits)
