@@ -1,186 +1,105 @@
-To install dependencies:
+# OB API Server
+
+The API is a Hono application that runs locally with Bun and in production as the `ob-api` Cloudflare Worker. It owns authentication, roles, draws, bets, game-specific limits, wallets, settlement, reporting, support chat, audit logs, and realtime events.
+
+## Local Development
+
 ```sh
 bun install
+Copy-Item .env.example .env
+bun run db:migrate
+bun run dev
 ```
 
-Create `server/.env` from `server/.env.example` and set `DATABASE_URL` plus a real `BETTER_AUTH_SECRET`.
+The local API listens on `http://localhost:3000` by default. Keep `DATABASE_URL`, `BETTER_AUTH_SECRET`, application origins, and rate-limit settings in `server/.env`; use [.env.example](.env.example) as the complete variable reference.
 
-To generate a Better Auth secret:
+Generate a local auth secret with:
+
 ```sh
 bun run auth:secret
 ```
 
-To generate Better Auth Drizzle schema and create/apply PostgreSQL migrations:
-```sh
-bun run auth:generate
-bun run db:generate
-bun run db:migrate
-```
+## Core Commands
 
-After the first admin signs up through Better Auth, promote that user manually when needed:
-```sh
-ADMIN_EMAIL=admin@example.com bun run admin:promote
-```
-PowerShell:
+| Task | Command |
+| --- | --- |
+| Type-check | `bun run type-check` |
+| Unit tests | `bun run test` |
+| Integration tests | `bun run test:integration` |
+| Generate migration | `bun run db:generate` |
+| Apply migration | `bun run db:migrate` |
+| Operational readiness | `bun run check:ops` |
+| Promote first admin | `ADMIN_EMAIL=admin@example.com bun run admin:promote` |
+| Local Worker preview | `bun run dev:worker` |
+| Deploy Worker | `bun run deploy:worker` |
+| Backup database | `bun run db:backup` |
+
+PowerShell example for first-admin promotion:
+
 ```powershell
 $env:ADMIN_EMAIL="admin@example.com"; bun run admin:promote
 ```
 
-For local development or controlled demo setup, seed the standard accounts:
+## Database And Tests
+
+Drizzle migrations are stored in `drizzle/` and are the source of truth for database evolution. Always apply migrations from a trusted machine against the intended database.
+
 ```sh
-bun run seed
+bun run db:migrate
 ```
 
-The seed script is idempotent. It creates or updates:
-
-- `SEED_ADMIN_EMAIL` as the active `admin` account.
-- `demo.admin@mail.hsuwai.space` as an active read-only `viewer`.
-- `demo.player@mail.hsuwai.space` as a verified player account with demo wallet balance.
-
-For production or public demos, set explicit passwords before running the seed. The script refuses missing passwords when `NODE_ENV=production`.
+Integration tests must use a dedicated database whose URL contains `test`:
 
 ```powershell
-$env:SEED_ADMIN_PASSWORD="strong-admin-password"
-$env:DEMO_ADMIN_PASSWORD="strong-demo-admin-password"
-$env:DEMO_PLAYER_PASSWORD="strong-demo-player-password"
-bun run seed
+$env:TEST_DATABASE_URL="postgres://postgres:postgres@localhost:5432/ob_test"
+$env:DATABASE_URL=$env:TEST_DATABASE_URL
+bun run db:migrate
+bun run test:integration
 ```
 
-To run:
-```sh
-bun run dev
-```
+Do not run `db:push` against production as a release shortcut. Generate and review a migration, take a backup, apply it, then deploy the matching Worker.
 
-open http://localhost:3000
+## API Boundaries
 
-To run tests:
-```sh
-bun run test
-```
+- Console auth: `/api/console/auth/*`
+- Player auth: `/api/player/auth/*`
+- Console operations: `/admin/*`
+- Player product API: `/player/*`
+- Health: `/health`, `/health/db`, `/health/ready`
 
-To run database integration tests, point them at a dedicated test database whose URL includes `test`:
-```sh
-TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/ob_test bun run test:integration
-```
-PowerShell:
-```powershell
-$env:TEST_DATABASE_URL="postgres://postgres:postgres@localhost:5432/ob_test"; bun run test:integration
-```
+Route modules in `src/modules/*/routes.ts` are the API source of truth. This keeps this README from becoming an outdated endpoint catalog.
 
-Run migrations against that test database before the first integration test run:
-```powershell
-$env:DATABASE_URL="postgres://postgres:postgres@localhost:5432/ob_test"; bun run db:migrate
-```
+Important current routes include:
 
-To insert and run one end-to-end admin smoke flow against the configured database:
-```sh
-SMOKE_CONFIRM=1 bun run smoke:admin-flow
-```
-PowerShell:
-```powershell
-$env:SMOKE_CONFIRM="1"; bun run smoke:admin-flow
-```
+| Area | Examples |
+| --- | --- |
+| Player bootstrap | `GET /player/me`, `GET /player/dashboard` |
+| Bets | `POST /player/bets`, `POST /player/bets/batch`, `POST /admin/bets/:id/cancel` |
+| Limits | `GET|PUT /admin/bet-limits/active/:gameType`, `GET /player/bet-limits/active/:gameType` |
+| Support | `GET /player/support-chat`, `POST /player/support-chat/messages`, `POST /admin/support-chat/threads/:id/close`, `POST /admin/support-chat/threads/:id/reopen` |
+| Realtime | `GET /player/events`, `GET /admin/events` |
 
-To run a lightweight API capacity check against the configured server:
-```sh
-bun run load:test
-```
-PowerShell with custom levels:
-```powershell
-$env:LOAD_TEST_CONCURRENCY_LEVELS="10,25,50,100,150,200"; bun run load:test
-```
+The legacy active-limit endpoints without `:gameType` remain mapped to 2D for backward compatibility. New UI code must call the game-specific routes.
 
-Auth routes are app-scoped so console and player sessions do not share cookies:
+## Operational Invariants
 
-- Console: `/api/console/auth/*`
-- Player: `/api/player/auth/*`
-- Legacy CLI compatibility: `/api/auth/*`
+- The server resolves a draw's game type and applies the active 2D or 3D limit; clients do not submit authoritative odds.
+- Current fallback defaults are 2D `x80` and 3D `x500`. Saving a limit in Console creates the audited configuration for that specific game.
+- Role ranking is `admin > operator > viewer`; permissions are checked at routes and actions are written to audit logs.
+- Wallet and bet writes use validated, server-side business logic. Do not edit balances directly in SQL during normal operation.
+- Closed support threads reject new messages. Reopening is refused when the player already has another open support thread.
 
-Operational readiness:
+## Production Worker
 
-```sh
-bun run check:ops
-```
-
-For production, keep `RATE_LIMIT_ENABLED=true`, set `RATE_LIMIT_STORE=database`, and run migrations so the `rate_limit_buckets` table exists before deploy. Local development can keep `RATE_LIMIT_STORE=memory`.
-
-Cloudflare Worker deployment:
-
-```sh
-bun run dev:worker
-bun run deploy:worker
-```
-
-Set production Worker secrets with Wrangler before deploy:
+The Worker configuration is [wrangler.jsonc](wrangler.jsonc). Runtime secrets belong in Cloudflare, never in Git:
 
 ```sh
 wrangler secret put DATABASE_URL
 wrangler secret put BETTER_AUTH_SECRET
-wrangler secret put BETTER_AUTH_URL
-wrangler secret put CORS_ORIGINS
-wrangler secret put PLAYER_APP_URL
-wrangler secret put CONSOLE_APP_URL
 wrangler secret put RESEND_API_KEY
 wrangler secret put RESEND_FROM_EMAIL
 wrangler secret put UPLOADTHING_TOKEN
 wrangler secret put HEALTH_CHECK_TOKEN
 ```
 
-Database backup:
-
-```sh
-bun run db:backup
-```
-
-Database restore is destructive and requires confirmation:
-
-```sh
-RESTORE_CONFIRM=1 BACKUP_FILE=/path/to/ob-backup.dump bun run db:restore
-```
-
-## Backend structure
-
-```txt
-src/
-  app.ts                 # Hono app composition
-  index.ts               # runtime entrypoint and lifecycle hooks
-  config/                # environment parsing and typed config
-  database/              # Drizzle/PostgreSQL clients, schema, health helpers
-    schema/              # Drizzle schema files generated from Better Auth and app modules
-  http/middleware/       # reusable HTTP middleware
-  lib/                   # integration-facing adapters and shared app libraries
-    auth.ts              # Better Auth CLI compatibility export
-  lifecycle/             # process startup/shutdown wiring
-  modules/
-    admin/               # role/status management and admin route composition
-    auth/                # Better Auth config and auth routes
-    audit/               # immutable admin action logs
-    bet/                 # bet placement, listing, cancellation
-    bet-limit/           # active bet limit configuration
-    draw/                # draw lifecycle and manual result entry
-    health/              # health/readiness routes
-    player/              # player-facing API and realtime events
-    realtime/            # admin realtime events
-    root/                # small public/root routes
-    settlement/          # idempotent draw settlement
-    wallet/              # wallet adjustments and ledger reads
-    wallet-request/      # deposit/withdrawal request workflow
-```
-
-For new features, create `src/modules/<feature>/` and keep its route registration, service logic, repository/database access, and validation schemas together inside that module. Shared infrastructure belongs outside modules only when multiple modules truly reuse it.
-
-## Admin API
-
-All `/admin/*` routes require an active profile. Roles are ranked `admin > operator > viewer`.
-
-- `GET /admin/profiles`, `PUT /admin/profiles/:userId` require `admin`.
-- `GET /admin/users`, `POST /admin/users` require `admin`.
-- `POST /admin/draws`, `POST /admin/draws/:id/close`, `POST /admin/draws/:id/result`, `POST /admin/draws/:id/settle` require `operator`.
-- `POST /admin/wallets/:userId/adjust`, `POST /admin/bets`, `POST /admin/bets/:id/cancel` require `operator`.
-- `POST /admin/wallet-requests/:id/review` requires `operator`.
-- `PUT /admin/bet-limits/active` requires `admin`.
-- `GET /admin/draws`, `GET /admin/bets`, `GET /admin/ledger`, `GET /admin/audit`, `GET /admin/wallet-requests`, `GET /admin/bet-limits/active`, `GET /admin/events` require `viewer`.
-
-Player routes are mounted at `/player/*` and require a Better Auth session without an inactive/suspended admin profile restriction.
-
-Amounts are stored as integer minor units. Odds are integer multipliers.
+Run `bun run check:ops` before release and verify the protected readiness endpoint after deployment. The full release, backup, restore, and incident procedures are in [../docs/PRODUCTION_RUNBOOK.md](../docs/PRODUCTION_RUNBOOK.md).
