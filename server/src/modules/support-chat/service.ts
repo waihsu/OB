@@ -350,3 +350,81 @@ export const closeSupportThread = async (threadId: string, meta: RequestMeta) =>
 
 	return thread;
 };
+
+export const reopenSupportThread = async (
+	threadId: string,
+	meta: RequestMeta,
+) => {
+	const result = await db.transaction(async (tx) => {
+		const [thread] = await tx
+			.select()
+			.from(supportChatThreads)
+			.where(eq(supportChatThreads.id, threadId))
+			.limit(1);
+
+		if (!thread) {
+			throw notFound("Support chat was not found");
+		}
+
+		if (thread.status === "open") {
+			throw conflict("Support chat is already open");
+		}
+
+		const [activeThread] = await tx
+			.select({ id: supportChatThreads.id })
+			.from(supportChatThreads)
+			.where(
+				and(
+					eq(supportChatThreads.playerUserId, thread.playerUserId),
+					eq(supportChatThreads.status, "open"),
+				),
+			)
+			.limit(1);
+
+		if (activeThread) {
+			throw conflict("Player already has an open support chat");
+		}
+
+		const [reopenedThread] = await tx
+			.update(supportChatThreads)
+			.set({
+				closedAt: null,
+				closedByUserId: null,
+				status: "open",
+				updatedAt: new Date(),
+			})
+			.where(
+				and(
+					eq(supportChatThreads.id, threadId),
+					eq(supportChatThreads.status, "closed"),
+				),
+			)
+			.returning();
+
+		if (!reopenedThread) {
+			throw conflict("Support chat status changed before it could be reopened");
+		}
+
+		await writeAuditLog(
+			{
+				action: "support_chat.reopen",
+				actorUserId: meta.actorUserId,
+				entityId: reopenedThread.id,
+				entityType: "support_chat_thread",
+				ipAddress: meta.ipAddress,
+				metadata: { playerUserId: reopenedThread.playerUserId },
+				userAgent: meta.userAgent,
+			},
+			tx,
+		);
+
+		return reopenedThread;
+	});
+
+	publishSupportChatEvent({
+		playerUserId: result.playerUserId,
+		threadId: result.id,
+	});
+
+	return result;
+};

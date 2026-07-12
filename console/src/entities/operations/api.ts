@@ -129,6 +129,10 @@ export const operationsApi = {
 		api<SupportChatThread>(`/admin/support-chat/threads/${threadId}/close`, {
 			method: "POST",
 		}),
+	reopenSupportThread: (threadId: string) =>
+		api<SupportChatThread>(`/admin/support-chat/threads/${threadId}/reopen`, {
+			method: "POST",
+		}),
 	sendSupportMessage: (input: SendSupportMessageInput) =>
 		api<SendSupportMessageResult>(
 			`/admin/support-chat/threads/${input.threadId}/messages`,

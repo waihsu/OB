@@ -11,6 +11,7 @@ import {
 	getPlayerSupportChat,
 	getSupportThread,
 	listSupportThreads,
+	reopenSupportThread,
 	sendAdminSupportMessage,
 	sendPlayerSupportMessage,
 } from "./service";
@@ -89,4 +90,19 @@ export const registerSupportChatRoutes = (app: Hono) => {
 
 		return ok(c, result);
 	});
+
+	app.post(
+		"/admin/support-chat/threads/:id/reopen",
+		requirePermission("support.write"),
+		async (c) => {
+			const actor = getActor(c);
+			const result = await reopenSupportThread(c.req.param("id"), {
+				actorUserId: actor.userId,
+				ipAddress: c.req.header("x-forwarded-for"),
+				userAgent: c.req.header("user-agent"),
+			});
+
+			return ok(c, result);
+		},
+	);
 };

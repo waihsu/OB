@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCheck, Loader2, MessageCircle, Paperclip, Send, ShieldCheck } from "lucide-react";
+import { CheckCheck, Loader2, MessageCircle, Send, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/toast-context";
@@ -157,8 +157,12 @@ export function SupportPage() {
 							</div>
 						</div>
 					</div>
-					<div className={`support-status-chip ${open ? "support-status-open" : "support-status-closed"}`}>
-						{open ? t("support.open") : t("support.closed")}
+					<div
+						aria-label={open ? t("support.open") : t("support.closed")}
+						className={`support-status-chip ${open ? "support-status-open" : "support-status-closed"}`}
+					>
+						<span aria-hidden="true" className="support-status-dot" />
+						<span>{open ? t("support.statusOpenShort") : t("support.statusClosedShort")}</span>
 					</div>
 				</header>
 
@@ -221,16 +225,6 @@ export function SupportPage() {
 							))}
 						</div>
 						<div className="support-composer-actions">
-							<Button
-								aria-label={t("support.attachProof")}
-								className="support-icon-button"
-								disabled={!open || sendMessage.isPending}
-								title={t("support.attachProof")}
-								type="button"
-								variant="ghost"
-							>
-								<Paperclip className="size-4" />
-							</Button>
 							<Button
 								aria-label={t("support.send")}
 								className="support-send-button"

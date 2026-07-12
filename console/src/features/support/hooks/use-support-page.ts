@@ -70,8 +70,31 @@ export function useSupportPage() {
 	});
 	const closeThread = useMutation({
 		mutationFn: operationsApi.closeSupportThread,
+		onError: (error) => {
+			showToast({
+				message:
+					error instanceof ApiError ? error.message : "Chat could not be closed.",
+				title: "Close failed",
+				tone: "error",
+			});
+		},
 		onSuccess: async () => {
 			showToast({ title: "Chat closed", tone: "success" });
+			await queryClient.invalidateQueries({ queryKey: queryKeys.chat() });
+		},
+	});
+	const reopenThread = useMutation({
+		mutationFn: operationsApi.reopenSupportThread,
+		onError: (error) => {
+			showToast({
+				message:
+					error instanceof ApiError ? error.message : "Chat could not be reopened.",
+				title: "Reopen failed",
+				tone: "error",
+			});
+		},
+		onSuccess: async () => {
+			showToast({ title: "Chat reopened", tone: "success" });
 			await queryClient.invalidateQueries({ queryKey: queryKeys.chat() });
 		},
 	});
@@ -111,6 +134,11 @@ export function useSupportPage() {
 			closeThread.mutate(selectedId);
 		}
 	};
+	const reopenSelectedThread = () => {
+		if (selectedId) {
+			reopenThread.mutate(selectedId);
+		}
+	};
 	const refreshThreads = () =>
 		queryClient.invalidateQueries({ queryKey: queryKeys.chat(filters) });
 
@@ -123,6 +151,8 @@ export function useSupportPage() {
 		messages,
 		open,
 		refreshThreads,
+		reopenSelectedThread,
+		reopenThread,
 		selectedId,
 		setBody,
 		setSearchQuery,

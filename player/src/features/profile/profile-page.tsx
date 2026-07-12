@@ -400,29 +400,6 @@ export function ProfilePage() {
 							to="/profile/security"
 							tone="warning"
 						/>
-					</SectionCard>
-
-					<SectionCard eyebrow={t("profile.overview.activity")} title={t("profile.overview.walletAndHelp")}>
-						<ProfileRowLink
-							description={t("profile.overview.balanceAndRequests")}
-							icon={WalletCards}
-							label={t("pageTitles.wallet")}
-							to="/wallet"
-							tone="success"
-						/>
-						<ProfileRowLink
-							description={t("profile.overview.ticketHistory")}
-							icon={Activity}
-							label={t("profile.overview.bets")}
-							to="/bets"
-						/>
-						<ProfileRowLink
-							description={t("profile.overview.operationsHelpDesk")}
-							icon={LifeBuoy}
-							label={t("pageTitles.support")}
-							to="/support"
-							tone="info"
-						/>
 						<div className="border-t border-white/10 p-4 sm:p-6">
 							<div className="mb-3 text-sm font-medium text-muted-foreground">
 								{t("profile.overview.signOutHint")}

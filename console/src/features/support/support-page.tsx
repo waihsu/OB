@@ -36,9 +36,11 @@ export function SupportPage() {
 					messages={support.messages}
 					onBodyChange={support.setBody}
 					onCloseThread={support.closeSelectedThread}
+					onReopenThread={support.reopenSelectedThread}
 					onSubmit={support.submit}
 					selectedId={support.selectedId}
 					sendDisabled={support.sendMessage.isPending}
+					reopenDisabled={support.reopenThread.isPending}
 				/>
 
 				<SupportContextPanel

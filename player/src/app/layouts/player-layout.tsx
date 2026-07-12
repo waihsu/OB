@@ -1,8 +1,6 @@
 import {
-	ChevronDown,
 	History,
 	Home,
-	LogOut,
 	MessageCircle,
 	Receipt,
 	Trophy,
@@ -15,8 +13,8 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import obLogo from "@/assets/logo.webp";
-import { ConfirmActionButton } from "@/components/confirm-action";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { PlayerProfileMenu } from "@/components/player-profile-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { authClient } from "@/entities/auth/auth-client";
 import type { PlayerProfile } from "@/entities/operations/types";
@@ -174,28 +172,10 @@ export function PlayerLayout({
 								<AnimatedAmount value={player.walletBalance} />
 							</span>
 						</Link>
-						<Link
-							aria-label={t("playerLayout.openProfile")}
-							className="player-avatar-chip hidden items-center gap-2 rounded-lg px-2 py-1.5 sm:flex"
-							to="/profile"
-						>
-							<span className="player-avatar-initial">
-								{player.name?.slice(0, 1).toUpperCase() || "U"}
-							</span>
-							<ChevronDown className="size-4 text-muted-foreground" />
-						</Link>
-						<ConfirmActionButton
-							cancelLabel={t("playerLayout.stay")}
-							className="hidden sm:inline-flex"
-							confirmLabel={t("playerLayout.signOut")}
-							description={t("playerLayout.signOutDescription")}
-							onConfirm={() => void signOut()}
-							size="icon"
-							title={t("playerLayout.signOut")}
-							variant="outline"
-						>
-							<LogOut className="size-4" />
-						</ConfirmActionButton>
+						<PlayerProfileMenu
+							onSignOut={() => void signOut()}
+							player={player}
+						/>
 					</div>
 				</div>
 			</header>

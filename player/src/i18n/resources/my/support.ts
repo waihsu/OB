@@ -10,6 +10,8 @@ export const support = {
 		messageThread: "Support message thread",
 		newConversation: "Conversation အသစ်စမည်",
 		open: "Conversation ဖွင့်ထားသည်",
+		statusClosedShort: "ပိတ်ထားသည်",
+		statusOpenShort: "ဖွင့်ထားသည်",
 		operatorMonitored: "Operator စောင့်ကြည့်နေသည်",
 		placeholder: "Message ရေးပါ",
 		quick: {

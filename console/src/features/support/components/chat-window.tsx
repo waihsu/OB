@@ -1,4 +1,4 @@
-import { CheckCircle2, Send, XCircle } from "lucide-react";
+import { CheckCircle2, RotateCcw, Send, XCircle } from "lucide-react";
 import type { FormEvent, RefObject } from "react";
 import { ConfirmActionButton } from "@/components/confirm-action";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,9 @@ export function ChatWindow({
 	messages,
 	onBodyChange,
 	onCloseThread,
+	onReopenThread,
 	onSubmit,
+	reopenDisabled,
 	selectedId,
 	sendDisabled,
 }: {
@@ -37,7 +39,9 @@ export function ChatWindow({
 	messages: SupportChatMessage[];
 	onBodyChange: (value: string) => void;
 	onCloseThread: () => void;
+	onReopenThread: () => void;
 	onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+	reopenDisabled: boolean;
 	selectedId: string | null;
 	sendDisabled: boolean;
 }) {
@@ -67,9 +71,21 @@ export function ChatWindow({
 								Close
 							</ConfirmActionButton>
 						) : (
-							<div className="inline-flex items-center gap-2 rounded-sm bg-white/8 px-3 py-1.5 text-xs text-muted-foreground">
-								<CheckCircle2 className="size-4" />
-								Closed
+							<div className="flex items-center gap-2">
+								<div className="inline-flex items-center gap-2 rounded-sm bg-white/8 px-3 py-1.5 text-xs text-muted-foreground">
+									<CheckCircle2 className="size-4" />
+									Closed
+								</div>
+								<Button
+									disabled={reopenDisabled}
+									onClick={onReopenThread}
+									title="Reopen this conversation"
+									type="button"
+									variant="outline"
+								>
+									<RotateCcw className="size-4" />
+									Reopen
+								</Button>
 							</div>
 						)}
 					</div>
