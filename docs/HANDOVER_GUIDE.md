@@ -90,7 +90,7 @@ RESTORE_CONFIRM=1 BACKUP_FILE=/path/to/ob-backup.dump bun run db:restore
 
 ## Load Test Meaning
 
-The load test reports requests per second, p50/p95/p99 latency, error rate, and a recommended concurrent-user level. The default pass criteria are:
+The load test reports requests per second, p50/p95/p99 latency, error rate, and a recommended read-request worker level. It does not represent real betting-user capacity because it only exercises health endpoints. The default pass criteria are:
 
 - p95 latency at or below 1000ms.
 - error rate at or below 1%.

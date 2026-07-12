@@ -147,7 +147,17 @@ $env:LOAD_TEST_MAX_ERROR_RATE_PERCENT="1"
 bun run load:test
 ```
 
-The script reports requests per second, p50/p95/p99 latency, error rate, and a recommended concurrent-user level. The default model assumes each concurrent user makes about one request per second.
+The script reports requests per second, p50/p95/p99 latency, error rate, and a recommended **read-request worker** level. The default model assumes each worker makes about one request per second. It only uses `/health` and protected `/health/db`, so its result is not a real active-player or betting capacity claim.
+
+The script refuses `https://obapi.hsuwai.space` unless the run is deliberately opted in:
+
+```powershell
+$env:LOAD_TEST_BASE_URL="https://obapi.hsuwai.space"
+$env:LOAD_TEST_ALLOW_PRODUCTION="true"
+bun run load:test
+```
+
+The 2026-07-12 production read baseline passed 100 request workers at approximately 92 requests/second, with 0% errors and 380 ms p95. Run authenticated dashboard, bet, and wallet load tests only against a separate staging database with disposable test accounts.
 
 For local single-machine capacity tests, many concurrent users all appear as one IP address. If the goal is raw app/database capacity rather than rate-limit behavior, run the temporary test server with high test-only rate limits or `RATE_LIMIT_ENABLED=false`, and keep production rate limits enabled for real deployment.
 

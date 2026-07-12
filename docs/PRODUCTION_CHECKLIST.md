@@ -31,7 +31,7 @@ Use this before promoting OB beyond demo usage.
 - Run `bun run check:ops` from the repo root.
 - Run `TEST_DATABASE_URL=postgres://... bun run --cwd server test:integration` against a disposable migrated database.
 - Run `SMOKE_CONFIRM=1 bun run smoke:admin-flow` against a staging database first; confirm the output includes daily report sign-off details.
-- Run `bun run load:test` from `server` against staging or a production-like local server, and record the recommended concurrent-user result.
+- Run `bun run load:test` from `server` against staging or a production-like local server, and record the recommended read-request worker result. Use an isolated staging database for authenticated bet and wallet load tests.
 - Configure database backups and test restore on a non-production database.
 
 ## Operational Minimums

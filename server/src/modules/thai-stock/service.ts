@@ -9,6 +9,19 @@ import { getMyanmarDateKey, isMyanmarWeekend } from "./calendar";
 
 const THAI_STOCK_API_BASE = "https://api.thaistock2d.com";
 const MYANMAR_UTC_OFFSET = "+06:30";
+const thaiStockLiveCacheKey = new Request(
+	"https://obapi.hsuwai.space/.internal-cache/thai-stock-live",
+);
+const thaiStockLiveCacheTtlSeconds = 15;
+
+type WorkerCache = {
+	match: (request: Request) => Promise<Response | undefined>;
+	put: (request: Request, response: Response) => Promise<void>;
+};
+
+type WorkerCacheStorage = {
+	default?: WorkerCache;
+};
 
 type ThaiStockLivePayload = {
 	live?: Partial<ThaiStockLive["live"]>;
@@ -47,6 +60,12 @@ type SyncMeta = {
 	ipAddress?: string | null;
 	userAgent?: string | null;
 };
+
+let thaiStockLiveInFlight: Promise<ThaiStockLive> | undefined;
+
+const getWorkerCache = () =>
+	(globalThis as typeof globalThis & { caches?: WorkerCacheStorage }).caches
+		?.default;
 
 const defaultDrawSlots = [
 	{
@@ -278,7 +297,7 @@ const cancelObsoleteGeneratedDraws = async ({
 	return obsoleteDraws;
 };
 
-export const fetchThaiStockLive = async (): Promise<ThaiStockLive> => {
+const fetchThaiStockLiveFromSource = async (): Promise<ThaiStockLive> => {
 	const response = await fetch(`${THAI_STOCK_API_BASE}/live`, {
 		headers: { accept: "application/json" },
 	});
@@ -289,6 +308,71 @@ export const fetchThaiStockLive = async (): Promise<ThaiStockLive> => {
 
 	const payload = (await response.json()) as ThaiStockLivePayload;
 	return toThaiStockLive(payload);
+};
+
+const readCachedThaiStockLive = async (cache: WorkerCache) => {
+	try {
+		const response = await cache.match(thaiStockLiveCacheKey);
+
+		if (!response) {
+			return null;
+		}
+
+		const expiresAt = Number(response.headers.get("x-ob-cache-expires-at"));
+
+		if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
+			return null;
+		}
+
+		return (await response.json()) as ThaiStockLive;
+	} catch {
+		return null;
+	}
+};
+
+const cacheThaiStockLive = async (cache: WorkerCache, live: ThaiStockLive) => {
+	try {
+		await cache.put(
+			thaiStockLiveCacheKey,
+			new Response(JSON.stringify(live), {
+				headers: {
+					"cache-control": `max-age=${thaiStockLiveCacheTtlSeconds}`,
+					"content-type": "application/json",
+					"x-ob-cache-expires-at": String(
+						Date.now() + thaiStockLiveCacheTtlSeconds * 1_000,
+					),
+				},
+			}),
+		);
+	} catch {
+		// Caching must not make the live source unavailable.
+	}
+};
+
+export const fetchThaiStockLive = async (): Promise<ThaiStockLive> => {
+	const cache = getWorkerCache();
+
+	if (cache) {
+		const cached = await readCachedThaiStockLive(cache);
+
+		if (cached) {
+			return cached;
+		}
+	}
+
+	thaiStockLiveInFlight ??= fetchThaiStockLiveFromSource().then(async (live) => {
+		if (cache) {
+			await cacheThaiStockLive(cache, live);
+		}
+
+		return live;
+	});
+
+	try {
+		return await thaiStockLiveInFlight;
+	} finally {
+		thaiStockLiveInFlight = undefined;
+	}
 };
 
 const upsertThaiStockDrawSchedule = async ({

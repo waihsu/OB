@@ -7,8 +7,7 @@ import { writeAuditLog } from "../audit/service";
 import { hashPassword, verifyPassword } from "../auth/password";
 import { getActiveBetLimitConfig } from "../bet-limit/service";
 import { cancelBet, listBets, placeBet, placeBets } from "../bet/service";
-import { closeExpiredOpenDraws } from "../draw/service";
-import { ensureThaiStockDailyDrawSchedule, fetchThaiStockLive } from "../thai-stock/service";
+import { fetchThaiStockLive } from "../thai-stock/service";
 import {
 	cancelWalletRequest,
 	createWalletRequest,
@@ -233,9 +232,6 @@ export const listPlayerDraws = async (filters: {
 	limit?: number;
 	offset?: number;
 } = {}) => {
-	await ensureThaiStockDailyDrawSchedule();
-	await closeExpiredOpenDraws();
-
 	const rows = await db
 		.select()
 		.from(draws)

@@ -34,6 +34,26 @@ bun run auth:secret
 | Deploy Worker | `bun run deploy:worker` |
 | Backup database | `bun run db:backup` |
 
+## Load Testing
+
+`bun run load:test` exercises only the read-only health endpoints. Its result is a
+**read-request worker baseline**, not a real betting-user capacity figure. Use a
+separate staging database and test accounts before testing authenticated dashboard,
+bet, or wallet workflows.
+
+The script refuses the production API by default. A deliberate, read-only
+production baseline requires an explicit flag:
+
+```powershell
+$env:LOAD_TEST_BASE_URL="https://obapi.hsuwai.space"
+$env:LOAD_TEST_ALLOW_PRODUCTION="true"
+bun run load:test
+```
+
+The 2026-07-12 production baseline passed 100 request workers at approximately
+92 requests/second with 0% errors and 380 ms p95. This must not be interpreted
+as 100 concurrent betting users.
+
 PowerShell example for first-admin promotion:
 
 ```powershell

@@ -29,7 +29,8 @@ Expected result:
 - [ ] Type-check passes.
 - [ ] Unit tests pass.
 - [ ] Integration tests pass against a dedicated test database whose URL includes `test`.
-- [ ] Load test passes against staging or a production-like local server, and the recommended concurrent-user result is recorded.
+- [ ] Read baseline passes against staging or a production-like local server, and the recommended request-worker result is recorded.
+- [ ] Authenticated dashboard/bet/wallet load testing has passed against a separate staging database before making a real-user capacity claim.
 - [ ] Production build passes for `server`, `player`, `console`, and `shared`.
 
 ## 3. Database Migration And Backup

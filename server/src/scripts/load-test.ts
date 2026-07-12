@@ -45,6 +45,17 @@ const baseUrl = (Bun.env.LOAD_TEST_BASE_URL ?? "http://localhost:3000").replace(
 	/\/$/,
 	"",
 );
+const productionOrigins = new Set(["https://obapi.hsuwai.space"]);
+const targetOrigin = new URL(baseUrl).origin;
+const isProductionTarget = productionOrigins.has(targetOrigin);
+const allowProduction = Bun.env.LOAD_TEST_ALLOW_PRODUCTION === "true";
+
+if (isProductionTarget && !allowProduction) {
+	throw new Error(
+		"Refusing to load test production. Set LOAD_TEST_ALLOW_PRODUCTION=true only for a deliberate read-only baseline.",
+	);
+}
+
 const durationSeconds = numberEnv("LOAD_TEST_DURATION_SECONDS", 10);
 const maxP95Ms = numberEnv("LOAD_TEST_MAX_P95_MS", 1_000);
 const maxErrorRatePercent = numberEnv("LOAD_TEST_MAX_ERROR_RATE_PERCENT", 1);
@@ -178,6 +189,7 @@ const main = async () => {
 	console.log(
 		JSON.stringify(
 			{
+				allowProduction,
 				baseUrl,
 				concurrencyLevels,
 				durationSeconds,
@@ -219,15 +231,18 @@ const main = async () => {
 			result.p95Ms <= maxP95Ms &&
 			result.errorRate * 100 <= maxErrorRatePercent,
 	);
-	const recommendedConcurrency = passingResults.at(-1)?.concurrency ?? 0;
+	const recommendedReadRequestWorkers =
+		passingResults.at(-1)?.concurrency ?? 0;
 	const summary = {
+		allowProduction,
 		baseUrl,
 		completedAt: new Date().toISOString(),
 		criteria: {
 			maxErrorRatePercent,
 			maxP95Ms,
 		},
-		recommendedConcurrentUsers: recommendedConcurrency,
+		// This is a read-request worker count, not a real active-player capacity claim.
+		recommendedReadRequestWorkers,
 		results: results.map((result) => ({
 			...result,
 			errorRatePercent: Number((result.errorRate * 100).toFixed(2)),
