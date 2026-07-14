@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Bet, Draw, WalletRequest } from "@/entities/operations/types";
 import { Panel } from "./panel";
@@ -145,6 +146,7 @@ export function OperationalAlerts({
 			warning: highValuePendingBets.length > 0,
 		},
 	];
+	const actionRequired = alerts.filter((alert) => alert.warning);
 
 	return (
 		<Panel
@@ -152,7 +154,12 @@ export function OperationalAlerts({
 			title="Operational alerts"
 		>
 			<div className="space-y-2">
-				{alerts.map((alert) => (
+				{actionRequired.length === 0 ? (
+					<div className="flex items-center gap-3 rounded-sm border border-emerald-300/25 bg-emerald-300/8 px-3 py-4 text-sm text-emerald-100">
+						<CheckCircle2 className="size-5" />
+						<div><div className="font-medium">No action queue</div><div className="mt-0.5 text-xs text-muted-foreground">Withdrawals, draw results, settlements, and high-value bets are clear.</div></div>
+					</div>
+				) : actionRequired.map((alert) => (
 					<AlertItem
 						action={alert.action}
 						count={alert.count}

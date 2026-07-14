@@ -24,6 +24,7 @@ import { useBetFilters } from "./hooks/use-bet-filters";
 import { useSavedBetViews } from "./hooks/use-saved-bet-views";
 import { exportBetsCsv } from "./utils/bet-export";
 import { formatAmount, getErrorMessage } from "./utils/bet-formatters";
+import { fetchAllPages } from "@/shared/export/fetch-all-pages";
 import { displayDrawStatus, isBettableDraw } from "./utils/draw-state";
 
 export function BetsPage({
@@ -90,7 +91,7 @@ export function BetsPage({
 						</Button>
 						<Button
 							disabled={rows.length === 0}
-							onClick={() => exportBetsCsv(rows, drawsById)}
+							onClick={() => void Promise.all([fetchAllPages((offset) => operationsApi.listBets({ ...filters, limit: 100, offset })), fetchAllPages((offset) => operationsApi.listDraws({ limit: 100, offset }))]).then(([allBets, allDraws]) => exportBetsCsv(allBets, new Map(allDraws.map((draw) => [draw.id, draw]))))}
 							type="button"
 							variant="outline"
 						>

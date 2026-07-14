@@ -44,9 +44,9 @@ export const useDashboardData = () => {
 	const highValuePendingBets = pendingBets.filter((bet) => bet.amount >= 100_000);
 	const hasActionRequired =
 		walletRequests.length > 0 ||
-		pendingBets.length > 0 ||
 		waitingResult.length > 0 ||
-		awaitingSettlement.length > 0;
+		awaitingSettlement.length > 0 ||
+		highValuePendingBets.length > 0;
 	const alertCount =
 		walletRequests.length +
 		waitingResult.length +

@@ -18,6 +18,8 @@ export const adminPermissions = [
 	"settlement.write",
 	"support.read",
 	"support.write",
+	"treasury.read",
+	"treasury.write",
 	"wallet.read",
 	"wallet.write",
 ] as const;
@@ -51,6 +53,8 @@ const adminOnlyPermissions = [
 	"paymentAccount.write",
 	"profile.write",
 	"report.signoff",
+	"treasury.read",
+	"treasury.write",
 ] as const satisfies readonly AdminPermission[];
 
 export const rolePermissions = {

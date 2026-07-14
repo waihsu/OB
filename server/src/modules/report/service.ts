@@ -8,6 +8,9 @@ import {
 	ledgerEntries,
 	walletRequests,
 	wallets,
+	treasuryAccounts,
+	treasuryEntries,
+	treasuryReconciliations,
 } from "../../database/schema/domain";
 import { conflict } from "../../lib/errors";
 import { writeAuditLog } from "../audit/service";
@@ -47,6 +50,7 @@ export const getDailyReport = async ({ endAt, startAt }: DailyReportRange) => {
 			depositAmount: sql<number>`coalesce(sum(${walletRequests.amount}) filter (where ${walletRequests.status} = 'approved' and ${walletRequests.type} = 'deposit'), 0)::int`,
 			pendingDeposits: sql<number>`count(*) filter (where ${walletRequests.status} = 'pending' and ${walletRequests.type} = 'deposit')::int`,
 			pendingWithdrawals: sql<number>`count(*) filter (where ${walletRequests.status} = 'pending' and ${walletRequests.type} = 'withdrawal')::int`,
+			pendingWithdrawalAmount: sql<number>`coalesce(sum(${walletRequests.amount}) filter (where ${walletRequests.status} = 'pending' and ${walletRequests.type} = 'withdrawal'), 0)::int`,
 			withdrawalAmount: sql<number>`coalesce(sum(${walletRequests.amount}) filter (where ${walletRequests.status} = 'approved' and ${walletRequests.type} = 'withdrawal'), 0)::int`,
 		})
 		.from(walletRequests)
@@ -98,17 +102,42 @@ export const getDailyReport = async ({ endAt, startAt }: DailyReportRange) => {
 		})
 		.from(wallets);
 
+	// This is deliberately calculated from every still-open bet, not only the
+	// selected report day. It answers the operational question: if all pending
+	// tickets won, how much could the platform still owe right now?
+	const exposureRows = await db
+		.select({
+			pendingMaxPayout: sql<number>`coalesce(sum(${bets.amount} * ${bets.odds}), 0)::int`,
+		})
+		.from(bets)
+		.where(eq(bets.status, "pending"));
+	const treasuryRows = await db
+		.select({ actualCash: sql<number>`coalesce(sum(${treasuryAccounts.balance}), 0)::int` })
+		.from(treasuryAccounts)
+		.where(eq(treasuryAccounts.isActive, true));
+	const [latestReconciliation] = await db
+		.select({ discrepancy: treasuryReconciliations.discrepancy, recordedAt: treasuryReconciliations.recordedAt })
+		.from(treasuryReconciliations)
+		.orderBy(sql`${treasuryReconciliations.recordedAt} desc`)
+		.limit(1);
+
 	const bet = first(betRows);
 	const wallet = first(walletRows);
 	const users = first(userRows);
 	const draw = first(drawRows);
 	const ledger = first(ledgerRows);
 	const walletTotal = first(walletRowsTotal);
+	const exposure = first(exposureRows);
+	const treasury = first(treasuryRows);
 
 	const totalStake = bet?.totalStake ?? 0;
 	const totalPayout = bet?.totalPayout ?? 0;
 	const depositAmount = wallet?.depositAmount ?? 0;
 	const withdrawalAmount = wallet?.withdrawalAmount ?? 0;
+	const pendingWithdrawalAmount = wallet?.pendingWithdrawalAmount ?? 0;
+	const actualCash = treasury?.actualCash ?? 0;
+	const walletLiability = walletTotal?.walletLiability ?? 0;
+	const pendingMaxPayout = exposure?.pendingMaxPayout ?? 0;
 
 	return {
 		accounting: {
@@ -120,7 +149,7 @@ export const getDailyReport = async ({ endAt, startAt }: DailyReportRange) => {
 			manualDebits: ledger?.manualDebits ?? 0,
 			netLedgerMovement: ledger?.netLedgerMovement ?? 0,
 			settlementCredits: ledger?.settlementCredits ?? 0,
-			walletLiability: walletTotal?.walletLiability ?? 0,
+			walletLiability,
 		},
 		bets: {
 			cancelled: bet?.cancelledBets ?? 0,
@@ -149,13 +178,32 @@ export const getDailyReport = async ({ endAt, startAt }: DailyReportRange) => {
 			grossGamingResult: totalStake - totalPayout,
 			newUsers: users?.newUsers ?? 0,
 			pendingDeposits: wallet?.pendingDeposits ?? 0,
+			pendingMaxPayout,
+			pendingWithdrawalAmount,
 			pendingWithdrawals: wallet?.pendingWithdrawals ?? 0,
+			safeBuffer: actualCash - walletLiability - pendingWithdrawalAmount - pendingMaxPayout,
 		},
+		treasury: { actualCash, latestReconciliationDiscrepancy: latestReconciliation?.discrepancy ?? null, latestReconciledAt: latestReconciliation?.recordedAt?.toISOString() ?? null },
 		range: {
 			endAt: endAt.toISOString(),
 			startAt: startAt.toISOString(),
 		},
 	};
+};
+
+export const getFinanceTrend = async (days: number) => {
+	const startAt = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+	return db
+		.select({
+			date: sql<string>`to_char(${treasuryEntries.createdAt} at time zone 'Asia/Yangon', 'YYYY-MM-DD')`,
+			deposits: sql<number>`coalesce(sum(${treasuryEntries.amount}) filter (where ${treasuryEntries.type} = 'player_deposit'), 0)::int`,
+			withdrawals: sql<number>`abs(coalesce(sum(${treasuryEntries.amount}) filter (where ${treasuryEntries.type} = 'player_withdrawal'), 0))::int`,
+			netCashFlow: sql<number>`coalesce(sum(${treasuryEntries.amount}), 0)::int`,
+		})
+		.from(treasuryEntries)
+		.where(gte(treasuryEntries.createdAt, startAt))
+		.groupBy(sql`to_char(${treasuryEntries.createdAt} at time zone 'Asia/Yangon', 'YYYY-MM-DD')`)
+		.orderBy(sql`to_char(${treasuryEntries.createdAt} at time zone 'Asia/Yangon', 'YYYY-MM-DD')`);
 };
 
 export const getDailyReportSignoff = async (reportDate: string) => {

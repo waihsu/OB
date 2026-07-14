@@ -54,6 +54,7 @@
     "drizzle-orm": "^0.45.2",
     "pino": "^10.3.1",
     "postgres": "^3.4.9",
+    "recharts": "^3.9.2",
     "uploadthing": "^7.7.4"
   }
 }

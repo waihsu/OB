@@ -127,6 +127,20 @@
       "when": 1783740748537,
       "tag": "0017_puzzling_felicia_hardy",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1783958400000,
+      "tag": "0018_treasury_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1784044800000,
+      "tag": "0019_treasury_reconciliations",
+      "breakpoints": true
     }
   ]
 }

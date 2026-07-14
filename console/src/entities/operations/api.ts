@@ -18,6 +18,7 @@ import type {
 	DailyReportFilters,
 	DailyReportSignoff,
 	DailyReportSignoffInput,
+	FinanceTrendPoint,
 	Draw,
 	DrawGameType,
 	DrawFilters,
@@ -44,6 +45,11 @@ import type {
 	WalletRequestFilters,
 	WalletRequestReviewInput,
 	WalletRequestReviewResult,
+	TreasuryAccount,
+	TreasuryEntry,
+	TreasuryEntryInput,
+	TreasuryReconciliationInput,
+	TreasuryReconciliation,
 } from "./types";
 
 const toQueryString = (
@@ -89,6 +95,8 @@ export const operationsApi = {
 	getMe: () => api<CurrentAdminProfile>("/admin/me"),
 	getDailyReport: (filters: DailyReportFilters) =>
 		api<DailyReport>(`/admin/reports/daily${toQueryString(filters)}`),
+	getFinanceTrend: (days: 7 | 30 | 90) =>
+		api<FinanceTrendPoint[]>(`/admin/reports/finance-trend${toQueryString({ days })}`),
 	getDailyReportSignoff: (reportDate: string) =>
 		api<DailyReportSignoff | null>(
 			`/admin/reports/daily/signoff${toQueryString({ reportDate })}`,
@@ -120,6 +128,11 @@ export const operationsApi = {
 		api<WalletRequest[]>(
 			`/admin/wallet-requests${toQueryString(filters)}`,
 		),
+	listTreasuryAccounts: () => api<TreasuryAccount[]>("/admin/treasury/accounts"),
+	listTreasuryEntries: (filters: { accountId?: string; limit?: number; offset?: number } = {}) => api<TreasuryEntry[]>(`/admin/treasury/entries${toQueryString(filters)}`),
+	listTreasuryReconciliations: (filters: { accountId?: string; limit?: number; offset?: number } = {}) => api<TreasuryReconciliation[]>(`/admin/treasury/reconciliations${toQueryString(filters)}`),
+	postTreasuryEntry: (input: TreasuryEntryInput) => api<{ account: TreasuryAccount; entry: TreasuryEntry }>("/admin/treasury/entries", { body: JSON.stringify(input), method: "POST" }),
+	reconcileTreasury: (input: TreasuryReconciliationInput) => api<TreasuryReconciliation>("/admin/treasury/reconciliations", { body: JSON.stringify(input), method: "POST" }),
 	placeBet: (input: PlaceBetInput) =>
 		api<BetWriteResult>("/admin/bets", {
 			body: JSON.stringify(input),

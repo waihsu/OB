@@ -41,6 +41,19 @@ export const ledgerEntryType = pgEnum("ledger_entry_type", [
 	"bet_refund",
 	"settlement_credit",
 ]);
+export const treasuryAccountType = pgEnum("treasury_account_type", [
+	"cash",
+	"kpay",
+	"wavepay",
+	"bank",
+]);
+export const treasuryEntryType = pgEnum("treasury_entry_type", [
+	"player_deposit",
+	"player_withdrawal",
+	"owner_capital",
+	"expense",
+	"adjustment",
+]);
 export const walletRequestType = pgEnum("wallet_request_type", [
 	"deposit",
 	"withdrawal",
@@ -292,6 +305,48 @@ export const ledgerEntries = pgTable(
 		),
 	],
 );
+
+// Treasury is the platform's real-world money, deliberately separate from
+// player wallets. A positive amount increases the actual payment account.
+export const treasuryAccounts = pgTable("treasury_accounts", {
+	id: text("id").primaryKey(),
+	label: text("label").notNull(),
+	type: treasuryAccountType("type").notNull(),
+	paymentAccountId: text("payment_account_id"),
+	balance: integer("balance").default(0).notNull(),
+	isActive: boolean("is_active").default(true).notNull(),
+	createdAt: timestamp("created_at").defaultNow().notNull(),
+	updatedAt: timestamp("updated_at").defaultNow().$onUpdate(() => new Date()).notNull(),
+}, (table) => [
+	uniqueIndex("treasury_accounts_payment_account_id_idx").on(table.paymentAccountId),
+]);
+
+export const treasuryEntries = pgTable("treasury_entries", {
+	id: text("id").primaryKey(),
+	accountId: text("account_id").notNull().references(() => treasuryAccounts.id, { onDelete: "restrict" }),
+	type: treasuryEntryType("type").notNull(),
+	amount: integer("amount").notNull(),
+	balanceAfter: integer("balance_after").notNull(),
+	referenceType: text("reference_type").notNull(),
+	referenceId: text("reference_id").notNull(),
+	note: text("note"),
+	createdByUserId: text("created_by_user_id").references(() => user.id, { onDelete: "set null" }),
+	createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+	uniqueIndex("treasury_entries_reference_once_idx").on(table.accountId, table.type, table.referenceType, table.referenceId),
+	index("treasury_entries_account_created_at_idx").on(table.accountId, table.createdAt),
+]);
+
+export const treasuryReconciliations = pgTable("treasury_reconciliations", {
+	id: text("id").primaryKey(),
+	accountId: text("account_id").notNull().references(() => treasuryAccounts.id, { onDelete: "restrict" }),
+	statementBalance: integer("statement_balance").notNull(),
+	systemBalance: integer("system_balance").notNull(),
+	discrepancy: integer("discrepancy").notNull(),
+	note: text("note"),
+	recordedByUserId: text("recorded_by_user_id").references(() => user.id, { onDelete: "set null" }),
+	recordedAt: timestamp("recorded_at").defaultNow().notNull(),
+}, (table) => [index("treasury_reconciliations_account_recorded_at_idx").on(table.accountId, table.recordedAt)]);
 
 export const auditLogs = pgTable(
 	"audit_logs",

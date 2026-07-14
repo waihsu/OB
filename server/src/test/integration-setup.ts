@@ -9,7 +9,14 @@ if (integrationEnabled) {
 		throw new Error("TEST_DATABASE_URL must include 'test' to run integration tests");
 	}
 
-	Bun.env.DATABASE_URL = testDatabaseUrl;
+	const normalizedTestUrl = new URL(testDatabaseUrl);
+	normalizedTestUrl.searchParams.set("sslmode", "disable");
+	Bun.env.DATABASE_URL = normalizedTestUrl.toString();
+	process.env.DATABASE_URL = normalizedTestUrl.toString();
+	// Local integration Postgres commonly does not expose TLS. Tests must not
+	// inherit the production PGSSLMODE from .env when using TEST_DATABASE_URL.
+	Bun.env.PGSSLMODE = "disable";
+	process.env.PGSSLMODE = "disable";
 	Bun.env.BETTER_AUTH_SECRET ??= "test-secret-at-least-32-characters-long";
 	Bun.env.BETTER_AUTH_URL ??= "http://localhost:3000";
 	Bun.env.GOOGLE_CLIENT_ID ??= "test-google-client-id";
@@ -52,6 +59,9 @@ const resetDatabase = async () => {
 			audit_logs,
 			daily_report_signoffs,
 			ledger_entries,
+			treasury_reconciliations,
+			treasury_entries,
+			treasury_accounts,
 			wallet_requests,
 			bets,
 			draws,

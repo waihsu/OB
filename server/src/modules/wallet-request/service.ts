@@ -2,6 +2,8 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../../database/postgres";
 import {
 	ledgerEntries,
+	treasuryAccounts,
+	treasuryEntries,
 	walletRequests,
 	wallets,
 } from "../../database/schema/domain";
@@ -385,6 +387,36 @@ export const reviewWalletRequest = async (
 		const delta = existing.type === "deposit" ? existing.amount : -existing.amount;
 		const ledgerType =
 			existing.type === "deposit" ? "manual_credit" : "manual_debit";
+		const paymentAccountId = existing.paymentAccountId;
+		if (existing.paymentMethod !== "cash" && !paymentAccountId) {
+			throw conflict("Wallet request has no payment account");
+		}
+		const treasuryAccountId = paymentAccountId
+			? `payment-${paymentAccountId}`
+			: "cash-default";
+		await tx
+			.insert(treasuryAccounts)
+			.values({
+				id: treasuryAccountId,
+				label:
+					existing.paymentMethod === "cash"
+						? "Cash"
+						: existing.paymentAccountName ?? existing.paymentMethod.toUpperCase(),
+				paymentAccountId: paymentAccountId ?? null,
+				type: existing.paymentMethod === "cash" ? "cash" : existing.paymentMethod,
+			})
+			.onConflictDoNothing();
+		const [treasuryAccount] = await tx
+			.select()
+			.from(treasuryAccounts)
+			.where(
+				existing.paymentMethod === "cash"
+					? and(eq(treasuryAccounts.type, "cash"), eq(treasuryAccounts.isActive, true))
+					: and(eq(treasuryAccounts.paymentAccountId, paymentAccountId!), eq(treasuryAccounts.isActive, true)),
+			)
+			.limit(1);
+
+		if (!treasuryAccount) throw conflict("Treasury account is inactive");
 		const [request] = await tx
 			.update(walletRequests)
 			.set({
@@ -422,6 +454,28 @@ export const reviewWalletRequest = async (
 		if (!updatedWallet) {
 			throw insufficientFunds();
 		}
+
+		const [updatedTreasury] = await tx
+			.update(treasuryAccounts)
+			.set({ balance: sql`${treasuryAccounts.balance} + ${delta}`, updatedAt: new Date() })
+			.where(eq(treasuryAccounts.id, treasuryAccount.id))
+			.returning();
+
+		if (!updatedTreasury) {
+			throw conflict("Treasury account could not be updated");
+		}
+
+		await tx.insert(treasuryEntries).values({
+			accountId: treasuryAccount.id,
+			amount: delta,
+			balanceAfter: updatedTreasury.balance,
+			createdByUserId: meta.actorUserId,
+			id: createId(),
+			note: input.reviewNote ?? existing.note,
+			referenceId: existing.id,
+			referenceType: "wallet_request",
+			type: existing.type === "deposit" ? "player_deposit" : "player_withdrawal",
+		});
 
 		const [ledgerEntry] = await tx
 			.insert(ledgerEntries)

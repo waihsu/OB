@@ -5,6 +5,11 @@ node_modules
 .pnp.js
 .wrangler
 .wrangler-dry-run
+.bun
+.claude
+.tmp
+.agents
+
 
 # testing
 coverage

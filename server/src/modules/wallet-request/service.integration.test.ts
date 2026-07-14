@@ -288,6 +288,10 @@ describe("wallet request service integration", () => {
 			.from(domainSchema.ledgerEntries)
 			.where(eq(domainSchema.ledgerEntries.referenceId, request.id));
 		const auditRows = await db.select().from(domainSchema.auditLogs);
+		const treasuryRows = await db
+			.select()
+			.from(domainSchema.treasuryEntries)
+			.where(eq(domainSchema.treasuryEntries.referenceId, request.id));
 
 		expect(result.request?.status).toBe("approved");
 		expect(result.wallet?.balance).toBe(7_500);
@@ -295,6 +299,9 @@ describe("wallet request service integration", () => {
 		expect(ledgerRows).toHaveLength(1);
 		expect(ledgerRows[0]?.type).toBe("manual_credit");
 		expect(ledgerRows[0]?.amount).toBe(7_500);
+		expect(treasuryRows).toHaveLength(1);
+		expect(treasuryRows[0]?.type).toBe("player_deposit");
+		expect(treasuryRows[0]?.amount).toBe(7_500);
 		expect(auditRows.map((row) => row.action).sort()).toEqual([
 			"wallet_request.approve",
 			"wallet_request.create",
@@ -340,6 +347,10 @@ describe("wallet request service integration", () => {
 			.select()
 			.from(domainSchema.ledgerEntries)
 			.where(eq(domainSchema.ledgerEntries.referenceId, request.id));
+		const treasuryRows = await db
+			.select()
+			.from(domainSchema.treasuryEntries)
+			.where(eq(domainSchema.treasuryEntries.referenceId, request.id));
 
 		expect(wallet?.balance).toBe(6_000);
 		expect(ledgerRows).toHaveLength(1);
@@ -449,6 +460,10 @@ describe("wallet request service integration", () => {
 			.select()
 			.from(domainSchema.ledgerEntries)
 			.where(eq(domainSchema.ledgerEntries.referenceId, request.id));
+		const treasuryRows = await db
+			.select()
+			.from(domainSchema.treasuryEntries)
+			.where(eq(domainSchema.treasuryEntries.referenceId, request.id));
 
 		expect(result.request?.status).toBe("approved");
 		expect(result.wallet?.balance).toBe(7_000);
@@ -456,6 +471,9 @@ describe("wallet request service integration", () => {
 		expect(ledgerRows).toHaveLength(1);
 		expect(ledgerRows[0]?.type).toBe("manual_debit");
 		expect(ledgerRows[0]?.amount).toBe(-3_000);
+		expect(treasuryRows).toHaveLength(1);
+		expect(treasuryRows[0]?.type).toBe("player_withdrawal");
+		expect(treasuryRows[0]?.amount).toBe(-3_000);
 	});
 
 	integrationTest("lets players cancel their own pending requests", async () => {

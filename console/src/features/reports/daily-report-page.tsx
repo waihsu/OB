@@ -2,6 +2,7 @@ import { CalendarDays, CheckCircle2, Loader2, RefreshCcw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ReportSection } from "./components/report-section";
+import { TreasuryManager } from "./components/treasury-manager";
 import { useDailyReportPage } from "./hooks/use-daily-report-page";
 import { getErrorMessage } from "./utils/report-formatters";
 
@@ -143,7 +144,12 @@ export function DailyReportPage() {
 						</div>
 					</section>
 
-					<ReportSection date={reportDate} report={report.data} />
+					<ReportSection
+						date={reportDate}
+						report={report.data}
+						snapshot={signoff.data?.snapshot}
+					/>
+					<TreasuryManager />
 				</>
 			)}
 		</div>

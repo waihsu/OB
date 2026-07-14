@@ -1,0 +1,4 @@
+CREATE TABLE "treasury_reconciliations" ("id" text PRIMARY KEY NOT NULL, "account_id" text NOT NULL, "statement_balance" integer NOT NULL, "system_balance" integer NOT NULL, "discrepancy" integer NOT NULL, "note" text, "recorded_by_user_id" text, "recorded_at" timestamp DEFAULT now() NOT NULL);--> statement-breakpoint
+ALTER TABLE "treasury_reconciliations" ADD CONSTRAINT "treasury_reconciliations_account_id_treasury_accounts_id_fk" FOREIGN KEY ("account_id") REFERENCES "public"."treasury_accounts"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "treasury_reconciliations" ADD CONSTRAINT "treasury_reconciliations_recorded_by_user_id_user_id_fk" FOREIGN KEY ("recorded_by_user_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "treasury_reconciliations_account_recorded_at_idx" ON "treasury_reconciliations" USING btree ("account_id","recorded_at");

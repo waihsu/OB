@@ -19,9 +19,11 @@ import { formatAmount } from "../utils/report-formatters";
 export function ReportSection({
 	date,
 	report,
+	snapshot,
 }: {
 	date: string;
 	report: DailyReport;
+	snapshot?: DailyReport;
 }) {
 	const ggrPositive = report.operations.grossGamingResult >= 0;
 	const GgrIcon = ggrPositive ? ArrowUpRight : ArrowDownRight;
@@ -32,7 +34,7 @@ export function ReportSection({
 		<div className="space-y-4">
 			<div className="flex justify-end">
 				<Button
-					onClick={() => exportDailyReport(date, report)}
+					onClick={() => exportDailyReport(date, snapshot ?? report)}
 					type="button"
 					variant="outline"
 				>
@@ -135,10 +137,22 @@ export function ReportSection({
 			</div>
 
 			<Panel
-				subtitle="Draw workflow and customer growth signals."
+				subtitle="Actual payment-account cash less current obligations and maximum unresolved bet exposure."
+				title="Treasury safety"
+			>
+				<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+					<StatTile label="Actual cash" value={formatAmount(report.treasury.actualCash)} />
+					<StatTile detail="All player wallet balances" label="Player liability" value={formatAmount(report.accounting.walletLiability)} />
+					<StatTile detail="Not yet approved" label="Pending withdrawals" value={formatAmount(report.operations.pendingWithdrawalAmount)} />
+					<StatTile detail="Cash minus liabilities and risk" label="Safe buffer" value={formatAmount(report.operations.safeBuffer)} />
+				</div>
+			</Panel>
+
+			<Panel
+				subtitle="Current risk is shown separately from the selected day's completed results."
 				title="Operational snapshot"
 			>
-				<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+				<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
 					<StatTile
 						label="New users"
 						value={String(report.operations.newUsers)}
@@ -149,6 +163,11 @@ export function ReportSection({
 					<StatTile
 						label="Settled today"
 						value={String(report.draws.settledToday)}
+					/>
+					<StatTile
+						detail="If every pending ticket won now"
+						label="Max pending payout"
+						value={formatAmount(report.operations.pendingMaxPayout)}
 					/>
 				</div>
 			</Panel>

@@ -69,14 +69,18 @@ const getWorkerCache = () =>
 
 const defaultDrawSlots = [
 	{
-		closeTime: "11:45:00",
+		// Myanmar operational cutoff: allow one hour for review before the
+		// midday Thai Stock result is expected.
+		closeTime: "11:00:00",
 		label: "12:00 PM",
 		legacyLabels: ["12:01 PM"],
 		openTime: "00:00:00",
 		resultTime: "12:01:00",
 	},
 	{
-		closeTime: "16:15:00",
+		// Myanmar operational cutoff: allow ninety minutes for review before
+		// the afternoon Thai Stock result.
+		closeTime: "15:00:00",
 		label: "4:30 PM",
 		legacyLabels: ["4:30 PM"],
 		openTime: "00:00:00",

@@ -12,6 +12,8 @@ import { MetricCard } from "./components/metric-card";
 import { OperationalAlerts } from "./components/operational-alerts";
 import { Panel } from "./components/panel";
 import { SummaryStrip } from "./components/summary-strip";
+import { FinanceTrendChart } from "./components/finance-trend-chart";
+import { FinancialHealth } from "./components/financial-health";
 import { useDashboardData } from "./hooks/use-dashboard-data";
 import { formatAmount } from "./utils/dashboard-formatters";
 
@@ -122,21 +124,23 @@ export function DashboardPage() {
 				<ErrorState message="Admin data could not be loaded. Sign in with an active admin profile and check the server." />
 			) : null}
 
-			<div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
-				<div className="grid min-w-0 gap-4 xl:grid-cols-2">
-					<Panel title="Operations overview">
-						<DrawRows rows={draws} />
-					</Panel>
+			<FinancialHealth />
+			<FinanceTrendChart />
 
-					<Panel subtitle="Latest bet stream by number and exposure." title="Realtime activity">
-						<BetRows rows={bets} />
-					</Panel>
-				</div>
-
+			<section className="space-y-3">
+				<div><div className="ops-eyebrow">Action queue</div><h2 className="ops-title mt-1">Operations requiring review</h2></div>
 				<OperationalAlerts bets={bets} draws={draws} walletRequests={walletRequests} />
-			</div>
+			</section>
 
-			<div className="grid min-w-0 gap-4 xl:grid-cols-2">
+			<section className="space-y-3">
+				<div><div className="ops-eyebrow">Live operations</div><h2 className="ops-title mt-1">Draws and bet activity</h2></div>
+				<div className="grid min-w-0 gap-4 xl:grid-cols-2">
+					<Panel title="Operations overview"><DrawRows rows={draws} /></Panel>
+					<Panel subtitle="Latest bet stream by number and exposure." title="Realtime activity"><BetRows rows={bets} /></Panel>
+				</div>
+			</section>
+
+			<section className="space-y-3"><div><div className="ops-eyebrow">Traceability</div><h2 className="ops-title mt-1">Financial and audit detail</h2></div><div className="grid min-w-0 gap-4 xl:grid-cols-2">
 				<Panel subtitle="Most recent wallet and bet ledger movements." title="Financial summary">
 					<LedgerRows rows={ledger} />
 				</Panel>
@@ -144,7 +148,7 @@ export function DashboardPage() {
 				<Panel subtitle="Latest operator and system actions." title="Audit trail">
 					<AuditRows rows={audit} />
 				</Panel>
-			</div>
+			</div></section>
 		</div>
 	);
 }

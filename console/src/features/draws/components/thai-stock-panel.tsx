@@ -62,7 +62,7 @@ export function ThaiStockPanel({ canOperate }: { canOperate: boolean }) {
 					<div className="ops-eyebrow">Thai stock 2D</div>
 					<h2 className="ops-title-sm mt-1">Live draw feed</h2>
 					<p className="mt-1 text-sm text-muted-foreground">
-						Live SET data and official draw slots from Thai Stock 2D.
+						Live SET data. Betting closes at 11:00 AM for the 12:00 PM draw and 3:00 PM for the 4:30 PM draw (Myanmar time).
 					</p>
 				</div>
 				<Button

@@ -9,6 +9,7 @@ import { registerRealtimeRoutes } from "../realtime/routes";
 import { registerSettlementRoutes } from "../settlement/routes";
 import { registerWalletRequestRoutes } from "../wallet-request/routes";
 import { registerWalletRoutes } from "../wallet/routes";
+import { registerTreasuryRoutes } from "../treasury/routes";
 import { registerProfileRoutes } from "./profile-routes";
 
 export const registerAdminRoutes = (app: Hono) => {
@@ -23,4 +24,5 @@ export const registerAdminRoutes = (app: Hono) => {
 	registerSettlementRoutes(app);
 	registerWalletRequestRoutes(app);
 	registerWalletRoutes(app);
+	registerTreasuryRoutes(app);
 };

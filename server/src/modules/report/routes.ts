@@ -7,6 +7,7 @@ import { getActor } from "../admin/utils";
 import {
 	getDailyReport,
 	getDailyReportSignoff,
+	getFinanceTrend,
 	signOffDailyReport,
 } from "./service";
 
@@ -17,6 +18,7 @@ const dailyReportQuerySchema = z.object({
 const reportDateSchema = z.object({
 	reportDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
+const financeTrendSchema = z.object({ days: z.coerce.number().int().min(7).max(90).default(30) });
 const dailyReportSignoffSchema = dailyReportQuerySchema.extend({
 	note: z.string().max(500).optional(),
 	reportDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -26,6 +28,10 @@ export const registerReportRoutes = (app: Hono) => {
 	app.get("/admin/reports/daily", requirePermission("report.read"), async (c) => {
 		const query = parseQuery(c, dailyReportQuerySchema);
 		return ok(c, await getDailyReport(query));
+	});
+	app.get("/admin/reports/finance-trend", requirePermission("report.read"), async (c) => {
+		const query = parseQuery(c, financeTrendSchema);
+		return ok(c, await getFinanceTrend(query.days));
 	});
 
 	app.get("/admin/reports/daily/signoff", requirePermission("report.read"), async (c) => {

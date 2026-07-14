@@ -251,17 +251,28 @@ export type DailyReport = {
 		grossGamingResult: number;
 		newUsers: number;
 		pendingDeposits: number;
+		pendingMaxPayout: number;
+		pendingWithdrawalAmount: number;
 		pendingWithdrawals: number;
+		safeBuffer: number;
 	};
 	range: {
 		endAt: string;
 		startAt: string;
 	};
+	treasury: { actualCash: number; latestReconciliationDiscrepancy: number | null; latestReconciledAt: string | null };
 };
 
 export type DailyReportFilters = {
 	endAt: string;
 	startAt: string;
+};
+
+export type FinanceTrendPoint = {
+	date: string;
+	deposits: number;
+	withdrawals: number;
+	netCashFlow: number;
 };
 
 export type DailyReportSignoff = {
@@ -408,6 +419,12 @@ export type WalletRequestReviewResult = {
 };
 
 export type PaymentAccountsUpdateInput = PaymentAccounts;
+
+export type TreasuryAccount = { id: string; label: string; type: "cash" | "kpay" | "wavepay" | "bank"; balance: number; isActive: boolean; paymentAccountId: string | null; createdAt: string; updatedAt: string };
+export type TreasuryEntry = { id: string; accountId: string; type: "player_deposit" | "player_withdrawal" | "owner_capital" | "expense" | "adjustment"; amount: number; balanceAfter: number; referenceType: string; referenceId: string; note: string | null; createdAt: string; createdByUserId: string | null };
+export type TreasuryEntryInput = { accountId: string; amount: number; note?: string; type: "owner_capital" | "expense" | "adjustment" };
+export type TreasuryReconciliationInput = { accountId: string; statementBalance: number; note?: string };
+export type TreasuryReconciliation = { id: string; accountId: string; statementBalance: number; systemBalance: number; discrepancy: number; note: string | null; recordedAt: string; recordedByUserId: string | null };
 
 export type SupportChatThreadStatus = "closed" | "open";
 

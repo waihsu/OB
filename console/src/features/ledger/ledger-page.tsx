@@ -8,6 +8,8 @@ import { SummaryStrip } from "./components/summary-strip";
 import { useLedgerPage } from "./hooks/use-ledger-page";
 import { exportLedgerRows } from "./utils/ledger-export";
 import { formatAmount, getErrorMessage } from "./utils/ledger-formatters";
+import { operationsApi } from "@/entities/operations/api";
+import { fetchAllPages } from "@/shared/export/fetch-all-pages";
 
 export function LedgerPage() {
 	const {
@@ -45,7 +47,7 @@ export function LedgerPage() {
 						</Button>
 						<Button
 							disabled={rows.length === 0}
-							onClick={() => exportLedgerRows(rows)}
+							onClick={() => void fetchAllPages((offset) => operationsApi.listLedger({ ...filters, limit: 100, offset })).then(exportLedgerRows)}
 							type="button"
 							variant="outline"
 						>
