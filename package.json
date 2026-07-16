@@ -2,7 +2,7 @@
   "name": "OB",
   "version": "0.5.1",
   "description": "OB admin console and betting operations platform",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "packageManager": "bun@1.2.4",
   "workspaces": [
     "./server",

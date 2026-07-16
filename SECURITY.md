@@ -1,21 +1,47 @@
 # Security Policy
 
-## Supported Versions
+## Supported release
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Security fixes are made for the current production release only.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+| Release line | Supported |
+| --- | --- |
+| `0.5.x` | Yes |
+| Earlier releases | No |
 
-## Reporting a Vulnerability
+## Report a vulnerability privately
 
-Use this section to tell people how to report a vulnerability.
+Do **not** open a public GitHub issue, post proof of concept details, or share
+credentials, session cookies, payment data, or player data publicly.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Email [hsuw647@gmail.com](mailto:hsuw647@gmail.com) with:
+
+- a clear description of the issue and its security impact;
+- the affected URL, feature, or source location;
+- safe, repeatable steps to reproduce it;
+- screenshots, request/response samples with secrets and personal data removed;
+- any suggested mitigation, if available.
+
+We aim to acknowledge a report within 48 hours and will provide status updates
+while it is being investigated. Please allow reasonable time for remediation
+before discussing a confirmed issue publicly.
+
+## Testing rules
+
+Only test accounts, data, and environments that you own or are explicitly
+authorized to test. Do not attempt to access another player's account, alter
+wallet balances or bets, submit payment requests, exfiltrate data, use social
+engineering, or degrade service availability. Automated high-volume testing,
+denial-of-service testing, and production payment testing require prior written
+approval.
+
+## Scope
+
+Reports are welcome for the OB player app, operations console, API, and this
+repository. Third-party providers and their services are outside this policy;
+report issues in those products directly to the relevant provider.
+
+## Disclosure and rewards
+
+This is a private proprietary project. There is no public bug-bounty program
+and no reward is promised. Good-faith reports will be handled confidentially.

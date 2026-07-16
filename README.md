@@ -4,6 +4,9 @@ OB is a Bun monorepo for a 2D/3D draw product. It contains a player-facing web a
 
 > This repository is a product and engineering demonstration. Do not use it for real-money or regulated betting without legal review, age/identity controls, payment compliance, responsible-use controls, and an independent security review.
 
+> **Private proprietary software.** This repository is not open source. See
+> [LICENSE](LICENSE) before copying, using, or distributing any part of it.
+
 ## Live Services
 
 | Surface | URL |
@@ -138,3 +141,4 @@ The Pages scripts publish the `production` branch deployment. For Cloudflare sec
 - [Production runbook](docs/PRODUCTION_RUNBOOK.md)
 - [Handover guide](docs/HANDOVER_GUIDE.md)
 - [Security policy](SECURITY.md)
+- [Proprietary license](LICENSE)

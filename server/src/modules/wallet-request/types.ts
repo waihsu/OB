@@ -12,6 +12,8 @@ export type CreateWalletRequestInput = {
 	paymentAccountName?: string;
 	paymentMethod?: "cash" | "kpay" | "wavepay";
 	paymentPhone?: string;
+	paymentProofKey?: string;
+	/** @deprecated Internal callers must use paymentProofKey. HTTP input never accepts URLs. */
 	paymentProofUrl?: string;
 	paymentReference?: string;
 	senderAccountName?: string;

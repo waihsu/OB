@@ -37,6 +37,7 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 	const [senderPhone, setSenderPhone] = useState("");
 	const [paymentReference, setPaymentReference] = useState("");
 	const [paymentProofUrl, setPaymentProofUrl] = useState("");
+	const [paymentProofKey, setPaymentProofKey] = useState("");
 	const [amount, setAmount] = useState("1000");
 	const [note, setNote] = useState("");
 	const [feedback, setFeedback] = useState<string | null>(null);
@@ -63,7 +64,7 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 				Boolean(senderAccountName.trim()) &&
 				Boolean(senderPhone.trim()) &&
 				hasValidPaymentReference &&
-				Boolean(paymentProofUrl.trim())
+				Boolean(paymentProofKey.trim())
 			: numericAmount <= availableBalance &&
 				Boolean(paymentMethodState) &&
 				Boolean(senderAccountName.trim()) &&
@@ -92,11 +93,16 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 	const createRequest = useMutation({
 		mutationFn: operationsApi.createWalletRequest,
 		onSuccess: async () => {
+			setType("deposit");
+			setAmount("1000");
+			setPaymentAccountId("");
+			setPaymentMethod("kpay");
 			setNote("");
 			setSenderAccountName("");
 			setSenderPhone("");
 			setPaymentReference("");
 			setPaymentProofUrl("");
+			setPaymentProofKey("");
 			setFeedback(t("wallet.toast.requestSubmitted"));
 			await queryClient.invalidateQueries({
 				queryKey: queryKeys.walletRequests(),
@@ -128,6 +134,7 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 		try {
 			const uploaded = await uploadWalletProof(file);
 			setPaymentProofUrl(uploaded.url);
+			setPaymentProofKey(uploaded.key);
 			setFeedback(t("wallet.toast.screenshotUploaded"));
 			setUploadProgress(100);
 			showToast({
@@ -241,7 +248,7 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 			note: note.trim() || undefined,
 			paymentAccountId: receiver?.id ?? undefined,
 			paymentMethod: paymentMethod,
-			paymentProofUrl: paymentProofUrl.trim() || undefined,
+			paymentProofKey: paymentProofKey.trim() || undefined,
 			paymentReference: paymentReference.trim() || undefined,
 			senderAccountName: senderAccountName.trim() || undefined,
 			senderPhone: senderPhone.trim() || undefined,
@@ -266,6 +273,7 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 		paymentAccountId,
 		paymentAccounts,
 		paymentProofUrl,
+		paymentProofKey,
 		paymentReference,
 		receiver,
 		receiverReady,

@@ -1,10 +1,12 @@
 export const wallet = {
 	wallet: {
 		actions: {
+			back: "နောက်သို့",
 			cancel: "မလုပ်တော့ပါ",
 			cancelRequest: "Request ပယ်ဖျက်မည်",
 			confirmWithdrawal: "ငွေထုတ်မှု အတည်ပြုမည်",
 			max: "အများဆုံး",
+			next: "ဆက်သွားမည်",
 			refresh: "ပြန်တင်မည်",
 			requestWithdrawal: "ငွေထုတ်ရန်တင်မည်",
 			submit: "တင်မည်",
@@ -45,6 +47,15 @@ export const wallet = {
 			transactionId: "Transaction ID နောက်ဆုံး 6 လုံး",
 			transactionIdPlaceholder: "123456",
 			type: "အမျိုးအစား",
+			stepAmount: "Request နှင့် ပမာဏရွေးပါ",
+			stepDetails: "ငွေပေးချေမှုအချက်အလက်ဖြည့်ပါ",
+			stepProof: "Receipt အထောက်အထားတင်ပါ",
+			stepReview: "ပြန်စစ်ပြီး တင်ပါ",
+			stepAmountHint: "ငွေသွင်း/ငွေထုတ်ရွေးပြီး ပမာဏထည့်ပါ။",
+			stepDetailsHint: "Operations စစ်ဆေးနိုင်ရန် အချက်အလက်ကိုမှန်ကန်စွာဖြည့်ပါ။",
+			stepProofHint: "ဤငွေလွှဲမှုအတွက် receipt screenshot တင်ပါ။",
+			stepReviewHint: "စစ်ဆေးရန်မပို့မီ request ကို သေချာပြန်ကြည့်ပါ။",
+			requestPendingHint: "Request ကို operations စစ်ဆေးရန် pending အဖြစ်တင်ပြီးပါပြီ။ အောက်ကစာရင်းတွင် အခြေအနေကိုစစ်နိုင်ပါသည်။",
 			walletDesk: "Wallet desk",
 			withdrawalHint: "ငွေထုတ်ရန် wallet လက်ကျန်လုံလောက်ရပါမည်။",
 			withdrawalReview: "Operations စစ်ဆေးမှု",

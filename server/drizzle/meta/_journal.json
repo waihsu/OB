@@ -141,6 +141,13 @@
       "when": 1784044800000,
       "tag": "0019_treasury_reconciliations",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1784203200000,
+      "tag": "0020_wallet_proof_uploads",
+      "breakpoints": true
     }
   ]
 }

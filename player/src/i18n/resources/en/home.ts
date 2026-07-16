@@ -2,6 +2,7 @@ export const home = {
 	home: {
 		actions: {
 			betNow: "Bet now",
+			viewResults: "View results",
 			viewAll: "View all",
 		},
 		aria: {
@@ -22,6 +23,8 @@ export const home = {
 		live: {
 			autoRefresh: "Auto refresh",
 			bettingClosesFor: "Betting closes for",
+			bettingClosed: "Betting is closed",
+			bettingStatus: "Betting status",
 			checked: "Checked",
 			closed: "Closed",
 			currentTime: "Myanmar time",

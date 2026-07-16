@@ -2,6 +2,7 @@ export const home = {
 	home: {
 		actions: {
 			betNow: "Bet တင်မည်",
+			viewResults: "ရလဒ်ကြည့်မည်",
 			viewAll: "အားလုံးကြည့်မည်",
 		},
 		aria: {
@@ -22,6 +23,8 @@ export const home = {
 		live: {
 			autoRefresh: "Auto refresh",
 			bettingClosesFor: "Bet ပိတ်မည့် market",
+			bettingClosed: "Bet ပိတ်ထားသည်",
+			bettingStatus: "Bet အခြေအနေ",
 			checked: "စစ်ထားချိန်",
 			closed: "ပိတ်ထား",
 			currentTime: "မြန်မာစံတော်ချိန်",

@@ -1,9 +1,10 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../../database/postgres";
 import {
 	ledgerEntries,
 	treasuryAccounts,
 	treasuryEntries,
+	walletProofUploads,
 	walletRequests,
 	wallets,
 } from "../../database/schema/domain";
@@ -43,7 +44,7 @@ export const createWalletRequest = async (
 	const senderAccountName = normalizeOptional(input.senderAccountName);
 	const senderPhone = normalizeOptional(input.senderPhone);
 	const paymentReference = normalizeOptional(input.paymentReference);
-	const paymentProofUrl = normalizeOptional(input.paymentProofUrl);
+	const paymentProofKey = normalizeOptional(input.paymentProofKey);
 	const note = normalizeOptional(input.note);
 	let paymentAccountName: string | undefined;
 	let paymentPhone: string | undefined;
@@ -84,7 +85,7 @@ export const createWalletRequest = async (
 				throw conflict("Transaction ID last 6 digits must be exactly 6 numbers");
 			}
 
-			if (!paymentProofUrl) {
+			if (!paymentProofKey) {
 				throw conflict("Screenshot proof is required");
 			}
 
@@ -131,7 +132,7 @@ export const createWalletRequest = async (
 		paymentAccountName,
 		paymentMethod,
 		paymentPhone,
-		paymentProofUrl: paymentMethod === "cash" ? undefined : paymentProofUrl,
+		paymentProofUrl: undefined,
 		paymentReference: paymentMethod === "cash" ? undefined : paymentReference,
 		senderAccountName: paymentMethod === "cash" ? undefined : senderAccountName,
 		senderPhone: paymentMethod === "cash" ? undefined : senderPhone,
@@ -139,7 +140,7 @@ export const createWalletRequest = async (
 		userId: input.userId,
 	};
 	const idempotencyScope = "player.wallet_request.create";
-	const requestHash = await createRequestHash(normalizedRequest);
+	const requestHash = await createRequestHash({ ...normalizedRequest, paymentProofKey });
 
 	const result = await db
 		.transaction(async (tx) => {
@@ -157,6 +158,24 @@ export const createWalletRequest = async (
 					idempotent: true,
 					request: idempotentResponse,
 				};
+			}
+
+			const [proof] = input.type === "deposit" && paymentMethod !== "cash"
+				? await tx
+					.select()
+					.from(walletProofUploads)
+					.where(
+						and(
+							eq(walletProofUploads.key, paymentProofKey ?? ""),
+							eq(walletProofUploads.userId, input.userId),
+							isNull(walletProofUploads.consumedAt),
+						),
+					)
+					.limit(1)
+				: [undefined];
+
+			if (input.type === "deposit" && paymentMethod !== "cash" && !proof) {
+				throw conflict("Screenshot proof must be uploaded from this account");
 			}
 
 			await tx
@@ -207,11 +226,21 @@ export const createWalletRequest = async (
 				.values({
 					...normalizedRequest,
 					id: createId(),
+					paymentProofUrl: proof?.url,
 				})
 				.returning();
 
 			if (!request) {
 				throw conflict("Wallet request could not be created");
+			}
+
+			if (proof) {
+				const [consumedProof] = await tx
+					.update(walletProofUploads)
+					.set({ consumedAt: new Date(), consumedByRequestId: request.id })
+					.where(and(eq(walletProofUploads.key, proof.key), isNull(walletProofUploads.consumedAt)))
+					.returning({ key: walletProofUploads.key });
+				if (!consumedProof) throw conflict("Screenshot proof has already been used");
 			}
 
 			await writeAuditLog(

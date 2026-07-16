@@ -160,6 +160,14 @@ function useLiveMyanmarTime() {
 	return useMemo(() => formatMyanmarClockTime(now), [now]);
 }
 
+const getRollingDigit = (digit: string, offset: number) => {
+	if (!/^\d$/.test(digit)) {
+		return "";
+	}
+
+	return String((Number(digit) + offset + 10) % 10);
+};
+
 function LiveDigit({
 	digit,
 	index,
@@ -171,9 +179,26 @@ function LiveDigit({
 }) {
 	return (
 		<span className="live-digit-card">
+			{!prefersReducedMotion ? (
+				<span
+					aria-hidden="true"
+					className={`live-digit-reel live-digit-reel-${index}`}
+				>
+					<span>{getRollingDigit(digit, -1)}</span>
+					<span>{getRollingDigit(digit, 1)}</span>
+				</span>
+			) : null}
 			<AnimatePresence initial={false} mode="popLayout">
 				<motion.span
-					animate={{ opacity: 1, rotateX: 0, y: 0 }}
+					animate={
+						prefersReducedMotion
+							? { opacity: 1, rotateX: 0, y: 0 }
+							: {
+								opacity: [1, 0.8, 1],
+								rotateX: [0, 0, 0],
+								y: [0, -3, 0],
+							}
+					}
 					className="live-digit-glyph"
 					exit={
 						prefersReducedMotion
@@ -187,9 +212,11 @@ function LiveDigit({
 					}
 					key={`${index}-${digit}`}
 					transition={{
-						delay: prefersReducedMotion ? 0 : index * 0.045,
-						duration: prefersReducedMotion ? 0 : 0.28,
+						delay: prefersReducedMotion ? 0 : index * 0.18,
+						duration: prefersReducedMotion ? 0 : 1.8,
 						ease: [0.2, 0.86, 0.2, 1],
+						repeat: prefersReducedMotion ? 0 : Infinity,
+						repeatDelay: prefersReducedMotion ? 0 : 0.45,
 					}}
 				>
 					{digit}
@@ -210,7 +237,13 @@ function MarketHolographicWall({
 			className="market-holographic-wall"
 			data-reduced-motion={prefersReducedMotion ? "true" : "false"}
 		>
-			<div className="market-holographic-orbit" />
+			<div className="market-holographic-orbit">
+				<span className="market-radar-axis market-radar-axis-horizontal" />
+				<span className="market-radar-axis market-radar-axis-vertical" />
+				<span className="market-radar-sweep" />
+				<span className="market-radar-blip" />
+				<span className="market-radar-label">MARKET SIGNAL</span>
+			</div>
 			{MARKET_HOLOGRAPHIC_CELLS.map((cell, index) => (
 				<span
 					className="market-holographic-token"
@@ -330,6 +363,7 @@ function CurrentRoundCard({
 	}, [nextDraw?.id, openDraws, selectedMarketId]);
 
 	const activeDraw = openDraws.find((draw) => draw.id === selectedMarketId) ?? nextDraw;
+	const hasOpenMarket = Boolean(activeDraw);
 	const countdown = useCountdown(activeDraw?.closeAt);
 	const gameLabel = activeDraw?.gameType === "three_d" ? "3D" : "2D";
 	const thaiLive = thaiStockLive?.live;
@@ -380,20 +414,34 @@ function CurrentRoundCard({
 					</p>
 				</div>
 				<div className="home-market-state">
-					<Link
-						className="home-bet-cta home-bet-cta-desktop premium-cta inline-flex h-9 items-center justify-center gap-2 px-3 text-sm focus-visible-ring"
-						search={betSearch}
-						to="/bet"
-					>
-						<span>{t("home.actions.betNow")}</span>
-						<ArrowRight className="size-4" />
-					</Link>
+					{hasOpenMarket ? (
+						<Link
+							className="home-bet-cta home-bet-cta-desktop premium-cta inline-flex h-9 items-center justify-center gap-2 px-3 text-sm focus-visible-ring"
+							search={betSearch}
+							to="/bet"
+						>
+							<span>{t("home.actions.betNow")}</span>
+							<ArrowRight className="size-4" />
+						</Link>
+					) : (
+						<Link
+							className="home-bet-cta home-bet-cta-desktop premium-cta inline-flex h-9 items-center justify-center gap-2 px-3 text-sm focus-visible-ring"
+							to="/draws"
+						>
+							<span>{t("home.actions.viewResults")}</span>
+							<ArrowRight className="size-4" />
+						</Link>
+					)}
 					<span
 						className={`live-badge${thaiStockLiveRefreshing ? "" : " is-live"}`}
 						role="status"
 					>
 						<span className="live-dot" aria-hidden="true" />
-						{thaiStockLiveRefreshing ? t("home.live.syncing") : t("home.live.live")}
+						{thaiStockLiveRefreshing
+							? t("home.live.syncing")
+							: hasOpenMarket
+								? t("home.live.live")
+								: t("home.live.liveFeed")}
 						<span className="live-signal-bars" aria-hidden="true">
 							<span />
 							<span />
@@ -415,12 +463,18 @@ function CurrentRoundCard({
 					<div className="grid gap-5 lg:grid-cols-[minmax(0,0.78fr)_minmax(320px,1fr)] lg:items-center">
 						<div className="min-w-0">
 							<div className="market-brief-topline">
-								<span className="market-brief-label-desktop">{t("home.live.currentTwoDigit")}</span>
+								<span className="market-brief-label-desktop">
+									{hasOpenMarket ? t("home.live.currentTwoDigit") : t("home.live.latestSetTwoDigit")}
+								</span>
 								<span className="market-brief-label-mobile">{t("home.live.latestSetTwoDigit")}</span>
 								<strong className="market-brief-game-badge">2D</strong>
 								<span className={`market-brief-live-state${thaiStockLiveRefreshing ? "" : " is-live"}`} role="status">
 									<span aria-hidden="true" />
-									{thaiStockLiveRefreshing ? t("home.live.syncing") : t("home.live.live")}
+									{thaiStockLiveRefreshing
+										? t("home.live.syncing")
+										: hasOpenMarket
+											? t("home.live.live")
+											: t("home.live.liveFeed")}
 								</span>
 							</div>
 							<motion.div
@@ -461,16 +515,18 @@ function CurrentRoundCard({
 
 					<div className="home-mobile-market-action">
 						<div className="home-mobile-countdown">
-							<span>{t("home.live.bettingClosesFor")}</span>
+							<span>{hasOpenMarket ? t("home.live.bettingClosesFor") : t("home.live.bettingStatus")}</span>
 							<strong className="home-mobile-market-name">
-								{activeDraw ? `${gameLabel} · ${activeDraw.name}` : t("home.live.closed")}
+								{activeDraw ? `${gameLabel} · ${activeDraw.name}` : t("home.live.bettingClosed")}
 							</strong>
-							<strong
-								aria-label={countdown.srLabel}
-								className={countdown.isUrgent ? "home-countdown-urgent-text numeric" : "numeric"}
-							>
-								{activeDraw ? countdown.full : t("home.live.closed")}
-							</strong>
+							{activeDraw ? (
+								<strong
+									aria-label={countdown.srLabel}
+									className={countdown.isUrgent ? "home-countdown-urgent-text numeric" : "numeric"}
+								>
+									{countdown.full}
+								</strong>
+							) : null}
 						</div>
 						{openDraws.length > 1 ? (
 							<div className="home-mobile-market-picker">
@@ -496,14 +552,21 @@ function CurrentRoundCard({
 								</div>
 							</div>
 						) : null}
-						<Link
-							className="home-mobile-bet-cta premium-cta focus-visible-ring"
-							search={betSearch}
-							to="/bet"
-						>
-							<span>{t("home.actions.betNow")}</span>
-							<ArrowRight className="size-4" />
-						</Link>
+						{hasOpenMarket ? (
+							<Link
+								className="home-mobile-bet-cta premium-cta focus-visible-ring"
+								search={betSearch}
+								to="/bet"
+							>
+								<span>{t("home.actions.betNow")}</span>
+								<ArrowRight className="size-4" />
+							</Link>
+						) : (
+							<Link className="home-mobile-bet-cta premium-cta focus-visible-ring" to="/draws">
+								<span>{t("home.actions.viewResults")}</span>
+								<ArrowRight className="size-4" />
+							</Link>
+						)}
 					</div>
 
 					<details className="market-details-mobile">
@@ -570,21 +633,17 @@ function CurrentRoundCard({
 }
 
 function StatsGrid({
-	pendingBets,
-	recentBets,
+	summary,
 	wonBetCount,
 }: {
-	pendingBets: Bet[];
-	recentBets: Bet[];
+	summary?: { pendingStake: number; potentialPayout: number; todayTicketCount: number; wonTicketCount: number };
 	wonBetCount: number;
 }) {
 	const { t } = useTranslation();
-	const totalStake = pendingBets.reduce((sum, bet) => sum + bet.amount, 0);
-	const projectedPayout = pendingBets.reduce((sum, bet) => sum + bet.payout, 0);
 	const stats = [
-		{ icon: Dices, label: t("home.stats.todaysTickets"), stat: "tickets", value: formatAmount(recentBets.length + pendingBets.length) },
-		{ icon: BadgeDollarSign, label: t("home.stats.pendingStake"), stat: "stake", value: formatAmount(totalStake) },
-		{ icon: Gift, label: t("home.stats.potentialPayout"), stat: "payout", value: formatAmount(projectedPayout) },
+		{ icon: Dices, label: t("home.stats.todaysTickets"), stat: "tickets", value: formatAmount(summary?.todayTicketCount ?? 0) },
+		{ icon: BadgeDollarSign, label: t("home.stats.pendingStake"), stat: "stake", value: formatAmount(summary?.pendingStake ?? 0) },
+		{ icon: Gift, label: t("home.stats.potentialPayout"), stat: "payout", value: formatAmount(summary?.potentialPayout ?? 0) },
 		{ icon: ShieldCheck, label: t("home.stats.wins"), stat: "wins", value: formatAmount(wonBetCount) },
 	];
 
@@ -840,8 +899,8 @@ export function PremiumDashboard({
 	onRetry,
 	openDraws,
 	pendingBets,
-	recentBets,
 	recentResults,
+	summary,
 	thaiStockLive,
 	thaiStockLiveRefreshing,
 	thaiStockLiveUpdatedAt,
@@ -854,8 +913,8 @@ export function PremiumDashboard({
 	onRetry?: () => void;
 	openDraws: Draw[];
 	pendingBets: Bet[];
-	recentBets: Bet[];
 	recentResults: Draw[];
+	summary?: { pendingStake: number; potentialPayout: number; todayTicketCount: number; wonTicketCount: number };
 	thaiStockLive?: ThaiStockLive;
 	thaiStockLiveRefreshing?: boolean;
 	thaiStockLiveUpdatedAt?: number;
@@ -887,8 +946,7 @@ export function PremiumDashboard({
 					recentResults={recentResults}
 				/>
 				<StatsGrid
-					pendingBets={pendingBets}
-					recentBets={recentBets}
+					summary={summary}
 					wonBetCount={wonBetCount}
 				/>
 			</div>

@@ -1,8 +1,11 @@
 import type { Hono } from "hono";
 import { UTApi } from "uploadthing/server";
+import { db } from "../../database/postgres";
+import { walletProofUploads } from "../../database/schema/domain";
 import { badRequest } from "../../lib/errors";
 import { ok } from "../../http/response";
 import { requirePlayerSession } from "../player/middleware";
+import { getPlayerActor } from "../player/utils";
 import { uploadThingHandler } from "./uploadthing";
 
 const maxProofSize = 4 * 1024 * 1024;
@@ -15,6 +18,7 @@ export const registerUploadRoutes = (app: Hono) => {
 	});
 
 	app.post("/player/wallet-proof", requirePlayerSession, async (c) => {
+		const actor = getPlayerActor(c);
 		const formData = await c.req.raw.formData();
 		const file = formData.get("file");
 
@@ -36,10 +40,17 @@ export const registerUploadRoutes = (app: Hono) => {
 			throw badRequest(result.error?.message ?? "Screenshot upload failed.");
 		}
 
+		const url = result.data.ufsUrl ?? result.data.url;
+		await db.insert(walletProofUploads).values({
+			key: result.data.key,
+			url,
+			userId: actor.userId,
+		});
+
 		return ok(c, {
 			key: result.data.key,
 			name: result.data.name,
-			url: result.data.ufsUrl ?? result.data.url,
+			url,
 		});
 	});
 };

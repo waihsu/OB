@@ -1,10 +1,12 @@
 export const wallet = {
 	wallet: {
 		actions: {
+			back: "Back",
 			cancel: "Cancel",
 			cancelRequest: "Cancel request",
 			confirmWithdrawal: "Confirm withdrawal",
 			max: "Max",
+			next: "Continue",
 			refresh: "Refresh",
 			requestWithdrawal: "Request withdrawal",
 			submit: "Submit",
@@ -45,6 +47,15 @@ export const wallet = {
 			transactionId: "Transaction ID last 6 digits",
 			transactionIdPlaceholder: "123456",
 			type: "Type",
+			stepAmount: "Choose request and amount",
+			stepDetails: "Enter payment details",
+			stepProof: "Upload receipt proof",
+			stepReview: "Review and submit",
+			stepAmountHint: "Choose deposit or withdrawal, then enter the amount.",
+			stepDetailsHint: "Enter details that operations can verify.",
+			stepProofHint: "Upload the receipt screenshot for this transfer.",
+			stepReviewHint: "Check the request carefully before sending it for review.",
+			requestPendingHint: "Your request is pending operations review. Track its status in the list below.",
 			walletDesk: "Wallet desk",
 			withdrawalHint: "Withdrawals require enough wallet balance.",
 			withdrawalReview: "Operations review",

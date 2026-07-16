@@ -24,8 +24,15 @@ type WorkerCacheStorage = {
 };
 
 type ThaiStockLivePayload = {
+	holiday?: Partial<ThaiStockHoliday>;
 	live?: Partial<ThaiStockLive["live"]>;
 	result?: Array<Partial<ThaiStockResult>>;
+};
+
+export type ThaiStockHoliday = {
+	date: string;
+	name: string;
+	status: string;
 };
 
 export type ThaiStockResult = {
@@ -37,6 +44,7 @@ export type ThaiStockResult = {
 };
 
 export type ThaiStockLive = {
+	holiday: ThaiStockHoliday;
 	live: {
 		set: string;
 		time: string;
@@ -181,6 +189,11 @@ const weekendSkipResult = (
 	}) satisfies ThaiStockSyncResult;
 
 const toThaiStockLive = (payload: ThaiStockLivePayload): ThaiStockLive => ({
+	holiday: {
+		date: String(payload.holiday?.date ?? ""),
+		name: String(payload.holiday?.name ?? ""),
+		status: String(payload.holiday?.status ?? ""),
+	},
 	live: {
 		set: String(payload.live?.set ?? "--"),
 		time: String(payload.live?.time ?? ""),
@@ -200,6 +213,14 @@ const toThaiStockLive = (payload: ThaiStockLivePayload): ThaiStockLive => ({
 			defaultDrawSlots.some((slot) => slot.resultTime === normalizeTime(item.open_time)),
 		),
 });
+
+// The upstream documentation does not define the numeric holiday status values.
+// Treat a non-empty, non-NULL holiday name for the matching market date as the
+// authoritative closure signal instead of guessing what a status code means.
+export const isThaiStockHoliday = (live: ThaiStockLive, dateKey: string) =>
+	live.holiday.date === dateKey &&
+	live.holiday.name.trim() !== "" &&
+	live.holiday.name.trim().toUpperCase() !== "NULL";
 
 export const cancelWeekendThaiStockDraws = async (
 	dateKey: string,
@@ -588,6 +609,12 @@ export const syncThaiStockDraws = async (meta: SyncMeta = {}) => {
 		live = await fetchThaiStockLive();
 	} catch (error) {
 		liveError = error instanceof Error ? error.message : "2D live API failed";
+	}
+
+	if (live && isThaiStockHoliday(live, getMyanmarDateKey())) {
+		return weekendSkipResult(
+			await cancelWeekendThaiStockDraws(getMyanmarDateKey(), meta),
+		);
 	}
 
 	const result = await upsertThaiStockDrawSchedule({

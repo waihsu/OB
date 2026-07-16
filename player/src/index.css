@@ -4805,6 +4805,121 @@
     gap: 0.65rem;
   }
 
+  .wallet-wizard {
+    border-color: color-mix(in oklch, var(--border-normal) 82%, var(--premium-primary));
+    box-shadow: 0 20px 58px rgba(0, 0, 0, 0.2);
+  }
+
+  .wallet-wizard-balance {
+    min-width: 8.5rem;
+    border: 1px solid var(--border-normal);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(145deg, color-mix(in oklch, var(--success-soft) 62%, var(--surface-2)), var(--surface-2));
+    padding: 0.62rem 0.8rem;
+    text-align: right;
+  }
+
+  .wallet-wizard-progress {
+    display: grid;
+    gap: 0.4rem;
+    position: relative;
+  }
+
+  .wallet-wizard-step {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted-foreground);
+    font-size: var(--type-caption);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .wallet-wizard-step-number {
+    display: inline-flex;
+    width: 1.65rem;
+    height: 1.65rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-normal);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted-foreground);
+    font-size: 0.7rem;
+    font-weight: 850;
+    transition: 180ms ease;
+  }
+
+  .wallet-wizard-step-current,
+  .wallet-wizard-step-done {
+    color: var(--foreground);
+  }
+
+  .wallet-wizard-step-current .wallet-wizard-step-number {
+    border-color: var(--success-border);
+    background: var(--success-soft);
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--premium-primary) 12%, transparent);
+    color: var(--success-text);
+  }
+
+  .wallet-wizard-step-done .wallet-wizard-step-number {
+    border-color: var(--premium-primary);
+    background: var(--premium-primary);
+    color: #03140e;
+  }
+
+  .wallet-wizard-body {
+    min-height: 21rem;
+  }
+
+  .wallet-wizard-title {
+    border-left: 3px solid var(--premium-primary);
+    padding-left: 0.8rem;
+  }
+
+  .wallet-wizard-title h3 {
+    letter-spacing: -0.015em;
+  }
+
+  .wallet-wizard-footer {
+    background: color-mix(in oklch, var(--surface-2) 48%, transparent);
+  }
+
+  .wallet-wizard-footer [data-slot="button"]:last-child {
+    min-width: 9.5rem;
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--premium-primary) 22%, transparent);
+  }
+
+  .wallet-request-success {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.7rem;
+    align-items: start;
+    border-top: 1px solid color-mix(in oklch, var(--premium-primary) 32%, var(--border-normal));
+    background: color-mix(in oklch, var(--success-soft) 66%, transparent);
+    padding: 0.85rem 1rem;
+    color: var(--success-text);
+  }
+
+  .wallet-request-success strong,
+  .wallet-request-success span {
+    display: block;
+  }
+
+  .wallet-request-success strong {
+    font-size: var(--type-body-sm);
+    font-weight: 800;
+  }
+
+  .wallet-request-success span {
+    margin-top: 0.15rem;
+    color: var(--muted-foreground);
+    font-size: var(--type-caption);
+    line-height: 1.4;
+  }
+
   .wallet-request-form [data-slot="button"],
   .wallet-request-table [data-slot="button"] {
     min-height: 2.4rem;
@@ -7301,6 +7416,32 @@
       padding: 0.75rem 0.8rem;
     }
 
+    .wallet-wizard-balance {
+      width: 100%;
+      text-align: left;
+    }
+
+    .wallet-wizard-progress {
+      gap: 0.25rem;
+    }
+
+    .wallet-wizard-step {
+      align-items: flex-start;
+    }
+
+    .wallet-wizard-step-label {
+      display: none;
+    }
+
+    .wallet-wizard-step-number {
+      width: 1.85rem;
+      height: 1.85rem;
+    }
+
+    .wallet-wizard-body {
+      min-height: 0;
+    }
+
     .wallet-form-section,
     .wallet-summary-card {
       padding: 0.75rem;
@@ -7544,12 +7685,15 @@
   }
 
   .market-holographic-orbit {
-    inset: 10% 6%;
+    top: 51%;
+    left: 50%;
+    width: min(72%, 31rem);
+    aspect-ratio: 1;
     border: 1px solid rgba(134, 239, 172, 0.12);
     border-radius: 999px;
     filter: blur(0.2px);
     opacity: 0.55;
-    transform: rotate(-8deg);
+    transform: translate(-50%, -50%) rotate(-8deg);
   }
 
   .market-holographic-orbit::before,
@@ -7568,6 +7712,67 @@
   .market-holographic-orbit::after {
     inset: 31% 14%;
     border: 1px solid rgba(250, 204, 21, 0.08);
+  }
+
+  .market-radar-axis,
+  .market-radar-sweep,
+  .market-radar-blip,
+  .market-radar-label {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .market-radar-axis {
+    z-index: 1;
+    opacity: 0.68;
+  }
+
+  .market-radar-axis-horizontal {
+    inset: 50% 4% auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(134, 239, 172, 0.5), transparent);
+  }
+
+  .market-radar-axis-vertical {
+    inset: 4% auto 4% 50%;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.42), transparent);
+  }
+
+  .market-radar-sweep {
+    z-index: 0;
+    inset: 5%;
+    border-radius: inherit;
+    background: conic-gradient(from 22deg, transparent 0deg 260deg, rgba(134, 239, 172, 0.24) 308deg, transparent 352deg);
+    mask-image: radial-gradient(circle, transparent 0 48%, black 51% 100%);
+    opacity: 0.62;
+    transform-origin: center;
+    animation: market-radar-sweep 7s linear infinite;
+  }
+
+  .market-radar-blip {
+    z-index: 2;
+    top: 27%;
+    right: 23%;
+    width: 0.46rem;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background: #86efac;
+    box-shadow: 0 0 0 0.3rem rgba(134, 239, 172, 0.1), 0 0 18px rgba(134, 239, 172, 0.72);
+    animation: market-radar-blip 2.8s ease-in-out infinite;
+  }
+
+  .market-radar-label {
+    z-index: 2;
+    bottom: 8%;
+    left: 50%;
+    color: rgba(187, 247, 208, 0.42);
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    transform: translateX(-50%);
+    white-space: nowrap;
   }
 
   .market-holographic-token {
@@ -7698,6 +7903,32 @@
     font-weight: 850;
     line-height: 0.9;
     will-change: transform, opacity;
+  }
+
+  /* Decorative reel traces create a continuously-live market feel without
+     replacing the actual 2D value announced to the player. */
+  .live-digit-reel {
+    position: absolute;
+    z-index: 0;
+    inset: -36% 0;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+    justify-items: center;
+    color: rgba(134, 239, 172, 0.34);
+    font-size: clamp(3.5rem, 7vw, 5.8rem);
+    font-weight: 800;
+    line-height: 0.9;
+    opacity: 0;
+    filter: blur(2.4px);
+    pointer-events: none;
+    animation: live-digit-reel 1.45s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+    will-change: transform, opacity;
+  }
+
+  .live-digit-reel-1 {
+    animation-delay: -0.72s;
+    animation-direction: reverse;
   }
 
   .live-digit-card::before,
@@ -7910,6 +8141,27 @@
   }
 }
 
+@keyframes live-digit-reel {
+
+  0% {
+    transform: translateY(28%);
+    opacity: 0;
+  }
+
+  18% {
+    opacity: 0.26;
+  }
+
+  76% {
+    opacity: 0.16;
+  }
+
+  100% {
+    transform: translateY(-28%);
+    opacity: 0;
+  }
+}
+
 @keyframes live-tile-flash {
 
   0%,
@@ -7946,14 +8198,38 @@
   }
 }
 
+@keyframes market-radar-sweep {
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes market-radar-blip {
+
+  0%,
+  100% {
+    transform: scale(0.82);
+    opacity: 0.62;
+  }
+
+  52% {
+    transform: scale(1.24);
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .live-action-stream span,
   .live-digit-glyph,
+  .live-digit-reel,
   .live-scanline,
   .live-scanline::before,
   .live-signal-bars span,
   .market-holographic-token,
+  .market-radar-sweep,
+  .market-radar-blip,
   .market-brief-panel::before,
   .market-brief-panel::after,
   .market-stat-tile::after {
@@ -8201,7 +8477,7 @@
 
   .light .market-brief-panel {
     background:
-      linear-gradient(180deg, color-mix(in oklch, white 65%, transparent), color-mix(in oklch, var(--premium-primary) 4%, transparent)),
+      linear-gradient(135deg, rgba(232, 251, 239, 0.96), rgba(255, 255, 255, 0.94) 54%, rgba(235, 248, 247, 0.96)),
       var(--glass-surface-strong) !important;
   }
 
@@ -8209,7 +8485,7 @@
     background:
       linear-gradient(90deg, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px),
       linear-gradient(180deg, color-mix(in oklch, var(--foreground) 5%, transparent) 1px, transparent 1px) !important;
-    opacity: 0.2 !important;
+    opacity: 0.34 !important;
   }
 
   .light .market-brief-panel::after,
@@ -8219,32 +8495,59 @@
 
   .light .market-holographic-wall::before {
     background:
-      radial-gradient(circle at var(--holo-x, 68%) var(--holo-y, 34%), color-mix(in oklch, var(--premium-primary) 18%, transparent), transparent 16rem),
-      radial-gradient(circle at calc(var(--holo-x, 68%) + 8%) calc(var(--holo-y, 34%) + 14%), rgba(14, 165, 233, 0.08), transparent 18rem) !important;
-    mix-blend-mode: multiply;
+      radial-gradient(circle at var(--holo-x, 68%) var(--holo-y, 34%), rgba(22, 163, 74, 0.22), transparent 16rem),
+      radial-gradient(circle at calc(var(--holo-x, 68%) + 8%) calc(var(--holo-y, 34%) + 14%), rgba(14, 165, 233, 0.14), transparent 18rem) !important;
+    mix-blend-mode: multiply !important;
+    opacity: 0.82 !important;
   }
 
   .light .market-holographic-wall::after {
     background:
       linear-gradient(90deg, color-mix(in oklch, var(--premium-primary) 12%, transparent) 1px, transparent 1px),
       linear-gradient(180deg, rgba(14, 165, 233, 0.08) 1px, transparent 1px) !important;
-    opacity: 0.46 !important;
+    opacity: 0.68 !important;
   }
 
   .light .market-holographic-orbit {
-    border-color: color-mix(in oklch, var(--premium-primary) 16%, transparent) !important;
-    opacity: 0.44;
+    border-color: color-mix(in oklch, var(--premium-primary) 34%, transparent) !important;
+    opacity: 0.7;
   }
 
   .light .market-holographic-orbit::before {
-    border-color: rgba(14, 165, 233, 0.12) !important;
+    border-color: rgba(14, 165, 233, 0.24) !important;
+  }
+
+  .light .market-radar-axis-horizontal {
+    background: linear-gradient(90deg, transparent, rgba(22, 163, 74, 0.56), transparent) !important;
+  }
+
+  .light .market-radar-axis-vertical {
+    background: linear-gradient(180deg, transparent, rgba(2, 132, 199, 0.46), transparent) !important;
+  }
+
+  .light .market-radar-sweep {
+    background: conic-gradient(from 22deg, transparent 0deg 260deg, rgba(22, 163, 74, 0.2) 308deg, transparent 352deg) !important;
+  }
+
+  .light .market-radar-label {
+    color: rgba(21, 128, 61, 0.58) !important;
   }
 
   .light .market-holographic-token {
-    border-color: color-mix(in oklch, var(--premium-primary) 18%, transparent) !important;
-    background: color-mix(in oklch, white 68%, transparent) !important;
-    color: color-mix(in oklch, var(--premium-primary) 46%, transparent) !important;
+    border-color: color-mix(in oklch, var(--premium-primary) 32%, transparent) !important;
+    background: rgba(225, 248, 234, 0.7) !important;
+    color: color-mix(in oklch, var(--premium-primary) 72%, #164e35) !important;
     text-shadow: none !important;
+  }
+
+  .light .live-scanline {
+    background: linear-gradient(90deg, transparent, rgba(22, 163, 74, 0.64), transparent) !important;
+    opacity: 0.7;
+  }
+
+  .light .live-digit-reel {
+    color: color-mix(in oklch, var(--premium-primary) 58%, transparent) !important;
+    filter: blur(1.7px);
   }
 
   .light .market-stat-tile {

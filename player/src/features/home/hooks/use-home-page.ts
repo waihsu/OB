@@ -83,6 +83,7 @@ export function useHomePage() {
 		thaiStockLive: thaiStockLiveQuery.data ?? dashboardQuery.data?.thaiStockLive,
 		thaiStockLiveQuery,
 		todayBets,
-		wonBetCount: getWonBetCount(todayBets),
+		summary: dashboardQuery.data?.summary,
+		wonBetCount: dashboardQuery.data?.summary.wonTicketCount ?? getWonBetCount(todayBets),
 	};
 }

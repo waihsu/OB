@@ -150,6 +150,12 @@ export type PlayerHomeDashboard = {
 	draws: Draw[];
 	pendingBets: Bet[];
 	recentBets: Bet[];
+	summary: {
+		pendingStake: number;
+		potentialPayout: number;
+		todayTicketCount: number;
+		wonTicketCount: number;
+	};
 	thaiStockLive: ThaiStockLive;
 };
 
@@ -253,7 +259,7 @@ export type CreateWalletRequestInput = {
 	paymentAccountName?: string;
 	paymentMethod: WalletPaymentMethod;
 	paymentPhone?: string;
-	paymentProofUrl?: string;
+	paymentProofKey?: string;
 	paymentReference?: string;
 	senderAccountName?: string;
 	senderPhone?: string;

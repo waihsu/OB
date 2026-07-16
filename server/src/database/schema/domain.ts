@@ -441,6 +441,24 @@ export const walletRequests = pgTable(
 	],
 );
 
+export const walletProofUploads = pgTable(
+	"wallet_proof_uploads",
+	{
+		key: text("key").primaryKey(),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "restrict" }),
+		url: text("url").notNull(),
+		consumedAt: timestamp("consumed_at"),
+		consumedByRequestId: text("consumed_by_request_id"),
+		createdAt: timestamp("created_at").defaultNow().notNull(),
+	},
+	(table) => [
+		index("wallet_proof_uploads_user_created_at_idx").on(table.userId, table.createdAt),
+		uniqueIndex("wallet_proof_uploads_consumed_request_idx").on(table.consumedByRequestId),
+	],
+);
+
 export const supportChatThreads = pgTable(
 	"support_chat_threads",
 	{

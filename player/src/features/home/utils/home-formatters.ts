@@ -36,26 +36,39 @@ const getMyanmarClock = (value: string) =>
 		timeZone: "Asia/Yangon",
 	}).format(new Date(value));
 
-const getTwoDResultOffsetMinutes = (closeAt: string) => {
+const getTwoDScheduledResultTime = (closeAt: string) => {
 	const clock = getMyanmarClock(closeAt);
 
-	if (clock === "11:45" || clock === "16:15") {
-		return 15;
+	// The daily Thai 2D market has two published result windows.  A draw's
+	// closeAt is the final betting cutoff, so it must never be displayed as a
+	// result time in a player-facing result card.  Keep the legacy cutoffs here
+	// as well so historic draws receive the correct published window.
+	if (["11:00", "11:30", "11:31", "11:45"].includes(clock)) {
+		return "12:00:00";
 	}
 
-	if (clock === "11:31") {
-		return 29;
+	if (["15:00", "15:30", "16:15"].includes(clock)) {
+		return "16:30:00";
 	}
 
-	return 30;
+	return null;
 };
 
-export const getResultTime = (draw: Draw) =>
-	draw.gameType === "two_d"
-		? new Date(
-				Date.parse(draw.closeAt) + getTwoDResultOffsetMinutes(draw.closeAt) * 60_000,
-			).toISOString()
-		: draw.closeAt;
+export const getResultTime = (draw: Draw) => {
+	if (draw.gameType !== "two_d") {
+		return draw.settledAt ?? draw.updatedAt;
+	}
+
+	const scheduledTime = getTwoDScheduledResultTime(draw.closeAt);
+
+	if (!scheduledTime) {
+		return draw.settledAt ?? draw.updatedAt;
+	}
+
+	return new Date(
+		`${getMyanmarDayKey(draw.closeAt)}T${scheduledTime}+06:30`,
+	).toISOString();
+};
 
 export const isBettableDraw = (draw: Draw, now = Date.now()) =>
 	draw.status === "open" && Date.parse(draw.closeAt) > now;

@@ -109,7 +109,7 @@ export const operationsApi = {
 				paymentAccountName: input.paymentAccountName || undefined,
 				paymentMethod: input.paymentMethod,
 				paymentPhone: input.paymentPhone || undefined,
-				paymentProofUrl: input.paymentProofUrl || undefined,
+				paymentProofKey: input.paymentProofKey || undefined,
 				paymentReference: input.paymentReference || undefined,
 				senderAccountName: input.senderAccountName || undefined,
 				senderPhone: input.senderPhone || undefined,

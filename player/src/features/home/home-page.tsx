@@ -8,8 +8,8 @@ export function HomePage() {
 		nextDraw,
 		openDraws,
 		pendingBets,
-		todayBets,
 		recentResults,
+		summary,
 		thaiStockLive,
 		thaiStockLiveQuery,
 		wonBetCount,
@@ -24,8 +24,8 @@ export function HomePage() {
 			onRetry={() => void dashboardQuery.refetch()}
 			openDraws={openDraws}
 			pendingBets={pendingBets}
-			recentBets={todayBets}
 			recentResults={recentResults}
+			summary={summary}
 			thaiStockLive={thaiStockLive}
 			thaiStockLiveRefreshing={thaiStockLiveQuery.isFetching}
 			thaiStockLiveUpdatedAt={thaiStockLiveQuery.dataUpdatedAt}
