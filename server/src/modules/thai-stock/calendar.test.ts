@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { getMyanmarDateKey, isMyanmarWeekend } from "./calendar";
-import { getThaiStockDrawSyncState } from "./service";
+import { getThaiStockDrawSyncState, isThaiStockGeneratedDraw } from "./service";
 
 describe("thai stock Myanmar calendar", () => {
 	test("uses Asia/Yangon date when building date keys", () => {
@@ -62,5 +62,30 @@ describe("thai stock Myanmar calendar", () => {
 			shouldSkip: false,
 			status: "resulted",
 		});
+	});
+
+	test("never treats a manual 3D draw as a generated Thai 2D slot", () => {
+		const slot = {
+			closeTime: "11:00:00",
+			label: "12:00 PM",
+			legacyLabels: ["12:01 PM"],
+			openTime: "00:00:00",
+			resultTime: "12:01:00",
+		} as const;
+
+		expect(
+			isThaiStockGeneratedDraw(
+				{ gameType: "three_d", name: "2D 12:00 PM" },
+				"2026-07-16",
+				slot,
+			),
+		).toBe(false);
+		expect(
+			isThaiStockGeneratedDraw(
+				{ gameType: "two_d", name: "2D 12:00 PM" },
+				"2026-07-16",
+				slot,
+			),
+		).toBe(true);
 	});
 });

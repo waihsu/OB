@@ -88,6 +88,21 @@ const defaultDrawSlots = [
 	},
 ] as const;
 
+// Thai Stock sync must only ever update draws it generated itself. In
+// particular, a manual 3D draw may intentionally share a close time with a
+// Thai 2D slot; matching by time would rename/close the 3D draw while leaving
+// its gameType as three_d.
+export const isThaiStockGeneratedDraw = (
+	draw: Pick<typeof draws.$inferSelect, "gameType" | "name">,
+	dateKey: string,
+	slot: (typeof defaultDrawSlots)[number],
+) =>
+	draw.gameType === "two_d" &&
+	(draw.name === `2D ${slot.label}` ||
+		slot.legacyLabels.some(
+			(legacyLabel) => draw.name === `Thai 2D ${dateKey} ${legacyLabel}`,
+		));
+
 const isTwoDigitResult = (value: string | undefined): value is string =>
 	typeof value === "string" && /^\d{2}$/.test(value);
 
@@ -204,6 +219,7 @@ export const cancelWeekendThaiStockDraws = async (
 		})
 		.where(
 			and(
+				eq(draws.gameType, "two_d"),
 				or(sql`${draws.name} like ${namePrefix}`, inArray(draws.name, drawNames)),
 				gte(draws.closeAt, dayStart),
 				lt(draws.closeAt, nextDayStart),
@@ -263,6 +279,7 @@ const cancelObsoleteGeneratedDraws = async ({
 		})
 		.where(
 			and(
+				eq(draws.gameType, "two_d"),
 				sql`${draws.name} like ${legacyNamePrefix}`,
 				gte(draws.closeAt, dayStart),
 				lt(draws.closeAt, nextDayStart),
@@ -407,10 +424,6 @@ const upsertThaiStockDrawSchedule = async ({
 		.from(draws)
 		.where(and(gte(draws.closeAt, dayStart), lt(draws.closeAt, nextDayStart)))
 		.orderBy(desc(draws.closeAt));
-	const existingByName = new Map(existingDraws.map((draw) => [draw.name, draw]));
-	const existingByCloseAt = new Map(
-		existingDraws.map((draw) => [draw.closeAt.getTime(), draw]),
-	);
 	const syncedDraws: Array<typeof draws.$inferSelect> = [];
 	let created = 0;
 	let resulted = 0;
@@ -419,9 +432,6 @@ const upsertThaiStockDrawSchedule = async ({
 
 	for (const slot of slots) {
 		const name = `2D ${slot.label}`;
-		const legacyNames = slot.legacyLabels.map(
-			(label) => `Thai 2D ${dateKey} ${label}`,
-		);
 		const openAt = parseMyanmarDateTime(dateKey, slot.openTime);
 		const closeAt = parseMyanmarDateTime(dateKey, slot.closeTime);
 		const twod = slot.result?.twod;
@@ -437,10 +447,9 @@ const upsertThaiStockDrawSchedule = async ({
 			now,
 			twod,
 		});
-		const existing =
-			existingByName.get(name) ??
-			legacyNames.map((legacyName) => existingByName.get(legacyName)).find(Boolean) ??
-			existingByCloseAt.get(closeAt.getTime());
+		const existing = existingDraws.find((draw) =>
+			isThaiStockGeneratedDraw(draw, dateKey, slot),
+		);
 
 		if (!existing) {
 			const [draw] = await db
