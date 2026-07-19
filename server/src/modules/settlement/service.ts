@@ -4,6 +4,7 @@ import { bets, draws, ledgerEntries, wallets } from "../../database/schema/domai
 import { conflict, notFound } from "../../lib/errors";
 import { createId } from "../../lib/ids";
 import { writeAuditLog } from "../audit/service";
+import { sendPlayerPushNotification } from "../push/service";
 import { publishPlayerResources } from "../player/events";
 
 type RequestMeta = {
@@ -14,6 +15,8 @@ type RequestMeta = {
 
 export const settleDraw = async (drawId: string, meta: RequestMeta) => {
 	const result = await db.transaction(async (tx) => {
+		const winningUserIds: string[] = [];
+		const losingUserIds: string[] = [];
 		const [draw] = await tx
 			.update(draws)
 			.set({
@@ -99,6 +102,7 @@ export const settleDraw = async (drawId: string, meta: RequestMeta) => {
 
 				totalPayout += payout;
 				winningBets += 1;
+				winningUserIds.push(bet.userId);
 			} else {
 				await tx
 					.update(bets)
@@ -110,6 +114,7 @@ export const settleDraw = async (drawId: string, meta: RequestMeta) => {
 					.where(and(eq(bets.id, bet.id), eq(bets.status, "pending")));
 
 				losingBets += 1;
+				losingUserIds.push(bet.userId);
 			}
 		}
 
@@ -133,10 +138,16 @@ export const settleDraw = async (drawId: string, meta: RequestMeta) => {
 			losingBets,
 			totalPayout,
 			winningBets,
+			winningUserIds,
+			losingUserIds,
 		};
 	});
 
 	publishPlayerResources(["draws", "bets", "ledger", "me"]);
+	if (!result.idempotent) {
+		for (const userId of new Set(result.winningUserIds)) void sendPlayerPushNotification({ body: "Your winning payout has been added to your wallet.", destination: "tickets", title: "Winning payout received", userId });
+		for (const userId of new Set(result.losingUserIds)) void sendPlayerPushNotification({ body: "Your ticket has been settled. Open Tickets for details.", destination: "tickets", title: "Ticket settled", userId });
+	}
 
 	return result;
 };

@@ -258,6 +258,46 @@ describe("wallet request service integration", () => {
 		);
 	});
 
+	integrationTest("assigns an enabled operator account for digital withdrawals", async () => {
+		const { createWalletRequest } = await import("./service");
+		const { updatePaymentAccounts } = await import("../payment-account/service");
+
+		await createTestUser("player-wallet-request-digital-withdrawal");
+		await createTestUser("admin-wallet-request-digital-withdrawal");
+		await updatePaymentAccounts(
+			{
+				accounts: [
+					{
+						accountName: "OB KPay",
+						enabled: true,
+						id: "wallet-request-withdrawal-kpay",
+						instructions: "Operations payout account",
+						label: "KPay main",
+						method: "kpay",
+						phone: "09999999999",
+					},
+				],
+			},
+			{ actorUserId: "admin-wallet-request-digital-withdrawal" },
+		);
+
+		const request = await createWalletRequest(
+			{
+				amount: 1_000,
+				paymentMethod: "kpay",
+				senderAccountName: "Player recipient",
+				senderPhone: "09777777777",
+				type: "withdrawal",
+				userId: "player-wallet-request-digital-withdrawal",
+			},
+			{ actorUserId: "player-wallet-request-digital-withdrawal" },
+		);
+
+		expect(request.paymentAccountId).toBe("wallet-request-withdrawal-kpay");
+		expect(request.paymentAccountName).toBe("OB KPay");
+		expect(request.paymentPhone).toBe("09999999999");
+	});
+
 	integrationTest("approves deposits and records wallet, ledger, and audit rows", async () => {
 		const { db, domainSchema } = await loadIntegrationDb();
 		const { createWalletRequest, reviewWalletRequest } = await import("./service");

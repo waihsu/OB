@@ -78,6 +78,8 @@ export const supportChatSenderKind = pgEnum("support_chat_sender_kind", [
 	"player",
 ]);
 
+export const pushPlatform = pgEnum("push_platform", ["android", "ios"]);
+
 export const profiles = pgTable("profiles", {
 	userId: text("user_id")
 		.primaryKey()
@@ -102,6 +104,22 @@ export const wallets = pgTable("wallets", {
 		.$onUpdate(() => new Date())
 		.notNull(),
 });
+
+export const playerPushTokens = pgTable(
+	"player_push_tokens",
+	{
+		id: text("id").primaryKey(),
+		userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+		token: text("token").notNull(),
+		platform: pushPlatform("platform").notNull(),
+		createdAt: timestamp("created_at").defaultNow().notNull(),
+		updatedAt: timestamp("updated_at").defaultNow().$onUpdate(() => new Date()).notNull(),
+	},
+	(table) => [
+		uniqueIndex("player_push_tokens_token_unique").on(table.token),
+		index("player_push_tokens_user_updated_idx").on(table.userId, table.updatedAt),
+	],
+);
 
 export const draws = pgTable(
 	"draws",

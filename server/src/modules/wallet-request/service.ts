@@ -16,6 +16,7 @@ import {
 	saveIdempotentResponse,
 } from "../idempotency/service";
 import { publishPlayerResources } from "../player/events";
+import { sendPlayerPushNotification } from "../push/service";
 import { writeAuditLog } from "../audit/service";
 import { getPaymentAccounts } from "../payment-account/service";
 import { ensureWallet } from "../wallet/service";
@@ -46,6 +47,7 @@ export const createWalletRequest = async (
 	const paymentReference = normalizeOptional(input.paymentReference);
 	const paymentProofKey = normalizeOptional(input.paymentProofKey);
 	const note = normalizeOptional(input.note);
+	let paymentAccountId: string | undefined;
 	let paymentAccountName: string | undefined;
 	let paymentPhone: string | undefined;
 
@@ -55,16 +57,30 @@ export const createWalletRequest = async (
 
 	if (paymentMethod !== "cash") {
 		const accounts = await getPaymentAccounts();
-		const account = accounts.accounts.find(
-			(item) =>
-				item.id === input.paymentAccountId && item.method === paymentMethod,
-		);
+		// A deposit must use the exact account the player sent money to. For a
+		// withdrawal, the player only chooses how they want to receive money;
+		// the enabled operator account is assigned by the system. This keeps an
+		// internal treasury-account choice out of the player-facing form while
+		// still recording the account that will be debited on approval.
+		const account = input.type === "deposit"
+			? accounts.accounts.find(
+				(item) =>
+					item.id === input.paymentAccountId && item.method === paymentMethod,
+			)
+			: accounts.accounts.find(
+				(item) =>
+					item.method === paymentMethod &&
+					item.enabled &&
+					Boolean(item.phone) &&
+					Boolean(item.accountName),
+			);
 
 		if (!account || !account.enabled || !account.phone || !account.accountName) {
 			throw conflict(`${paymentMethod} payment account is not available`);
 		}
 
 		paymentAccountName = account.accountName;
+		paymentAccountId = account.id;
 		paymentPhone = account.phone;
 
 		// For deposits we require sender details, transaction id and proof.
@@ -128,7 +144,7 @@ export const createWalletRequest = async (
 	const normalizedRequest = {
 		amount: input.amount,
 		note,
-		paymentAccountId: paymentMethod === "cash" ? undefined : input.paymentAccountId,
+		paymentAccountId: paymentMethod === "cash" ? undefined : paymentAccountId,
 		paymentAccountName,
 		paymentMethod,
 		paymentPhone,
@@ -557,6 +573,13 @@ export const reviewWalletRequest = async (
 	if (input.decision === "approve") {
 		publishPlayerResources(["ledger", "me"], { userId: result.request.userId });
 	}
+
+	void sendPlayerPushNotification({
+		body: input.decision === "approve" ? "Your wallet request was approved." : "Your wallet request was not approved. Open Wallet for details.",
+		destination: "wallet",
+		title: input.decision === "approve" ? "Wallet request approved" : "Wallet request update",
+		userId: result.request.userId,
+	});
 
 	return result;
 };

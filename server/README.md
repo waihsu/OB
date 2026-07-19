@@ -29,6 +29,7 @@ bun run auth:secret
 | Generate migration | `bun run db:generate` |
 | Apply migration | `bun run db:migrate` |
 | Operational readiness | `bun run check:ops` |
+| Create or reset the production administrator | `bun run bootstrap:admin` |
 | Promote first admin | `ADMIN_EMAIL=admin@example.com bun run admin:promote` |
 | Local Worker preview | `bun run dev:worker` |
 | Deploy Worker | `bun run deploy:worker` |
@@ -78,6 +79,23 @@ bun run test:integration
 ```
 
 Do not run `db:push` against production as a release shortcut. Generate and review a migration, take a backup, apply it, then deploy the matching Worker.
+
+## Production Administrator
+
+`bun run seed` is intentionally development-only. It creates demo accounts and refuses to run when `NODE_ENV=production`.
+
+Use `bun run bootstrap:admin` to create or reset exactly one production administrator. It never creates demo accounts, does not alter an existing wallet balance, and requires an explicit email confirmation. Set the variables only in the terminal session, not in `.env` or Git:
+
+```powershell
+$env:BOOTSTRAP_ADMIN_NAME="Admin"
+$env:BOOTSTRAP_ADMIN_EMAIL="admin@example.com"
+$env:BOOTSTRAP_ADMIN_PASSWORD="use-a-new-strong-password"
+$env:BOOTSTRAP_ADMIN_CONFIRM="admin@example.com"
+bun run bootstrap:admin
+Remove-Item Env:BOOTSTRAP_ADMIN_NAME,Env:BOOTSTRAP_ADMIN_EMAIL,Env:BOOTSTRAP_ADMIN_PASSWORD,Env:BOOTSTRAP_ADMIN_CONFIRM
+```
+
+Before running it, verify `server/.env` targets the same production database configured as the Worker's `DATABASE_URL` secret.
 
 ## API Boundaries
 

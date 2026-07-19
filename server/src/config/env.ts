@@ -116,6 +116,7 @@ const betterAuthUrl = optionalEnv("BETTER_AUTH_URL", "http://localhost:3000");
 const betterAuthOrigin = new URL(betterAuthUrl).origin;
 const playerAppUrl = optionalEnv("PLAYER_APP_URL", "http://localhost:5173");
 const consoleAppUrl = optionalEnv("CONSOLE_APP_URL", "http://localhost:5174");
+const mobileAppScheme = optionalEnv("MOBILE_APP_SCHEME", "ob://");
 const resendApiKey = readEnv("RESEND_API_KEY")?.trim();
 const googleClientId = readEnv("GOOGLE_CLIENT_ID")?.trim();
 const googleClientSecret = readEnv("GOOGLE_CLIENT_SECRET")?.trim();
@@ -143,6 +144,10 @@ if (nodeEnv === "production" && resendApiKey && isLocalOrigin(consoleAppUrl)) {
 
 if (nodeEnv === "production" && !healthCheckToken) {
 	throw new Error("HEALTH_CHECK_TOKEN is required in production");
+}
+
+if (!/^[a-z][a-z\d+.-]*:\/\/$/i.test(mobileAppScheme)) {
+	throw new Error("MOBILE_APP_SCHEME must be a custom scheme origin such as ob://");
 }
 
 if (Boolean(googleClientId) !== Boolean(googleClientSecret)) {
@@ -189,6 +194,7 @@ export const env = {
 	GOOGLE_CLIENT_ID: googleClientId,
 	GOOGLE_CLIENT_SECRET: googleClientSecret,
 	HEALTH_CHECK_TOKEN: healthCheckToken,
+	MOBILE_APP_SCHEME: mobileAppScheme,
 	NODE_ENV: nodeEnv,
 	PLAYER_MAX_ACTIVE_SESSIONS: numberEnv("PLAYER_MAX_ACTIVE_SESSIONS", 10),
 	PLAYER_APP_URL: playerAppUrl.replace(/\/$/, ""),

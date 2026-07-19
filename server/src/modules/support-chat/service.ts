@@ -10,6 +10,7 @@ import { createId } from "../../lib/ids";
 import type { PaginationQuery } from "../../lib/validation";
 import { writeAuditLog } from "../audit/service";
 import { publishSupportChatEvent } from "./events";
+import { sendPlayerPushNotification } from "../push/service";
 
 type RequestMeta = {
 	actorUserId: string;
@@ -175,6 +176,7 @@ export const sendPlayerSupportMessage = async (
 		playerUserId: result.thread.playerUserId,
 		threadId: result.thread.id,
 	});
+	void sendPlayerPushNotification({ body: "Operations replied to your support conversation.", destination: "support", title: "New support reply", userId: result.thread.playerUserId });
 
 	return result;
 };

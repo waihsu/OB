@@ -7,6 +7,7 @@
   "workspaces": [
     "./server",
     "./console",
+    "./ob",
     "./player",
     "./shared"
   ],
@@ -50,7 +51,7 @@
   },
   "dependencies": {
     "@uploadthing/react": "^7.3.3",
-    "better-auth": "^1.6.11",
+		"better-auth": "1.6.23",
     "drizzle-orm": "^0.45.2",
     "pino": "^10.3.1",
     "postgres": "^3.4.9",

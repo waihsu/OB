@@ -12,6 +12,7 @@
 	"scripts": {
 		"auth:generate": "bunx --bun auth@latest generate --config src/lib/auth.ts --output src/database/schema/auth.ts --yes",
 		"auth:secret": "bunx --bun auth@latest secret",
+		"bootstrap:admin": "bun run src/scripts/bootstrap-admin.ts",
 		"admin:promote": "bun run src/scripts/promote-admin.ts",
 		"build": "tsc",
 		"check:ops": "bun run src/scripts/operational-readiness.ts",
@@ -36,8 +37,9 @@
 		"type-check": "tsc --noEmit"
 	},
 	"dependencies": {
+		"@better-auth/expo": "1.6.23",
 		"@neondatabase/serverless": "^1.1.0",
-		"better-auth": "^1.6.11",
+		"better-auth": "1.6.23",
 		"drizzle-orm": "^0.45.2",
 		"hono": "^4.10.8",
 		"pg": "^8.21.0",

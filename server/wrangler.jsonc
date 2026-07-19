@@ -47,8 +47,8 @@
   "workers_dev": false,
   "routes": [
     {
-      "pattern": "obapi.hsuwai.space/*",
-      "zone_name": "hsuwai.space"
+      "pattern": "obapi.hsuwai.space",
+      "custom_domain": true
     },
     {
       "pattern": "player.hsuwai.space/api/*",

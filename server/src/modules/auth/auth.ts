@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { expo } from "@better-auth/expo";
 import { env } from "../../config/env";
 import { db } from "../../database/postgres";
 import * as authSchema from "../../database/schema/auth";
@@ -18,6 +19,7 @@ const createScopedAuth = (input: {
 	requireEmailVerification: boolean;
 	sendVerificationOnSignUp: boolean;
 	sessionPolicyScope: SessionPolicyScope;
+	expoClient?: boolean;
 	socialProviders?: {
 		google?: {
 			clientId: string;
@@ -76,12 +78,15 @@ const createScopedAuth = (input: {
 		sendOnSignUp: input.sendVerificationOnSignUp,
 		sendVerificationEmail,
 	},
+	plugins: input.expoClient ? [expo()] : undefined,
 	socialProviders: input.socialProviders,
 	advanced: {
 		cookiePrefix: input.cookiePrefix,
 	},
 	secret: env.BETTER_AUTH_SECRET,
-	trustedOrigins: env.CORS_ORIGINS,
+	trustedOrigins: input.expoClient
+		? [...env.CORS_ORIGINS, env.MOBILE_APP_SCHEME]
+		: env.CORS_ORIGINS,
 });
 
 export const consoleAuth = createScopedAuth({
@@ -100,6 +105,7 @@ export const playerAuth = createScopedAuth({
 	requireEmailVerification: true,
 	sendVerificationOnSignUp: true,
 	sessionPolicyScope: "player",
+	expoClient: true,
 	socialProviders:
 		env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
 			? {

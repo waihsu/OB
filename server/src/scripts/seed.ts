@@ -55,16 +55,6 @@ const positiveIntegerEnv = (key: string, fallback: number) => {
 	return value;
 };
 
-const unsafeProductionPasswords = new Set([
-	"admin1234",
-	"demoAdmin1234",
-	"demoPlayer1234",
-	"replace-before-production-seed",
-]);
-
-const isUnsafeProductionPassword = (password: string | undefined) =>
-	!password || password.length < 12 || unsafeProductionPasswords.has(password);
-
 const seedAccounts: SeedAccount[] = [
 	{
 		email: normalizeEmail(
@@ -261,17 +251,9 @@ const seedAccount = async (input: SeedAccount) => {
 
 try {
 	if (isProduction) {
-		const unsafePasswords = seedAccounts.filter((account) =>
-			isUnsafeProductionPassword(account.password),
+		throw new Error(
+			"Production demo seeding is disabled. Use `bun run bootstrap:admin` for the one approved administrator.",
 		);
-
-		if (unsafePasswords.length > 0) {
-			throw new Error(
-				`Missing or unsafe production seed password env vars for: ${unsafePasswords
-					.map((account) => account.email)
-					.join(", ")}`,
-			);
-		}
 	}
 
 	const results = [];

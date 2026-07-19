@@ -148,6 +148,13 @@
       "when": 1784203200000,
       "tag": "0020_wallet_proof_uploads",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1784448000000,
+      "tag": "0021_player_push_tokens",
+      "breakpoints": true
     }
   ]
 }

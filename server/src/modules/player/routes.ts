@@ -35,6 +35,7 @@ import {
 import { subscribePlayerEvents } from "./events";
 import { getPlayerActor } from "./utils";
 import { fetchThaiStockLive } from "../thai-stock/service";
+import { registerPlayerPushToken, unregisterPlayerPushToken } from "../push/service";
 
 const placePlayerBetSchema = z.object({
 	amount: positiveIntSchema,
@@ -71,6 +72,11 @@ const playerNumberLimitsSchema = z.object({
 
 const updatePlayerProfileSchema = z.object({
 	name: z.string().min(2).max(80),
+});
+
+const pushTokenSchema = z.object({
+	platform: z.enum(["android", "ios"]),
+	token: z.string().min(20).max(300),
 });
 
 const changePlayerPasswordSchema = z.object({
@@ -236,6 +242,18 @@ export const registerPlayerRoutes = (app: Hono) => {
 
 	app.get("/player/bet-limits/active", requirePlayerSession, async (c) => {
 		return ok(c, await getPlayerBetLimit("two_d"));
+	});
+
+	app.post("/player/push-tokens", requirePlayerSession, async (c) => {
+		const actor = getPlayerActor(c);
+		const body = await parseJson(c, pushTokenSchema);
+		return ok(c, await registerPlayerPushToken({ ...body, userId: actor.userId }));
+	});
+
+	app.post("/player/push-tokens/unregister", requirePlayerSession, async (c) => {
+		const actor = getPlayerActor(c);
+		const body = await parseJson(c, pushTokenSchema);
+		return ok(c, await unregisterPlayerPushToken({ token: body.token, userId: actor.userId }));
 	});
 
 	app.get("/player/bet-limits/active/:gameType", requirePlayerSession, async (c) => {
