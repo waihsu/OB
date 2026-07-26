@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import type { NeonDatabase } from "drizzle-orm/neon-serverless";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { env } from "../config/env";
+import { logError } from "../lib/logger";
 import * as schema from "./schema";
 
 declare const __CLOUDFLARE_WORKER_BUILD__: boolean | undefined;
@@ -81,7 +82,7 @@ const createNodePostgresState = async (): Promise<DatabaseState> => {
 	});
 
 	pool.on("error", (error) => {
-		console.error("Unexpected PostgreSQL pool error", error);
+		logError("database.pool_error", error);
 	});
 
 	return {

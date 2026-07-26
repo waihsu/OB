@@ -4,12 +4,12 @@ import { ok } from "../../http/response";
 import { parseJson, parseQuery } from "../../lib/validation";
 import { requirePermission } from "../admin/middleware";
 import { getActor } from "../admin/utils";
+import { signOffDailyReport } from "./commands";
 import {
 	getDailyReport,
 	getDailyReportSignoff,
 	getFinanceTrend,
-	signOffDailyReport,
-} from "./service";
+} from "./queries";
 
 const dailyReportQuerySchema = z.object({
 	endAt: z.coerce.date(),

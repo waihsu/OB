@@ -15,7 +15,7 @@ import {
 } from "../../lib/errors";
 import { createId } from "../../lib/ids";
 import { writeAuditLog } from "../audit/service";
-import { closeExpiredOpenDraws, validateDrawNumber } from "../draw/service";
+import { validateDrawNumber } from "../draw/service";
 import {
 	createRequestHash,
 	findIdempotentResponse,
@@ -36,8 +36,6 @@ export const placeBet = async (
 	input: PlaceBetInput,
 	meta: RequestMeta,
 ) => {
-	await closeExpiredOpenDraws();
-
 	const [draw] = await db
 		.select()
 		.from(draws)
@@ -213,8 +211,6 @@ export const placeBets = async (
 	input: PlaceBetsInput,
 	meta: RequestMeta,
 ) => {
-	await closeExpiredOpenDraws();
-
 	const [draw] = await db
 		.select()
 		.from(draws)
@@ -432,8 +428,6 @@ export const placeBets = async (
 };
 
 export const cancelBet = async (betId: string, meta: RequestMeta) => {
-	await closeExpiredOpenDraws();
-
 	const result = await db.transaction(async (tx) => {
 		const [existingBet] = await tx
 			.select()

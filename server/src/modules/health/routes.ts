@@ -5,6 +5,7 @@ import {
 } from "../../database/postgres";
 import { env } from "../../config/env";
 import { forbidden } from "../../lib/errors";
+import { logError } from "../../lib/logger";
 
 const textEncoder = new TextEncoder();
 
@@ -54,7 +55,7 @@ export const registerHealthRoutes = (app: Hono) => {
 				},
 			});
 		} catch (error) {
-			console.error("Database health check failed", error);
+			logError("health.database_check_failed", error);
 
 			return c.json(
 				{
@@ -82,7 +83,7 @@ export const registerHealthRoutes = (app: Hono) => {
 				},
 			});
 		} catch (error) {
-			console.error("Readiness check failed", error);
+			logError("health.readiness_check_failed", error);
 
 			return c.json(
 				{

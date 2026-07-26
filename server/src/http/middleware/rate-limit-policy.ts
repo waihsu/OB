@@ -22,6 +22,18 @@ export const getRateLimitPolicy = (
 		return null;
 	}
 
+	// Most reads are authenticated and do not need a local bucket. Guest market
+	// data is intentionally public, so it must be protected from automated
+	// polling even though it is a GET request.
+	if ((method === "GET" || method === "HEAD") && pathname === "/public/market") {
+		return {
+			identity: "ip",
+			limit: env.RATE_LIMIT_GLOBAL_MAX,
+			name: "public-market-read",
+			windowMs: env.RATE_LIMIT_WINDOW_MS,
+		};
+	}
+
 	if (method === "GET" || method === "HEAD") {
 		return null;
 	}

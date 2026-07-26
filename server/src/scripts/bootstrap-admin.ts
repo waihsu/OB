@@ -6,6 +6,11 @@ import { profiles, wallets } from "../database/schema/domain";
 import { createId } from "../lib/ids";
 import { auth } from "../modules/auth/auth";
 import { hashPassword } from "../modules/auth/password";
+import {
+	getPaymentAccounts,
+	type PaymentAccounts,
+	updatePaymentAccounts,
+} from "../modules/payment-account/service";
 
 const valueFromEnv = (key: string) => Bun.env[key]?.trim() ?? process.env[key]?.trim();
 
@@ -15,10 +20,33 @@ const required = (key: string) => {
 	return value;
 };
 
+const paymentAccountFromEnv = (
+	method: "kpay" | "wavepay",
+): PaymentAccounts["accounts"][number] => {
+	const prefix = method === "kpay" ? "BOOTSTRAP_KPAY" : "BOOTSTRAP_WAVEPAY";
+	const providerName = method === "kpay" ? "KPay" : "WavePay";
+
+	return {
+		accountName: required(`${prefix}_ACCOUNT_NAME`),
+		enabled: true,
+		id: `bootstrap-${method}-main`,
+		instructions:
+			valueFromEnv(`${prefix}_INSTRUCTIONS`) ??
+			"Transfer to this account, then upload the payment receipt for review.",
+		label: valueFromEnv(`${prefix}_LABEL`) ?? `${providerName} main`,
+		method,
+		phone: required(`${prefix}_PHONE`),
+	};
+};
+
 const email = required("BOOTSTRAP_ADMIN_EMAIL").toLowerCase();
 const name = required("BOOTSTRAP_ADMIN_NAME");
 const password = required("BOOTSTRAP_ADMIN_PASSWORD");
 const confirmation = required("BOOTSTRAP_ADMIN_CONFIRM").toLowerCase();
+const bootstrapPaymentAccounts = [
+	paymentAccountFromEnv("kpay"),
+	paymentAccountFromEnv("wavepay"),
+];
 
 if (password.length < 12) {
 	throw new Error("BOOTSTRAP_ADMIN_PASSWORD must be at least 12 characters.");
@@ -79,10 +107,30 @@ try {
 		.onConflictDoNothing()
 		.returning({ userId: wallets.userId });
 
+	const existingPaymentAccounts = await getPaymentAccounts();
+	const managedPaymentAccountIds = new Set(
+		bootstrapPaymentAccounts.map((paymentAccount) => paymentAccount.id),
+	);
+	await updatePaymentAccounts(
+		{
+			accounts: [
+				...existingPaymentAccounts.accounts.filter(
+					(paymentAccount) => !managedPaymentAccountIds.has(paymentAccount.id),
+				),
+				...bootstrapPaymentAccounts,
+			],
+		},
+		{ actorUserId: userId },
+	);
+
 	console.info(JSON.stringify({
 		credentialPasswordUpdated: true,
 		email,
 		mode: existingUser ? "updated" : "created",
+		paymentAccounts: bootstrapPaymentAccounts.map((paymentAccount) => ({
+			enabled: paymentAccount.enabled,
+			method: paymentAccount.method,
+		})),
 		profile: "admin/active",
 		walletCreated: createdWallet.length === 1,
 	}));

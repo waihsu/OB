@@ -4,7 +4,7 @@ const legacyAlgorithm = "ob-hmac-sha256";
 const legacyVersion = "v1";
 const algorithm = "pbkdf2-sha256";
 const version = "v2";
-const iterations = 600_000;
+const iterations = 100_000;
 const keyLengthBits = 256;
 const encoder = new TextEncoder();
 

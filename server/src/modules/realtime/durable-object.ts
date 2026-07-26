@@ -1,3 +1,5 @@
+import { logError } from "../../lib/logger";
+
 type ClientKind = "admin" | "player";
 
 declare const WebSocketPair: {
@@ -47,7 +49,7 @@ export class RealtimeHub {
 
 			return new Response("Not found", { status: 404 });
 		} catch (err) {
-			console.error("RealtimeHub.fetch failed:", err);
+			logError("realtime.fetch_failed", err);
 			return new Response("Realtime hub error", { status: 500 });
 		}
 	}
@@ -73,7 +75,7 @@ export class RealtimeHub {
 			try {
 				server.accept();
 			} catch (err) {
-				console.error("RealtimeHub: server.accept() failed:", err);
+				logError("realtime.websocket_accept_failed", err);
 				return new Response("WebSocket accept failed", { status: 500 });
 			}
 
@@ -93,7 +95,7 @@ export class RealtimeHub {
 						server.send(JSON.stringify({ at: new Date().toISOString(), type: "pong" }));
 					}
 				} catch (err) {
-					console.error("RealtimeHub message handler error:", err);
+					logError("realtime.message_handler_failed", err);
 				}
 			});
 
@@ -105,7 +107,7 @@ export class RealtimeHub {
 					}),
 				);
 			} catch (err) {
-				console.error("RealtimeHub send connected failed:", err);
+				logError("realtime.connection_confirmation_failed", err);
 			}
 
 			return new Response(null, {
@@ -113,7 +115,7 @@ export class RealtimeHub {
 				webSocket: client,
 			} as WebSocketResponseInit);
 		} catch (err) {
-			console.error("RealtimeHub.connect failed:", err);
+			logError("realtime.connect_failed", err);
 			return new Response("Realtime hub connect error", { status: 500 });
 		}
 	}

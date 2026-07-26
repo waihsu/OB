@@ -1,4 +1,4 @@
-import { and, desc, eq, lte, sql } from "drizzle-orm";
+import { and, eq, lte, sql } from "drizzle-orm";
 import { db } from "../../database/postgres";
 import { draws } from "../../database/schema/domain";
 import { settings } from "../../database/schema/domain";
@@ -7,7 +7,6 @@ import { createId } from "../../lib/ids";
 import { threeDigitNumberSchema, twoDigitNumberSchema } from "../../lib/validation";
 import { publishPlayerResources } from "../player/events";
 import { writeAuditLog } from "../audit/service";
-import { ensureThaiStockDailyDrawSchedule } from "../thai-stock/service";
 import { settleDraw } from "../settlement/service";
 
 type RequestMeta = {
@@ -142,23 +141,6 @@ export const closeExpiredOpenDraws = async (now = new Date()) => {
 	publishPlayerResources(["draws"]);
 
 	return expiredDraws;
-};
-
-export const listDraws = async (filters: {
-	limit?: number;
-	offset?: number;
-	status?: "draft" | "open" | "closed" | "resulted" | "settled" | "cancelled";
-} = {}) => {
-	await ensureThaiStockDailyDrawSchedule();
-	await closeExpiredOpenDraws();
-
-	return db
-		.select()
-		.from(draws)
-		.where(filters.status ? eq(draws.status, filters.status) : undefined)
-		.orderBy(desc(draws.createdAt))
-		.limit(filters.limit ?? 100)
-		.offset(filters.offset ?? 0);
 };
 
 export const closeDraw = async (drawId: string, meta: RequestMeta) => {

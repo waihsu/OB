@@ -15,19 +15,21 @@ import { requirePlayerSession } from "./middleware";
 import {
 	cancelPlayerBet,
 	changePlayerPassword,
-	getPlayerBetLimit,
-	getPlayerHomeDashboard,
-	getPlayerMe,
-	getPlayerSecuritySummary,
-	listPlayerSessions,
-	listPlayerBets,
-	listPlayerDraws,
-	listPlayerLedger,
 	placePlayerBet,
 	placePlayerBets,
 	revokeOtherPlayerSessions,
 	updatePlayerProfile,
-} from "./service";
+} from "./commands";
+import { getPlayerHomeDashboard } from "./dashboard-query";
+import {
+	getPlayerBetLimit,
+	getPlayerMe,
+	getPlayerSecuritySummary,
+	listPlayerBets,
+	listPlayerDraws,
+	listPlayerLedger,
+	listPlayerSessions,
+} from "./queries";
 import {
 	getPlayerNumberLimit,
 	getPlayerNumberLimits,
@@ -59,7 +61,11 @@ const playerBetQuerySchema = paginationQuerySchema.extend({
 	status: z.enum(["pending", "cancelled", "won", "lost"]).optional(),
 });
 
-const playerListQuerySchema = paginationQuerySchema;
+const playerListQuerySchema = paginationQuerySchema.extend({
+	// Results history must not page through future/open markets before reaching
+	// confirmed draws. This keeps the player-facing history small and accurate.
+	resultsOnly: z.enum(["true", "false"]).optional().transform((value) => value === "true" ? true : undefined),
+});
 
 const playerNumberLimitQuerySchema = z.object({
 	drawId: z.string().min(1).optional(),
@@ -85,6 +91,52 @@ const changePlayerPasswordSchema = z.object({
 });
 
 export const registerPlayerRoutes = (app: Hono) => {
+	// This is deliberately a small, read-only public surface for the mobile
+	// guest home. Do not add player, wallet, ticket, or bet data here: those
+	// remain behind requirePlayerSession below.
+	app.get("/public/market", async (c) => {
+		const [draws, results] = await Promise.all([
+			listPlayerDraws({ limit: 6 }),
+			listPlayerDraws({ limit: 4, resultsOnly: true }),
+		]);
+
+		let live: Awaited<ReturnType<typeof fetchThaiStockLive>> | null = null;
+		try {
+			live = await fetchThaiStockLive();
+		} catch {
+			// The public schedule and official draw results are still useful if the
+			// upstream live provider is briefly unavailable.
+		}
+
+		return ok(c, {
+			live: live
+				? {
+					date: live.live.date,
+					time: live.live.time,
+					twod: live.live.twod,
+				}
+				: null,
+			marketNotice: live?.holiday.name.trim() && live.holiday.name.trim().toUpperCase() !== "NULL"
+				? { date: live.holiday.date, message: live.holiday.name.trim() }
+				: null,
+			openMarkets: draws
+				.filter((draw) => draw.status === "open" || draw.status === "closed")
+				.map((draw) => ({
+					closeAt: draw.closeAt,
+					gameType: draw.gameType,
+					name: draw.name,
+					status: draw.status,
+				})),
+			recentResults: results.map((draw) => ({
+				closeAt: draw.closeAt,
+				gameType: draw.gameType,
+				name: draw.name,
+				result: draw.result,
+				settledAt: draw.settledAt,
+			})),
+		});
+	});
+
 	app.get("/player/events", requirePlayerSession, (c) => {
 		const actor = getPlayerActor(c);
 

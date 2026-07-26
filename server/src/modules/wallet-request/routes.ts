@@ -14,10 +14,9 @@ import { requirePlayerSession } from "../player/middleware";
 import {
 	cancelWalletRequest,
 	createWalletRequest,
-	listPlayerWalletRequests,
-	listWalletRequests,
 	reviewWalletRequest,
-} from "./service";
+} from "./commands";
+import { listPlayerWalletRequests, listWalletRequests } from "./queries";
 
 const walletRequestCreateSchema = z.object({
 	amount: positiveIntSchema,

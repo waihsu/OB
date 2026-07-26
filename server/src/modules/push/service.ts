@@ -2,6 +2,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../../database/postgres";
 import { playerPushTokens } from "../../database/schema/domain";
 import { createId } from "../../lib/ids";
+import { logError } from "../../lib/logger";
 
 export const registerPlayerPushToken = async (input: {
 	platform: "android" | "ios";
@@ -44,6 +45,6 @@ export const sendPlayerPushNotification = async (input: {
 		const invalidTokens = rows.filter((_, index) => payload.data?.[index]?.details?.error === "DeviceNotRegistered").map(({ token }) => token);
 		if (invalidTokens.length) await db.delete(playerPushTokens).where(inArray(playerPushTokens.token, invalidTokens));
 	} catch (error) {
-		console.error("Player push notification failed", error);
+		logError("push.delivery_failed", error, { destination: input.destination, userId: input.userId });
 	}
 };

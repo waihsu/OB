@@ -31,6 +31,13 @@ describe("getRateLimitPolicy", () => {
 		expect(getRateLimitPolicy("GET", "/player/dashboard")).toBeNull();
 		expect(getRateLimitPolicy("HEAD", "/health")).toBeNull();
 	});
+
+	test("rate limits the public guest market read", () => {
+		expect(getRateLimitPolicy("GET", "/public/market")).toMatchObject({
+			identity: "ip",
+			name: "public-market-read",
+		});
+	});
 });
 
 describe("getRateLimitKey", () => {

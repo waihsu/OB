@@ -1,15 +1,39 @@
 import { expect, test } from "bun:test";
 
 const testDatabaseUrl = Bun.env.TEST_DATABASE_URL ?? process.env.TEST_DATABASE_URL;
+const applicationDatabaseUrl = Bun.env.DATABASE_URL ?? process.env.DATABASE_URL;
 
 export const integrationEnabled = Boolean(testDatabaseUrl);
 
-if (integrationEnabled) {
-	if (!testDatabaseUrl?.toLowerCase().includes("test")) {
-		throw new Error("TEST_DATABASE_URL must include 'test' to run integration tests");
+if (testDatabaseUrl) {
+	const normalizedTestUrl = new URL(testDatabaseUrl);
+	const testDatabaseName = normalizedTestUrl.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
+
+	if (!/(^|[_-])test$/.test(testDatabaseName)) {
+		throw new Error("TEST_DATABASE_URL must use a database name ending in '_test' or '-test'");
 	}
 
-	const normalizedTestUrl = new URL(testDatabaseUrl);
+	const localTestHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
+	const permitsRemoteIntegrationTests =
+		Bun.env.ALLOW_REMOTE_INTEGRATION_TESTS === "true" ||
+		process.env.ALLOW_REMOTE_INTEGRATION_TESTS === "true";
+
+	if (!localTestHosts.has(normalizedTestUrl.hostname) && !permitsRemoteIntegrationTests) {
+		throw new Error(
+			"Remote integration tests are disabled. Set ALLOW_REMOTE_INTEGRATION_TESTS=true only for an isolated test database",
+		);
+	}
+
+	if (applicationDatabaseUrl) {
+		const applicationUrl = new URL(applicationDatabaseUrl);
+		const testTarget = `${normalizedTestUrl.hostname}:${normalizedTestUrl.port}/${testDatabaseName}`;
+		const applicationTarget = `${applicationUrl.hostname}:${applicationUrl.port}/${applicationUrl.pathname.replace(/^\/+|\/+$/g, "")}`;
+
+		if (testTarget === applicationTarget) {
+			throw new Error("TEST_DATABASE_URL must never point to the application's DATABASE_URL");
+		}
+	}
+
 	normalizedTestUrl.searchParams.set("sslmode", "disable");
 	Bun.env.DATABASE_URL = normalizedTestUrl.toString();
 	process.env.DATABASE_URL = normalizedTestUrl.toString();
@@ -85,7 +109,12 @@ export const integrationTest = integrationEnabled
 	? (name: string, callback: () => unknown | Promise<unknown>) =>
 			test(name, async () => {
 				await resetDatabase();
-				await callback();
+				try {
+					await callback();
+				} finally {
+					// Do not leave test identities or financial fixtures visible in a test DB.
+					await resetDatabase();
+				}
 			})
 	: test.skip;
 

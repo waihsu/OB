@@ -17,6 +17,7 @@
 		"build": "tsc",
 		"check:ops": "bun run src/scripts/operational-readiness.ts",
 		"db:backup": "bun run src/scripts/backup-database.ts",
+		"db:baseline": "bun run src/scripts/baseline-drizzle-migrations.ts",
 		"db:generate": "bunx --bun drizzle-kit generate",
 		"db:migrate": "bunx --bun drizzle-kit migrate",
 		"db:migrate:test": "bunx --bun drizzle-kit migrate --config drizzle.test.config.ts",

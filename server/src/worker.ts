@@ -1,4 +1,5 @@
 import type { App } from "./app";
+import { logError, logger } from "./lib/logger";
 
 type DurableObjectNamespaceLike = {
 	get(id: unknown): { fetch: (request: Request) => Promise<Response> };
@@ -108,7 +109,7 @@ const websocketResponse = async (
 		);
 	} catch (err) {
 		// Durable Object fetch failed (network or DO runtime error)
-		console.error("Realtime hub internal fetch failed:", err);
+		logError("realtime.hub_fetch_failed", err);
 		return new Response("Realtime hub unavailable", { status: 503 });
 	}
 };
@@ -169,18 +170,16 @@ export default {
 		const [
 			{ createRequestDatabaseState, runWithDatabaseState },
 			{ runWithRealtimeRuntime },
-			{ syncThaiStockDraws },
-			{ closeExpiredOpenDraws, autoSettleResultedDraws },
+			{ runScheduledDrawLifecycle },
 		] = await Promise.all([
 			import("./database/postgres"),
 			import("./modules/realtime/runtime"),
-			import("./modules/thai-stock/service"),
-			import("./modules/draw/service"),
+			import("./modules/draw/lifecycle"),
 		]);
 		const databaseState = await createRequestDatabaseState();
 
 		try {
-			await runWithDatabaseState(databaseState, async () =>
+			const lifecycle = await runWithDatabaseState(databaseState, async () =>
 				runWithRealtimeRuntime(
 					{
 						executionContext: executionContext as {
@@ -188,15 +187,19 @@ export default {
 						},
 						hub: bindings.REALTIME_HUB,
 					},
-					async () => {
-						// Close any expired open draws before syncing external draw sources
-						// Close expired draws, sync external results, then auto-settle resulted draws
-						await closeExpiredOpenDraws();
-						await syncThaiStockDraws();
-						await autoSettleResultedDraws();
-					},
+					() => runScheduledDrawLifecycle(),
 				),
 			);
+
+			logger.info("draw.lifecycle.completed", {
+				closedDraws: lifecycle.closedDraws.length,
+				settledDraws: lifecycle.settlements.filter((item) => item.settled).length,
+				thaiStockCreated: lifecycle.thaiStockSync.created,
+				thaiStockUpdated: lifecycle.thaiStockSync.updated,
+			});
+		} catch (error) {
+			logError("draw.lifecycle.failed", error);
+			throw error;
 		} finally {
 			await databaseState.close();
 		}

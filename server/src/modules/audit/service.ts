@@ -2,6 +2,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { db } from "../../database/postgres";
 import { auditLogs } from "../../database/schema/domain";
 import { createId } from "../../lib/ids";
+import { logError } from "../../lib/logger";
 import {
 	createAdminEventFromAudit,
 	publishAdminEvent,
@@ -43,7 +44,7 @@ export const writeAuditLog = async (
 			userAgent: input.userAgent ?? null,
 		});
 	} catch (err) {
-		console.error("writeAuditLog: failed to insert audit log:", err);
+		logError("audit.write_failed", err, { action: input.action, entityType: input.entityType });
 		// swallow errors to avoid crashing callers (especially scheduled jobs)
 		return;
 	}
@@ -57,7 +58,7 @@ export const writeAuditLog = async (
 			}),
 		);
 	} catch (err) {
-		console.error("writeAuditLog: failed to publish admin event:", err);
+		logError("audit.realtime_publish_failed", err, { action: input.action, entityType: input.entityType });
 	}
 };
 

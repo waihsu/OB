@@ -4,14 +4,14 @@ import { user } from "../database/schema/auth";
 import { profiles, wallets } from "../database/schema/domain";
 import { placeBet } from "../modules/bet/service";
 import { closeDraw, createDraw, setDrawResult } from "../modules/draw/service";
-import { signOffDailyReport } from "../modules/report/service";
+import { signOffDailyReport } from "../modules/report/commands";
 import { settleDraw } from "../modules/settlement/service";
 import { listLedgerEntries } from "../modules/wallet/service";
 import { listAuditLogs } from "../modules/audit/service";
 import {
 	createWalletRequest,
 	reviewWalletRequest,
-} from "../modules/wallet-request/service";
+} from "../modules/wallet-request/commands";
 
 if ((Bun.env.SMOKE_CONFIRM ?? process.env.SMOKE_CONFIRM) !== "1") {
 	throw new Error("Set SMOKE_CONFIRM=1 to run the admin smoke flow");

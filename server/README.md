@@ -84,16 +84,25 @@ Do not run `db:push` against production as a release shortcut. Generate and revi
 
 `bun run seed` is intentionally development-only. It creates demo accounts and refuses to run when `NODE_ENV=production`.
 
-Use `bun run bootstrap:admin` to create or reset exactly one production administrator. It never creates demo accounts, does not alter an existing wallet balance, and requires an explicit email confirmation. Set the variables only in the terminal session, not in `.env` or Git:
+Use `bun run bootstrap:admin` to create or reset exactly one production administrator. It never creates demo accounts, does not alter an existing wallet balance, and requires an explicit email confirmation. Set the variables in the uncommitted `server/.env` file or a one-time terminal session—never in Git:
 
 ```powershell
 $env:BOOTSTRAP_ADMIN_NAME="Admin"
 $env:BOOTSTRAP_ADMIN_EMAIL="admin@example.com"
 $env:BOOTSTRAP_ADMIN_PASSWORD="use-a-new-strong-password"
 $env:BOOTSTRAP_ADMIN_CONFIRM="admin@example.com"
+$env:BOOTSTRAP_KPAY_ACCOUNT_NAME="OB KPay"
+$env:BOOTSTRAP_KPAY_PHONE="09xxxxxxxxx"
+$env:BOOTSTRAP_WAVEPAY_ACCOUNT_NAME="OB WavePay"
+$env:BOOTSTRAP_WAVEPAY_PHONE="09xxxxxxxxx"
 bun run bootstrap:admin
-Remove-Item Env:BOOTSTRAP_ADMIN_NAME,Env:BOOTSTRAP_ADMIN_EMAIL,Env:BOOTSTRAP_ADMIN_PASSWORD,Env:BOOTSTRAP_ADMIN_CONFIRM
+Remove-Item Env:BOOTSTRAP_ADMIN_NAME,Env:BOOTSTRAP_ADMIN_EMAIL,Env:BOOTSTRAP_ADMIN_PASSWORD,Env:BOOTSTRAP_ADMIN_CONFIRM,Env:BOOTSTRAP_KPAY_ACCOUNT_NAME,Env:BOOTSTRAP_KPAY_PHONE,Env:BOOTSTRAP_WAVEPAY_ACCOUNT_NAME,Env:BOOTSTRAP_WAVEPAY_PHONE
 ```
+
+The bootstrap command creates or updates the administrator and two player-facing
+payment accounts (`KPay` and `WavePay`). Their labels and player instructions can
+be customized with the matching `BOOTSTRAP_*_LABEL` and `BOOTSTRAP_*_INSTRUCTIONS`
+variables in `.env`. It does not print account names or phone numbers.
 
 Before running it, verify `server/.env` targets the same production database configured as the Worker's `DATABASE_URL` secret.
 

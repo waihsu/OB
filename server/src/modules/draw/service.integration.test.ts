@@ -145,7 +145,8 @@ describe("draw service integration", () => {
 
 	integrationTest("auto-closes open draws after their close time", async () => {
 		const { db, domainSchema } = await loadIntegrationDb();
-		const { createDraw, listDraws } = await import("./service");
+		const { listDraws } = await import("./queries");
+		const { closeExpiredOpenDraws, createDraw } = await import("./service");
 		const now = new Date();
 
 		await createTestUser("admin-draw-auto-close");
@@ -159,6 +160,17 @@ describe("draw service integration", () => {
 			{ actorUserId: "admin-draw-auto-close" },
 		);
 
+		const listedBeforeLifecycle = await listDraws({ status: "open" });
+		const [beforeLifecycle] = await db
+			.select()
+			.from(domainSchema.draws)
+			.where(eq(domainSchema.draws.id, draw.id))
+			.limit(1);
+
+		expect(beforeLifecycle?.status).toBe("open");
+		expect(listedBeforeLifecycle.some((item) => item.id === draw.id)).toBe(true);
+
+		await closeExpiredOpenDraws(now);
 		const listed = await listDraws({ status: "closed" });
 		const [storedDraw] = await db
 			.select()
