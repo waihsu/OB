@@ -80,13 +80,18 @@ export function WalletRequestDesktopTable({
 										<TypeBadge type={request.type} />
 										<StatusBadge status={request.status} />
 									</div>
-									<div className="inline-flex flex-col rounded-md border bg-muted/20 px-3 py-2 text-xs">
-										<span className="text-muted-foreground">Wallet move</span>
-										<span className="mt-1 font-semibold">
-											{request.type === "deposit" ? "+" : "-"}
-											{formatAmount(request.amount)}
-										</span>
-									</div>
+							<div className="inline-flex flex-col rounded-md border bg-muted/20 px-3 py-2 text-xs">
+									<span className="text-muted-foreground">
+										{request.status === "pending" ? "On approval" : "Wallet movement"}
+									</span>
+									<span className="mt-1 font-semibold">
+										{request.status === "approved"
+											? `${request.type === "deposit" ? "+" : "-"}${formatAmount(request.amount)}`
+											: request.status === "pending"
+												? `${request.type === "deposit" ? "+" : "-"}${formatAmount(request.amount)}`
+												: "No wallet movement"}
+									</span>
+								</div>
 								</div>
 							</td>
 							<td className="px-4 py-4">
@@ -99,7 +104,9 @@ export function WalletRequestDesktopTable({
 								<div className="mt-2 leading-relaxed">
 									Player note: {request.note ?? "-"}
 								</div>
-								{request.reviewedAt ? (
+								{request.status === "cancelled" ? (
+									<div className="mt-2">Cancelled by player. No wallet movement.</div>
+								) : request.reviewedAt ? (
 									<div className="mt-2">Reviewed {formatDateTime(request.reviewedAt)}</div>
 								) : (
 									<div className="mt-2">Awaiting operator decision</div>

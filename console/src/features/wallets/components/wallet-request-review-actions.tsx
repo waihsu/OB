@@ -22,6 +22,16 @@ export function WalletRequestReviewActions({
 	request: WalletRequest;
 	reviewNote: string;
 }) {
+	if (request.status !== "pending") {
+		return (
+			<p className="rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">
+				{request.status === "cancelled"
+					? "Cancelled by the player. No review action is available."
+					: "This request has already been reviewed."}
+			</p>
+		);
+	}
+
 	const disabled = !canOperate || request.status !== "pending" || isBusy;
 
 	return (

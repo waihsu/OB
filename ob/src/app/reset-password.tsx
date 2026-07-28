@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { resetPlayerPassword } from "@/lib/player-auth";
+import { useMountedRef } from "@/lib/use-mounted-ref";
 import { appRadius, useAppTheme } from "@/theme/tokens";
 
 export default function ResetPasswordScreen() {
@@ -14,6 +15,13 @@ export default function ResetPasswordScreen() {
 	const [error, setError] = useState(params.error ? "This password reset link is invalid or has expired." : null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [isComplete, setIsComplete] = useState(false);
+	const mountedRef = useMountedRef();
+
+	useEffect(() => {
+		if (!isComplete) return;
+		const redirectTimer = setTimeout(() => router.replace("/sign-in"), 900);
+		return () => clearTimeout(redirectTimer);
+	}, [isComplete]);
 
 	const submit = async () => {
 		if (!token) {
@@ -33,12 +41,11 @@ export default function ResetPasswordScreen() {
 		setIsSubmitting(true);
 		try {
 			await resetPlayerPassword({ newPassword: password, token });
-			setIsComplete(true);
-			setTimeout(() => router.replace("/sign-in"), 900);
+			if (mountedRef.current) setIsComplete(true);
 		} catch (caught) {
-			setError(caught instanceof Error ? caught.message : "Unable to reset your password.");
+			if (mountedRef.current) setError(caught instanceof Error ? caught.message : "Unable to reset your password.");
 		} finally {
-			setIsSubmitting(false);
+			if (mountedRef.current) setIsSubmitting(false);
 		}
 	};
 

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { signUpPlayerWithEmail } from "@/lib/player-auth";
+import { useMountedRef } from "@/lib/use-mounted-ref";
 import { appRadius, useAppTheme } from "@/theme/tokens";
 
 export default function SignUpScreen() {
@@ -15,6 +16,7 @@ export default function SignUpScreen() {
 	const [acceptTerms, setAcceptTerms] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	const mountedRef = useMountedRef();
 
 	const submit = async () => {
 		const normalizedName = name.trim();
@@ -31,9 +33,9 @@ export default function SignUpScreen() {
 			await signUpPlayerWithEmail({ email: normalizedEmail, name: normalizedName, password });
 			router.replace({ pathname: "/verify-email", params: { email: normalizedEmail } });
 		} catch (caught) {
-			setError(caught instanceof Error ? caught.message : "Unable to create your player account.");
+			if (mountedRef.current) setError(caught instanceof Error ? caught.message : "Unable to create your player account.");
 		} finally {
-			setIsSubmitting(false);
+			if (mountedRef.current) setIsSubmitting(false);
 		}
 	};
 

@@ -6,6 +6,10 @@ import { playerApiFetch } from "./api";
 
 export type PushDestination = "results" | "support" | "tickets" | "wallet";
 
+type PushRegistrationResult =
+	| { registered: false; reason: "physical-device-required" | "permission-denied" | "missing-project-id" | "token-request-cancelled" }
+	| { registered: true; token: string };
+
 Notifications.setNotificationHandler({
 	handleNotification: async () => ({
 		shouldPlaySound: true,
@@ -17,7 +21,10 @@ Notifications.setNotificationHandler({
 
 const getProjectId = () => Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
 
-export const registerPushNotifications = async () => {
+const isCancelledRequest = (error: unknown) =>
+	error instanceof Error && /fetch request has been canceled|aborted|cancelled/i.test(error.message);
+
+export const registerPushNotifications = async (): Promise<PushRegistrationResult> => {
 	if (!Device.isDevice) return { registered: false, reason: "physical-device-required" as const };
 
 	if (Platform.OS === "android") {
@@ -35,7 +42,13 @@ export const registerPushNotifications = async () => {
 	const projectId = getProjectId();
 	if (!projectId) return { registered: false, reason: "missing-project-id" as const };
 
-	const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+	let token: string;
+	try {
+		token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+	} catch (error) {
+		if (isCancelledRequest(error)) return { registered: false, reason: "token-request-cancelled" };
+		throw error;
+	}
 	await playerApiFetch("/player/push-tokens", {
 		body: JSON.stringify({ platform: Platform.OS === "ios" ? "ios" : "android", token }),
 		method: "POST",

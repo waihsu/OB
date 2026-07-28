@@ -89,7 +89,11 @@ export function WalletRequestMobileList({
 								<div className="text-xs font-medium uppercase text-muted-foreground">
 									Review
 								</div>
-								{request.reviewedAt ? (
+								{request.status === "cancelled" ? (
+									<div className="mt-1 text-xs text-muted-foreground">
+										Cancelled by player. No wallet movement.
+									</div>
+								) : request.reviewedAt ? (
 									<div className="mt-1 text-xs text-muted-foreground">
 										Reviewed {formatDateTime(request.reviewedAt)}
 									</div>
@@ -113,10 +117,15 @@ export function WalletRequestMobileList({
 								</div>
 							</div>
 							<div className="rounded-md border bg-muted/30 px-3 py-2">
-								<div className="text-muted-foreground">Wallet move</div>
+								<div className="text-muted-foreground">
+									{request.status === "pending" ? "On approval" : "Wallet movement"}
+								</div>
 								<div className="mt-1 font-semibold">
-									{request.type === "deposit" ? "+" : "-"}
-									{formatAmount(request.amount)}
+									{request.status === "approved"
+										? `${request.type === "deposit" ? "+" : "-"}${formatAmount(request.amount)}`
+										: request.status === "pending"
+											? `${request.type === "deposit" ? "+" : "-"}${formatAmount(request.amount)}`
+											: "No wallet movement"}
 								</div>
 							</div>
 						</div>
