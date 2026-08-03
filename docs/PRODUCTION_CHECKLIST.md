@@ -28,11 +28,20 @@ Use this before promoting OB beyond demo usage.
 - Confirm player auth uses `/api/player/auth/*`.
 - Promote the first real admin with `bun run admin:promote`, or run `bun run seed` only after setting strong seed passwords for the real admin and demo accounts.
 - Never run `bun run seed` in production with default development passwords.
+- `bun run seed` must remain local-only; use `bootstrap:admin` for the approved
+  production administrator and never use demo data to repair production.
 - Run `bun run check:ops` from the repo root.
-- Run `TEST_DATABASE_URL=postgres://... bun run --cwd server test:integration` against a disposable migrated database.
+- Run `db:migrate:test` and `test:integration` only against a disposable local
+  test database, with `RUN_INTEGRATION_TESTS=true` and
+  `ALLOW_DESTRUCTIVE_TEST_DATABASE=true` set for that terminal session.
 - Run `SMOKE_CONFIRM=1 bun run smoke:admin-flow` against a staging database first; confirm the output includes daily report sign-off details.
 - Run `bun run load:test` from `server` against staging or a production-like local server, and record the recommended read-request worker result. Use an isolated staging database for authenticated bet and wallet load tests.
 - Configure database backups and test restore on a non-production database.
+- Set a database history/snapshot retention policy that is longer than the time
+  needed to detect an incident; a short history window is not a backup.
+- Keep production and test database credentials separate. Rotate a production
+  database credential immediately if it appears in a chat, screenshot, log, or
+  source file.
 
 ## Operational Minimums
 

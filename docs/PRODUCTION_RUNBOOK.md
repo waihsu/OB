@@ -59,8 +59,20 @@ The command fails on missing required env, unreachable database, unsafe producti
 Run integration tests with a disposable migrated database before release:
 
 ```sh
-TEST_DATABASE_URL=postgres://... bun run --cwd server test:integration
+TEST_DATABASE_URL=postgres://localhost:5432/ob_test \
+RUN_INTEGRATION_TESTS=true \
+ALLOW_DESTRUCTIVE_TEST_DATABASE=true \
+bun run --cwd server db:migrate:test
+
+TEST_DATABASE_URL=postgres://localhost:5432/ob_test \
+RUN_INTEGRATION_TESTS=true \
+ALLOW_DESTRUCTIVE_TEST_DATABASE=true \
+bun run --cwd server test:integration
 ```
+
+Do not set those confirmations in a production environment. Remote test
+databases require one more deliberate confirmation:
+`ALLOW_REMOTE_INTEGRATION_TESTS=true`.
 
 ## Backups
 
@@ -180,3 +192,33 @@ Treat the result as an environment-specific capacity check, not a permanent prod
 - If settlement or cancellation was retried, verify ledger entries and audit logs before doing manual wallet adjustments.
 - If daily close sign-off fails, verify `daily_report_signoffs`, report audit logs, and whether the report date was already signed.
 - If backup fails, verify `pg_dump` is installed and `DATABASE_URL` points to the intended database.
+
+## Suspected Database Credential Exposure
+
+Treat a copied connection string as exposed. Do not wait for attribution before
+containing access.
+
+1. Pause non-essential production writes and create a backup or a read-only
+   forensic branch if the recovery window still permits it.
+2. Rotate the database password in Neon. Do not paste the new URL into tickets,
+   chat, Git, screenshots, or commands that print it.
+3. Update the local, uncommitted `server/.env` only on the trusted operator
+   machine.
+4. Set the new value interactively as the Worker's `DATABASE_URL` secret:
+
+   ```sh
+   cd server
+   bunx wrangler secret put DATABASE_URL --config wrangler.jsonc
+   ```
+
+5. Deploy the Worker, then check `/health/ready` with the health-check token.
+6. Change the passwords for affected administrator accounts and invalidate
+   sessions if auth credentials might also have been exposed.
+7. Record the incident time window, backup/restore decision, and the rotated
+   credential identifiers in a private incident record. Never record secret
+   values.
+
+Cloudflare Worker logs cannot show direct PostgreSQL connections. A missing API
+write in Worker logs therefore narrows an incident to database-console access,
+direct database credentials, or an approved maintenance command; it does not
+identify the actor by itself.

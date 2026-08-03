@@ -1,9 +1,34 @@
 import { defineConfig } from "drizzle-kit";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
+const integrationRunConfirmed = process.env.RUN_INTEGRATION_TESTS === "true";
+const destructiveTestDatabaseConfirmed =
+	process.env.ALLOW_DESTRUCTIVE_TEST_DATABASE === "true";
 
 if (!databaseUrl) {
 	throw new Error("TEST_DATABASE_URL is required for test migrations");
+}
+
+if (!integrationRunConfirmed || !destructiveTestDatabaseConfirmed) {
+	throw new Error(
+		"Test migrations are disabled by default. Set RUN_INTEGRATION_TESTS=true and ALLOW_DESTRUCTIVE_TEST_DATABASE=true only for an isolated test database.",
+	);
+}
+
+const parsedDatabaseUrl = new URL(databaseUrl);
+const databaseName = parsedDatabaseUrl.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
+
+if (!/(^|[_-])test$/.test(databaseName)) {
+	throw new Error("TEST_DATABASE_URL must use a database name ending in '_test' or '-test'");
+}
+
+const localTestHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
+const permitsRemoteIntegrationTests = process.env.ALLOW_REMOTE_INTEGRATION_TESTS === "true";
+
+if (!localTestHosts.has(parsedDatabaseUrl.hostname) && !permitsRemoteIntegrationTests) {
+	throw new Error(
+		"Remote test migrations are disabled. Set ALLOW_REMOTE_INTEGRATION_TESTS=true only for an isolated test database.",
+	);
 }
 
 export default defineConfig({

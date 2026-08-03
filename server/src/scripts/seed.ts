@@ -256,6 +256,15 @@ try {
 		);
 	}
 
+	const databaseHost = new URL(env.DATABASE_URL).hostname;
+	const localDatabaseHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+	if (!localDatabaseHosts.has(databaseHost)) {
+		throw new Error(
+			"Demo seeding is restricted to a local database. Remote databases must be populated through an approved migration or bootstrap procedure.",
+		);
+	}
+
 	const results = [];
 
 	for (const seed of seedAccounts) {

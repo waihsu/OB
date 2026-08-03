@@ -2,10 +2,37 @@ import { expect, test } from "bun:test";
 
 const testDatabaseUrl = Bun.env.TEST_DATABASE_URL ?? process.env.TEST_DATABASE_URL;
 const applicationDatabaseUrl = Bun.env.DATABASE_URL ?? process.env.DATABASE_URL;
+const integrationRunConfirmed =
+	(Bun.env.RUN_INTEGRATION_TESTS ?? process.env.RUN_INTEGRATION_TESTS) === "true";
+const destructiveTestDatabaseConfirmed =
+	(Bun.env.ALLOW_DESTRUCTIVE_TEST_DATABASE ??
+		process.env.ALLOW_DESTRUCTIVE_TEST_DATABASE) === "true";
 
-export const integrationEnabled = Boolean(testDatabaseUrl);
+/**
+ * Integration tests reset every table before and after each case. A test
+ * database URL alone must never be enough to permit that destructive action:
+ * Bun automatically loads .env files, so an accidental `bun test` could
+ * otherwise wipe whichever database was configured there.
+ */
+if (testDatabaseUrl && !integrationRunConfirmed) {
+	throw new Error(
+		"Integration tests are disabled by default. Set RUN_INTEGRATION_TESTS=true and ALLOW_DESTRUCTIVE_TEST_DATABASE=true only for an isolated test database.",
+	);
+}
 
-if (testDatabaseUrl) {
+if (integrationRunConfirmed && !testDatabaseUrl) {
+	throw new Error("RUN_INTEGRATION_TESTS=true requires TEST_DATABASE_URL.");
+}
+
+if (integrationRunConfirmed && !destructiveTestDatabaseConfirmed) {
+	throw new Error(
+		"Integration tests reset all test tables. Set ALLOW_DESTRUCTIVE_TEST_DATABASE=true only after verifying TEST_DATABASE_URL is isolated.",
+	);
+}
+
+export const integrationEnabled = integrationRunConfirmed && Boolean(testDatabaseUrl);
+
+if (integrationEnabled && testDatabaseUrl) {
 	const normalizedTestUrl = new URL(testDatabaseUrl);
 	const testDatabaseName = normalizedTestUrl.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
 

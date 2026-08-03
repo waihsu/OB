@@ -69,20 +69,30 @@ Drizzle migrations are stored in `drizzle/` and are the source of truth for data
 bun run db:migrate
 ```
 
-Integration tests must use a dedicated database whose URL contains `test`:
+Integration tests and test migrations reset tables, so they are disabled by
+default. They must use an isolated database whose name ends in `_test` or
+`-test`. Localhost is required unless a separate, isolated remote test database
+is deliberately approved.
 
 ```powershell
 $env:TEST_DATABASE_URL="postgres://postgres:postgres@localhost:5432/ob_test"
-$env:DATABASE_URL=$env:TEST_DATABASE_URL
-bun run db:migrate
+$env:RUN_INTEGRATION_TESTS="true"
+$env:ALLOW_DESTRUCTIVE_TEST_DATABASE="true"
+bun run db:migrate:test
 bun run test:integration
 ```
+
+Never point `TEST_DATABASE_URL` at the application database, and never put the
+test confirmations in a shared or production environment file. A remote test
+database additionally requires `ALLOW_REMOTE_INTEGRATION_TESTS=true`.
 
 Do not run `db:push` against production as a release shortcut. Generate and review a migration, take a backup, apply it, then deploy the matching Worker.
 
 ## Production Administrator
 
 `bun run seed` is intentionally development-only. It creates demo accounts and refuses to run when `NODE_ENV=production`.
+It also refuses every remote database target, even if a local `.env` accidentally
+sets `NODE_ENV=development`.
 
 Use `bun run bootstrap:admin` to create or reset exactly one production administrator. It never creates demo accounts, does not alter an existing wallet balance, and requires an explicit email confirmation. Set the variables in the uncommitted `server/.env` file or a one-time terminal session—never in Git:
 
