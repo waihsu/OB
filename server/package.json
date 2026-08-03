@@ -22,6 +22,7 @@
 		"db:migrate": "bunx --bun drizzle-kit migrate",
 		"db:migrate:test": "bunx --bun drizzle-kit migrate --config drizzle.test.config.ts",
 		"db:push": "bunx --bun drizzle-kit push",
+		"db:provision-runtime-role": "bun run src/scripts/provision-runtime-db-role.ts",
 		"db:restore": "bun run src/scripts/restore-database.ts",
 		"db:studio": "bunx --bun drizzle-kit studio",
 		"dev": "bun --watch run src/index.ts",

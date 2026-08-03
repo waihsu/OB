@@ -218,6 +218,11 @@ containing access.
    credential identifiers in a private incident record. Never record secret
    values.
 
+After immediate containment, move the Worker to a dedicated runtime database
+role with `bun run db:provision-runtime-role`. Keep the owner connection for
+migrations and incident maintenance only; the running Worker should not have
+schema or `TRUNCATE` privileges.
+
 Cloudflare Worker logs cannot show direct PostgreSQL connections. A missing API
 write in Worker logs therefore narrows an incident to database-console access,
 direct database credentials, or an approved maintenance command; it does not
