@@ -1,5 +1,8 @@
 export const readRuntimeEnv = (key: string) => Bun.env[key] ?? process.env[key];
 
+export const getMaintenanceDatabaseUrl = (applicationDatabaseUrl: string) =>
+	readRuntimeEnv("DATABASE_OWNER_URL")?.trim() || applicationDatabaseUrl;
+
 export const buildPostgresCliEnv = (databaseUrl: string) => {
 	const database = new URL(databaseUrl);
 	const cliEnv: Record<string, string> = {};

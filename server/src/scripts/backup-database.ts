@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { env } from "../config/env";
 import {
 	buildPostgresCliEnv,
+	getMaintenanceDatabaseUrl,
 	readRuntimeEnv,
 	runPostgresCli,
 } from "./lib/pg-cli";
@@ -26,7 +27,7 @@ const main = async () => {
 			"--file",
 			outputPath,
 		],
-		buildPostgresCliEnv(env.DATABASE_URL),
+		buildPostgresCliEnv(getMaintenanceDatabaseUrl(env.DATABASE_URL)),
 	);
 
 	console.log(

@@ -13,6 +13,8 @@ bun run dev
 
 The local API listens on `http://localhost:3000` by default. Keep `DATABASE_URL`, `BETTER_AUTH_SECRET`, application origins, and rate-limit settings in `server/.env`; use [.env.example](.env.example) as the complete variable reference.
 
+Production uses a restricted database role. Set `DATABASE_RUNTIME_ROLE` to the same username embedded in the Worker `DATABASE_URL`; the runtime rejects an owner-role URL when the two do not match. Keep `DATABASE_OWNER_URL` only on a trusted maintenance machine: Drizzle migrations, backups, restores, and runtime-role provisioning prefer it when present. Never set `DATABASE_OWNER_URL` in the deployed Worker.
+
 Generate a local auth secret with:
 
 ```sh

@@ -62,6 +62,7 @@
   "vars": {
     "APP_NAME": "OB",
     "NODE_ENV": "production",
+    "DATABASE_RUNTIME_ROLE": "ob_runtime",
     "BETTER_AUTH_URL": "https://obapi.hsuwai.space",
     "UPLOADTHING_CALLBACK_URL": "https://obapi.hsuwai.space/api/uploadthing",
     "CORS_ORIGINS": "https://player.hsuwai.space,https://obadmin.hsuwai.space,https://obapi.hsuwai.space",

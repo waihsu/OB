@@ -1,6 +1,6 @@
 import { Client } from "pg";
 import { env } from "../config/env";
-import { readRuntimeEnv } from "./lib/pg-cli";
+import { getMaintenanceDatabaseUrl, readRuntimeEnv } from "./lib/pg-cli";
 
 const localDatabaseHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
 const roleNamePattern = /^[a-z][a-z0-9_]{2,62}$/;
@@ -23,7 +23,8 @@ const runtimeDeleteTables = ["session", "verification", "player_push_tokens"];
 const main = async () => {
 	const runtimeRole = requireRuntimeEnv("RUNTIME_DB_ROLE");
 	const runtimePassword = requireRuntimeEnv("RUNTIME_DB_PASSWORD");
-	const parsedDatabaseUrl = new URL(env.DATABASE_URL);
+	const maintenanceDatabaseUrl = getMaintenanceDatabaseUrl(env.DATABASE_URL);
+	const parsedDatabaseUrl = new URL(maintenanceDatabaseUrl);
 	const databaseName = decodeURIComponent(parsedDatabaseUrl.pathname.replace(/^\/+/, ""));
 
 	if (!roleNamePattern.test(runtimeRole)) {
@@ -56,7 +57,7 @@ const main = async () => {
 		);
 	}
 
-	const client = new Client({ connectionString: env.DATABASE_URL });
+	const client = new Client({ connectionString: maintenanceDatabaseUrl });
 	const quotedRole = quoteIdentifier(runtimeRole);
 	const quotedDatabase = quoteIdentifier(databaseName);
 

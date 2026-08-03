@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { Client } from "pg";
 import { env } from "../config/env";
+import { getMaintenanceDatabaseUrl } from "./lib/pg-cli";
 
 type Journal = {
 	entries: Array<{ tag: string; when: number }>;
@@ -45,7 +46,9 @@ const migrationRows = async () => {
 };
 
 const main = async () => {
-	const client = new Client({ connectionString: env.DATABASE_URL });
+	const client = new Client({
+		connectionString: getMaintenanceDatabaseUrl(env.DATABASE_URL),
+	});
 	await client.connect();
 
 	try {

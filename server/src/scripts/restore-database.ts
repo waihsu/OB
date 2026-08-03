@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { env } from "../config/env";
 import {
 	buildPostgresCliEnv,
+	getMaintenanceDatabaseUrl,
 	readRuntimeEnv,
 	runPostgresCli,
 } from "./lib/pg-cli";
@@ -34,7 +35,7 @@ const main = async () => {
 	const backupFile = resolve(requireRuntimeEnv("BACKUP_FILE"));
 	await stat(backupFile);
 
-	const pgEnv = buildPostgresCliEnv(env.DATABASE_URL);
+	const pgEnv = buildPostgresCliEnv(getMaintenanceDatabaseUrl(env.DATABASE_URL));
 	const databaseName = pgEnv.PGDATABASE;
 
 	if (!databaseName) {

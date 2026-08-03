@@ -125,6 +125,17 @@ const corsOrigins = parseOrigins(
 );
 const nodeEnv = optionalEnv("NODE_ENV", "development");
 const healthCheckToken = readEnv("HEALTH_CHECK_TOKEN")?.trim();
+const databaseUrl = requireEnv("DATABASE_URL");
+const databaseRuntimeRole = readEnv("DATABASE_RUNTIME_ROLE")?.trim();
+const forbiddenProductionDatabaseRoles = new Set(["neondb_owner", "postgres"]);
+
+const getDatabaseUsername = (connectionString: string) => {
+	try {
+		return new URL(connectionString).username;
+	} catch {
+		throw new Error("DATABASE_URL must be a valid PostgreSQL connection URL");
+	}
+};
 
 if (nodeEnv === "production" && isLocalOrigin(betterAuthOrigin)) {
 	throw new Error("BETTER_AUTH_URL must not point to localhost in production");
@@ -144,6 +155,28 @@ if (nodeEnv === "production" && resendApiKey && isLocalOrigin(consoleAppUrl)) {
 
 if (nodeEnv === "production" && !healthCheckToken) {
 	throw new Error("HEALTH_CHECK_TOKEN is required in production");
+}
+
+if (nodeEnv === "production" && !databaseRuntimeRole) {
+	throw new Error("DATABASE_RUNTIME_ROLE is required in production");
+}
+
+if (
+	nodeEnv === "production" &&
+	forbiddenProductionDatabaseRoles.has(databaseRuntimeRole?.toLowerCase() ?? "")
+) {
+	throw new Error(
+		"DATABASE_RUNTIME_ROLE must be a restricted application role, not a database owner role",
+	);
+}
+
+if (
+	nodeEnv === "production" &&
+	getDatabaseUsername(databaseUrl) !== databaseRuntimeRole
+) {
+	throw new Error(
+		"DATABASE_URL must use the configured DATABASE_RUNTIME_ROLE in production",
+	);
 }
 
 if (!/^[a-z][a-z\d+.-]*:\/\/$/i.test(mobileAppScheme)) {
@@ -190,7 +223,7 @@ export const env = {
 	DATABASE_IDLE_TIMEOUT_MS: numberEnv("DATABASE_IDLE_TIMEOUT_MS", 30_000),
 	DATABASE_POOL_MAX: numberEnv("DATABASE_POOL_MAX", 10),
 	DATABASE_SSL: parsePgSsl(),
-	DATABASE_URL: requireEnv("DATABASE_URL"),
+	DATABASE_URL: databaseUrl,
 	GOOGLE_CLIENT_ID: googleClientId,
 	GOOGLE_CLIENT_SECRET: googleClientSecret,
 	HEALTH_CHECK_TOKEN: healthCheckToken,
