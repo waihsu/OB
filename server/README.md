@@ -30,6 +30,7 @@ bun run auth:secret
 | Integration tests | `bun run test:integration` |
 | Generate migration | `bun run db:generate` |
 | Apply migration | `bun run db:migrate` |
+| Verify runtime DB permissions | `bun run db:verify-runtime-role` |
 | Operational readiness | `bun run check:ops` |
 | Create or reset the production administrator | `bun run bootstrap:admin` |
 | Promote first admin | `ADMIN_EMAIL=admin@example.com bun run admin:promote` |
@@ -88,34 +89,52 @@ Never point `TEST_DATABASE_URL` at the application database, and never put the
 test confirmations in a shared or production environment file. A remote test
 database additionally requires `ALLOW_REMOTE_INTEGRATION_TESTS=true`.
 
-Do not run `db:push` against production as a release shortcut. Generate and review a migration, take a backup, apply it, then deploy the matching Worker.
+For a controlled security drill, use a short-lived, schema-only Neon branch:
+
+1. Copy `security-test.env.example` to the ignored `security-test.env` file.
+2. In that branch, create a fresh database named `ob_security_test` owned by
+   `neondb_owner`. Do not use the schema-only clone's `neondb` database.
+3. Paste only the new database's owner connection string into
+   `TEST_DATABASE_URL`.
+4. Run `bun --env-file=security-test.env run db:migrate:test`, then
+   `bun run test:security`.
+
+This command deliberately truncates the test branch before and after every
+case. It refuses the production target. Do not place a production URL in the
+file.
+
+`db:push` is blocked in production and also requires explicit confirmation for
+remote development branches. Generate and review a migration, take a backup,
+apply it with `db:migrate`, re-sync the runtime permissions, then deploy the
+matching Worker.
 
 ## Production Runtime Database Role
 
 The Worker should use a dedicated login role rather than the database owner.
 `bun run db:provision-runtime-role` grants the application only `SELECT`,
 `INSERT`, and `UPDATE` across application tables, plus narrowly required
-`DELETE` access for sessions, verification records, and player push tokens. It
-does not grant schema creation, `TRUNCATE`, database ownership, or role
+`DELETE` access for sessions, verification records, player push tokens, and
+expired rate-limit buckets. It explicitly excludes Drizzle's migration ledger.
+It does not grant schema creation, `TRUNCATE`, database ownership, or role
 management.
 
-Run it only from a trusted machine whose current `DATABASE_URL` is the database
-owner connection. Keep the new role password in the terminal session, not in
-Git or chat:
+For Neon, create the login role and password in the Neon Console. From a
+trusted maintenance machine, keep `DATABASE_URL` set to `ob_runtime` and
+`DATABASE_OWNER_URL` set to the owner connection. Then run:
 
 ```powershell
-$env:RUNTIME_DB_ROLE="ob_runtime"
-$env:RUNTIME_DB_PASSWORD="generate-a-unique-32-plus-character-password"
 $env:RUNTIME_DB_ROLE_CONFIRM="ob_runtime@your_database_name"
 $env:RUNTIME_DB_ROLE_APPLY="1"
 bun run db:provision-runtime-role
+bun run db:verify-runtime-role
 ```
 
-Then create a `DATABASE_URL` for `ob_runtime`, set it interactively as the
-Worker secret, and deploy. Keep the owner URL only for approved migrations and
-emergency maintenance. The restricted role still needs to update legitimate
-financial rows, so it reduces blast radius but does not replace credential
-rotation, backups, or application authorization.
+Re-run both commands after every migration, because a migration can introduce a
+new table. The Worker uses only the `ob_runtime` connection string. Keep the
+owner URL only on the trusted maintenance machine for approved migrations,
+backups, and incident recovery. The restricted role still needs to update
+legitimate financial rows, so it reduces blast radius but does not replace
+credential rotation, backups, or application authorization.
 
 ## Production Administrator
 

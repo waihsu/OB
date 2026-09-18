@@ -33,6 +33,7 @@ deploy/cloudflared/*.json
 .env.test.local
 .env.production.local
 .env*.local
+server/security-test.env
 !.env.example
 !.dev.vars.example
 

@@ -105,19 +105,19 @@ Staging or local:
 
 ```sh
 cd server
-RESTORE_CONFIRM=1 BACKUP_FILE=/path/to/ob-backup.dump bun run db:restore
+RESTORE_CONFIRM=restore@neondb:ob-backup.dump BACKUP_FILE=/path/to/ob-backup.dump bun run db:restore
 ```
 
 PowerShell:
 
 ```powershell
-$env:RESTORE_CONFIRM="1"; $env:BACKUP_FILE="D:\backups\ob\ob-backup.dump"; bun run db:restore
+$env:RESTORE_CONFIRM="restore@neondb:ob-backup.dump"; $env:BACKUP_FILE="D:\backups\ob\ob-backup.dump"; bun run db:restore
 ```
 
 Production requires an additional incident-only confirmation:
 
 ```sh
-RESTORE_CONFIRM=1 RESTORE_ALLOW_PRODUCTION=1 BACKUP_FILE=/path/to/ob-backup.dump bun run db:restore
+RESTORE_CONFIRM=restore@neondb:ob-backup.dump RESTORE_ALLOW_PRODUCTION=1 BACKUP_FILE=/path/to/ob-backup.dump bun run db:restore
 ```
 
 After restore:

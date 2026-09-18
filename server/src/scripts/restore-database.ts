@@ -1,5 +1,5 @@
 import { stat } from "node:fs/promises";
-import { resolve } from "node:path";
+import { basename, resolve } from "node:path";
 import { env } from "../config/env";
 import {
 	buildPostgresCliEnv,
@@ -19,8 +19,22 @@ const requireRuntimeEnv = (key: string) => {
 };
 
 const main = async () => {
-	if (readRuntimeEnv("RESTORE_CONFIRM") !== "1") {
-		throw new Error("Set RESTORE_CONFIRM=1 to confirm destructive restore.");
+	const backupFile = resolve(requireRuntimeEnv("BACKUP_FILE"));
+	await stat(backupFile);
+
+	const pgEnv = buildPostgresCliEnv(getMaintenanceDatabaseUrl(env.DATABASE_URL));
+	const databaseName = pgEnv.PGDATABASE;
+
+	if (!databaseName) {
+		throw new Error("DATABASE_URL must include a database name");
+	}
+
+	const expectedConfirmation = `restore@${databaseName}:${basename(backupFile)}`;
+
+	if (readRuntimeEnv("RESTORE_CONFIRM") !== expectedConfirmation) {
+		throw new Error(
+			`Set RESTORE_CONFIRM=${expectedConfirmation} to confirm this destructive restore target.`,
+		);
 	}
 
 	if (
@@ -30,16 +44,6 @@ const main = async () => {
 		throw new Error(
 			"Production restore is blocked. Set RESTORE_ALLOW_PRODUCTION=1 only during an approved incident runbook.",
 		);
-	}
-
-	const backupFile = resolve(requireRuntimeEnv("BACKUP_FILE"));
-	await stat(backupFile);
-
-	const pgEnv = buildPostgresCliEnv(getMaintenanceDatabaseUrl(env.DATABASE_URL));
-	const databaseName = pgEnv.PGDATABASE;
-
-	if (!databaseName) {
-		throw new Error("DATABASE_URL must include a database name");
 	}
 
 	await runPostgresCli(

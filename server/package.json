@@ -21,8 +21,9 @@
 		"db:generate": "bunx --bun drizzle-kit generate",
 		"db:migrate": "bunx --bun drizzle-kit migrate",
 		"db:migrate:test": "bunx --bun drizzle-kit migrate --config drizzle.test.config.ts",
-		"db:push": "bunx --bun drizzle-kit push",
+		"db:push": "bun run src/scripts/guarded-db-push.ts",
 		"db:provision-runtime-role": "bun run src/scripts/provision-runtime-db-role.ts",
+		"db:verify-runtime-role": "bun run src/scripts/verify-runtime-db-role.ts",
 		"db:restore": "bun run src/scripts/restore-database.ts",
 		"db:studio": "bunx --bun drizzle-kit studio",
 		"dev": "bun --watch run src/index.ts",
@@ -35,7 +36,8 @@
 		"smoke:admin-flow": "bun run src/scripts/smoke-admin-flow.ts",
 		"start": "bun run src/index.ts",
 		"test": "bun test src/lib/validation.test.ts src/http/middleware/rate-limit-store.test.ts src/http/middleware/rate-limit-policy.test.ts src/modules/admin/types.test.ts src/modules/admin/permissions.test.ts src/modules/thai-stock/calendar.test.ts",
-		"test:integration": "bun test src/**/*.integration.test.ts",
+		"test:integration": "bun test --preload ./src/test/integration-env.ts src/**/*.integration.test.ts",
+		"test:security": "bun --env-file=security-test.env run test:integration",
 		"type-check": "tsc --noEmit"
 	},
 	"dependencies": {

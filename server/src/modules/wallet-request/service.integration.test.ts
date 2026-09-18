@@ -17,6 +17,12 @@ describe("wallet request service integration", () => {
 
 		await createTestUser("player-wallet-request-list");
 		await createTestUser("admin-wallet-request-list-config");
+		const { db, domainSchema } = await loadIntegrationDb();
+		await db.insert(domainSchema.walletProofUploads).values({
+			key: "wallet-request-kpay-proof",
+			url: "https://utfs.io/f/kpay-proof.png",
+			userId: "player-wallet-request-list",
+		});
 		await updatePaymentAccounts(
 			{
 				accounts: [
@@ -42,7 +48,7 @@ describe("wallet request service integration", () => {
 				paymentAccountName: "Forged Account",
 				paymentMethod: "kpay",
 				paymentPhone: "09123456789",
-				paymentProofUrl: "https://utfs.io/f/kpay-proof.png",
+				paymentProofKey: "wallet-request-kpay-proof",
 				paymentReference: "123456",
 				senderAccountName: "Player Sender",
 				senderPhone: "09777777777",
@@ -72,6 +78,19 @@ describe("wallet request service integration", () => {
 		await createTestUser("player-wallet-request-duplicate-a");
 		await createTestUser("player-wallet-request-duplicate-b");
 		await createTestUser("admin-wallet-request-duplicate-config");
+		const { db, domainSchema } = await loadIntegrationDb();
+		await db.insert(domainSchema.walletProofUploads).values([
+			{
+				key: "wallet-request-wave-proof-a",
+				url: "https://utfs.io/f/wave-proof-a.png",
+				userId: "player-wallet-request-duplicate-a",
+			},
+			{
+				key: "wallet-request-wave-proof-b",
+				url: "https://utfs.io/f/wave-proof-b.png",
+				userId: "player-wallet-request-duplicate-b",
+			},
+		]);
 		await updatePaymentAccounts(
 			{
 				accounts: [
@@ -94,7 +113,7 @@ describe("wallet request service integration", () => {
 				amount: 5_000,
 				paymentAccountId: "wallet-request-wave-duplicate",
 				paymentMethod: "wavepay",
-				paymentProofUrl: "https://utfs.io/f/wave-proof-a.png",
+				paymentProofKey: "wallet-request-wave-proof-a",
 				paymentReference: "654321",
 				senderAccountName: "First Sender",
 				senderPhone: "09711111111",
@@ -110,7 +129,7 @@ describe("wallet request service integration", () => {
 					amount: 5_000,
 					paymentAccountId: "wallet-request-wave-duplicate",
 					paymentMethod: "wavepay",
-					paymentProofUrl: "https://utfs.io/f/wave-proof-b.png",
+					paymentProofKey: "wallet-request-wave-proof-b",
 					paymentReference: "654321",
 					senderAccountName: "Second Sender",
 					senderPhone: "09711111111",
@@ -260,10 +279,17 @@ describe("wallet request service integration", () => {
 
 	integrationTest("assigns an enabled operator account for digital withdrawals", async () => {
 		const { createWalletRequest } = await import("./service");
+		const { adjustWallet } = await import("../wallet/service");
 		const { updatePaymentAccounts } = await import("../payment-account/service");
 
 		await createTestUser("player-wallet-request-digital-withdrawal");
 		await createTestUser("admin-wallet-request-digital-withdrawal");
+		await adjustWallet({
+			actorUserId: "admin-wallet-request-digital-withdrawal",
+			amount: 1_000,
+			type: "credit",
+			userId: "player-wallet-request-digital-withdrawal",
+		});
 		await updatePaymentAccounts(
 			{
 				accounts: [

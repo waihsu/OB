@@ -85,7 +85,7 @@ Restore drill:
 
 ```sh
 cd server
-RESTORE_CONFIRM=1 BACKUP_FILE=/path/to/ob-backup.dump bun run db:restore
+RESTORE_CONFIRM=restore@neondb:ob-backup.dump BACKUP_FILE=/path/to/ob-backup.dump bun run db:restore
 ```
 
 ## Load Test Meaning

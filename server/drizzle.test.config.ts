@@ -4,6 +4,8 @@ const databaseUrl = process.env.TEST_DATABASE_URL;
 const integrationRunConfirmed = process.env.RUN_INTEGRATION_TESTS === "true";
 const destructiveTestDatabaseConfirmed =
 	process.env.ALLOW_DESTRUCTIVE_TEST_DATABASE === "true";
+const allowsSchemaOnlyBranchTests =
+	process.env.ALLOW_SCHEMA_ONLY_BRANCH_TESTS === "true";
 
 if (!databaseUrl) {
 	throw new Error("TEST_DATABASE_URL is required for test migrations");
@@ -18,8 +20,13 @@ if (!integrationRunConfirmed || !destructiveTestDatabaseConfirmed) {
 const parsedDatabaseUrl = new URL(databaseUrl);
 const databaseName = parsedDatabaseUrl.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
 
-if (!/(^|[_-])test$/.test(databaseName)) {
-	throw new Error("TEST_DATABASE_URL must use a database name ending in '_test' or '-test'");
+if (
+	!/(^|[_-])test$/.test(databaseName) &&
+	!(allowsSchemaOnlyBranchTests && databaseName === "neondb")
+) {
+	throw new Error(
+		"TEST_DATABASE_URL must use a database name ending in '_test' or '-test'. A Neon schema-only branch may use 'neondb' only with ALLOW_SCHEMA_ONLY_BRANCH_TESTS=true.",
+	);
 }
 
 const localTestHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);

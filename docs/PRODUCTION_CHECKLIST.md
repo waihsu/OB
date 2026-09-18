@@ -49,7 +49,7 @@ Use this before promoting OB beyond demo usage.
 - Database health endpoint: `GET /health/db`
 - Readiness endpoint: `GET /health/ready`
 - Backup command: `cd server && bun run db:backup`
-- Restore command: `cd server && RESTORE_CONFIRM=1 BACKUP_FILE=... bun run db:restore`
+- Restore command: `cd server && RESTORE_CONFIRM=restore@<database>:<backup-file> BACKUP_FILE=... bun run db:restore`
 - Production restore also requires `RESTORE_ALLOW_PRODUCTION=1`.
 - Daily close sign-off is stored in `daily_report_signoffs` and should have a matching `report.daily.signoff` audit log.
 
