@@ -28,6 +28,8 @@ deploy/cloudflared/*.json
 .env.*
 .dev.vars
 .dev.vars.*
+# Local Cloudflare deployment configuration; do not commit account, route, or binding details.
+wrangler.jsonc
 .env.local
 .env.development.local
 .env.test.local
