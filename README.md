@@ -1,5 +1,18 @@
 # OB
 
+> **Educational project only.** This is a personal prototype created for learning, experimentation, and portfolio purposes. It is not intended for real-money, production, betting, gambling, financial, or regulated use.
+
+## Educational Purpose
+
+This project is created and published for educational, experimentation, and portfolio purposes only.
+
+It is a personal prototype built to practice and demonstrate full-stack application development, system architecture, authentication, authorization, database design, wallet and ledger modeling, API development, audit logging, and deployment workflows.
+
+This project is not operated as a real-money service and is not intended for production betting, gambling, financial transactions, or regulated business use. It was not created for any specific customer, organization, or commercial operation.
+
+Any accounts, URLs, configuration values, payment flows, and example data included in this repository are for local development and demonstration only. Do not use this project with real money, real payment accounts, real personal information, or production traffic without proper legal, security, privacy, and compliance reviews.
+
+
 OB is a Bun monorepo for a 2D/3D draw product. It contains a player-facing web app, an operations console, and a Cloudflare-hosted API.
 
 > This repository is a product and engineering demonstration. Do not use it for real-money or regulated betting without legal review, age/identity controls, payment compliance, responsible-use controls, and an independent security review.
