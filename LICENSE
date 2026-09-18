@@ -1,11 +1,25 @@
 Copyright (c) 2026 OB. All rights reserved.
 
-This software and its associated documentation are proprietary and
-confidential. No part of this repository may be copied, reproduced, modified,
-distributed, sublicensed, published, reverse engineered, or used to create a
-derivative work without prior written permission from the copyright holder.
+# Educational Project Notice and Proprietary License
 
-No license, express or implied, is granted under any intellectual-property
-right, including copyright, patent, trademark, or trade-secret rights.
+This repository is a personal educational prototype, published only to
+demonstrate and study software development, system architecture,
+authentication, database design, wallet and ledger modeling, and deployment
+workflows.
 
-Unauthorized access to, use of, or disclosure of this software is prohibited.
+No license or permission is granted to copy, reproduce, modify, distribute,
+sublicense, publish, deploy, operate, sell, or create derivative works from
+this software or its documentation, whether for commercial or non-commercial
+purposes, without the prior written permission of the copyright holder.
+
+In particular, this project must not be used, adapted, or deployed for
+real-money, betting, gambling, financial, payment, regulated, or production
+services. It must not be used with real money, real payment accounts, real
+personal information, or production traffic.
+
+No express or implied license is granted under any copyright, patent,
+trademark, trade secret, or other intellectual-property right. The project
+name, branding, and associated materials may not be used to imply endorsement
+or affiliation.
+
+For permission requests, contact the copyright holder.
