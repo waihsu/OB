@@ -1,4 +1,4 @@
-import { Redirect, type Href } from "expo-router";
+import { Redirect } from "expo-router";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { authClient } from "@/lib/auth-client";
 
@@ -15,7 +15,7 @@ export default function IndexScreen() {
 		);
 	}
 
-	return <Redirect href={(session?.session ? "/(player)/(tabs)/home" : "/guest-home") as Href} />;
+	return <Redirect href={session?.session ? "/(player)/(tabs)/home" : "/sign-in"} />;
 }
 
 const styles = StyleSheet.create({

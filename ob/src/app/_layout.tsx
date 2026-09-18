@@ -73,7 +73,6 @@ export default function RootLayout() {
 				<StatusBar animated style={colorScheme === "dark" ? "light" : "dark"} />
 				<Stack screenOptions={{ headerShown: false }}>
 					<Stack.Screen name="index" />
-					<Stack.Screen name="guest-home" />
 					<Stack.Protected guard={!isAuthenticated}>
 					<Stack.Screen name="sign-in" />
 					<Stack.Screen name="forgot-password" />

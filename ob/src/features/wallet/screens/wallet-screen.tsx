@@ -159,7 +159,7 @@ export default function WalletScreen() {
 					senderPhone: phone.trim(),
 					type,
 			});
-			setSuccess("Request submitted. Operations will review it before your balance changes.");
+			setSuccess(t(type === "deposit" ? "wallet.depositSubmitted" : "wallet.withdrawalSubmitted"));
 			resetForm();
 		} catch (caught) {
 			setLocalError(caught instanceof Error ? caught.message : "Unable to submit your request.");
@@ -199,6 +199,7 @@ export default function WalletScreen() {
 
 				<View style={[styles.wizard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: appRadius.card }]}>
 					<View style={styles.wizardHeader}>
+						<Text style={[styles.stepProgress, { color: colors.accent }]}>{t("wallet.stepProgress", { current: stepIndex + 1, total: steps.length, step })}</Text>
 						<View style={styles.stepper}>{steps.map((label, index) => <View key={label} style={styles.stepItem}><View style={[styles.stepCircle, { backgroundColor: index <= stepIndex ? colors.accent : colors.surface, borderColor: index <= stepIndex ? colors.accent : colors.border }]}><Text style={[styles.stepText, { color: index <= stepIndex ? colors.textOnAccent : colors.textSubtle }]}>{index < stepIndex ? "✓" : index + 1}</Text></View><Text numberOfLines={1} style={[styles.stepLabel, { color: index === stepIndex ? colors.text : colors.textSubtle }]}>{label}</Text></View>)}</View>
 					</View>
 
@@ -247,6 +248,7 @@ const styles = {
 	balanceBadgeValue: { fontSize: 18, fontWeight: "900", marginTop: 5 },
 	wizard: { borderWidth: 1, overflow: "hidden" },
 	wizardHeader: { paddingHorizontal: 16, paddingTop: 18 },
+	stepProgress: { fontSize: 11, fontWeight: "900", letterSpacing: 0.35, marginBottom: 12 },
 	stepper: { flexDirection: "row", justifyContent: "space-between" },
 	stepItem: { alignItems: "center", flex: 1, gap: 7 },
 	stepCircle: { alignItems: "center", borderRadius: 999, borderWidth: 1, height: 27, justifyContent: "center", width: 27 },

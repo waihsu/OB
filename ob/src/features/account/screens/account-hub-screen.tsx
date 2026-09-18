@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { router, type Href } from "expo-router";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -17,6 +18,15 @@ export default function AccountHubScreen() {
 	const email = profile?.email ?? session?.user.email ?? "";
 	const initial = name.trim().charAt(0).toUpperCase() || "P";
 	const sessionCount = accountQuery.data?.sessions.length ?? 0;
+	const [isSigningOut, setIsSigningOut] = useState(false);
+	const signOut = async () => {
+		setIsSigningOut(true);
+		try {
+			await authClient.signOut();
+		} finally {
+			setIsSigningOut(false);
+		}
+	};
 
 	return <SafeAreaView edges={["top"]} style={{ backgroundColor: colors.background, flex: 1 }}>
 		<ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={accountQuery.isRefetching} onRefresh={() => void accountQuery.refetch()} tintColor={colors.accent} />}>
@@ -33,10 +43,11 @@ export default function AccountHubScreen() {
 			{accountQuery.isLoading ? <ActivityIndicator color={colors.accent} style={{ marginVertical: 24 }} /> : null}
 			{accountQuery.error ? <Text style={[styles.error, { color: colors.danger }]}>{accountQuery.error instanceof Error ? accountQuery.error.message : t("home.unavailable")}</Text> : null}
 
+			<Text style={[styles.sectionLabel, { color: colors.textSubtle }]}>{t("account.accountSettings")}</Text>
 			<View style={styles.group}>
-				<AccountRow colors={colors} description={t("account.profile")} icon="●" onPress={() => router.push("/(player)/account-security" as Href)} title={t("account.profile")} />
-				<AccountRow colors={colors} description={security?.hasPassword ? "Password and linked sign-in methods" : "Google sign-in and account protection"} icon="✓" onPress={() => router.push("/(player)/account-security" as Href)} title={t("account.accountSecurity")} />
-				<AccountRow colors={colors} description={`${sessionCount} active session${sessionCount === 1 ? "" : "s"}`} icon="◉" onPress={() => router.push("/(player)/account-security" as Href)} title={t("account.activeDevices")} />
+				<AccountRow colors={colors} description={t("account.profileDescription")} icon="●" onPress={() => router.push("/(player)/account-profile" as Href)} title={t("account.profile")} />
+				<AccountRow colors={colors} description={security?.hasPassword ? t("account.securityWithPassword") : t("account.securityWithoutPassword")} icon="✓" onPress={() => router.push("/(player)/account-security" as Href)} title={t("account.accountSecurity")} />
+				<AccountRow colors={colors} description={t("account.activeSessionCount", { count: sessionCount })} icon="◉" onPress={() => router.push("/(player)/account-devices" as Href)} title={t("account.activeDevices")} />
 			</View>
 
 			<Text style={[styles.sectionLabel, { color: colors.textSubtle }]}>{t("account.services")}</Text>
@@ -44,6 +55,7 @@ export default function AccountHubScreen() {
 				<AccountRow colors={colors} description={t("account.walletRequestsHint")} icon="↗" onPress={() => router.push("/(player)/(tabs)/wallet" as Href)} title={t("account.walletRequests")} />
 				<AccountRow colors={colors} description={t("account.supportDeskHint")} icon="?" onPress={() => router.push("/(player)/support" as Href)} title={t("account.supportDesk")} />
 			</View>
+			<Pressable accessibilityRole="button" disabled={isSigningOut} onPress={() => void signOut()} style={({ pressed }) => [styles.signOut, { borderColor: colors.danger, opacity: pressed || isSigningOut ? 0.55 : 1 }]}><Text style={{ color: colors.danger, fontSize: 14, fontWeight: "900" }}>{isSigningOut ? "…" : t("account.signOut")}</Text></Pressable>
 		</ScrollView>
 	</SafeAreaView>;
 }
@@ -75,4 +87,5 @@ const styles = {
 	rowDescription: { fontSize: 12, marginTop: 4 },
 	chevron: { fontSize: 23, fontWeight: "500" as const },
 	error: { fontSize: 13, lineHeight: 19 },
+	signOut: { alignItems: "center" as const, borderRadius: appRadius.control, borderWidth: 1, justifyContent: "center" as const, marginTop: 8, minHeight: 51 },
 } as const;

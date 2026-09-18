@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MAX_BET_NUMBERS_PER_BATCH, expandTwoDPattern, TWO_D_PATTERNS, type TwoDPatternKind } from "shared";
 import { TwoDMethodGrid } from "@/features/betting/components/two-d-method-grid";
+import { ThreeDNumberEntry } from "@/features/betting/components/three-d-number-entry";
 import { twoDMethodLabels } from "@/features/betting/constants/two-d-methods";
 import { useBettingMutations, useBettingOverviewQuery, useBettingRealtime } from "@/features/betting/hooks/use-betting";
 import type { Draw, GameType } from "@/features/betting/types/betting.types";
@@ -238,9 +239,9 @@ export default function BetScreen() {
 
 	return <SafeAreaView edges={["top"]} style={{ backgroundColor: colors.background, flex: 1 }}>
 		<ScrollView contentContainerStyle={[styles.content, numbers.length ? styles.contentWithSlipDock : undefined]} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl onRefresh={() => void bettingQuery.refetch()} refreshing={bettingQuery.isRefetching} tintColor={colors.accent} />}>
-			<Text style={[styles.eyebrow, { color: colors.accent }]}>{t("bet.slip")}</Text>
-			<Text style={[styles.title, { color: colors.text }]}>{t("bet.chooseNumbers")}</Text>
-			<Text style={[styles.subtitle, { color: colors.muted }]}>{t("bet.subtitle")}</Text>
+			<Text style={[styles.eyebrow, { color: colors.accent }]}>{gameType === "three_d" ? t("bet.threeDSlip") : t("bet.slip")}</Text>
+			<Text style={[styles.title, { color: colors.text }]}>{gameType === "three_d" ? t("bet.threeDTitle") : t("bet.chooseNumbers")}</Text>
+			<Text style={[styles.subtitle, { color: colors.muted }]}>{gameType === "three_d" ? t("bet.threeDSubtitle") : t("bet.subtitle")}</Text>
 
 			<View style={[styles.balanceCard, { backgroundColor: colors.card, borderColor: colors.border }]}><Text style={[styles.balanceLabel, { color: colors.textSubtle }]}>{t("bet.availableBalance")}</Text><Text style={[styles.balanceValue, { color: colors.text }]}>{formatAmount(balance)}</Text></View>
 
@@ -269,12 +270,14 @@ export default function BetScreen() {
 						{twoDPreview.ok ? <View style={styles.previewNumbers}>{twoDPreview.numbers.slice(0, 24).map((number) => <View key={number} style={[styles.previewChip, { backgroundColor: colors.card, borderColor: colors.border }]}><Text style={[styles.previewChipText, { color: colors.text }]}>{number}</Text></View>)}{twoDPreview.numbers.length > 24 ? <Text style={[styles.helper, { color: colors.muted }]}>{t("bet.previewMore", { count: twoDPreview.numbers.length - 24 })}</Text> : null}</View> : <Text style={[styles.helper, { color: colors.muted }]}>{twoDPatternError(t, twoDPreview.error)}</Text>}
 					</View>
 					{twoDMethodError ? <Notice colors={colors} message={twoDMethodError} tone="error" /> : null}
-				</> : <View style={styles.inputRow}><TextInput keyboardType="number-pad" maxLength={numberWidth} onChangeText={(value) => { setNumberInput(value.replace(/\D/g, "").slice(0, numberWidth)); setReviewedKey(""); }} placeholder="000" placeholderTextColor={colors.textSubtle} style={[styles.numberInput, { backgroundColor: colors.input, borderColor: colors.border, color: colors.text }]} value={numberInput} /><Pressable disabled={numberInput.length !== numberWidth || !selectedDraw} onPress={addNumber} style={[styles.addButton, { backgroundColor: colors.accent }, (numberInput.length !== numberWidth || !selectedDraw) && { opacity: 0.45 }]}><Text style={[styles.addText, { color: colors.textOnAccent }]}>{t("bet.add")}</Text></Pressable></View>}
+				</> : <ThreeDNumberEntry canAdd={numberInput.length === numberWidth && Boolean(selectedDraw)} colors={colors} disabled={!selectedDraw} onAdd={addNumber} onChange={(value) => { setNumberInput(value); setReviewedKey(""); setRejected([]); }} value={numberInput} />}
+				{gameType === "three_d" && numbers.length ? <Text style={[styles.fieldLabel, { color: colors.text }]}>{t("bet.threeDSelected")}</Text> : null}
 				<View style={styles.chips}>{numbers.length ? numbers.map((number) => <Pressable key={number} onPress={() => removeNumber(number)} style={[styles.chip, { backgroundColor: rejected.includes(number) ? colors.dangerSurface : colors.accentMuted, borderColor: rejected.includes(number) ? colors.danger : colors.accent }]}><Text style={[styles.chipText, { color: rejected.includes(number) ? colors.danger : colors.accent }]}>{number} ×</Text></Pressable>) : <Text style={[styles.helper, { color: colors.muted }]}>{t("bet.addNumbersHint", { digits: numberWidth })}</Text>}</View>
 				<View style={styles.slipActions}>{gameType === "two_d" ? <Pressable disabled={!selectedDraw} onPress={addRandomTwoDNumber} style={[styles.textAction, { borderColor: colors.border }, !selectedDraw && { opacity: 0.45 }]}><Text style={[styles.textActionLabel, { color: colors.accent }]}>{t("bet.random")}</Text></Pressable> : null}<Pressable disabled={!numbers.length} onPress={clearSlip} style={[styles.textAction, { borderColor: colors.border }, !numbers.length && { opacity: 0.45 }]}><Text style={[styles.textActionLabel, { color: colors.mutedStrong }]}>{t("bet.clearSlip")}</Text></Pressable></View>
 				{gameType === "two_d" ? <><Pressable disabled={!selectedDraw} onPress={() => setShowTwoDGrid((current) => !current)} style={[styles.browseButton, { backgroundColor: colors.surface, borderColor: colors.border }, !selectedDraw && { opacity: 0.45 }]}><Text style={[styles.browseText, { color: colors.text }]}>{showTwoDGrid ? t("bet.hideAll") : t("bet.browseAll")}</Text><Text style={[styles.browseArrow, { color: colors.accent }]}>{showTwoDGrid ? "↑" : "↓"}</Text></Pressable>{showTwoDGrid ? <View style={styles.numberGrid}>{Array.from({ length: 100 }, (_, index) => String(index).padStart(2, "0")).map((number) => <Pressable key={number} onPress={() => toggleTwoDNumber(number)} style={[styles.gridNumber, { backgroundColor: numbers.includes(number) ? colors.accentMuted : colors.surface, borderColor: numbers.includes(number) ? colors.accent : colors.border }]}><Text style={[styles.gridNumberText, { color: numbers.includes(number) ? colors.accent : colors.text }]}>{number}</Text></Pressable>)}</View> : null}</> : null}
 				<Text style={[styles.fieldLabel, { color: colors.text }]}>{t("bet.stakePerNumber")}</Text>
 				<TextInput keyboardType="number-pad" onChangeText={(value) => { setStake(value.replace(/\D/g, "")); setReviewedKey(""); setRejected([]); }} placeholder="100" placeholderTextColor={colors.textSubtle} style={[styles.stakeInput, { backgroundColor: colors.input, borderColor: colors.border, color: colors.text }]} value={stake} />
+				<View style={styles.stakeQuickPicks}>{[100, 500, 1_000, 5_000].map((quickStake) => <Pressable key={quickStake} onPress={() => { setStake(String(quickStake)); setReviewedKey(""); setRejected([]); }} style={({ pressed }) => [styles.stakeQuickPick, { backgroundColor: numericStake === quickStake ? colors.accentMuted : colors.surface, borderColor: numericStake === quickStake ? colors.accent : colors.border, opacity: pressed ? 0.72 : 1 }]}><Text style={{ color: numericStake === quickStake ? colors.accent : colors.text, fontSize: 12, fontWeight: "900" }}>{formatAmount(quickStake)}</Text></Pressable>)}</View>
 				<Text style={[styles.helper, { color: colors.muted }]}>{t("bet.limitHint", { max: formatAmount(limits?.maxBet ?? 0), min: formatAmount(limits?.minBet ?? 0) })}</Text>
 			</View>
 
@@ -345,10 +348,6 @@ const styles = {
 	drawOption: { alignItems: "center", borderRadius: appRadius.control, borderWidth: 1, flexDirection: "row", justifyContent: "space-between", padding: 13 },
 	drawName: { fontSize: 14, fontWeight: "900" },
 	openTag: { fontSize: 10, fontWeight: "900", letterSpacing: 0.7 },
-	inputRow: { flexDirection: "row", gap: 9 },
-	numberInput: { borderRadius: appRadius.control, borderWidth: 1, flex: 1, fontSize: 22, fontWeight: "900", minHeight: 52, paddingHorizontal: 14 },
-	addButton: { alignItems: "center", borderRadius: appRadius.control, justifyContent: "center", minWidth: 78 },
-	addText: { fontSize: 14, fontWeight: "900" },
 	methodDisplay: { alignItems: "flex-end", borderRadius: appRadius.control, borderWidth: 1, flexDirection: "row", gap: 10, padding: 13 },
 	methodLabel: { fontSize: 9, fontWeight: "900", letterSpacing: 0.8 },
 	methodNumber: { fontSize: 30, fontWeight: "900", letterSpacing: 2, marginTop: 3 },
@@ -378,6 +377,8 @@ const styles = {
 	chipText: { fontSize: 13, fontWeight: "900" },
 	fieldLabel: { fontSize: 13, fontWeight: "900", marginTop: 3 },
 	stakeInput: { borderRadius: appRadius.control, borderWidth: 1, fontSize: 18, fontWeight: "900", minHeight: 50, paddingHorizontal: 14 },
+	stakeQuickPicks: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+	stakeQuickPick: { alignItems: "center", borderRadius: appRadius.pill, borderWidth: 1, minHeight: 36, justifyContent: "center", paddingHorizontal: 13 },
 	summary: { borderRadius: appRadius.surface, borderWidth: 1, flexDirection: "row", gap: 10, padding: 14 },
 	summaryLabel: { fontSize: 9, fontWeight: "900", letterSpacing: 0.7 },
 	summaryValue: { fontSize: 14, fontWeight: "900", marginTop: 5 },
