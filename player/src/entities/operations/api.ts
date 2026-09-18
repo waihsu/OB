@@ -31,13 +31,6 @@ import type {
 	BetNumberLimitConfig,
 } from "./types";
 
-export type PublicMarketSnapshot = {
-	live: { date: string; time: string; twod: string } | null;
-	marketNotice: { date: string; message: string } | null;
-	openMarkets: Array<{ closeAt: string; gameType: "two_d" | "three_d"; name: string; status: "closed" | "open" }>;
-	recentResults: Array<{ closeAt: string; gameType: "two_d" | "three_d"; name: string; result: string | null; settledAt: string | null }>;
-};
-
 const toQueryString = (
 	filters: Record<string, number | string | undefined>,
 ) => {
@@ -68,7 +61,6 @@ export const operationsApi = {
 			method: "POST",
 		}),
 	getMe: () => api<PlayerProfile>("/player/me"),
-	getPublicMarket: () => api<PublicMarketSnapshot>("/public/market"),
 	getSecuritySummary: () =>
 		api<PlayerSecuritySummary>("/player/me/security"),
 	listSessions: () => api<PlayerSession[]>("/player/me/sessions"),

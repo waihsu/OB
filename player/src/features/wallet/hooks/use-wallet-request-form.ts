@@ -32,7 +32,10 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 	});
 	const [type, setType] = useState<WalletRequestType>("deposit");
 	const [paymentAccountId, setPaymentAccountId] = useState("");
-	const [paymentMethodState, setPaymentMethod] = useState<WalletPaymentMethod>("kpay");
+	const [depositPaymentMethod, setDepositPaymentMethod] =
+		useState<WalletPaymentMethod>("kpay");
+	const [withdrawalPaymentMethod, setWithdrawalPaymentMethod] =
+		useState<Exclude<WalletPaymentMethod, "cash">>("kpay");
 	const [senderAccountName, setSenderAccountName] = useState("");
 	const [senderPhone, setSenderPhone] = useState("");
 	const [paymentReference, setPaymentReference] = useState("");
@@ -40,6 +43,8 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 	const [paymentProofKey, setPaymentProofKey] = useState("");
 	const [amount, setAmount] = useState("1000");
 	const [note, setNote] = useState("");
+	const [lastSubmittedType, setLastSubmittedType] =
+		useState<WalletRequestType | null>(null);
 	const [feedback, setFeedback] = useState<string | null>(null);
 	const [uploadProgress, setUploadProgress] = useState(0);
 	const [isUploading, setIsUploading] = useState(false);
@@ -47,12 +52,16 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 		() => (paymentAccounts.data?.accounts ?? []).filter(isPaymentAccountReady),
 		[paymentAccounts.data],
 	);
-	const receiver = availableAccounts.find(
+	const depositAccounts = availableAccounts.filter(
+		(account) => account.method === depositPaymentMethod,
+	);
+	const receiver = depositAccounts.find(
 		(account) => account.id === paymentAccountId,
 	);
 	const paymentMethod: WalletPaymentMethod =
-		type === "deposit" ? receiver?.method ?? "cash" : paymentMethodState;
-	const receiverReady = Boolean(receiver);
+		type === "deposit" ? depositPaymentMethod : withdrawalPaymentMethod;
+	const isCashDeposit = type === "deposit" && depositPaymentMethod === "cash";
+	const receiverReady = isCashDeposit || Boolean(receiver);
 	const numericAmount = Number(amount);
 	const hasMinimumDeposit = numericAmount >= MIN_DEPOSIT_AMOUNT;
 	const hasValidPaymentReference = isPaymentReferenceLast6(paymentReference);
@@ -60,43 +69,48 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 		numericAmount > 0 &&
 		(type === "deposit"
 			? hasMinimumDeposit &&
-				receiverReady &&
-				Boolean(senderAccountName.trim()) &&
-				Boolean(senderPhone.trim()) &&
-				hasValidPaymentReference &&
-				Boolean(paymentProofKey.trim())
+				(isCashDeposit ||
+					(receiverReady &&
+						Boolean(senderAccountName.trim()) &&
+						Boolean(senderPhone.trim()) &&
+						hasValidPaymentReference &&
+						Boolean(paymentProofKey.trim())))
 			: numericAmount <= availableBalance &&
-				Boolean(paymentMethodState) &&
+				Boolean(withdrawalPaymentMethod) &&
 				Boolean(senderAccountName.trim()) &&
 				Boolean(senderPhone.trim()));
 	const groupedAccounts = useMemo(() => {
 		const groups = new Map<Exclude<WalletPaymentMethod, "cash">, PaymentAccount[]>();
 
-		for (const account of availableAccounts) {
+		for (const account of depositAccounts) {
 			groups.set(account.method, [...(groups.get(account.method) ?? []), account]);
 		}
 
 		return Array.from(groups.entries());
-	}, [availableAccounts]);
+	}, [depositAccounts]);
 
 	useEffect(() => {
-		if (
-			paymentAccountId &&
-			availableAccounts.some((account) => account.id === paymentAccountId)
-		) {
+		if (isCashDeposit) {
+			if (paymentAccountId) setPaymentAccountId("");
 			return;
 		}
 
-		setPaymentAccountId(availableAccounts[0]?.id ?? "");
-	}, [availableAccounts, paymentAccountId]);
+		if (paymentAccountId && depositAccounts.some((account) => account.id === paymentAccountId)) {
+			return;
+		}
+
+		setPaymentAccountId(depositAccounts[0]?.id ?? "");
+	}, [depositAccounts, isCashDeposit, paymentAccountId]);
 
 	const createRequest = useMutation({
 		mutationFn: operationsApi.createWalletRequest,
 		onSuccess: async () => {
+			setLastSubmittedType(type);
 			setType("deposit");
 			setAmount("1000");
 			setPaymentAccountId("");
-			setPaymentMethod("kpay");
+			setDepositPaymentMethod("kpay");
+			setWithdrawalPaymentMethod("kpay");
 			setNote("");
 			setSenderAccountName("");
 			setSenderPhone("");
@@ -160,7 +174,7 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 		setFeedback(null);
 
 		if (type === "deposit") {
-			if (!receiver) {
+			if (!isCashDeposit && !receiver) {
 				const message = t("wallet.toast.paymentAccountUnavailable");
 				setFeedback(message);
 				showToast({
@@ -184,7 +198,7 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 				return;
 			}
 
-			if (!hasValidPaymentReference) {
+			if (!isCashDeposit && !hasValidPaymentReference) {
 				const message = t("wallet.toast.transactionLast6Invalid");
 				setFeedback(message);
 				showToast({
@@ -246,7 +260,7 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 			amount: Number(amount),
 			idempotencyKey: createClientIdempotencyKey(),
 			note: note.trim() || undefined,
-			paymentAccountId: receiver?.id ?? undefined,
+		paymentAccountId: isCashDeposit ? undefined : receiver?.id,
 			paymentMethod: paymentMethod,
 			paymentProofKey: paymentProofKey.trim() || undefined,
 			paymentReference: paymentReference.trim() || undefined,
@@ -275,15 +289,23 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 		paymentProofUrl,
 		paymentProofKey,
 		paymentReference,
+		isCashDeposit,
+		lastSubmittedType,
 		receiver,
 		receiverReady,
 		senderAccountName,
 		senderPhone,
 		setAmount,
 		setNote,
-		setPaymentAccountId,
-		setPaymentMethod,
-		selectedPaymentMethod: paymentMethodState,
+		setPaymentAccountId: (value: string) => {
+			setPaymentAccountId(value);
+			const account = availableAccounts.find((item) => item.id === value);
+			if (account) setDepositPaymentMethod(account.method);
+		},
+		setDepositPaymentMethod,
+		setWithdrawalPaymentMethod,
+		selectedDepositPaymentMethod: depositPaymentMethod,
+		selectedWithdrawalPaymentMethod: withdrawalPaymentMethod,
 		setPaymentReference: (value: string) =>
 			setPaymentReference(normalizePaymentReferenceLast6(value)),
 		setSenderAccountName,

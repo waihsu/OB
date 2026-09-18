@@ -27,7 +27,7 @@ import {
 	paymentMethodLabel,
 } from "../utils/wallet-formatters";
 
-type Step = "amount" | "details" | "proof" | "review";
+type Step = "amount" | "payment" | "proof" | "review";
 
 export function RequestForm({ walletBalance }: { walletBalance?: number }) {
 	const { t } = useTranslation();
@@ -38,18 +38,28 @@ export function RequestForm({ walletBalance }: { walletBalance?: number }) {
 	const balanceAfter = form.type === "withdrawal" ? balance - amount : balance + amount;
 	const isWithdrawalOverBalance = form.type === "withdrawal" && amount > balance;
 	const steps = useMemo<Step[]>(
-		() => (form.type === "deposit" ? ["amount", "details", "proof", "review"] : ["amount", "details", "review"]),
-		[form.type],
+		() =>
+			form.type === "deposit"
+				? form.isCashDeposit
+					? ["amount", "payment", "review"]
+					: ["amount", "payment", "proof", "review"]
+				: ["amount", "payment", "review"],
+		[form.isCashDeposit, form.type],
 	);
 	const step = steps[Math.min(stepIndex, steps.length - 1)];
 	const isBusy = form.createRequest.isPending || form.isUploading;
 	const amountReady = amount > 0 && !isWithdrawalOverBalance && (form.type === "withdrawal" || amount >= MIN_DEPOSIT_AMOUNT);
 	const detailsReady =
 		form.type === "deposit"
-			? form.receiverReady && Boolean(form.senderAccountName.trim()) && Boolean(form.senderPhone.trim()) && form.paymentReference.length === 6
+			? form.receiverReady
 			: Boolean(form.senderAccountName.trim()) && Boolean(form.senderPhone.trim());
-	const proofReady = form.type === "withdrawal" || Boolean(form.paymentProofKey.trim());
-	const canContinue = step === "amount" ? amountReady : step === "details" ? detailsReady : step === "proof" ? proofReady : form.canSubmit;
+	const proofReady =
+		form.type === "withdrawal" ||
+		(Boolean(form.senderAccountName.trim()) &&
+			Boolean(form.senderPhone.trim()) &&
+			form.paymentReference.length === 6 &&
+			Boolean(form.paymentProofKey.trim()));
+	const canContinue = step === "amount" ? amountReady : step === "payment" ? detailsReady : step === "proof" ? proofReady : form.canSubmit;
 
 	useEffect(() => {
 		if (form.createRequest.isSuccess) {
@@ -93,6 +103,13 @@ export function RequestForm({ walletBalance }: { walletBalance?: number }) {
 						);
 					})}
 				</div>
+				<div className="mt-3 text-xs font-semibold text-muted-foreground">
+					{t("wallet.form.stepProgress", {
+						current: stepIndex + 1,
+						step: t(`wallet.form.step${step[0].toUpperCase()}${step.slice(1)}`),
+						total: steps.length,
+					})}
+				</div>
 			</div>
 
 			<div className="wallet-wizard-body mx-auto max-w-3xl p-4 sm:p-6">
@@ -116,28 +133,36 @@ export function RequestForm({ walletBalance }: { walletBalance?: number }) {
 					</div>
 				) : null}
 
-				{step === "details" && form.type === "deposit" ? (
+				{step === "payment" && form.type === "deposit" ? (
 					<div className="grid gap-4">
-						<PaymentAccountSelect disabled={isBusy} groupedAccounts={form.groupedAccounts} isLoading={form.paymentAccounts.isPending} onChange={form.setPaymentAccountId} value={form.paymentAccountId} />
-						<ReceiverCard receiver={form.receiver} receiverReady={form.receiverReady} />
-						<SenderFields disabled={isBusy} onPaymentReferenceChange={form.setPaymentReference} onSenderAccountNameChange={form.setSenderAccountName} onSenderPhoneChange={form.setSenderPhone} paymentReference={form.paymentReference} senderAccountName={form.senderAccountName} senderPhone={form.senderPhone} />
-						<NoteField disabled={isBusy} onChange={form.setNote} value={form.note} />
+						<div className="space-y-2">
+							<span className="text-sm font-medium">{t("wallet.form.paymentMethod")}</span>
+							<div className="wallet-method-grid">
+								{(["kpay", "wavepay", "cash"] as const).map((method) => (
+									<button className={["wallet-method-button", form.selectedDepositPaymentMethod === method ? "wallet-method-button-active" : ""].join(" ")} disabled={isBusy} key={method} onClick={() => form.setDepositPaymentMethod(method)} type="button">
+										<CreditCard className="size-4" />
+										<span>{paymentMethodLabel(method)}</span>
+									</button>
+								))}
+							</div>
+						</div>
+						{form.isCashDeposit ? <div className="wallet-field-alert">{t("wallet.form.cashDepositHint")}</div> : <><PaymentAccountSelect disabled={isBusy} groupedAccounts={form.groupedAccounts} isLoading={form.paymentAccounts.isPending} onChange={form.setPaymentAccountId} value={form.paymentAccountId} /><ReceiverCard receiver={form.receiver} receiverReady={form.receiverReady} /></>}
 					</div>
 				) : null}
 
-				{step === "details" && form.type === "withdrawal" ? (
+				{step === "payment" && form.type === "withdrawal" ? (
 					<div className="grid gap-5">
-						<div className="space-y-2"><span className="text-sm font-medium">{t("wallet.form.paymentMethod")}</span><div className="wallet-method-grid">{(["kpay", "wavepay"] as const).map((method) => <button className={["wallet-method-button", form.selectedPaymentMethod === method ? "wallet-method-button-active" : ""].join(" ")} key={method} onClick={() => form.setPaymentMethod(method)} type="button"><CreditCard className="size-4" /><span>{paymentMethodLabel(method)}</span></button>)}</div></div>
+						<div className="space-y-2"><span className="text-sm font-medium">{t("wallet.form.paymentMethod")}</span><div className="wallet-method-grid">{(["kpay", "wavepay"] as const).map((method) => <button className={["wallet-method-button", form.selectedWithdrawalPaymentMethod === method ? "wallet-method-button-active" : ""].join(" ")} disabled={isBusy} key={method} onClick={() => form.setWithdrawalPaymentMethod(method)} type="button"><CreditCard className="size-4" /><span>{paymentMethodLabel(method)}</span></button>)}</div></div>
 						<SenderFields disabled={isBusy} nameLabel={t("wallet.form.recipientName")} onPaymentReferenceChange={() => {}} onSenderAccountNameChange={form.setSenderAccountName} onSenderPhoneChange={form.setSenderPhone} paymentReference="" phoneLabel={t("wallet.form.recipientPhone")} senderAccountName={form.senderAccountName} senderPhone={form.senderPhone} showReference={false} />
 						<NoteField disabled={isBusy} onChange={form.setNote} value={form.note} />
 					</div>
 				) : null}
 
-				{step === "proof" ? <ProofUploadField disabled={form.createRequest.isPending} isUploading={form.isUploading} paymentProofUrl={form.paymentProofUrl} uploadProgress={form.uploadProgress} uploadProof={form.uploadProof} /> : null}
+				{step === "proof" ? <div className="grid gap-5"><SenderFields disabled={form.createRequest.isPending} onPaymentReferenceChange={form.setPaymentReference} onSenderAccountNameChange={form.setSenderAccountName} onSenderPhoneChange={form.setSenderPhone} paymentReference={form.paymentReference} senderAccountName={form.senderAccountName} senderPhone={form.senderPhone} /><ProofUploadField disabled={form.createRequest.isPending} isUploading={form.isUploading} paymentProofUrl={form.paymentProofUrl} uploadProgress={form.uploadProgress} uploadProof={form.uploadProof} /><NoteField disabled={form.createRequest.isPending} onChange={form.setNote} value={form.note} /></div> : null}
 
 				{step === "review" ? (
 					<div className="space-y-4">
-						<div className="wallet-summary-card"><div className="wallet-summary-card-header"><div className="wallet-summary-icon">{form.type === "deposit" ? <ArrowDownToLine className="size-4" /> : <ArrowUpFromLine className="size-4" />}</div><div><div className="section-eyebrow">{t("wallet.form.review")}</div><h3>{t(`wallet.request.${form.type}`)}</h3></div></div><div className="wallet-summary-rows"><ReviewRow label={t("wallet.form.requestAmount")} value={formatAmount(amount)} /><ReviewRow label={t("wallet.form.paymentMethod")} value={paymentMethodLabel(form.type === "deposit" ? form.receiver?.method ?? "cash" : form.selectedPaymentMethod)} /><ReviewRow label={t("wallet.form.afterApproval")} value={formatAmount(Math.max(balanceAfter, 0))} /></div></div>
+						<div className="wallet-summary-card"><div className="wallet-summary-card-header"><div className="wallet-summary-icon">{form.type === "deposit" ? <ArrowDownToLine className="size-4" /> : <ArrowUpFromLine className="size-4" />}</div><div><div className="section-eyebrow">{t("wallet.form.review")}</div><h3>{t(`wallet.request.${form.type}`)}</h3></div></div><div className="wallet-summary-rows"><ReviewRow label={t("wallet.form.type")} value={t(`wallet.request.${form.type}`)} /><ReviewRow label={t("wallet.form.requestAmount")} value={formatAmount(amount)} /><ReviewRow label={t("wallet.form.paymentMethod")} value={paymentMethodLabel(form.type === "deposit" ? form.selectedDepositPaymentMethod : form.selectedWithdrawalPaymentMethod)} />{form.type === "deposit" && !form.isCashDeposit ? <><ReviewRow label={t("wallet.form.receiver")} value={`${form.receiver?.phone ?? "-"} · ${form.receiver?.accountName ?? "-"}`} /><ReviewRow label={t("wallet.form.senderName")} value={`${form.senderAccountName || "-"} · ${form.senderPhone || "-"}`} /><ReviewRow label={t("wallet.form.transactionId")} value={form.paymentReference || "-"} /><ProofReview paymentProofUrl={form.paymentProofUrl} /></> : null}{form.type === "deposit" && form.isCashDeposit ? <ReviewRow label={t("wallet.form.cashDeposit")} value={t("wallet.form.cashDepositHint")} /> : null}{form.type === "withdrawal" ? <ReviewRow label={t("wallet.form.recipientName")} value={`${form.senderAccountName || "-"} · ${form.senderPhone || "-"}`} /> : null}<ReviewRow label={t("wallet.form.afterApproval")} value={formatAmount(Math.max(balanceAfter, 0))} /></div></div>
 						<div className="wallet-summary-card wallet-summary-note"><ShieldCheck className="size-5 text-emerald-200" /><div><h3>{form.type === "deposit" ? t("wallet.upload.ready") : t("wallet.form.withdrawalReview")}</h3><p>{form.type === "deposit" ? t("wallet.form.transferDetailsHint") : t("wallet.form.withdrawalReviewHint")}</p></div></div>
 					</div>
 				) : null}
@@ -145,9 +170,9 @@ export function RequestForm({ walletBalance }: { walletBalance?: number }) {
 
 			<div className="wallet-request-form-footer wallet-wizard-footer flex flex-col gap-3 border-t border-white/10 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
 				<Button disabled={stepIndex === 0 || isBusy} onClick={goBack} type="button" variant="ghost"><ArrowLeft className="size-4" />{t("wallet.actions.back")}</Button>
-				{step === "review" ? <Button className="h-11 sm:min-w-40" disabled={!form.canSubmit || isBusy} type="submit">{form.createRequest.isPending ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}{t("wallet.actions.submit")}</Button> : <Button className="h-11 sm:min-w-40" disabled={!canContinue || isBusy} onClick={goNext} type="button">{t("wallet.actions.next")}<ArrowRight className="size-4" /></Button>}
+				{step === "review" ? <Button className="h-11 sm:min-w-40" disabled={!form.canSubmit || isBusy} type="submit">{form.createRequest.isPending ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}{t(form.type === "deposit" ? "wallet.actions.submitDeposit" : "wallet.actions.submitWithdrawal")}</Button> : <Button className="h-11 sm:min-w-40" disabled={!canContinue || isBusy} onClick={goNext} type="button">{t("wallet.actions.next")}<ArrowRight className="size-4" /></Button>}
 			</div>
-			{form.createRequest.isSuccess ? <div className="wallet-request-success" role="status"><CheckCircle2 className="size-5" /><div><strong>{t("wallet.toast.requestSubmittedTitle")}</strong><span>{t("wallet.form.requestPendingHint")}</span></div></div> : null}
+			{form.createRequest.isSuccess ? <div className="wallet-request-success" role="status"><CheckCircle2 className="size-5" /><div><strong>{t(form.lastSubmittedType === "withdrawal" ? "wallet.toast.withdrawalSubmitted" : "wallet.toast.depositSubmitted")}</strong><span>{t("wallet.form.requestPendingHint")}</span></div></div> : null}
 			{form.createRequest.isError || form.feedback ? <div aria-live="polite" className={`border-t border-white/10 px-4 py-3 text-sm ${form.createRequest.isError ? "text-destructive" : "text-muted-foreground"}`} role="status">{form.createRequest.isError ? getErrorMessage(form.createRequest.error) : form.feedback}</div> : null}
 		</form>
 	);
@@ -159,6 +184,11 @@ function BalanceTile({ danger = false, icon, label, value }: { danger?: boolean;
 
 function ReviewRow({ label, value }: { label: string; value: string }) {
 	return <div><span>{label}</span><strong className="numeric">{value}</strong></div>;
+}
+
+function ProofReview({ paymentProofUrl }: { paymentProofUrl: string }) {
+	const { t } = useTranslation();
+	return <div><span>{t("wallet.form.screenshot")}</span>{paymentProofUrl ? <a href={paymentProofUrl} rel="noreferrer" target="_blank"><img alt={t("wallet.form.screenshot")} className="mt-2 size-14 rounded-lg border border-white/10 object-cover" src={paymentProofUrl} /></a> : <strong>-</strong>}</div>;
 }
 
 function NoteField({ disabled, onChange, value }: { disabled: boolean; onChange: (value: string) => void; value: string }) {
