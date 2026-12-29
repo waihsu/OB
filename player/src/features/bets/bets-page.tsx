@@ -1,13 +1,17 @@
+import { useTranslation } from "react-i18next";
 import { BetHistory } from "./components/bet-history";
 import { BetsHeader } from "./components/bets-header";
 import { LedgerList } from "./components/ledger-list";
 import { useBetsPage } from "./hooks/use-bets-page";
 
 export function BetsPage() {
+	const { t } = useTranslation();
 	const {
 		betRows,
 		bets,
 		cancelBet,
+		cancellationFeePercent,
+		cancellationTermsError,
 		clearFilters,
 		dateFrom,
 		dateTo,
@@ -44,9 +48,15 @@ export function BetsPage() {
 				wonCount={wonCount}
 			/>
 
+			{cancellationTermsError ? (
+				<div className="rounded-xl border border-amber-300/20 bg-amber-300/8 px-4 py-3 text-sm text-amber-100">
+					{t("bets.history.cancellationTermsUnavailable")}
+				</div>
+			) : null}
 			<BetHistory
 				betRows={betRows}
 				cancelBet={(betId) => cancelBet.mutate(betId)}
+				cancellationFeePercent={cancellationFeePercent}
 				drawsById={drawsById}
 				error={bets.error}
 				hasNextPage={hasNextPage}

@@ -1,13 +1,12 @@
-import { ArrowDownRight, ArrowUpRight, Download, ReceiptText, RefreshCcw } from "lucide-react";
+import { Download, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PaginationControls } from "@/components/pagination-controls";
 import { LedgerFiltersForm } from "./components/ledger-filters-form";
-import { LedgerMetricCard } from "./components/ledger-metric-card";
 import { LedgerTable } from "./components/ledger-table";
 import { SummaryStrip } from "./components/summary-strip";
 import { useLedgerPage } from "./hooks/use-ledger-page";
 import { exportLedgerRows } from "./utils/ledger-export";
-import { formatAmount, getErrorMessage } from "./utils/ledger-formatters";
+import { getErrorMessage } from "./utils/ledger-formatters";
 import { operationsApi } from "@/entities/operations/api";
 import { fetchAllPages } from "@/shared/export/fetch-all-pages";
 
@@ -61,28 +60,6 @@ export function LedgerPage() {
 					debits={totals.debits}
 					rows={totals.rows}
 				/>
-				<div className="grid gap-3 border-t border-white/10 p-3 sm:grid-cols-3">
-					<LedgerMetricCard
-						detail="Current page"
-						icon={ReceiptText}
-						label="Entries"
-						value={String(totals.rows)}
-					/>
-					<LedgerMetricCard
-						detail="Wallet increases"
-						icon={ArrowUpRight}
-						label="Credits"
-						tone="success"
-						value={formatAmount(totals.credits)}
-					/>
-					<LedgerMetricCard
-						detail="Wallet decreases"
-						icon={ArrowDownRight}
-						label="Debits"
-						tone={totals.debits < 0 ? "danger" : "neutral"}
-						value={formatAmount(totals.debits)}
-					/>
-				</div>
 			</section>
 
 			<LedgerFiltersForm filters={filters} onChange={updateFilters} />

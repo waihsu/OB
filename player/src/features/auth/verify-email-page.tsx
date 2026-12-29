@@ -125,15 +125,6 @@ export function VerifyEmailPage() {
 	return (
 		<AuthShell
 			description={t("auth.verify.hero")}
-			eyebrow={t("auth.emailSecurity")}
-			metrics={[
-				{
-					label: t("auth.verify.verification"),
-					value: isVerified
-						? t("auth.verify.complete")
-						: t("auth.verify.required"),
-				},
-			]}
 		>
 					<form onSubmit={submit}>
 						<AuthCard

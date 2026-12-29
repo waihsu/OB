@@ -1,4 +1,4 @@
-const DEFAULT_API_URL = "https://obapi.hsuwai.space";
+const DEFAULT_API_URL = "https://ob-api.hsuwai.workers.dev";
 
 const configuredApiUrl = process.env.EXPO_PUBLIC_API_URL?.trim() || DEFAULT_API_URL;
 

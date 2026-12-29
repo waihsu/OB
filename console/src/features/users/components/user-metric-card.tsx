@@ -16,13 +16,13 @@ export function UserMetricCard({
 }) {
 	const toneClass = {
 		danger: "border-rose-300/25 bg-rose-300/8 text-rose-100",
-		neutral: "border-white/10 bg-white/5 text-sky-100",
+		neutral: "border-border bg-card text-foreground",
 		success: "border-emerald-300/25 bg-emerald-300/8 text-emerald-100",
 		warning: "border-amber-300/25 bg-amber-300/10 text-amber-100",
 	}[tone];
 	const iconClass = {
 		danger: "border-rose-300/25 bg-rose-300/12 text-rose-200",
-		neutral: "border-white/10 bg-white/7 text-sky-200",
+		neutral: "border-border bg-secondary text-muted-foreground",
 		success: "border-emerald-300/25 bg-emerald-300/12 text-emerald-200",
 		warning: "border-amber-300/25 bg-amber-300/14 text-amber-200",
 	}[tone];

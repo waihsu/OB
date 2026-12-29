@@ -107,6 +107,39 @@ export const getUserById = async (userId: string) => {
 	return row;
 };
 
+export const verifyUserEmail = async (userId: string, meta: RequestMeta) => {
+	const [existingUser] = await db
+		.select({ emailVerified: user.emailVerified, id: user.id })
+		.from(user)
+		.where(eq(user.id, userId))
+		.limit(1);
+
+	if (!existingUser) {
+		throw notFound("User not found");
+	}
+
+	if (existingUser.emailVerified) {
+		return { emailVerified: true, userId };
+	}
+
+	await db
+		.update(user)
+		.set({ emailVerified: true, updatedAt: new Date() })
+		.where(eq(user.id, userId));
+
+	await writeAuditLog({
+		action: "user.email.verify",
+		actorUserId: meta.actorUserId,
+		entityId: userId,
+		entityType: "user",
+		ipAddress: meta.ipAddress,
+		metadata: { emailVerified: true },
+		userAgent: meta.userAgent,
+	});
+
+	return { emailVerified: true, userId };
+};
+
 export const getCurrentProfile = async (userId: string) => {
 	const [profile] = await db
 		.select({
@@ -186,6 +219,7 @@ export const upsertProfile = async (
 export const createUser = async (
 	input: {
 		email: string;
+		emailVerified?: boolean;
 		name: string;
 		password: string;
 	},
@@ -202,6 +236,13 @@ export const createUser = async (
 		}),
 	});
 
+	if (input.emailVerified) {
+		await db
+			.update(user)
+			.set({ emailVerified: true, updatedAt: new Date() })
+			.where(eq(user.id, result.user.id));
+	}
+
 	await ensureWallet(result.user.id);
 
 	await writeAuditLog({
@@ -211,11 +252,12 @@ export const createUser = async (
 		entityType: "user",
 		ipAddress: meta.ipAddress,
 		metadata: {
+			emailVerified: input.emailVerified ?? false,
 			email: input.email,
 			name: input.name,
 		},
 		userAgent: meta.userAgent,
 	});
 
-	return result.user;
+	return getUserById(result.user.id);
 };

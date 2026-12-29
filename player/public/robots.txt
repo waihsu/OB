@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://player.hsuwai.space/sitemap.xml
+Sitemap: https://ob-player.pages.dev/sitemap.xml

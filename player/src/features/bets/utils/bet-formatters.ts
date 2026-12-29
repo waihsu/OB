@@ -3,6 +3,9 @@ import type { Draw } from "@/entities/operations/types";
 
 const MYANMAR_TIME_ZONE = "Asia/Yangon";
 
+export const getLocaleTag = (language?: string) =>
+	language?.toLowerCase().startsWith("my") ? "my-MM" : "en-US";
+
 export const formatAmount = (value: number | null | undefined) =>
 	new Intl.NumberFormat("en-US").format(value ?? 0);
 
@@ -11,8 +14,8 @@ export const createClientIdempotencyKey = () =>
 		? crypto.randomUUID()
 		: `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-export const formatDateTime = (value: string) =>
-	new Intl.DateTimeFormat("en", {
+export const formatDateTime = (value: string, language?: string) =>
+	new Intl.DateTimeFormat(getLocaleTag(language), {
 		dateStyle: "medium",
 		timeStyle: "short",
 		timeZone: MYANMAR_TIME_ZONE,

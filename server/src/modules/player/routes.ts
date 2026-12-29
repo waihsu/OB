@@ -42,14 +42,14 @@ import { registerPlayerPushToken, unregisterPlayerPushToken } from "../push/serv
 const placePlayerBetSchema = z.object({
 	amount: positiveIntSchema,
 	drawId: z.string().min(1),
-	idempotencyKey: z.string().min(8).max(120).optional(),
+	idempotencyKey: z.string().min(8).max(120),
 	number: drawNumberSchema,
 });
 
 const placePlayerBetsSchema = z.object({
 	amount: positiveIntSchema,
 	drawId: z.string().min(1),
-	idempotencyKey: z.string().min(8).max(120).optional(),
+	idempotencyKey: z.string().min(8).max(120),
 	numbers: z.array(drawNumberSchema).min(1).max(MAX_BET_NUMBERS_PER_BATCH),
 });
 const betGameTypeSchema = z.enum(["two_d", "three_d"]);

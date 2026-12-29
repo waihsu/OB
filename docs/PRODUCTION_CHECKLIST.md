@@ -9,9 +9,9 @@ Use this before promoting OB beyond demo usage.
 - Confirm `bun run check:ops` sees `rate_limit_buckets` and `daily_report_signoffs`.
 - Set `NODE_ENV=production`.
 - Generate a fresh `BETTER_AUTH_SECRET` with `bun run auth:secret`.
-- Set `BETTER_AUTH_URL=https://obapi.hsuwai.space`.
-- Set `CORS_ORIGINS=https://player.hsuwai.space,https://obadmin.hsuwai.space,https://obapi.hsuwai.space`.
-- Set `PLAYER_APP_URL=https://player.hsuwai.space` and `CONSOLE_APP_URL=https://obadmin.hsuwai.space`.
+- Set `BETTER_AUTH_URL=https://ob-api.hsuwai.workers.dev`.
+- Set `CORS_ORIGINS=https://ob-player.pages.dev,https://ob-console.pages.dev,https://ob-api.hsuwai.workers.dev`.
+- Set `PLAYER_APP_URL=https://ob-player.pages.dev` and `CONSOLE_APP_URL=https://ob-console.pages.dev`.
 - Configure Resend with a verified sending domain, then set `RESEND_API_KEY` and `RESEND_FROM_EMAIL`.
 - Set `UPLOADTHING_TOKEN` if wallet proof uploads are enabled.
 - Set `HEALTH_CHECK_TOKEN` and use it for `/health/db` and `/health/ready`.
@@ -22,8 +22,8 @@ Use this before promoting OB beyond demo usage.
 - For Cloudflare Pages, configure the same `VITE_SERVER_URL` as a Pages build environment variable for both player and console.
 - For Cloudflare Workers, deploy the API from `server/wrangler.jsonc` and keep the Worker hostname in `BETTER_AUTH_URL`.
 - Configure Pages custom domains:
-  - `player.hsuwai.space` for the player app.
-  - `obadmin.hsuwai.space` for the admin console.
+  - `ob-player.pages.dev` for the player app.
+  - `ob-console.pages.dev` for the admin console.
 - Confirm console auth uses `/api/console/auth/*`.
 - Confirm player auth uses `/api/player/auth/*`.
 - Promote the first real admin with `bun run admin:promote`, or run `bun run seed` only after setting strong seed passwords for the real admin and demo accounts.

@@ -78,6 +78,20 @@ integrationTest("authorization boundaries reject unauthenticated and wrong-scope
 	).toBe(401);
 	expect(
 		(
+			await app.request("/admin/wallet-limits", {
+				headers: { cookie: playerSession },
+			})
+		).status,
+	).toBe(401);
+	expect(
+		(
+			await app.request("/player/wallet-limits", {
+				headers: { cookie: playerSession },
+			})
+		).status,
+	).toBe(200);
+	expect(
+		(
 			await app.request("/player/me", {
 				headers: { cookie: playerSession },
 			})
@@ -115,6 +129,32 @@ integrationTest("viewer cannot use the console to perform wallet operations", as
 					cookie: viewerSession,
 				},
 				method: "POST",
+			})
+		).status,
+	).toBe(403);
+	expect(
+		(
+			await app.request("/admin/wallet-limits", {
+				headers: { cookie: viewerSession },
+			})
+		).status,
+	).toBe(200);
+	expect(
+		(
+			await app.request("/admin/wallet-limits", {
+				body: JSON.stringify({
+					depositDailyMax: 5_000_000,
+					depositMax: 1_000_000,
+					depositMin: 1_000,
+					withdrawalDailyMax: 5_000_000,
+					withdrawalMax: 1_000_000,
+					withdrawalMin: 1_000,
+				}),
+				headers: {
+					"content-type": "application/json",
+					cookie: viewerSession,
+				},
+				method: "PUT",
 			})
 		).status,
 	).toBe(403);

@@ -36,8 +36,7 @@ export function BetsHeader({
 		<section className="surface-header">
 			<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
 				<div>
-					<div className="section-eyebrow">{t("bets.tickets.eyebrow")}</div>
-					<h2 className="text-xl font-semibold">{t("bets.tickets.title")}</h2>
+					<h1 className="text-xl font-semibold">{t("bets.tickets.title")}</h1>
 					<p className="mt-1 text-sm text-muted-foreground">
 						{t("bets.tickets.description")}
 					</p>

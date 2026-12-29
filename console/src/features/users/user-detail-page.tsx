@@ -15,8 +15,10 @@ import {
 	formatDateTime,
 	getErrorMessage,
 } from "./utils/user-formatters";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 export function UserDetailPage({ userId }: { userId: string }) {
+	const { t } = useAdminI18n();
 	const {
 		activeTab,
 		bets,
@@ -37,7 +39,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
 		return (
 			<div className="flex items-center gap-2 rounded-md border bg-card p-4 text-sm text-muted-foreground">
 				<Loader2 className="size-4 animate-spin" />
-				<span>Loading user</span>
+				<span>{t("Loading user")}</span>
 			</div>
 		);
 	}
@@ -45,7 +47,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
 	if (userQuery.isError || !user) {
 		return (
 			<div className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-				{userQuery.isError ? getErrorMessage(userQuery.error) : "User not found"}
+				{userQuery.isError ? getErrorMessage(userQuery.error) : t("User not found")}
 			</div>
 		);
 	}
@@ -62,7 +64,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
 						</Button>
 						<div>
 							<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-								User operations
+								{t("User operations")}
 							</div>
 							<h2 className="mt-1 text-base font-semibold">{user.name}</h2>
 							<div className="mt-0.5 text-sm text-muted-foreground">
@@ -74,13 +76,13 @@ export function UserDetailPage({ userId }: { userId: string }) {
 						<Button asChild variant="outline">
 							<Link search={{ userId }} to="/bets">
 								<Ticket className="size-4" />
-								<span>All bets</span>
+								<span>{t("All bets")}</span>
 							</Link>
 						</Button>
 						<Button asChild variant="outline">
 							<Link search={{ requestStatus: "pending", userId }} to="/wallets">
 								<WalletCards className="size-4" />
-								<span>Wallet ops</span>
+								<span>{t("Wallet ops")}</span>
 							</Link>
 						</Button>
 					</div>
@@ -92,7 +94,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
 							key={tab}
 							onClick={() => setActiveTab(tab)}
 						>
-							{tab}
+							{t(tab)}
 						</DetailTabButton>
 					))}
 				</div>
@@ -101,47 +103,47 @@ export function UserDetailPage({ userId }: { userId: string }) {
 			<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 				<DetailMetricCard
 					icon={WalletCards}
-					label="Wallet"
+					label={t("Wallet")}
 					value={formatAmount(user.walletBalance)}
 				/>
 				<DetailMetricCard
 					icon={Ticket}
-					label="Recent stake"
+					label={t("Recent stake")}
 					value={formatAmount(totalStake)}
 				/>
 				<DetailMetricCard
 					icon={ReceiptText}
-					label="Ledger delta"
+					label={t("Ledger delta")}
 					value={formatAmount(ledgerDelta)}
 				/>
 				<DetailMetricCard
 					icon={WalletCards}
-					label="Pending requests"
+					label={t("Pending requests")}
 					value={String(pendingRequests.length)}
 				/>
 			</div>
 
 			{[betsQuery, ledgerQuery, requestsQuery].some((query) => query.isError) ? (
 				<div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-					Some user activity could not be loaded.
+					{t("Some user activity could not be loaded.")}
 				</div>
 			) : null}
 
 			{activeTab === "Overview" ? (
 				<div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
 					<ProfileSummary user={user} />
-					<DetailPanel title="Activity summary">
+					<DetailPanel title={t("Activity summary")}>
 						<div className="grid gap-2 text-sm">
 							<div className="flex items-center justify-between rounded-sm border bg-muted/30 px-3 py-2">
-								<span className="text-muted-foreground">Recent bets</span>
+								<span className="text-muted-foreground">{t("Recent bets")}</span>
 								<span className="font-medium">{bets.length}</span>
 							</div>
 							<div className="flex items-center justify-between rounded-sm border bg-muted/30 px-3 py-2">
-								<span className="text-muted-foreground">Ledger entries</span>
+								<span className="text-muted-foreground">{t("Ledger entries")}</span>
 								<span className="font-medium">{ledger.length}</span>
 							</div>
 							<div className="flex items-center justify-between rounded-sm border bg-muted/30 px-3 py-2">
-								<span className="text-muted-foreground">Wallet requests</span>
+								<span className="text-muted-foreground">{t("Wallet requests")}</span>
 								<span className="font-medium">{requests.length}</span>
 							</div>
 						</div>
@@ -154,11 +156,11 @@ export function UserDetailPage({ userId }: { userId: string }) {
 					action={
 						<Button asChild size="sm" variant="outline">
 							<Link search={{ requestStatus: "pending", userId }} to="/wallets">
-								View all
+							{t("View all")}
 							</Link>
 						</Button>
 					}
-					title="Wallet requests"
+					title={t("Wallet requests")}
 				>
 					<WalletRequestRows rows={requests} />
 				</DetailPanel>
@@ -169,37 +171,37 @@ export function UserDetailPage({ userId }: { userId: string }) {
 					action={
 						<Button asChild size="sm" variant="outline">
 							<Link search={{ userId }} to="/bets">
-								View all
+							{t("View all")}
 							</Link>
 						</Button>
 					}
-					title="Recent bets"
+					title={t("Recent bets")}
 				>
 					<BetRows rows={bets} />
 				</DetailPanel>
 			) : null}
 
 			{activeTab === "Ledger" ? (
-				<DetailPanel title="Recent ledger">
+				<DetailPanel title={t("Recent ledger")}>
 					<LedgerRows rows={ledger} />
 				</DetailPanel>
 			) : null}
 
 			{activeTab === "Audit" ? (
-				<DetailPanel title="Audit context">
+				<DetailPanel title={t("Audit context")}>
 					<div className="space-y-3 text-sm">
 						<div className="rounded-sm border bg-muted/30 px-3 py-2">
-							<div className="text-xs text-muted-foreground">User ID</div>
+							<div className="text-xs text-muted-foreground">{t("User ID")}</div>
 							<div className="mt-1 font-mono">{user.userId}</div>
 						</div>
 						<div className="rounded-sm border bg-muted/30 px-3 py-2">
-							<div className="text-xs text-muted-foreground">Created</div>
+							<div className="text-xs text-muted-foreground">{t("Created")}</div>
 							<div className="mt-1 font-medium">
 								{formatDateTime(user.createdAt)}
 							</div>
 						</div>
 						<div className="rounded-sm border bg-muted/30 px-3 py-2">
-							<div className="text-xs text-muted-foreground">Last updated</div>
+							<div className="text-xs text-muted-foreground">{t("Last updated")}</div>
 							<div className="mt-1 font-medium">
 								{formatDateTime(user.updatedAt)}
 							</div>

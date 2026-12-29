@@ -2,7 +2,6 @@ import { Link, Navigate, useNavigate, useSearch } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import {
-	KeyRound,
 	Loader2,
 	LogIn,
 	MailCheck,
@@ -80,10 +79,19 @@ export function LoginPage() {
 		setSubmitting(true);
 		const trimmedEmail = email.trim();
 
-		const result = await authClient.signIn.email({
-			email: trimmedEmail,
-			password,
-		});
+		let result: Awaited<ReturnType<typeof authClient.signIn.email>>;
+		try {
+			result = await authClient.signIn.email({
+				email: trimmedEmail,
+				password,
+			});
+		} catch (caught) {
+			const message = caught instanceof Error ? caught.message : t("auth.login.signInFailed");
+			setSubmitting(false);
+			setError(message);
+			showToast({ message, title: t("auth.login.signInFailed"), tone: "error" });
+			return;
+		}
 
 		setSubmitting(false);
 
@@ -207,15 +215,9 @@ export function LoginPage() {
 	return (
 		<AuthShell
 			description={t("auth.login.hero")}
-			eyebrow={t("auth.login.playerDesk")}
-			metrics={[
-				{ label: t("auth.metrics.liveDraws"), value: "00-99 / 000-999" },
-				{ label: t("auth.metrics.wallet"), value: t("auth.metrics.walletRealtime") },
-				{ label: t("auth.metrics.history"), value: t("auth.metrics.myBets") },
-			]}
 		>
 			<form
-				autoComplete="off"
+				autoComplete="on"
 				className="w-full max-w-[27rem]"
 				onSubmit={submit}
 			>
@@ -258,7 +260,7 @@ export function LoginPage() {
 						) : null}
 
 						{demoPlayerCredentials ? (
-							<div className="auth-demo-card space-y-3 rounded-lg border p-3 text-sm">
+							<div className="auth-demo-card space-y-3 text-sm">
 								<div className="flex items-center justify-between gap-3">
 									<div className="auth-demo-card-title font-medium">
 										{t("auth.login.demoPlayer")}
@@ -285,20 +287,6 @@ export function LoginPage() {
 											<UserRound className="size-3.5" />
 											<span>{t("actions.useDemo")}</span>
 										</Button>
-									</div>
-								</div>
-								<div className="auth-demo-credentials grid gap-2">
-									<div className="flex min-w-0 items-center gap-2">
-										<MailCheck className="size-4 shrink-0" />
-										<span className="truncate">
-											{demoPlayerCredentials.email}
-										</span>
-									</div>
-									<div className="flex min-w-0 items-center gap-2">
-										<KeyRound className="size-4 shrink-0" />
-										<span className="truncate">
-											{demoPlayerCredentials.password}
-										</span>
 									</div>
 								</div>
 							</div>
@@ -331,9 +319,9 @@ export function LoginPage() {
 
 						<AuthField label={t("fields.email")}>
 							<input
-								autoComplete="off"
+					autoComplete="username"
 								className="input-premium"
-								name="ob-player-login-email"
+					name="email"
 								onChange={(event) => setEmail(event.target.value)}
 								required
 								type="email"
@@ -343,9 +331,9 @@ export function LoginPage() {
 
 						<AuthField label={t("fields.password")}>
 							<PasswordInput
-								autoComplete="new-password"
+					autoComplete="current-password"
 								className="input-premium"
-								name="ob-player-login-passcode"
+					name="password"
 								onChange={(event) => setPassword(event.target.value)}
 								required
 								value={password}

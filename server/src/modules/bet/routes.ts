@@ -15,7 +15,7 @@ import { cancelBet, listBets, placeBet } from "./service";
 const placeBetSchema = z.object({
 	amount: positiveIntSchema,
 	drawId: z.string().min(1),
-	idempotencyKey: z.string().min(8).max(120).optional(),
+	idempotencyKey: z.string().min(8).max(120),
 	number: drawNumberSchema,
 	odds: positiveIntSchema.optional(),
 	userId: z.string().min(1),

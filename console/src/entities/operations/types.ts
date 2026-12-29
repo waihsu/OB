@@ -3,6 +3,7 @@ export type DrawStatus =
 	| "closed"
 	| "draft"
 	| "open"
+	| "result_pending_review"
 	| "resulted"
 	| "settled";
 
@@ -28,6 +29,10 @@ export type Draw = {
 	name: string;
 	openAt: string;
 	result: string | null;
+	resultConfirmedAt: string | null;
+	resultConfirmedByUserId: string | null;
+	resultProposedAt: string | null;
+	resultProposedByUserId: string | null;
 	settledAt: string | null;
 	status: DrawStatus;
 	updatedAt: string;
@@ -78,6 +83,15 @@ export type DrawFilters = PaginationFilters & {
 export type SettlementResult = {
 	idempotent: boolean;
 	losingBets: number;
+	totalPayout: number;
+	winningBets: number;
+};
+
+export type SettlementPreview = {
+	drawId: string;
+	losingBets: number;
+	result: string;
+	totalBets: number;
 	totalPayout: number;
 	winningBets: number;
 };
@@ -292,6 +306,7 @@ export type DailyReportSignoffInput = DailyReportFilters & {
 
 export type CreateUserInput = {
 	email: string;
+	emailVerified?: boolean;
 	name: string;
 	password: string;
 };
@@ -370,6 +385,16 @@ export type PaymentAccount = {
 
 export type PaymentAccounts = {
 	accounts: PaymentAccount[];
+};
+
+export type WalletTransactionLimits = {
+	betCancelFeePercent: number;
+	depositDailyMax: number;
+	depositMax: number;
+	depositMin: number;
+	withdrawalDailyMax: number;
+	withdrawalMax: number;
+	withdrawalMin: number;
 };
 
 export type WalletRequest = {

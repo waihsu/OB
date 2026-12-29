@@ -20,7 +20,7 @@ import { listPlayerWalletRequests, listWalletRequests } from "./queries";
 
 const walletRequestCreateSchema = z.object({
 	amount: positiveIntSchema,
-	idempotencyKey: z.string().min(8).max(120).optional(),
+	idempotencyKey: z.string().min(8).max(120),
 	note: z.string().max(500).optional(),
 	paymentAccountId: z.string().min(1).optional(),
 	paymentAccountName: z.string().max(100).optional(),

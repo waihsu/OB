@@ -4,6 +4,7 @@ export const layout = {
 		defaultTitle: "Player betting",
 		notifications: "Notifications",
 		openProfile: "Open profile",
+		openHelp: "Open help and support",
 		openWallet: "Open wallet",
 		signOut: "Sign out",
 		signOutDescription:

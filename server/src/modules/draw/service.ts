@@ -1,4 +1,4 @@
-import { and, eq, lte, sql } from "drizzle-orm";
+import { and, eq, inArray, lte, sql } from "drizzle-orm";
 import { db } from "../../database/postgres";
 import { draws } from "../../database/schema/domain";
 import { settings } from "../../database/schema/domain";
@@ -34,7 +34,7 @@ type AutoSettleConfig = {
 
 const defaultAutoSettleConfig: AutoSettleConfig = {
 	dryRun: false,
-	enabled: true,
+	enabled: false,
 };
 
 const getAutoSettleConfig = (value: unknown): AutoSettleConfig => {
@@ -158,23 +158,35 @@ export const closeDraw = async (drawId: string, meta: RequestMeta) => {
 		throw conflict("Only draft or open draws can be closed");
 	}
 
-	const [draw] = await db
-		.update(draws)
-		.set({
-			status: "closed",
-			updatedAt: new Date(),
-		})
-		.where(eq(draws.id, drawId))
-		.returning();
+	const now = new Date();
+	if (existingDraw.closeAt > now) {
+		throw conflict("Draw cannot be closed before its scheduled close time");
+	}
 
-	await writeAuditLog({
-		action: "draw.close",
-		actorUserId: meta.actorUserId,
-		entityId: drawId,
-		entityType: "draw",
-		ipAddress: meta.ipAddress,
-		metadata: { from: existingDraw.status, to: "closed" },
-		userAgent: meta.userAgent,
+	const [draw] = await db.transaction(async (tx) => {
+		const [closed] = await tx
+			.update(draws)
+			.set({ status: "closed", updatedAt: now })
+			.where(
+				and(
+					eq(draws.id, drawId),
+					inArray(draws.status, ["open", "draft"]),
+					lte(draws.closeAt, now),
+				),
+			)
+			.returning();
+		if (!closed) throw conflict("Draw changed before it could be closed");
+
+		await writeAuditLog({
+			action: "draw.close",
+			actorUserId: meta.actorUserId,
+			entityId: drawId,
+			entityType: "draw",
+			ipAddress: meta.ipAddress,
+			metadata: { from: existingDraw.status, to: "closed" },
+			userAgent: meta.userAgent,
+		}, tx);
+		return [closed] as const;
 	});
 
 	publishPlayerResources(["draws"]);
@@ -197,37 +209,101 @@ export const setDrawResult = async (
 		throw notFound("Draw not found");
 	}
 
-	if (!["closed", "resulted"].includes(existingDraw.status)) {
+	if (existingDraw.status !== "closed") {
 		throw conflict("Draw must be closed before setting a result");
 	}
 
 	const normalizedResult = validateDrawNumber(result, existingDraw.gameType);
 
-	if (
-		existingDraw.status === "resulted" &&
-		existingDraw.result !== normalizedResult
-	) {
-		throw conflict("Draw result has already been set");
+	const now = new Date();
+	const [draw] = await db.transaction(async (tx) => {
+		const [proposed] = await tx
+			.update(draws)
+			.set({
+				result: normalizedResult,
+				resultConfirmedAt: null,
+				resultConfirmedByUserId: null,
+				resultProposedAt: now,
+				resultProposedByUserId: meta.actorUserId,
+				status: "result_pending_review",
+				updatedAt: now,
+			})
+			.where(and(eq(draws.id, drawId), eq(draws.status, "closed")))
+			.returning();
+		if (!proposed) {
+			throw conflict("Draw changed before its result could be proposed");
+		}
+
+		await writeAuditLog({
+			action: "draw.result_proposed",
+			actorUserId: meta.actorUserId,
+			entityId: drawId,
+			entityType: "draw",
+			ipAddress: meta.ipAddress,
+			metadata: { gameType: existingDraw.gameType, result: normalizedResult },
+			userAgent: meta.userAgent,
+		}, tx);
+		return [proposed] as const;
+	});
+
+	publishPlayerResources(["draws"]);
+
+	return draw;
+};
+
+export const confirmDrawResult = async (drawId: string, meta: RequestMeta) => {
+	const [existingDraw] = await db
+		.select()
+		.from(draws)
+		.where(eq(draws.id, drawId))
+		.limit(1);
+
+	if (!existingDraw) {
+		throw notFound("Draw not found");
 	}
 
-	const [draw] = await db
-		.update(draws)
-		.set({
-			result: normalizedResult,
-			status: "resulted",
-			updatedAt: new Date(),
-		})
-		.where(eq(draws.id, drawId))
-		.returning();
+	if (existingDraw.status !== "result_pending_review" || !existingDraw.result) {
+		throw conflict("Draw result is not awaiting review");
+	}
 
-	await writeAuditLog({
-		action: "draw.result",
-		actorUserId: meta.actorUserId,
-		entityId: drawId,
-		entityType: "draw",
-		ipAddress: meta.ipAddress,
-		metadata: { gameType: existingDraw.gameType, result: normalizedResult },
-		userAgent: meta.userAgent,
+	if (
+		existingDraw.resultProposedByUserId &&
+		existingDraw.resultProposedByUserId === meta.actorUserId
+	) {
+		throw conflict("A different operator must confirm this draw result");
+	}
+
+	const now = new Date();
+	const [draw] = await db.transaction(async (tx) => {
+		const [confirmed] = await tx
+			.update(draws)
+			.set({
+				resultConfirmedAt: now,
+				resultConfirmedByUserId: meta.actorUserId,
+				status: "resulted",
+				updatedAt: now,
+			})
+			.where(
+				and(
+					eq(draws.id, drawId),
+					eq(draws.status, "result_pending_review"),
+				),
+			)
+			.returning();
+		if (!confirmed) {
+			throw conflict("Draw result changed before it could be confirmed");
+		}
+
+		await writeAuditLog({
+			action: "draw.result_confirmed",
+			actorUserId: meta.actorUserId,
+			entityId: drawId,
+			entityType: "draw",
+			ipAddress: meta.ipAddress,
+			metadata: { result: existingDraw.result },
+			userAgent: meta.userAgent,
+		}, tx);
+		return [confirmed] as const;
 	});
 
 	publishPlayerResources(["draws"]);

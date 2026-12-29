@@ -6,6 +6,8 @@ export const support = {
 		emptyDescription:
 			"Type your issue below. Keep payment references or bet numbers ready.",
 		emptyTitle: "No messages yet",
+		loadFailed: "Support messages could not be loaded",
+		loadFailedMessage: "Check your connection and retry.",
 		loading: "Loading messages",
 		messageThread: "Support message thread",
 		newConversation: "Start a new conversation",
@@ -21,6 +23,7 @@ export const support = {
 			withdraw: "Withdraw pending",
 		},
 		replyComposer: "Support reply composer",
+		retry: "Try again",
 		responseNote: "Admin support usually replies in this thread.",
 		send: "Send",
 		sendFailed: "Send failed",

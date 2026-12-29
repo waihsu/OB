@@ -32,14 +32,6 @@ import { useRealtimeStatus } from "@/shared/realtime/use-player-event-stream";
 
 type ProfileActionTo = "/bets" | "/profile/details" | "/profile/security" | "/support" | "/wallet";
 
-const demoProfile: PlayerProfile = {
-	email: "demo@ob.app",
-	emailVerified: true,
-	name: "Demo Player",
-	userId: "demo",
-	walletBalance: 50_700,
-};
-
 const formatAmount = (value: number | null | undefined) =>
 	new Intl.NumberFormat("en-US").format(value ?? 0);
 
@@ -88,7 +80,7 @@ function PlayerIdentityCard({
 	securityStatus,
 }: {
 	isLoading: boolean;
-	player: PlayerProfile;
+	player?: PlayerProfile;
 	realtimeLabel: string;
 	securityLabel: string;
 	securityStatus: "settled" | "waiting";
@@ -106,27 +98,30 @@ function PlayerIdentityCard({
 					<UserCircle className="size-8" />
 				</div>
 				<div className="min-w-0 flex-1">
-					<div className="profile-eyebrow">{t("profile.overview.playerProfile")}</div>
 					{isLoading ? (
 						<div className="mt-3 grid gap-3">
 							<LoadingBar className="h-7 w-48" />
 							<LoadingBar className="h-4 w-64 max-w-full" />
 						</div>
-					) : (
+					) : player ? (
 						<>
-							<h1 className="mt-2 truncate text-[1.65rem] font-bold leading-tight text-foreground sm:text-[2rem]">
+						<h1 className="type-display-sm truncate font-bold leading-tight text-foreground">
 								{player.name}
 							</h1>
 							<div className="mt-1 truncate text-sm font-medium text-muted-foreground">
 								{player.email}
 							</div>
 						</>
+					) : (
+						<div className="mt-3 text-sm text-muted-foreground">
+							{t("profile.overview.profileUnavailable")}
+						</div>
 					)}
-					<div className="mt-4 flex flex-wrap gap-2">
+					{player ? <div className="mt-4 flex flex-wrap gap-2">
 						<StatusPill label={t("profile.overview.active")} status="open" />
 						<StatusPill label={realtimeLabel} status="live" />
 						<StatusPill label={securityLabel} status={securityStatus} />
-					</div>
+					</div> : null}
 				</div>
 			</div>
 		</motion.section>
@@ -151,8 +146,8 @@ function WalletHeroCard({
 			<div className="relative z-10 flex h-full min-h-44 flex-col justify-between gap-8">
 				<div className="flex items-start justify-between gap-4">
 					<div>
-						<div className="profile-eyebrow">{t("profile.overview.walletBalance")}</div>
-						<div className="mt-2 text-sm text-emerald-50/72">
+						<h2 className="text-base font-semibold text-foreground">{t("profile.overview.walletBalance")}</h2>
+						<div className="mt-1 text-sm text-muted-foreground">
 							{t("profile.overview.walletDescription")}
 						</div>
 					</div>
@@ -163,8 +158,12 @@ function WalletHeroCard({
 				<div>
 					{isLoading ? (
 						<LoadingBar className="h-10 w-48 bg-white/16" />
+					) : value == null ? (
+						<div className="mt-3 text-xl font-semibold text-muted-foreground">
+							{t("profile.overview.balanceUnavailable")}
+						</div>
 					) : (
-						<div className="numeric text-[2rem] font-bold leading-none text-white sm:text-[2.5rem]">
+						<div className="type-display numeric font-bold leading-none text-white">
 							<AnimatedBalance value={value} />
 						</div>
 					)}
@@ -271,7 +270,7 @@ function ProfileErrorState({ onRetry }: { onRetry: () => void }) {
 	const { t } = useTranslation();
 
 	return (
-		<SectionCard eyebrow={t("profile.common.account")} title={t("profile.overview.profileUnavailable")}>
+		<SectionCard title={t("profile.overview.profileUnavailable")}>
 			<div className="p-4 sm:p-6">
 				<ListRow
 					icon={ShieldCheck}
@@ -307,24 +306,24 @@ export function ProfilePage() {
 		queryFn: operationsApi.getSecuritySummary,
 		queryKey: queryKeys.security(),
 	});
-	const profile = player.data ?? demoProfile;
+	const profile = player.data;
 	const isLoading = player.isLoading;
 	const securityLabel = security.isPending
 		? t("profile.common.loading")
 		: security.data?.emailVerified
 			? t("profile.security.verified")
 			: security.isError
-				? t("profile.overview.protected")
+				? t("profile.overview.securityUnavailable")
 				: t("profile.security.notVerified");
 	const securityStatus = security.data?.emailVerified ? "settled" : "waiting";
 	const overviewRows = useMemo(
 		() => [
-			{ icon: Mail, label: t("profile.overview.email"), tone: "info" as const, value: profile.email },
+			{ icon: Mail, label: t("profile.overview.email"), tone: "info" as const, value: profile?.email ?? "—" },
 			{
 				icon: WalletCards,
 				label: t("pageTitles.wallet"),
 				tone: "success" as const,
-				value: formatAmount(profile.walletBalance),
+				value: profile?.walletBalance == null ? "—" : formatAmount(profile.walletBalance),
 			},
 			{ icon: Activity, label: t("profile.overview.realtime"), tone: "default" as const, value: realtime.label },
 			{ icon: BadgeCheck, label: t("profile.overview.accountStatus"), tone: "success" as const, value: t("profile.overview.active") },
@@ -335,7 +334,7 @@ export function ProfilePage() {
 				value: securityLabel,
 			},
 		],
-		[profile.email, profile.walletBalance, realtime.label, securityLabel, t],
+		[profile?.email, profile?.walletBalance, realtime.label, securityLabel, t],
 	);
 
 	const signOut = async () => {
@@ -364,7 +363,7 @@ export function ProfilePage() {
 					securityLabel={securityLabel}
 					securityStatus={securityStatus}
 				/>
-				<WalletHeroCard isLoading={isLoading} value={profile.walletBalance} />
+				<WalletHeroCard isLoading={isLoading} value={profile?.walletBalance} />
 			</div>
 
 			<ProfileQuickActions />
@@ -372,7 +371,7 @@ export function ProfilePage() {
 			{player.isError ? <ProfileErrorState onRetry={() => void player.refetch()} /> : null}
 
 			<section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.42fr)]">
-				<SectionCard eyebrow={t("profile.common.account")} title={t("profile.overview.overview")}>
+				<SectionCard title={t("profile.overview.overview")}>
 					{overviewRows.map((row) => (
 						<ListRow
 							icon={row.icon}
@@ -385,7 +384,7 @@ export function ProfilePage() {
 				</SectionCard>
 
 				<div className="grid gap-4">
-					<SectionCard eyebrow={t("profile.overview.manage")} title={t("profile.overview.accountSettings")}>
+					<SectionCard title={t("profile.overview.accountSettings")}>
 						<ProfileRowLink
 							description={t("profile.overview.nameAndRecord")}
 							icon={UserRound}

@@ -10,7 +10,7 @@ import { getMyanmarDateKey, isMyanmarWeekend } from "./calendar";
 const THAI_STOCK_API_BASE = "https://api.thaistock2d.com";
 const MYANMAR_UTC_OFFSET = "+06:30";
 const thaiStockLiveCacheKey = new Request(
-	"https://obapi.hsuwai.space/.internal-cache/thai-stock-live",
+	"https://ob-api.hsuwai.workers.dev/.internal-cache/thai-stock-live",
 );
 const thaiStockLiveCacheTtlSeconds = 15;
 
@@ -158,10 +158,22 @@ export const getThaiStockDrawSyncState = ({
 		};
 	}
 
+	if (existingStatus === "result_pending_review" && existingResult) {
+		return {
+			result: existingResult,
+			shouldSkip: true,
+			status: existingStatus,
+		};
+	}
+
 	return {
 		result: hasResult ? (twod ?? null) : null,
 		shouldSkip: false,
-		status: hasResult ? "resulted" : closeAt <= now ? "closed" : "open",
+		status: hasResult
+			? "result_pending_review"
+			: closeAt <= now
+				? "closed"
+				: "open",
 	};
 };
 
@@ -459,7 +471,7 @@ const upsertThaiStockDrawSchedule = async ({
 		const hasResult = isTwoDigitResult(twod) &&
     slot.result?.stock_date === dateKey &&
     closeAt <= now;
-	
+
 		const insertState = getThaiStockDrawSyncState({
 			closeAt,
 			existingResult: null,
@@ -483,6 +495,7 @@ const upsertThaiStockDrawSchedule = async ({
 					name,
 					openAt,
 					result: insertState.result,
+					resultProposedAt: hasResult ? now : null,
 					status: insertState.status,
 				})
 				.returning();
@@ -531,6 +544,10 @@ const upsertThaiStockDrawSchedule = async ({
 				name,
 				openAt,
 				result: nextState.result,
+				resultConfirmedAt: null,
+				resultConfirmedByUserId: null,
+				resultProposedAt: hasResult ? now : null,
+				resultProposedByUserId: null,
 				status: nextState.status,
 				updatedAt: now,
 			})

@@ -11,6 +11,7 @@ export const common = {
 		sendResetLink: "Reset link ပို့မည်",
 		sent: "ပို့ပြီးပါပြီ",
 		signIn: "အကောင့်ဝင်မည်",
+		skipToContent: "အကြောင်းအရာသို့ ကျော်သွားမည်",
 		signedIn: "ဝင်ပြီးပါပြီ",
 		updatePassword: "စကားဝှက်ပြောင်းမည်",
 		updated: "ပြောင်းပြီးပါပြီ",
@@ -27,7 +28,8 @@ export const common = {
 		label: "ဘာသာစကား",
 	},
 	navigation: {
-		bet: "Bet တင်ရန်",
+		bet: "ထိုးမည်",
+		about: "အကြောင်း",
 		home: "ပင်မ",
 		primary: "အဓိက စာမျက်နှာများ",
 		profile: "ပရိုဖိုင်",
@@ -37,14 +39,15 @@ export const common = {
 		wallet: "ပိုက်ဆံအိတ်",
 	},
 	mobileNavigation: {
-		bet: "Bet",
+		bet: "ထိုးမည်",
 		home: "ပင်မ",
-		profile: "Profile",
+		profile: "ပရိုဖိုင်",
 		tickets: "လက်မှတ်",
-		wallet: "Wallet",
+		wallet: "ငွေအိတ်",
 	},
 	pageTitles: {
-		bet: "Bet Workstation",
+		bet: "ထိုးမည်",
+		about: "အကြောင်း",
 		bets: "ကျွန်ုပ်၏ Bets",
 		home: "ပင်မ",
 		profile: "ပရိုဖိုင်",
@@ -61,5 +64,6 @@ export const common = {
 	},
 	visuals: {
 		liveMarket: "Live market",
+		productPreview: "ထုတ်ကုန် UI နမူနာ · live data မဟုတ်ပါ",
 	},
 } as const;

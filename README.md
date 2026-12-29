@@ -24,9 +24,9 @@ OB is a Bun monorepo for a 2D/3D draw product. It contains a player-facing web a
 
 | Surface | URL |
 | --- | --- |
-| Player app | https://player.hsuwai.space |
-| Operations console | https://obadmin.hsuwai.space |
-| API health | https://obapi.hsuwai.space/health |
+| Player app | https://ob-player.pages.dev |
+| Operations console | https://ob-console.pages.dev |
+| API health | https://ob-api.hsuwai.workers.dev/health |
 
 ## What Is Included
 
@@ -41,9 +41,9 @@ OB is a Bun monorepo for a 2D/3D draw product. It contains a player-facing web a
 ## Architecture
 
 ```txt
-player.hsuwai.space   -> Cloudflare Pages (player/)
-obadmin.hsuwai.space  -> Cloudflare Pages (console/)
-obapi.hsuwai.space    -> Cloudflare Worker (server/)
+ob-player.pages.dev   -> Cloudflare Pages (player/)
+ob-console.pages.dev  -> Cloudflare Pages (console/)
+ob-api.hsuwai.workers.dev    -> Cloudflare Worker (server/)
                               |
                               +-> PostgreSQL / Neon
                               +-> Better Auth, Resend, UploadThing

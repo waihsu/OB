@@ -5,7 +5,8 @@ import { displayStatus } from "./draw-status";
 export const workflowSteps = [
 	{ label: "Open", statuses: ["draft", "open"] },
 	{ label: "Closed", statuses: ["closed"] },
-	{ label: "Result", statuses: ["resulted"] },
+	{ label: "Review", statuses: ["result_pending_review"] },
+	{ label: "Confirmed", statuses: ["resulted"] },
 	{ label: "Settled", statuses: ["settled"] },
 ] as const;
 
@@ -27,6 +28,8 @@ export const getNextStepText = (draw: Draw) => {
 			return "Accepting bets until close time.";
 		case "closed":
 			return "Enter the two-digit result.";
+		case "result_pending_review":
+			return "A different authorised operator must confirm the result.";
 		case "resulted":
 			return "Settle to finalize winners and losers.";
 		case "settled":

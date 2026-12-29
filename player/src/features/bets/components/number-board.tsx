@@ -66,8 +66,8 @@ export function NumberBoard({
 	};
 
 	return (
-		<div className="bet-number-workbench mt-5 space-y-3">
-			<div className="bet-number-workbench-header flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+		<div className="ob-number-workbench mt-5 space-y-3">
+			<div className="ob-number-workbench-header flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 				<div>
 					<div className="text-sm font-semibold">
 						{gameType === "three_d"

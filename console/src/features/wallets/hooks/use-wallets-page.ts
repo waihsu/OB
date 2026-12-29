@@ -27,10 +27,6 @@ export function useWalletsPage({
 		queryFn: () => operationsApi.listLedger(filters.pagedLedgerFilters),
 		queryKey: queryKeys.ledger(filters.pagedLedgerFilters),
 	});
-	const paymentAccounts = useQuery({
-		queryFn: operationsApi.getPaymentAccounts,
-		queryKey: queryKeys.paymentAccounts(),
-	});
 	const walletRequests = useQuery({
 		queryFn: () =>
 			operationsApi.listWalletRequests(filters.pagedRequestFilters),
@@ -49,7 +45,6 @@ export function useWalletsPage({
 		hasNextRequestPage: hasNextPage(walletRequests.data),
 		ledger,
 		ledgerRows,
-		paymentAccounts,
 		requestRows,
 		requestTotals: getRequestTotals(requestRows),
 		totals: getLedgerTotals(ledgerRows),

@@ -6,8 +6,10 @@ import {
 	metadataString,
 	walletRequestStatusFromAction,
 } from "../utils/audit-metadata";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 export function EntityDrilldown({ log }: { log: AuditLog }) {
+	const { t } = useAdminI18n();
 	const userId = metadataString(log.metadata, "userId");
 	const drawId = metadataString(log.metadata, "drawId");
 	const status = walletRequestStatusFromAction(log.action);
@@ -20,7 +22,7 @@ export function EntityDrilldown({ log }: { log: AuditLog }) {
 				<Button asChild size="sm" variant="outline">
 					<Link params={{ userId: log.entityId }} to="/users/$userId">
 						<ExternalLink className="size-4" />
-						<span>User</span>
+						<span>{t("User")}</span>
 					</Link>
 				</Button>
 			);
@@ -29,7 +31,7 @@ export function EntityDrilldown({ log }: { log: AuditLog }) {
 				<Button asChild size="sm" variant="outline">
 					<Link search={{ drawId, userId }} to="/bets">
 						<ExternalLink className="size-4" />
-						<span>Bets</span>
+						<span>{t("Bets")}</span>
 					</Link>
 				</Button>
 			);
@@ -38,7 +40,7 @@ export function EntityDrilldown({ log }: { log: AuditLog }) {
 				<Button asChild size="sm" variant="outline">
 					<Link to="/draws">
 						<ExternalLink className="size-4" />
-						<span>Draws</span>
+						<span>{t("Draws")}</span>
 					</Link>
 				</Button>
 			);
@@ -47,7 +49,7 @@ export function EntityDrilldown({ log }: { log: AuditLog }) {
 				<Button asChild size="sm" variant="outline">
 					<Link search={{ requestStatus: status, userId }} to="/wallets">
 						<ExternalLink className="size-4" />
-						<span>Wallet</span>
+						<span>{t("Wallet")}</span>
 					</Link>
 				</Button>
 			);
@@ -56,7 +58,7 @@ export function EntityDrilldown({ log }: { log: AuditLog }) {
 				<Button asChild size="sm" variant="outline">
 					<Link to="/bet-limits">
 						<ExternalLink className="size-4" />
-						<span>Limits</span>
+						<span>{t("Limits")}</span>
 					</Link>
 				</Button>
 			);
@@ -65,7 +67,7 @@ export function EntityDrilldown({ log }: { log: AuditLog }) {
 				<Button asChild size="sm" variant="outline">
 					<Link to="/wallets">
 						<ExternalLink className="size-4" />
-						<span>Settings</span>
+						<span>{t("Settings")}</span>
 					</Link>
 				</Button>
 			);

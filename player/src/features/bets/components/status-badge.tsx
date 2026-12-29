@@ -10,6 +10,7 @@ const statusIcon = {
 	lost: XCircle,
 	open: CheckCircle2,
 	pending: Clock3,
+	result_pending_review: Clock3,
 	resulted: AlertTriangle,
 	settled: CheckCircle2,
 	won: CheckCircle2,

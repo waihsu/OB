@@ -3,6 +3,7 @@ import {
 	RefreshCcw,
 	ShieldAlert,
 	Ticket,
+	UserRound,
 	WalletCards,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,8 +19,10 @@ import {
 	LARGE_WITHDRAWAL_THRESHOLD,
 } from "./types";
 import { formatAmount, getErrorMessage } from "./utils/risk-formatters";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 export function RiskPage() {
+	const { t } = useAdminI18n();
 	const {
 		betsQuery,
 		highValueBets,
@@ -36,14 +39,14 @@ export function RiskPage() {
 			<section className="ops-card overflow-hidden">
 				<div className="flex flex-col gap-3 border-b border-white/10 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
 					<div className="flex items-start gap-3">
-						<div className="flex size-10 items-center justify-center rounded-sm border border-white/10 bg-white/7 text-sky-200">
+						<div className="flex size-10 items-center justify-center rounded-sm border border-border bg-secondary text-muted-foreground">
 							<ShieldAlert className="size-5" />
 						</div>
 						<div>
-							<div className="ops-eyebrow">Risk operations</div>
-							<h2 className="ops-title mt-1 font-semibold">Monitoring center</h2>
+							<div className="ops-eyebrow">{t("Risk operations")}</div>
+							<h2 className="ops-title-sm mt-1 font-semibold">{t("Monitoring center")}</h2>
 							<p className="mt-1 text-sm text-muted-foreground">
-								Prioritize unusual pending bets and wallet request patterns.
+								{t("Prioritize unusual pending bets and wallet request patterns.")}
 							</p>
 						</div>
 					</div>
@@ -53,41 +56,40 @@ export function RiskPage() {
 						variant="outline"
 					>
 						<RefreshCcw className="size-4" />
-						<span>Refresh</span>
+						<span>{t("Refresh")}</span>
 					</Button>
 				</div>
 				<SummaryStrip
-					largeWithdrawals={largeWithdrawals.length}
 					riskCount={riskCount}
 				/>
 				<div className="grid gap-3 border-t border-white/10 p-3 sm:grid-cols-2 xl:grid-cols-4">
 					<MetricCard
-						detail="Total active signals"
-						icon={ShieldAlert}
-						label="Risk signals"
-						tone={riskCount > 0 ? "warning" : "success"}
-						value={String(riskCount)}
-					/>
-					<MetricCard
 						detail={`>= ${formatAmount(HIGH_VALUE_BET_THRESHOLD)}`}
 						icon={Ticket}
-						label="High-value bets"
+						label={t("High-value bets")}
 						tone={highValueBets.length > 0 ? "warning" : "neutral"}
 						value={String(highValueBets.length)}
 					/>
 					<MetricCard
 						detail={`>= ${formatAmount(LARGE_WITHDRAWAL_THRESHOLD)}`}
 						icon={WalletCards}
-						label="Large withdrawals"
+						label={t("Large withdrawals")}
 						tone={largeWithdrawals.length > 0 ? "danger" : "neutral"}
 						value={String(largeWithdrawals.length)}
 					/>
 					<MetricCard
-						detail="Duplicate pending refs"
+						detail={t("Duplicate pending refs")}
 						icon={AlertTriangle}
-						label="Repeated refs"
+						label={t("Repeated refs")}
 						tone={repeatedReferences.length > 0 ? "warning" : "neutral"}
 						value={String(repeatedReferences.length)}
+					/>
+					<MetricCard
+						detail={t("Users with multiple pending requests")}
+						icon={UserRound}
+						label={t("Repeated users")}
+						tone={repeatedUsers.length > 0 ? "warning" : "neutral"}
+						value={String(repeatedUsers.length)}
 					/>
 				</div>
 			</section>
@@ -102,36 +104,36 @@ export function RiskPage() {
 
 			<div className="grid gap-4 xl:grid-cols-2">
 				<Panel
-					description={`Pending bets at or above ${formatAmount(HIGH_VALUE_BET_THRESHOLD)}.`}
-					title="High-value pending bets"
+					description={t("Pending bets at or above {{amount}}.", { amount: formatAmount(HIGH_VALUE_BET_THRESHOLD) })}
+					title={t("High-value pending bets")}
 				>
 					<HighValueBets rows={highValueBets} />
 				</Panel>
 				<Panel
-					description={`Pending withdrawals at or above ${formatAmount(LARGE_WITHDRAWAL_THRESHOLD)}.`}
-					title="Large pending withdrawals"
+					description={t("Pending withdrawals at or above {{amount}}.", { amount: formatAmount(LARGE_WITHDRAWAL_THRESHOLD) })}
+					title={t("Large pending withdrawals")}
 				>
 					<LargeWithdrawals rows={largeWithdrawals} />
 				</Panel>
 				<Panel
-					description="Same transaction last 6 appears more than once in pending wallet requests."
-					title="Repeated payment last 6"
+					description={t("Same transaction last 6 appears more than once in pending wallet requests.")}
+					title={t("Repeated payment last 6")}
 				>
 					<RepeatedValues
-						empty="No repeated pending payment last 6 values found."
+						empty={t("No repeated pending payment last 6 values found.")}
 						rows={repeatedReferences}
-						title="Same transaction last 6 appears in pending wallet requests."
+						title={t("Same transaction last 6 appears in pending wallet requests.")}
 						to="reference"
 					/>
 				</Panel>
 				<Panel
-					description="Same user has multiple pending deposit or withdrawal requests."
-					title="Repeated pending request users"
+					description={t("Same user has multiple pending deposit or withdrawal requests.")}
+					title={t("Repeated pending request users")}
 				>
 					<RepeatedValues
-						empty="No repeated pending request users found."
+						empty={t("No repeated pending request users found.")}
 						rows={repeatedUsers}
-						title="Same user has multiple pending wallet requests."
+						title={t("Same user has multiple pending wallet requests.")}
 						to="user"
 					/>
 				</Panel>

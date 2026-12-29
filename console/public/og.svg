@@ -17,5 +17,5 @@
   <path d="M138 114v48M125 130c0-8 6-13 13-13 8 0 13 4 15 10M153 150c0 8-6 13-15 13-8 0-14-4-16-10M123 139h54" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none"/>
   <text x="96" y="288" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="82" font-weight="800">OB Console</text>
   <text x="100" y="358" fill="#c7d4e6" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="500">Private operations dashboard for wallets, bets, reports, and audit trails.</text>
-  <text x="100" y="474" fill="#7bd0ff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30" font-weight="700">obadmin.hsuwai.space</text>
+  <text x="100" y="474" fill="#7bd0ff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30" font-weight="700">ob-console.pages.dev</text>
 </svg>

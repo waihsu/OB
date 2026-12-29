@@ -8,6 +8,7 @@ import { registerReportRoutes } from "../report/routes";
 import { registerRealtimeRoutes } from "../realtime/routes";
 import { registerSettlementRoutes } from "../settlement/routes";
 import { registerWalletRequestRoutes } from "../wallet-request/routes";
+import { registerWalletLimitRoutes } from "../wallet-request/limits-routes";
 import { registerWalletRoutes } from "../wallet/routes";
 import { registerTreasuryRoutes } from "../treasury/routes";
 import { registerProfileRoutes } from "./profile-routes";
@@ -23,6 +24,7 @@ export const registerAdminRoutes = (app: Hono) => {
 	registerRealtimeRoutes(app);
 	registerSettlementRoutes(app);
 	registerWalletRequestRoutes(app);
+	registerWalletLimitRoutes(app);
 	registerWalletRoutes(app);
 	registerTreasuryRoutes(app);
 };

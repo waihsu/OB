@@ -8,6 +8,7 @@ export { WalletRequestFiltersForm } from "./wallet-request-filters-form";
 import { useWalletRequestReview } from "../hooks/use-wallet-request-review";
 import { exportWalletRequestsCsv } from "../utils/wallet-request-export";
 import { getErrorMessage } from "../utils/wallet-formatters";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 export function WalletRequestTable({
 	canOperate,
@@ -20,13 +21,14 @@ export function WalletRequestTable({
 	onUserSelected: (userId: string) => void;
 	rows: WalletRequest[];
 }) {
+	const { t } = useAdminI18n();
 	const review = useWalletRequestReview();
 
 	if (isLoading) {
 		return (
 			<div className="flex items-center gap-2 rounded-md border bg-card p-4 text-sm text-muted-foreground">
 				<Loader2 className="size-4 animate-spin" />
-				<span>Loading wallet requests</span>
+				<span>{t("Loading wallet requests")}</span>
 			</div>
 		);
 	}
@@ -34,7 +36,7 @@ export function WalletRequestTable({
 	if (rows.length === 0) {
 		return (
 			<div className="rounded-md border bg-card p-8 text-center text-sm text-muted-foreground">
-				No wallet requests found.
+				{t("No wallet requests found.")}
 			</div>
 		);
 	}
@@ -47,14 +49,14 @@ export function WalletRequestTable({
 			/>
 			<div className="flex flex-col gap-2 border-b border-white/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
 				<div>
-					<h2 className="text-sm font-semibold">Wallet requests</h2>
+					<h2 className="text-sm font-semibold">{t("Wallet requests")}</h2>
 					<div className="mt-1 text-xs text-muted-foreground">
-						{rows.length} visible request{rows.length === 1 ? "" : "s"}
+						{t("{{count}} wallet requests visible", { count: rows.length })}
 					</div>
 				</div>
 				<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
 					<div className="text-xs text-muted-foreground">
-						Approve only after matching amount, method, sender, proof, and transaction last 6.
+						{t("Approve only after matching amount, method, sender, proof, and transaction last 6.")}
 					</div>
 					<Button
 						onClick={() => exportWalletRequestsCsv(rows)}
@@ -63,7 +65,7 @@ export function WalletRequestTable({
 						variant="outline"
 					>
 						<Download className="size-4" />
-						<span>Export CSV</span>
+						<span>{t("Export CSV")}</span>
 					</Button>
 				</div>
 			</div>

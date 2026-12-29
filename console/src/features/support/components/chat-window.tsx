@@ -7,6 +7,7 @@ import type {
 	SupportChatThread,
 } from "@/entities/operations/types";
 import { MessageBubble } from "./message-bubble";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 const quickReplies = [
 	"Thanks for reaching out. We are checking this now.",
@@ -45,8 +46,9 @@ export function ChatWindow({
 	selectedId: string | null;
 	sendDisabled: boolean;
 }) {
+	const { t } = useAdminI18n();
 	return (
-		<section className="support-chat-window ops-card flex min-h-[500px] flex-col overflow-hidden">
+		<section className={`support-chat-window ops-card flex flex-col overflow-hidden ${selectedId ? "min-h-[300px] sm:min-h-[360px]" : "min-h-[180px] sm:min-h-[220px]"}`}>
 			<div className="border-b border-white/10 px-4 py-3">
 				{detailThread ? (
 					<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -60,52 +62,52 @@ export function ChatWindow({
 						</div>
 						{isOpen ? (
 							<ConfirmActionButton
-								confirmLabel="Close conversation"
-								description="The player will no longer be able to send messages in this thread."
+								confirmLabel={t("Close conversation")}
+								description={t("The player will no longer be able to send messages in this thread.")}
 								disabled={closeDisabled}
 								onConfirm={onCloseThread}
-								title="Close this conversation?"
+								title={t("Close this conversation?")}
 								variant="outline"
 							>
 								<XCircle className="size-4" />
-								Close
+								{t("Close")}
 							</ConfirmActionButton>
 						) : (
 							<div className="flex items-center gap-2">
 								<div className="inline-flex items-center gap-2 rounded-sm bg-white/8 px-3 py-1.5 text-xs text-muted-foreground">
 									<CheckCircle2 className="size-4" />
-									Closed
+									{t("Closed")}
 								</div>
 								<Button
 									disabled={reopenDisabled}
 									onClick={onReopenThread}
-									title="Reopen this conversation"
+									title={t("Reopen this conversation")}
 									type="button"
 									variant="outline"
 								>
 									<RotateCcw className="size-4" />
-									Reopen
+									{t("Reopen")}
 								</Button>
 							</div>
 						)}
 					</div>
 				) : (
-					<div className="font-semibold">Select a conversation</div>
+					<div className="font-semibold">{t("Select a conversation")}</div>
 				)}
 			</div>
 
 			<div className="support-thread-scroll flex-1 space-y-3 overflow-y-auto p-4">
 				{!selectedId ? (
-					<div className="py-24 text-center text-sm text-muted-foreground">
-						Select a support chat from the inbox.
+					<div className="py-10 text-center text-sm text-muted-foreground sm:py-16">
+						{t("Select a support chat from the inbox.")}
 					</div>
 				) : isDetailLoading ? (
 					<div className="py-24 text-center text-sm text-muted-foreground">
-						Loading messages
+						{t("Loading messages")}
 					</div>
 				) : messages.length === 0 ? (
 					<div className="py-24 text-center text-sm text-muted-foreground">
-						No messages in this conversation.
+						{t("No messages in this conversation.")}
 					</div>
 				) : (
 					messages.map((message) => (
@@ -115,7 +117,7 @@ export function ChatWindow({
 				<div ref={bottomRef} />
 			</div>
 
-			<form className="support-reply-composer border-t border-white/10 p-3" onSubmit={onSubmit}>
+			{selectedId ? <form className="support-reply-composer border-t border-white/10 p-3" onSubmit={onSubmit}>
 				{selectedId && isOpen ? (
 					<div className="mb-2 flex flex-wrap gap-1.5">
 						{quickReplies.map((reply) => (
@@ -125,7 +127,7 @@ export function ChatWindow({
 								onClick={() => onBodyChange(reply)}
 								type="button"
 							>
-								{reply}
+						{t(reply)}
 							</button>
 						))}
 					</div>
@@ -135,7 +137,7 @@ export function ChatWindow({
 						className="ops-input min-h-10 flex-1 resize-none py-2"
 						disabled={!selectedId || !isOpen || sendDisabled}
 						onChange={(event) => onBodyChange(event.target.value)}
-						placeholder={isOpen ? "Reply to player" : "Conversation is closed"}
+						placeholder={t(isOpen ? "Reply to player" : "Conversation is closed")}
 						rows={1}
 						value={body}
 					/>
@@ -145,10 +147,10 @@ export function ChatWindow({
 						type="submit"
 					>
 						<Send className="size-4" />
-						Send
+						{t("Send")}
 					</Button>
 				</div>
-			</form>
+			</form> : null}
 		</section>
 	);
 }

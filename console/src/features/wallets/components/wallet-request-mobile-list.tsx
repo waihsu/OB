@@ -3,6 +3,7 @@ import { PaymentEvidenceCell } from "./payment-evidence";
 import { formatAmount, formatDateTime } from "../utils/wallet-formatters";
 import { StatusBadge, TypeBadge } from "./wallet-request-badges";
 import { WalletRequestReviewActions } from "./wallet-request-review-actions";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 type ReviewDecision = "approve" | "reject";
 
@@ -25,6 +26,7 @@ export function WalletRequestMobileList({
 	reviewNoteById: Record<string, string>;
 	rows: WalletRequest[];
 }) {
+	const { t } = useAdminI18n();
 	return (
 		<div className="divide-y lg:hidden">
 			{rows.map((request) => (
@@ -38,7 +40,7 @@ export function WalletRequestMobileList({
 							<StatusBadge status={request.status} />
 						</div>
 						<div>
-							<div className="text-xs uppercase text-muted-foreground">Player</div>
+							<div className="text-xs uppercase text-muted-foreground">{t("Player")}</div>
 							<div className="mt-1 font-semibold">{request.userName}</div>
 							<div className="mt-1 break-all text-xs text-muted-foreground">
 								{request.userEmail}
@@ -51,18 +53,18 @@ export function WalletRequestMobileList({
 								onClick={() => onUserSelected(request.userId)}
 								type="button"
 							>
-								Show ledger
+								{t("Show ledger")}
 							</button>
 						</div>
 						<div className="grid grid-cols-2 gap-2 text-xs">
 							<div className="rounded-md border bg-muted/20 px-3 py-2">
-								<div className="text-muted-foreground">Amount</div>
+								<div className="text-muted-foreground">{t("Amount")}</div>
 								<div className="mt-1 text-sm font-semibold">
 									{formatAmount(request.amount)}
 								</div>
 							</div>
 							<div className="rounded-md border bg-muted/20 px-3 py-2">
-								<div className="text-muted-foreground">Created</div>
+								<div className="text-muted-foreground">{t("Created")}</div>
 								<div className="mt-1 text-sm font-medium">
 									{formatDateTime(request.createdAt)}
 								</div>
@@ -72,13 +74,13 @@ export function WalletRequestMobileList({
 
 					<div className="min-w-0">
 						<div className="mb-2 text-xs font-medium uppercase text-muted-foreground">
-							Payment evidence
+							{t("Payment evidence")}
 						</div>
 						<PaymentEvidenceCell onPreviewProof={onPreviewProof} request={request} />
 						<div className="mt-3 rounded-md border bg-muted/15 px-3 py-2 text-xs text-muted-foreground">
-							<div>Player note: {request.note ?? "-"}</div>
+							<div>{t("Player note:")} {request.note ?? "-"}</div>
 							{request.reviewNote ? (
-								<div className="mt-1">Review note: {request.reviewNote}</div>
+								<div className="mt-1">{t("Review note:")} {request.reviewNote}</div>
 							) : null}
 						</div>
 					</div>
@@ -87,45 +89,45 @@ export function WalletRequestMobileList({
 						<div className="flex flex-wrap items-start justify-between gap-2">
 							<div>
 								<div className="text-xs font-medium uppercase text-muted-foreground">
-									Review
+									{t("Review")}
 								</div>
 								{request.status === "cancelled" ? (
 									<div className="mt-1 text-xs text-muted-foreground">
-										Cancelled by player. No wallet movement.
+										{t("Cancelled by player. No wallet movement.")}
 									</div>
 								) : request.reviewedAt ? (
 									<div className="mt-1 text-xs text-muted-foreground">
-										Reviewed {formatDateTime(request.reviewedAt)}
+										{t("Reviewed {{date}}", { date: formatDateTime(request.reviewedAt) })}
 									</div>
 								) : (
 									<div className="mt-1 text-xs text-muted-foreground">
-										Awaiting operator decision
+										{t("Awaiting operator decision")}
 									</div>
 								)}
 								{request.reviewedByUserId ? (
 									<div className="mt-1 break-all text-xs text-muted-foreground">
-										Reviewer: {request.reviewedByUserId}
+									{t("Reviewer:")} {request.reviewedByUserId}
 									</div>
 								) : null}
 							</div>
 						</div>
 						<div className="grid grid-cols-2 gap-2 text-xs">
 							<div className="rounded-md border bg-muted/30 px-3 py-2">
-								<div className="text-muted-foreground">Expected</div>
+								<div className="text-muted-foreground">{t("Expected")}</div>
 								<div className="mt-1 font-semibold">
 									{formatAmount(request.amount)}
 								</div>
 							</div>
 							<div className="rounded-md border bg-muted/30 px-3 py-2">
 								<div className="text-muted-foreground">
-									{request.status === "pending" ? "On approval" : "Wallet movement"}
+									{t(request.status === "pending" ? "On approval" : "Wallet movement")}
 								</div>
 								<div className="mt-1 font-semibold">
 									{request.status === "approved"
 										? `${request.type === "deposit" ? "+" : "-"}${formatAmount(request.amount)}`
 										: request.status === "pending"
 											? `${request.type === "deposit" ? "+" : "-"}${formatAmount(request.amount)}`
-											: "No wallet movement"}
+										: t("No wallet movement")}
 								</div>
 							</div>
 						</div>

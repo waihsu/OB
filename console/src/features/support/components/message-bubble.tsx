@@ -10,7 +10,7 @@ export function MessageBubble({ message }: { message: SupportChatMessage }) {
 				className={[
 					"max-w-[78%] rounded-md border px-3 py-2",
 					isAdmin
-						? "border-sky-300/25 bg-sky-300/12 text-sky-50"
+						? "border-emerald-300/20 bg-emerald-300/[0.07] text-foreground"
 						: "border-white/10 bg-white/7",
 				].join(" ")}
 			>
@@ -20,7 +20,7 @@ export function MessageBubble({ message }: { message: SupportChatMessage }) {
 				<div
 					className={[
 						"mt-1 text-[11px]",
-						isAdmin ? "text-sky-100/72" : "text-muted-foreground",
+						isAdmin ? "text-muted-foreground" : "text-muted-foreground",
 					].join(" ")}
 				>
 					{isAdmin

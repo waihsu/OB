@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { Bet, Draw, WalletRequest } from "@/entities/operations/types";
 import { Panel } from "./panel";
 import { displayDrawStatus } from "../utils/draw-state";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 export function AlertItem({
 	action,
@@ -19,6 +20,7 @@ export function AlertItem({
 	severity?: "normal" | "warning";
 	title: string;
 }) {
+	const { t } = useAdminI18n();
 	return (
 		<div
 			className={`min-w-0 rounded-sm border px-3 py-3 ${
@@ -39,9 +41,9 @@ export function AlertItem({
 						{count}
 					</div>
 					<div className="min-w-0">
-						<div className="truncate text-sm font-medium">{title}</div>
+						<div className="truncate text-sm font-medium">{t(title)}</div>
 						<div className="mt-0.5 text-xs text-muted-foreground">
-							{description}
+							{t(description)}
 						</div>
 					</div>
 				</div>
@@ -56,12 +58,15 @@ export function AlertItem({
 export function OperationalAlerts({
 	bets,
 	draws,
+	financialIssues,
 	walletRequests,
 }: {
 	bets: Bet[];
 	draws: Draw[];
+	financialIssues: number;
 	walletRequests: WalletRequest[];
 }) {
+	const { t } = useAdminI18n();
 	const pendingWithdrawals = walletRequests.filter(
 		(request) => request.status === "pending" && request.type === "withdrawal",
 	);
@@ -81,7 +86,7 @@ export function OperationalAlerts({
 						search={{ requestStatus: "pending", requestType: "withdrawal" }}
 						to="/wallets"
 					>
-						Review
+						{t("Review")}
 					</Link>
 				</Button>
 			),
@@ -97,7 +102,7 @@ export function OperationalAlerts({
 						search={{ requestStatus: "pending", requestType: "deposit" }}
 						to="/wallets"
 					>
-						Review
+						{t("Review")}
 					</Link>
 				</Button>
 			),
@@ -110,7 +115,7 @@ export function OperationalAlerts({
 			action: (
 				<Button asChild size="sm" variant="outline">
 					<Link search={{ status: "closed" }} to="/draws">
-						Open draws
+						{t("Open draws")}
 					</Link>
 				</Button>
 			),
@@ -123,7 +128,7 @@ export function OperationalAlerts({
 			action: (
 				<Button asChild size="sm" variant="outline">
 					<Link search={{ status: "resulted" }} to="/draws">
-						Settle
+						{t("Settle")}
 					</Link>
 				</Button>
 			),
@@ -136,7 +141,7 @@ export function OperationalAlerts({
 			action: (
 				<Button asChild size="sm" variant="outline">
 					<Link search={{ status: "pending" }} to="/bets">
-						Inspect
+						{t("Inspect")}
 					</Link>
 				</Button>
 			),
@@ -145,19 +150,30 @@ export function OperationalAlerts({
 			title: "High-value pending bets",
 			warning: highValuePendingBets.length > 0,
 		},
+		{
+			action: (
+				<Button asChild size="sm" variant="outline">
+					<Link to="/reports">{t("View report")}</Link>
+				</Button>
+			),
+			count: financialIssues,
+			description: "Review the liquidity buffer and latest treasury reconciliation.",
+			title: "Financial position needs review",
+			warning: financialIssues > 0,
+		},
 	];
 	const actionRequired = alerts.filter((alert) => alert.warning);
 
 	return (
 		<Panel
-			subtitle="Prioritized queues for operator review."
-			title="Operational alerts"
+			subtitle={t("Prioritized queues for operator review.")}
+			title={t("Operational alerts")}
 		>
 			<div className="space-y-2">
 				{actionRequired.length === 0 ? (
 					<div className="flex items-center gap-3 rounded-sm border border-emerald-300/25 bg-emerald-300/8 px-3 py-4 text-sm text-emerald-100">
 						<CheckCircle2 className="size-5" />
-						<div><div className="font-medium">No action queue</div><div className="mt-0.5 text-xs text-muted-foreground">Withdrawals, draw results, settlements, and high-value bets are clear.</div></div>
+						<div><div className="font-medium">{t("No action queue")}</div><div className="mt-0.5 text-xs text-muted-foreground">{t("Withdrawals, draw results, settlements, and high-value bets are clear.")}</div></div>
 					</div>
 				) : actionRequired.map((alert) => (
 					<AlertItem

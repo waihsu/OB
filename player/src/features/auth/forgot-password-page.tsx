@@ -54,13 +54,6 @@ export function ForgotPasswordPage() {
 	return (
 		<AuthShell
 			description={t("auth.forgot.hero")}
-			eyebrow={t("auth.accountRecovery")}
-			metrics={[
-				{
-					label: t("auth.forgot.resetWindow"),
-					value: t("auth.forgot.resetWindowValue"),
-				},
-			]}
 		>
 					<form onSubmit={submit}>
 						<AuthCard

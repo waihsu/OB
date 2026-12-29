@@ -2,7 +2,7 @@ tunnel: ob-api
 credentials-file: /etc/cloudflared/ob-api.json
 
 ingress:
-  - hostname: obapi.hsuwai.space
+  - hostname: api.example.com
     service: http://127.0.0.1:3000
     originRequest:
       connectTimeout: 30s

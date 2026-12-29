@@ -26,7 +26,6 @@ export function DrawSpotlight({
 			<div className="premium-card p-4 sm:p-5 xl:p-6">
 				<div className="flex items-start justify-between gap-4">
 					<div>
-						<div className="section-eyebrow">Market</div>
 						<h2 className="mt-1 text-lg font-semibold sm:text-xl">
 							No open market
 						</h2>
@@ -66,7 +65,6 @@ export function DrawSpotlight({
 		<div className="premium-card draw-spotlight-card p-4 sm:p-5">
 			<div className="flex flex-wrap items-start justify-between gap-4">
 				<div className="min-w-0">
-					<div className="section-eyebrow">Priority market</div>
 					<h2 className="mt-1 text-xl font-semibold sm:text-2xl">{draw.name}</h2>
 					<p className="mt-2 text-sm text-muted-foreground">
 						{gameLabel} range {digitLabel} · closes {formatDateTime(draw.closeAt)}

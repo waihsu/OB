@@ -5,8 +5,8 @@ const MYANMAR_TIME_ZONE = "Asia/Yangon";
 export const formatAmount = (value: number | null | undefined) =>
 	new Intl.NumberFormat("en-US").format(value ?? 0);
 
-export const formatDateTime = (value: string) =>
-	new Intl.DateTimeFormat("en", {
+export const formatDateTime = (value: string, language = "en") =>
+	new Intl.DateTimeFormat(language === "my" ? "my-MM" : "en-US", {
 		dateStyle: "medium",
 		timeStyle: "short",
 		timeZone: MYANMAR_TIME_ZONE,
@@ -73,24 +73,29 @@ export const getResultTime = (draw: Draw) => {
 export const isBettableDraw = (draw: Draw, now = Date.now()) =>
 	draw.status === "open" && Date.parse(draw.closeAt) > now;
 
-export const getDrawTimingLabel = (draw: Draw, now = Date.now()) => {
+export const getDrawTimingLabel = (draw: Draw, now = Date.now(), language = "my") => {
 	const closeAt = Date.parse(draw.closeAt);
 	const minutes = Math.max(0, Math.ceil((closeAt - now) / 60_000));
+	const isMyanmar = language === "my";
 
 	if (minutes <= 0) {
-		return "Closed for betting";
+		return isMyanmar ? "ထိုးခြင်း ပိတ်ထားသည်" : "Closed for betting";
 	}
 
 	if (minutes < 60) {
-		return `${minutes} min left`;
+		return isMyanmar ? `${minutes} မိနစ် ကျန်` : `${minutes} min left`;
 	}
 
 	const hours = Math.floor(minutes / 60);
 	const remainingMinutes = minutes % 60;
 
-	return remainingMinutes > 0
-		? `${hours}h ${remainingMinutes}m left`
-		: `${hours}h left`;
+	if (isMyanmar) {
+		return remainingMinutes > 0
+			? `${hours} နာရီ ${remainingMinutes} မိနစ် ကျန်`
+			: `${hours} နာရီ ကျန်`;
+	}
+
+	return remainingMinutes > 0 ? `${hours}h ${remainingMinutes}m left` : `${hours}h left`;
 };
 
 export const getWonBetCount = (bets: Bet[]) =>

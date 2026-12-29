@@ -1,18 +1,19 @@
 import type { BetStatus, DrawStatus } from "@/entities/operations/types";
 
 export const statusClass: Record<BetStatus, string> = {
-	cancelled: "bg-rose-50 text-rose-700 ring-rose-600/20",
-	lost: "bg-slate-50 text-slate-700 ring-slate-600/20",
-	pending: "bg-amber-50 text-amber-700 ring-amber-600/20",
-	won: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
+	cancelled: "bg-rose-300/10 text-rose-100 ring-rose-300/20",
+	lost: "bg-secondary text-muted-foreground ring-border",
+	pending: "bg-amber-300/10 text-amber-100 ring-amber-300/20",
+	won: "bg-emerald-300/10 text-emerald-100 ring-emerald-300/20",
 };
 
 export const drawStatusClass: Record<DrawStatus | "unknown", string> = {
-	cancelled: "bg-rose-50 text-rose-700 ring-rose-600/20",
-	closed: "bg-slate-50 text-slate-700 ring-slate-600/20",
-	draft: "bg-amber-50 text-amber-700 ring-amber-600/20",
-	open: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-	resulted: "bg-blue-50 text-blue-700 ring-blue-600/20",
-	settled: "bg-violet-50 text-violet-700 ring-violet-600/20",
-	unknown: "bg-slate-50 text-slate-700 ring-slate-600/20",
+	cancelled: "bg-rose-300/10 text-rose-100 ring-rose-300/20",
+	closed: "bg-secondary text-muted-foreground ring-border",
+	draft: "bg-amber-300/10 text-amber-100 ring-amber-300/20",
+	open: "bg-emerald-300/10 text-emerald-100 ring-emerald-300/20",
+	result_pending_review: "bg-amber-300/10 text-amber-100 ring-amber-300/20",
+	resulted: "bg-teal-300/10 text-teal-100 ring-teal-300/20",
+	settled: "bg-violet-300/10 text-violet-100 ring-violet-300/20",
+	unknown: "bg-secondary text-muted-foreground ring-border",
 };

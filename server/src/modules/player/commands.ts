@@ -161,7 +161,7 @@ export const cancelPlayerBet = async (betId: string, meta: PlayerRequestMeta) =>
 		actorUserId: meta.userId,
 		ipAddress: meta.ipAddress,
 		userAgent: meta.userAgent,
-	});
+	}, true);
 };
 
 export const createPlayerWalletRequest = async (

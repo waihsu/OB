@@ -47,7 +47,7 @@ describe("thai stock Myanmar calendar", () => {
 		});
 	});
 
-	test("marks a draw resulted only when an official two digit result exists", () => {
+	test("sends an official two digit result to review before settlement", () => {
 		const state = getThaiStockDrawSyncState({
 			closeAt: new Date("2026-06-15T04:00:00.000Z"),
 			existingResult: null,
@@ -60,7 +60,7 @@ describe("thai stock Myanmar calendar", () => {
 		expect(state).toEqual({
 			result: "24",
 			shouldSkip: false,
-			status: "resulted",
+			status: "result_pending_review",
 		});
 	});
 

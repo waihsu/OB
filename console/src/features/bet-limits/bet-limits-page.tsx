@@ -13,8 +13,10 @@ import { LimitMetric, SummaryStrip } from "./components/limit-metrics";
 import { PerNumberLimitsPanel } from "./components/per-number-limits-panel";
 import { useBetLimitsPage } from "./hooks/use-bet-limits-page";
 import { formatAmount, formatDateTime, getErrorMessage } from "./utils/limit-formatters";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 export function BetLimitsPage() {
+	const { t } = useAdminI18n();
 	const { betLimit, canManage, gameType, refreshBetLimits, setGameType } =
 		useBetLimitsPage();
 	const gameLabel = gameType === "three_d" ? "3D" : "2D";
@@ -24,10 +26,9 @@ export function BetLimitsPage() {
 			<section className="ops-card overflow-hidden">
 				<div className="flex flex-col gap-3 border-b border-white/10 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
 					<div>
-						<div className="ops-eyebrow">Controls</div>
-						<h2 className="ops-title mt-1 font-semibold">{gameLabel} bet limits</h2>
+						<h2 className="ops-title mt-1 font-semibold">{t("{{game}} bet limits", { game: gameLabel })}</h2>
 						<p className="mt-1 text-sm text-muted-foreground">
-							Control stake boundaries, number exposure, and payout defaults for new {gameLabel} bets.
+							{t("Control stake boundaries, number exposure, and payout defaults for new {{game}} bets.", { game: gameLabel })}
 						</p>
 					</div>
 					<div className="flex flex-wrap items-center gap-2">
@@ -49,7 +50,7 @@ export function BetLimitsPage() {
 						</div>
 						<Button onClick={() => void refreshBetLimits()} type="button" variant="outline">
 							<RefreshCcw className="size-4" />
-							<span>Refresh</span>
+							<span>{t("Refresh")}</span>
 						</Button>
 					</div>
 				</div>
@@ -66,7 +67,7 @@ export function BetLimitsPage() {
 			{betLimit.isPending ? (
 				<div className="flex items-center gap-2 rounded-md border bg-card p-4 text-sm text-muted-foreground">
 					<Loader2 className="size-4 animate-spin" />
-					<span>Loading bet limits</span>
+					<span>{t("Loading bet limits")}</span>
 				</div>
 			) : null}
 
@@ -74,29 +75,29 @@ export function BetLimitsPage() {
 				<>
 					<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
 						<LimitMetric
-							detail="Smallest accepted stake"
+							detail={t("Smallest accepted stake")}
 							icon={Ticket}
-							label="Minimum bet"
+							label={t("Minimum bet")}
 							value={formatAmount(betLimit.data.minBet)}
 						/>
 						<LimitMetric
-							detail="Largest single ticket"
+							detail={t("Largest single ticket")}
 							icon={Gauge}
-							label="Maximum bet"
+							label={t("Maximum bet")}
 							tone="warning"
 							value={formatAmount(betLimit.data.maxBet)}
 						/>
 						<LimitMetric
-							detail="Pending stake per number"
+							detail={t("Pending stake per number")}
 							icon={ShieldCheck}
-							label="Per-number cap"
+							label={t("Per-number cap")}
 							tone="success"
 							value={formatAmount(betLimit.data.perNumberCap)}
 						/>
 						<LimitMetric
-							detail="Default payout multiplier"
+							detail={t("Default payout multiplier")}
 							icon={WalletCards}
-							label="Default odds"
+							label={t("Default odds")}
 							tone="warning"
 							value={`x${formatAmount(betLimit.data.defaultOdds)}`}
 						/>
@@ -106,7 +107,7 @@ export function BetLimitsPage() {
 						<div className="flex items-start gap-2">
 							<AlertTriangle className="mt-0.5 size-4 shrink-0" />
 							<div>
-								Last updated: {formatDateTime(betLimit.data.updatedAt)}. Existing bets keep their original amount and odds.
+								{t("Last updated: {{date}}. Existing bets keep their original amount and odds.", { date: formatDateTime(betLimit.data.updatedAt) })}
 							</div>
 						</div>
 					</div>
@@ -117,7 +118,7 @@ export function BetLimitsPage() {
 						initialValue={betLimit.data}
 					/>
 					<div className="mt-4">
-						<PerNumberLimitsPanel canManage={canManage} globalLimit={betLimit.data} />
+					<PerNumberLimitsPanel canManage={canManage} gameType={gameType} globalLimit={betLimit.data} key={gameType} />
 					</div>
 				</>
 			) : null}

@@ -1,5 +1,6 @@
 import type { WalletSection } from "../types";
 import { walletSections } from "../types";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 export function WalletSectionTabs({
 	activeSection,
@@ -8,9 +9,10 @@ export function WalletSectionTabs({
 	activeSection: WalletSection;
 	onChange: (section: WalletSection) => void;
 }) {
+	const { t } = useAdminI18n();
 	return (
 		<section className="ops-card p-2.5">
-			<div className="grid gap-2 lg:grid-cols-4">
+			<div aria-label={t("Wallet sections")} className="grid gap-2 lg:grid-cols-3" role="group">
 				{walletSections.map((section) => (
 					<button
 						className={[
@@ -20,12 +22,13 @@ export function WalletSectionTabs({
 								: "border-white/10 bg-white/5 text-muted-foreground hover:bg-white/9 hover:text-foreground",
 						].join(" ")}
 						key={section.value}
+						aria-pressed={activeSection === section.value}
 						onClick={() => onChange(section.value)}
 						type="button"
 					>
-						<div className="text-sm font-semibold">{section.label}</div>
+						<div className="text-sm font-semibold">{t(section.label)}</div>
 						<div className="mt-1 text-xs text-muted-foreground">
-							{section.description}
+							{t(section.description)}
 						</div>
 					</button>
 				))}

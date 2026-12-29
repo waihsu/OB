@@ -7,6 +7,7 @@ import type {
 	UserFilters,
 	UserRole,
 } from "@/entities/operations/types";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 export function UsersFiltersForm({
 	filters,
@@ -15,6 +16,7 @@ export function UsersFiltersForm({
 	filters: UserFilters;
 	onChange: (filters: UserFilters) => void;
 }) {
+	const { t } = useAdminI18n();
 	const [search, setSearch] = useState(filters.search ?? "");
 	const [role, setRole] = useState<UserRole | "all">(filters.role ?? "all");
 	const [status, setStatus] = useState<ProfileStatus | "all">(
@@ -36,7 +38,7 @@ export function UsersFiltersForm({
 				<input
 					className="ops-input"
 					onChange={(event) => setSearch(event.target.value)}
-					placeholder="Search name or email"
+					placeholder={t("Search name or email")}
 					value={search}
 				/>
 				<select
@@ -44,10 +46,10 @@ export function UsersFiltersForm({
 					onChange={(event) => setRole(event.target.value as UserRole | "all")}
 					value={role}
 				>
-					<option value="all">Any role</option>
-					<option value="admin">admin</option>
-					<option value="operator">operator</option>
-					<option value="viewer">viewer</option>
+					<option value="all">{t("Any role")}</option>
+					<option value="admin">{t("admin")}</option>
+					<option value="operator">{t("operator")}</option>
+					<option value="viewer">{t("viewer")}</option>
 				</select>
 				<select
 					className="ops-input"
@@ -56,14 +58,14 @@ export function UsersFiltersForm({
 					}
 					value={status}
 				>
-					<option value="all">Any status</option>
-					<option value="active">active</option>
-					<option value="inactive">inactive</option>
-					<option value="suspended">suspended</option>
+					<option value="all">{t("Any status")}</option>
+					<option value="active">{t("active")}</option>
+					<option value="inactive">{t("inactive")}</option>
+					<option value="suspended">{t("suspended")}</option>
 				</select>
 				<Button type="submit" variant="outline">
 					<Search className="size-4" />
-					<span>Filter</span>
+					<span>{t("Filter")}</span>
 				</Button>
 			</div>
 		</form>

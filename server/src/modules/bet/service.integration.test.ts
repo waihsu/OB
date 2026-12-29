@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { describe, expect } from "bun:test";
 import {
 	createTestUser,
@@ -191,6 +191,67 @@ describe("bet service integration", () => {
 		]);
 	});
 
+	integrationTest("applies the configured cancellation fee and persists the net refund", async () => {
+		const { db, domainSchema } = await loadIntegrationDb();
+		const { cancelBet, placeBet } = await import("./service");
+		const { cancelPlayerBet } = await import("../player/commands");
+		const { updateWalletTransactionLimits } = await import("../wallet-request/limits");
+		const drawId = await createOpenDraw();
+		await createTestUser("admin-bet-cancel-fee");
+		await createTestUser("player-bet-cancel-fee");
+		await fundWallet("admin-bet-cancel-fee", "player-bet-cancel-fee", 5_000);
+		await updateWalletTransactionLimits({
+			betCancelFeePercent: 10,
+			depositDailyMax: 5_000_000,
+			depositMax: 1_000_000,
+			depositMin: 1_000,
+			withdrawalDailyMax: 5_000_000,
+			withdrawalMax: 1_000_000,
+			withdrawalMin: 1_000,
+		}, { actorUserId: "admin-bet-cancel-fee" });
+		const placed = await placeBet(
+			{ amount: 1_000, drawId, number: "24", userId: "player-bet-cancel-fee" },
+			{ actorUserId: "player-bet-cancel-fee" },
+		);
+		const cancelled = await cancelPlayerBet(placed.bet?.id ?? "", {
+			ipAddress: null,
+			userAgent: null,
+			userId: "player-bet-cancel-fee",
+		});
+		const [wallet] = await db
+			.select()
+			.from(domainSchema.wallets)
+			.where(eq(domainSchema.wallets.userId, "player-bet-cancel-fee"))
+			.limit(1);
+		const [refund] = await db
+			.select()
+			.from(domainSchema.ledgerEntries)
+			.where(
+				and(
+					eq(domainSchema.ledgerEntries.referenceId, placed.bet?.id ?? ""),
+					eq(domainSchema.ledgerEntries.type, "bet_refund"),
+				),
+			);
+
+		expect(cancelled.cancellationFeePercent).toBe(10);
+		expect(cancelled.cancellationFee).toBe(100);
+		expect(cancelled.refundAmount).toBe(900);
+		expect(cancelled.bet?.payout).toBe(900);
+		expect(wallet?.balance).toBe(4_900);
+		expect(refund?.amount).toBe(900);
+
+		const operatorCancelledBet = await placeBet(
+			{ amount: 1_000, drawId, number: "25", userId: "player-bet-cancel-fee" },
+			{ actorUserId: "player-bet-cancel-fee" },
+		);
+		const operatorCancellation = await cancelBet(
+			operatorCancelledBet.bet?.id ?? "",
+			{ actorUserId: "admin-bet-cancel-fee" },
+		);
+		expect(operatorCancellation.cancellationFee).toBe(0);
+		expect(operatorCancellation.refundAmount).toBe(1_000);
+	});
+
 	integrationTest("prevents double cancellation from refunding twice", async () => {
 		const { db, domainSchema } = await loadIntegrationDb();
 		const { cancelBet, placeBet } = await import("./service");
@@ -361,6 +422,50 @@ describe("bet service integration", () => {
 		expect(wallet?.balance).toBe(4_000);
 		expect(betRows).toHaveLength(1);
 		expect(ledgerRows.filter((row) => row.type === "bet_debit")).toHaveLength(1);
+	});
+
+	integrationTest("serializes concurrent single bet retries with the same idempotency key", async () => {
+		const { db, domainSchema } = await loadIntegrationDb();
+		const { placeBet } = await import("./service");
+		const drawId = await createOpenDraw();
+		await createTestUser("admin-bet-place-concurrent-key");
+		await createTestUser("player-bet-place-concurrent-key");
+		await fundWallet(
+			"admin-bet-place-concurrent-key",
+			"player-bet-place-concurrent-key",
+			5_000,
+		);
+
+		const input = {
+			amount: 1_000,
+			drawId,
+			idempotencyKey: "single-bet-concurrent-key",
+			number: "12",
+			userId: "player-bet-place-concurrent-key",
+		};
+		const [first, second] = await Promise.all([
+			placeBet(input, { actorUserId: "admin-bet-place-concurrent-key" }),
+			placeBet(input, { actorUserId: "admin-bet-place-concurrent-key" }),
+		]);
+		const [wallet] = await db
+			.select()
+			.from(domainSchema.wallets)
+			.where(eq(domainSchema.wallets.userId, input.userId))
+			.limit(1);
+		const rows = await db
+			.select()
+			.from(domainSchema.bets)
+			.where(eq(domainSchema.bets.userId, input.userId));
+		const debits = await db
+			.select()
+			.from(domainSchema.ledgerEntries)
+			.where(eq(domainSchema.ledgerEntries.userId, input.userId));
+
+		expect([first.idempotent, second.idempotent].sort()).toEqual([false, true]);
+		expect(first.bet?.id).toBe(second.bet?.id);
+		expect(wallet?.balance).toBe(4_000);
+		expect(rows).toHaveLength(1);
+		expect(debits.filter((row) => row.type === "bet_debit")).toHaveLength(1);
 	});
 
 	integrationTest("rejects batch bets before creating partial rows when balance is insufficient", async () => {

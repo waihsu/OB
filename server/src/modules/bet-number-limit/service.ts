@@ -40,15 +40,20 @@ export const listActiveNumberLimits = async () => {
 			),
 		)
 		.where(and(inArray(bets.number, numbers), eq(bets.status, "pending")))
-		.groupBy(bets.number);
+		.groupBy(bets.number, bets.drawId);
 
-	const exposureByNumber = new Map(
-		exposureRows.map((row) => [row.number, Number(row.pendingStake)]),
-	);
+	const peakExposureByNumber = new Map<string, number>();
+	for (const row of exposureRows) {
+		const pendingStake = Number(row.pendingStake);
+		peakExposureByNumber.set(
+			row.number,
+			Math.max(peakExposureByNumber.get(row.number) ?? 0, pendingStake),
+		);
+	}
 
 	return limits.map((limit) => ({
 		...limit,
-		openPendingStake: exposureByNumber.get(limit.number) ?? 0,
+		openPendingStake: peakExposureByNumber.get(limit.number) ?? 0,
 	}));
 };
 

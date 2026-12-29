@@ -23,7 +23,6 @@ export function BetSuccessReceipt({
 					<CheckCircle2 className="size-5" />
 				</div>
 				<div className="min-w-0 flex-1">
-					<div className="section-eyebrow">{t("bets.receipt.confirmed")}</div>
 					<h2>{t("bets.receipt.title")}</h2>
 					<p>{t("bets.receipt.description", { count: receipt.ticketCount })}</p>
 				</div>

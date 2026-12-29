@@ -4,6 +4,7 @@ export const layout = {
 		defaultTitle: "Player betting",
 		notifications: "အသိပေးချက်များ",
 		openProfile: "Profile ဖွင့်မည်",
+		openHelp: "အကူအညီနှင့် Support ကိုဖွင့်မည်",
 		openWallet: "ပိုက်ဆံအိတ် ဖွင့်မည်",
 		signOut: "အကောင့်ထွက်မည်",
 		signOutDescription:

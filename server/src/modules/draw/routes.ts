@@ -11,7 +11,7 @@ import { requirePermission } from "../admin/middleware";
 import { getActor } from "../admin/utils";
 import { fetchThaiStockLive, syncThaiStockDraws } from "../thai-stock/service";
 import { listDraws } from "./queries";
-import { closeDraw, createDraw, setDrawResult } from "./service";
+import { closeDraw, confirmDrawResult, createDraw, setDrawResult } from "./service";
 
 const drawCreateSchema = z.object({
 	closeAt: z.coerce.date(),
@@ -27,7 +27,15 @@ const drawResultSchema = z.object({
 
 const drawQuerySchema = paginationQuerySchema.extend({
 	status: z
-		.enum(["draft", "open", "closed", "resulted", "settled", "cancelled"])
+		.enum([
+			"draft",
+			"open",
+			"closed",
+			"result_pending_review",
+			"resulted",
+			"settled",
+			"cancelled",
+		])
 		.optional(),
 });
 
@@ -86,4 +94,20 @@ export const registerDrawRoutes = (app: Hono) => {
 
 		return ok(c, draw);
 	});
+
+	app.post(
+		"/admin/draws/:id/confirm-result",
+		requirePermission("settlement.write"),
+		async (c) => {
+			const actor = getActor(c);
+			return ok(
+				c,
+				await confirmDrawResult(c.req.param("id"), {
+					actorUserId: actor.userId,
+					ipAddress: c.req.header("x-forwarded-for"),
+					userAgent: c.req.header("user-agent"),
+				}),
+			);
+		},
+	);
 };

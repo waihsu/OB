@@ -4,8 +4,6 @@ import { ApiError } from "@/shared/api/http";
 export const formatAmount = (value: number) =>
 	new Intl.NumberFormat("en-US").format(value);
 
-export const MIN_DEPOSIT_AMOUNT = 1_000;
-
 export const normalizePaymentReferenceLast6 = (value: string) =>
 	value.replace(/\D/g, "").slice(0, 6);
 
@@ -17,8 +15,8 @@ export const createClientIdempotencyKey = () =>
 		? crypto.randomUUID()
 		: `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-export const formatDateTime = (value: string) =>
-	new Intl.DateTimeFormat("en", {
+export const formatDateTime = (value: string, language?: string) =>
+	new Intl.DateTimeFormat(language?.toLowerCase().startsWith("my") ? "my-MM" : "en-US", {
 		dateStyle: "medium",
 		timeStyle: "short",
 	}).format(new Date(value));
@@ -38,12 +36,12 @@ export const getErrorMessage = (error: unknown) => {
 export const statusClass = (status: WalletRequest["status"]) => {
 	switch (status) {
 		case "approved":
-			return "text-emerald-700";
+			return "text-emerald-200";
 		case "cancelled":
 		case "rejected":
-			return "text-rose-700";
+			return "text-rose-200";
 		case "pending":
-			return "text-amber-700";
+			return "text-amber-200";
 	}
 };
 

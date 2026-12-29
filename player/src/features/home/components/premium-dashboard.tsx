@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import {
 	ArrowRight,
 	BadgeDollarSign,
-	CalendarClock,
 	ChevronDown,
 	Clock3,
 	Dices,
@@ -14,51 +13,60 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { Variants } from "framer-motion";
-import { useEffect, useMemo, useState } from "react";
-import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { Bet, Draw, ThaiStockLive } from "@/entities/operations/types";
 import { StatusBadge } from "./status-badge";
 import {
 	formatAmount,
-	formatDateTime,
-	getDrawTimingLabel,
 	getResultTime,
-	isBettableDraw,
 } from "../utils/home-formatters";
 
 const isResultNumber = (value: string) => /^\d{2,3}$/.test(value);
 
-const formatCheckedTime = (value?: number) => {
+const getLocaleTag = (language?: string) => language?.startsWith("my") ? "my-MM" : "en-US";
+
+const formatCheckedTime = (value: number | undefined, language?: string) => {
 	if (!value) {
 		return "--";
 	}
 
-	return new Intl.DateTimeFormat("en", {
+	return new Intl.DateTimeFormat(getLocaleTag(language), {
 		hour: "2-digit",
 		minute: "2-digit",
 		second: "2-digit",
+		timeZone: "Asia/Yangon",
 	}).format(value);
 };
 
-const formatLiveSourceTime = (value?: string) => {
+const formatLocalizedInteger = (value: number, language?: string, minimumIntegerDigits = 1) =>
+	new Intl.NumberFormat(getLocaleTag(language), {
+		minimumIntegerDigits,
+		useGrouping: false,
+	}).format(value);
+
+const formatLiveSourceTime = (value?: string, language?: string) => {
 	if (!value) {
 		return "--";
 	}
 
 	const [, timePart] = value.split(" ");
-	return timePart ?? value;
+	return (timePart ?? value).replace(/\d+/g, (part) =>
+		formatLocalizedInteger(Number(part), language),
+	);
 };
 
-const formatShortTime = (value: string) =>
-	new Intl.DateTimeFormat("en", {
+const formatShortTime = (value: string, language?: string) =>
+	new Intl.DateTimeFormat(getLocaleTag(language), {
 		hour: "2-digit",
 		minute: "2-digit",
+		timeZone: "Asia/Yangon",
 	}).format(new Date(value));
 
-const formatMyanmarClockTime = (value: number) =>
-	new Intl.DateTimeFormat("en", {
+const formatMyanmarClockTime = (value: number, language?: string) =>
+	new Intl.DateTimeFormat(getLocaleTag(language), {
 		hour: "2-digit",
 		minute: "2-digit",
 		second: "2-digit",
@@ -71,37 +79,10 @@ const sectionMotion: Variants = {
 };
 
 const URGENT_THRESHOLD_MS = 5 * 60 * 1000;
-const MARKET_HOLOGRAPHIC_TOKENS = [
-	"2D",
-	"3D",
-	"SET",
-	"VALUE",
-	"LIVE",
-	"OPEN",
-	"AM",
-	"PM",
-	"x80",
-	"09",
-	"12",
-	"24",
-	"39",
-	"57",
-	"72",
-	"88",
-	"99",
-	"MAX",
-];
-const MARKET_HOLOGRAPHIC_CELLS = Array.from({ length: 36 }, (_, index) => ({
-	delay: `${(index % 9) * 120}ms`,
-	scale: (0.78 + (index % 5) * 0.08).toFixed(2),
-	token: MARKET_HOLOGRAPHIC_TOKENS[index % MARKET_HOLOGRAPHIC_TOKENS.length],
-	x: `${6 + ((index * 23) % 88)}%`,
-	y: `${8 + ((index * 31) % 84)}%`,
-}));
 
-const formatClock = (closeAt?: string) => {
+const formatClock = (closeAt: string | undefined, language?: string) => {
 	if (!closeAt) {
-		return { full: "--", major: "--", minor: "--", isUrgent: false, isClosed: true, srLabel: "No market open" };
+		return { full: "--", major: "--", isUrgent: false, isClosed: true, hours: 0, minutes: 0, seconds: 0 };
 	}
 
 	const remainingMs = Math.max(0, Date.parse(closeAt) - Date.now());
@@ -114,26 +95,29 @@ const formatClock = (closeAt?: string) => {
 
 	if (hours > 0) {
 		return {
-			full: `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`,
-			major: `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`,
-			minor: `${String(seconds).padStart(2, "0")} sec`,
+			full: `${formatLocalizedInteger(hours, language, 2)}:${formatLocalizedInteger(minutes, language, 2)}:${formatLocalizedInteger(seconds, language, 2)}`,
+			major: `${formatLocalizedInteger(hours, language, 2)}:${formatLocalizedInteger(minutes, language, 2)}`,
 			isUrgent,
 			isClosed,
-			srLabel: `Closes in ${hours} hour${hours === 1 ? "" : "s"} ${minutes} minutes`,
+			hours,
+			minutes,
+			seconds,
 		};
 	}
 
 	return {
-		full: `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`,
-		major: `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`,
-		minor: "min sec",
+		full: `${formatLocalizedInteger(minutes, language, 2)}:${formatLocalizedInteger(seconds, language, 2)}`,
+		major: `${formatLocalizedInteger(minutes, language, 2)}:${formatLocalizedInteger(seconds, language, 2)}`,
 		isUrgent,
 		isClosed,
-		srLabel: isClosed ? "Betting closed" : `Closes in ${minutes} minutes ${seconds} seconds`,
+		hours: 0,
+		minutes,
+		seconds,
 	};
 };
 
 function useCountdown(closeAt?: string) {
+	const { i18n, t } = useTranslation();
 	const [now, setNow] = useState(Date.now());
 
 	useEffect(() => {
@@ -144,11 +128,26 @@ function useCountdown(closeAt?: string) {
 
 	return useMemo(() => {
 		void now;
-		return formatClock(closeAt);
-	}, [closeAt, now]);
+		const countdown = formatClock(closeAt, i18n.resolvedLanguage);
+		const srLabel = !closeAt
+			? t("home.live.countdownNoMarket")
+			: countdown.isClosed
+				? t("home.live.countdownClosed")
+				: countdown.hours > 0
+					? t(countdown.hours === 1 ? "home.live.countdownOneHour" : "home.live.countdownHours", {
+							hours: countdown.hours,
+							minutes: countdown.minutes,
+						})
+					: t(countdown.minutes === 1 ? "home.live.countdownOneMinute" : "home.live.countdownMinutes", {
+							minutes: countdown.minutes,
+							seconds: countdown.seconds,
+						});
+
+		return { ...countdown, srLabel };
+	}, [closeAt, i18n.resolvedLanguage, now, t]);
 }
 
-function useLiveMyanmarTime() {
+function useLiveMyanmarTime(language?: string) {
 	const [now, setNow] = useState(Date.now());
 
 	useEffect(() => {
@@ -157,16 +156,8 @@ function useLiveMyanmarTime() {
 		return () => window.clearInterval(timer);
 	}, []);
 
-	return useMemo(() => formatMyanmarClockTime(now), [now]);
+	return useMemo(() => formatMyanmarClockTime(now, language), [language, now]);
 }
-
-const getRollingDigit = (digit: string, offset: number) => {
-	if (!/^\d$/.test(digit)) {
-		return "";
-	}
-
-	return String((Number(digit) + offset + 10) % 10);
-};
 
 function LiveDigit({
 	digit,
@@ -178,16 +169,7 @@ function LiveDigit({
 	prefersReducedMotion: boolean | null;
 }) {
 	return (
-		<span className="live-digit-card">
-			{!prefersReducedMotion ? (
-				<span
-					aria-hidden="true"
-					className={`live-digit-reel live-digit-reel-${index}`}
-				>
-					<span>{getRollingDigit(digit, -1)}</span>
-					<span>{getRollingDigit(digit, 1)}</span>
-				</span>
-			) : null}
+		<span className="ob-live-digit-card">
 			<AnimatePresence initial={false} mode="popLayout">
 				<motion.span
 					animate={
@@ -199,7 +181,7 @@ function LiveDigit({
 								y: [0, -3, 0],
 							}
 					}
-					className="live-digit-glyph"
+					className="ob-live-digit-glyph"
 					exit={
 						prefersReducedMotion
 							? { opacity: 0 }
@@ -211,54 +193,16 @@ function LiveDigit({
 							: { opacity: 0, rotateX: -42, y: 16 }
 					}
 					key={`${index}-${digit}`}
-					transition={{
-						delay: prefersReducedMotion ? 0 : index * 0.18,
-						duration: prefersReducedMotion ? 0 : 1.8,
-						ease: [0.2, 0.86, 0.2, 1],
-						repeat: prefersReducedMotion ? 0 : Infinity,
-						repeatDelay: prefersReducedMotion ? 0 : 0.45,
-					}}
+				transition={{
+					delay: prefersReducedMotion ? 0 : index * 0.08,
+					duration: prefersReducedMotion ? 0 : 0.24,
+					ease: "easeOut",
+				}}
 				>
 					{digit}
 				</motion.span>
 			</AnimatePresence>
 		</span>
-	);
-}
-
-function MarketHolographicWall({
-	prefersReducedMotion,
-}: {
-	prefersReducedMotion: boolean | null;
-}) {
-	return (
-		<div
-			aria-hidden="true"
-			className="market-holographic-wall"
-			data-reduced-motion={prefersReducedMotion ? "true" : "false"}
-		>
-			<div className="market-holographic-orbit">
-				<span className="market-radar-axis market-radar-axis-horizontal" />
-				<span className="market-radar-axis market-radar-axis-vertical" />
-				<span className="market-radar-sweep" />
-				<span className="market-radar-blip" />
-				<span className="market-radar-label">MARKET SIGNAL</span>
-			</div>
-			{MARKET_HOLOGRAPHIC_CELLS.map((cell, index) => (
-				<span
-					className="market-holographic-token"
-					key={`${cell.token}-${index}`}
-					style={{
-						"--holo-delay": cell.delay,
-						"--holo-scale": cell.scale,
-						"--holo-token-x": cell.x,
-						"--holo-token-y": cell.y,
-					} as CSSProperties}
-				>
-					{cell.token}
-				</span>
-			))}
-		</div>
 	);
 }
 
@@ -309,26 +253,26 @@ function MarketDetails({
 	const { t } = useTranslation();
 
 	return (
-		<div className="market-details-grid">
-			<div className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4">
+		<div className="ob-market-details">
+			<div>
 				<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.set")}</span>
 				<strong className="live-metric-value numeric mt-2 block text-2xl text-foreground">
 					{thaiLive?.set ?? "--"}
 				</strong>
 			</div>
-			<div className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4">
+			<div>
 				<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.value")}</span>
 				<strong className="live-metric-value numeric mt-2 block text-2xl text-foreground">
 					{thaiLive?.value ?? "--"}
 				</strong>
 			</div>
-			<div className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4">
+			<div>
 				<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.sourceTime")}</span>
 				<strong className="live-metric-value mt-2 block text-lg text-foreground">
 					{sourceUpdatedAt}
 				</strong>
 			</div>
-			<div className="market-stat-tile rounded-lg border border-white/10 bg-white/5 p-4">
+			<div>
 				<span className="text-xs font-semibold uppercase text-muted-foreground">{t("home.live.currentTime")}</span>
 				<strong className="live-metric-value mt-2 block text-lg text-foreground">
 					{liveMyanmarTime}
@@ -344,15 +288,19 @@ function CurrentRoundCard({
 	thaiStockLive,
 	thaiStockLiveRefreshing,
 	thaiStockLiveUpdatedAt,
+	thaiStockLiveError,
 }: {
 	nextDraw?: Draw;
 	openDraws: Draw[];
 	thaiStockLive?: ThaiStockLive;
 	thaiStockLiveRefreshing?: boolean;
 	thaiStockLiveUpdatedAt?: number;
+	thaiStockLiveError?: boolean;
 }) {
-	const { t } = useTranslation();
+	const { i18n, t } = useTranslation();
 	const [selectedMarketId, setSelectedMarketId] = useState(nextDraw?.id ?? "");
+	const [showAllMarkets, setShowAllMarkets] = useState(false);
+	const marketTypeHintId = useId();
 
 	useEffect(() => {
 		if (openDraws.some((draw) => draw.id === selectedMarketId)) {
@@ -367,144 +315,80 @@ function CurrentRoundCard({
 	const countdown = useCountdown(activeDraw?.closeAt);
 	const gameLabel = activeDraw?.gameType === "three_d" ? "3D" : "2D";
 	const thaiLive = thaiStockLive?.live;
-	const liveTwod = thaiLive?.twod && isResultNumber(thaiLive.twod) ? thaiLive.twod : "--";
+	const hasLiveTwod = Boolean(thaiLive?.twod && isResultNumber(thaiLive.twod));
+	const liveTwod = hasLiveTwod ? thaiLive?.twod ?? "--" : "--";
+	const liveDataIsStale = Boolean(thaiStockLiveError) ||
+		!thaiStockLiveUpdatedAt ||
+		Date.now() - thaiStockLiveUpdatedAt > 90_000;
+	const feedStatus = !hasLiveTwod
+		? thaiStockLiveRefreshing ? "syncing" : "unavailable"
+		: liveDataIsStale
+			? "stale"
+			: thaiStockLiveRefreshing
+				? "syncing"
+				: "live";
 	const liveDigits = liveTwod.padStart(2, "-").slice(-2).split("");
-	const sourceUpdatedAt = formatLiveSourceTime(thaiLive?.time);
-	const checkedAt = formatCheckedTime(thaiStockLiveUpdatedAt);
-	const liveMyanmarTime = useLiveMyanmarTime();
+	const sourceUpdatedAt = formatLiveSourceTime(thaiLive?.time, i18n.resolvedLanguage);
+	const checkedAt = formatCheckedTime(thaiStockLiveUpdatedAt, i18n.resolvedLanguage);
+	const liveMyanmarTime = useLiveMyanmarTime(i18n.resolvedLanguage);
 	const prefersReducedMotion = useReducedMotion();
-	const [wallPointer, setWallPointer] = useState({ active: false, x: 50, y: 38 });
 	const betSearch = activeDraw
 		? { drawId: activeDraw.id, gameType: activeDraw.gameType }
 		: {};
-	const wallPointerStyle = {
-		"--holo-opacity": wallPointer.active ? "1" : "0.62",
-		"--holo-x": `${wallPointer.x}%`,
-		"--holo-y": `${wallPointer.y}%`,
-	} as CSSProperties;
-	const handleWallPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-		if (prefersReducedMotion) {
-			return;
-		}
-
-		const rect = event.currentTarget.getBoundingClientRect();
-		setWallPointer({
-			active: true,
-			x: ((event.clientX - rect.left) / rect.width) * 100,
-			y: ((event.clientY - rect.top) / rect.height) * 100,
-		});
-	};
-	const handleWallPointerLeave = () => {
-		setWallPointer((current) => ({ ...current, active: false }));
-	};
+	const previewMarkets = openDraws.slice(0, 3);
+	const visibleMarkets = showAllMarkets
+		? openDraws
+		: activeDraw && !previewMarkets.some((draw) => draw.id === activeDraw.id)
+			? [...previewMarkets, activeDraw]
+			: previewMarkets;
+	const hiddenMarketCount = Math.max(0, openDraws.length - visibleMarkets.length);
 
 	return (
 		<motion.section
-			className="home-workstation"
+			className="ob-current-round"
 			initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.992, y: 10 }}
 			animate={{ opacity: 1, scale: 1, y: 0 }}
 			transition={{ duration: prefersReducedMotion ? 0 : 0.36, ease: "easeOut" }}
 		>
-			<div className="home-workstation-header">
-				<div className="min-w-0">
-					<div className="designer-kicker">{t("home.live.kicker")}</div>
-					<h1 className="home-title-gradient">{t("home.live.title")}</h1>
-					<p>
-						{t("home.live.description")}
-					</p>
-				</div>
-				<div className="home-market-state">
-					{hasOpenMarket ? (
-						<Link
-							className="home-bet-cta home-bet-cta-desktop premium-cta inline-flex h-9 items-center justify-center gap-2 px-3 text-sm focus-visible-ring"
-							search={betSearch}
-							to="/bet"
-						>
-							<span>{t("home.actions.betNow")}</span>
-							<ArrowRight className="size-4" />
-						</Link>
-					) : (
-						<Link
-							className="home-bet-cta home-bet-cta-desktop premium-cta inline-flex h-9 items-center justify-center gap-2 px-3 text-sm focus-visible-ring"
-							to="/draws"
-						>
-							<span>{t("home.actions.viewResults")}</span>
-							<ArrowRight className="size-4" />
-						</Link>
-					)}
-					<span
-						className={`live-badge${thaiStockLiveRefreshing ? "" : " is-live"}`}
-						role="status"
-					>
-						<span className="live-dot" aria-hidden="true" />
-						{thaiStockLiveRefreshing
-							? t("home.live.syncing")
-							: hasOpenMarket
-								? t("home.live.live")
-								: t("home.live.liveFeed")}
-						<span className="live-signal-bars" aria-hidden="true">
-							<span />
-							<span />
-							<span />
-						</span>
-					</span>
-				</div>
-			</div>
-
-			<div className="home-workstation-grid">
-				<div
-					className="market-brief-panel"
-					onPointerLeave={handleWallPointerLeave}
-					onPointerMove={handleWallPointerMove}
-					style={wallPointerStyle}
-				>
-					<MarketHolographicWall prefersReducedMotion={prefersReducedMotion} />
-					<div className="live-scanline" aria-hidden="true" />
+			<div className="ob-home-market-shell">
+				<div className="ob-market-card">
 					<div className="grid gap-5 lg:grid-cols-[minmax(0,0.78fr)_minmax(320px,1fr)] lg:items-center">
 						<div className="min-w-0">
-							<div className="market-brief-topline">
-								<span className="market-brief-label-desktop">
-									{hasOpenMarket ? t("home.live.currentTwoDigit") : t("home.live.latestSetTwoDigit")}
-								</span>
-								<span className="market-brief-label-mobile">{t("home.live.latestSetTwoDigit")}</span>
-								<strong className="market-brief-game-badge">2D</strong>
-								<span className={`market-brief-live-state${thaiStockLiveRefreshing ? "" : " is-live"}`} role="status">
+						<div className="ob-market-topline">
+							<strong className="ob-market-game-badge">2D</strong>
+							<span className="ob-market-live-state" data-state={feedStatus} role="status">
 									<span aria-hidden="true" />
-									{thaiStockLiveRefreshing
-										? t("home.live.syncing")
-										: hasOpenMarket
-											? t("home.live.live")
-											: t("home.live.liveFeed")}
+								{t(`home.live.feedStatus.${feedStatus}`)}
 								</span>
 							</div>
 							<motion.div
 								animate={{ opacity: 1, rotateX: 0, y: 0 }}
-								aria-label={liveTwod}
+								aria-label={hasLiveTwod ? liveTwod : t("home.live.liveUnavailable")}
 								aria-live="polite"
-								className="home-live-number-wrap"
+								className="ob-live-number-wrap"
 								initial={prefersReducedMotion ? false : { opacity: 0, rotateX: -24, y: 12 }}
 								transition={{ duration: prefersReducedMotion ? 0 : 0.36, ease: "easeOut" }}
 							>
-								<div className="live-digit-rack numeric">
-									{liveDigits.map((digit, index) => (
-										<LiveDigit
-											digit={digit}
-											index={index}
-											key={index}
-											prefersReducedMotion={prefersReducedMotion}
-										/>
-									))}
-								</div>
-								<div className="live-action-stream" aria-hidden="true">
-									<span />
-									<span />
-									<span />
-									<span />
-									<span />
-								</div>
+								{hasLiveTwod ? (
+									<div className="ob-live-digit-rack numeric">
+										{liveDigits.map((digit, index) => (
+											<LiveDigit
+												digit={digit}
+												index={index}
+												key={index}
+												prefersReducedMotion={prefersReducedMotion}
+											/>
+										))}
+									</div>
+								) : (
+									<div className="ob-live-unavailable">
+										<span>{t("home.live.waitingForFeed")}</span>
+										<strong>{t("home.live.liveUnavailable")}</strong>
+									</div>
+								)}
 							</motion.div>
 						</div>
-						<div className="market-details-desktop">
+						<div className="ob-market-details-desktop">
 							<MarketDetails
 								liveMyanmarTime={liveMyanmarTime}
 								sourceUpdatedAt={sourceUpdatedAt}
@@ -513,10 +397,10 @@ function CurrentRoundCard({
 						</div>
 					</div>
 
-					<div className="home-mobile-market-action">
-						<div className="home-mobile-countdown">
+					<div className="ob-market-action">
+						<div className="ob-market-countdown">
 							<span>{hasOpenMarket ? t("home.live.bettingClosesFor") : t("home.live.bettingStatus")}</span>
-							<strong className="home-mobile-market-name">
+							<strong className="ob-market-name">
 								{activeDraw ? `${gameLabel} · ${activeDraw.name}` : t("home.live.bettingClosed")}
 							</strong>
 							{activeDraw ? (
@@ -529,16 +413,36 @@ function CurrentRoundCard({
 							) : null}
 						</div>
 						{openDraws.length > 1 ? (
-							<div className="home-mobile-market-picker">
-								<span>{t("home.live.openMarkets")}</span>
-								<div>
-									{openDraws.slice(0, 3).map((draw) => {
+							<div className="ob-market-picker">
+								<div className="ob-market-picker-heading">
+									<span>{t("home.live.openMarkets", { count: openDraws.length })}</span>
+									{showAllMarkets || hiddenMarketCount > 0 ? (
+										<button
+											aria-expanded={showAllMarkets}
+											className="ob-market-picker-toggle"
+											onClick={() => setShowAllMarkets((shown) => !shown)}
+											type="button"
+										>
+											{showAllMarkets
+												? t("home.live.showFewerMarkets")
+												: t("home.live.showAllMarkets", { count: hiddenMarketCount })}
+										</button>
+									) : null}
+								</div>
+								<p className="ob-market-type-hint" id={marketTypeHintId}>{t("home.live.gameTypeHint")}</p>
+								<div className="ob-market-picker-list">
+									{visibleMarkets.map((draw) => {
 										const drawGameLabel = draw.gameType === "three_d" ? "3D" : "2D";
 										const isSelected = draw.id === activeDraw?.id;
 
 										return (
 											<button
 												aria-pressed={isSelected}
+											aria-describedby={marketTypeHintId}
+												aria-label={t("home.live.marketOption", {
+													game: t(`home.live.gameType.${draw.gameType}`),
+													name: draw.name,
+												})}
 												className={isSelected ? "is-selected" : undefined}
 												key={draw.id}
 												onClick={() => setSelectedMarketId(draw.id)}
@@ -554,7 +458,7 @@ function CurrentRoundCard({
 						) : null}
 						{hasOpenMarket ? (
 							<Link
-								className="home-mobile-bet-cta premium-cta focus-visible-ring"
+								className="ob-market-cta focus-visible-ring"
 								search={betSearch}
 								to="/bet"
 							>
@@ -562,19 +466,19 @@ function CurrentRoundCard({
 								<ArrowRight className="size-4" />
 							</Link>
 						) : (
-							<Link className="home-mobile-bet-cta premium-cta focus-visible-ring" to="/draws">
+							<Link className="ob-market-cta focus-visible-ring" to="/draws">
 								<span>{t("home.actions.viewResults")}</span>
 								<ArrowRight className="size-4" />
 							</Link>
 						)}
 					</div>
 
-					<details className="market-details-mobile">
+					<details className="ob-market-details-disclosure">
 						<summary>
 							<span>{t("home.live.marketDetails")}</span>
 							<ChevronDown className="size-4" aria-hidden="true" />
 						</summary>
-						<div className="market-details-mobile-body">
+						<div className="ob-market-details-body">
 							<MarketDetails
 								liveMyanmarTime={liveMyanmarTime}
 								sourceUpdatedAt={sourceUpdatedAt}
@@ -585,30 +489,7 @@ function CurrentRoundCard({
 
 					<motion.div
 						animate="show"
-						className="home-market-facts"
-						initial="hidden"
-						transition={{ delay: 0.22, duration: 0.34 }}
-						variants={sectionMotion}
-					>
-						<div>
-							<span>{t("home.live.status")}</span>
-							<strong>{thaiStockLiveRefreshing ? t("home.live.syncing") : t("home.live.liveFeed")}</strong>
-						</div>
-						<div>
-							<span>{t("home.live.autoRefresh")}</span>
-							<strong>{t("home.live.thirtySeconds")}</strong>
-						</div>
-						<div>
-							<span>{t("home.live.openMarket")}</span>
-							<strong className={countdown.isUrgent ? "home-countdown-urgent-text" : undefined}>
-								{activeDraw ? `${gameLabel} · ${countdown.major}` : t("home.live.closed")}
-							</strong>
-						</div>
-					</motion.div>
-
-					<motion.div
-						animate="show"
-						className="home-live-result-sync"
+						className="ob-market-sync"
 						initial="hidden"
 						transition={{ delay: 0.3, duration: 0.34 }}
 						variants={sectionMotion}
@@ -621,8 +502,8 @@ function CurrentRoundCard({
 									{t("home.live.lastChecked", { time: checkedAt })}
 								</span>
 							</div>
-							<div className="live-refresh-meter" aria-hidden="true">
-								<span className={prefersReducedMotion ? "live-refresh-meter-fill reduced-motion" : "live-refresh-meter-fill"} />
+							<div className="ob-live-refresh-meter" aria-hidden="true">
+								<span className={prefersReducedMotion ? "reduced-motion" : undefined} />
 							</div>
 						</div>
 					</motion.div>
@@ -677,149 +558,6 @@ function StatsGrid({
 	);
 }
 
-function MarketTimeline({
-	nextDraw,
-	openDraws,
-	recentResults,
-}: {
-	nextDraw?: Draw;
-	openDraws: Draw[];
-	recentResults: Draw[];
-}) {
-	const { t } = useTranslation();
-	const timelineDraws = useMemo(() => {
-		const seen = new Set<string>();
-		const ordered = [nextDraw, ...openDraws, ...recentResults].filter(
-			(draw): draw is Draw => Boolean(draw),
-		);
-
-		return ordered.filter((draw) => {
-			if (seen.has(draw.id)) {
-				return false;
-			}
-
-			seen.add(draw.id);
-			return true;
-		}).slice(0, 5);
-	}, [nextDraw, openDraws, recentResults]);
-
-	if (timelineDraws.length === 0) {
-		return (
-			<section className="market-timeline-panel">
-				<div className="market-timeline-header">
-					<div>
-						<div className="premium-system-eyebrow">{t("home.timeline.kicker")}</div>
-						<h2>{t("home.timeline.title")}</h2>
-					</div>
-					<CalendarClock className="size-5" aria-hidden="true" />
-				</div>
-				<div className="empty-premium-row">{t("home.empty.noMarketTimeline")}</div>
-			</section>
-		);
-	}
-
-	return (
-		<motion.section
-			animate="show"
-			className="market-timeline-panel"
-			initial="hidden"
-			transition={{ delay: 0.1, duration: 0.32 }}
-			variants={sectionMotion}
-		>
-			<div className="market-timeline-header">
-				<div>
-					<div className="premium-system-eyebrow">{t("home.timeline.kicker")}</div>
-					<h2>{t("home.timeline.title")}</h2>
-				</div>
-				<Link className="market-timeline-link focus-visible-ring" to="/draws">
-					{t("home.actions.viewAll")}
-					<ArrowRight className="size-3.5" aria-hidden="true" />
-				</Link>
-			</div>
-			<ul className="market-timeline-list">
-				{timelineDraws.map((draw) => {
-					const isOpen = isBettableDraw(draw);
-					const tone = isOpen ? "open" : draw.status;
-					const gameLabel = draw.gameType === "three_d" ? "3D" : "2D";
-					const timingLabel = isOpen
-						? getDrawTimingLabel(draw)
-						: draw.result
-							? t("home.timeline.resulted")
-							: t("home.timeline.closed");
-
-					return (
-						<li className="market-timeline-item" data-status={tone} key={draw.id}>
-							<div className="market-timeline-node" aria-hidden="true" />
-							<div className="min-w-0">
-								<div className="market-timeline-title-row">
-									<span className="market-timeline-game">{gameLabel}</span>
-									<strong>{draw.name}</strong>
-								</div>
-								<div className="market-timeline-meta">
-									<span>{t("home.timeline.close")} {formatShortTime(draw.closeAt)}</span>
-									<span>{t("home.timeline.result")} {formatShortTime(getResultTime(draw))}</span>
-								</div>
-							</div>
-							<div className="market-timeline-state">
-								<span>{isOpen ? t("home.status.open") : t(`home.status.${draw.status}`)}</span>
-								<strong>{timingLabel}</strong>
-							</div>
-						</li>
-					);
-				})}
-			</ul>
-		</motion.section>
-	);
-}
-
-function OpenRoundsList({
-	emptyLabel,
-	openDraws,
-}: {
-	emptyLabel?: string;
-	openDraws: Draw[];
-}) {
-	const { t } = useTranslation();
-	const emptyText = emptyLabel ?? t("home.empty.noOpenRounds");
-
-	if (openDraws.length === 0) {
-		return <div className="empty-premium-row">{emptyText}</div>;
-	}
-
-	return (
-		<ul className="space-y-2">
-			{openDraws.slice(0, 3).map((draw) => (
-				<li key={draw.id}>
-					<Link
-						aria-label={t("home.aria.openRound", {
-							name: draw.name,
-							time: new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(new Date(draw.closeAt)),
-						})}
-						className="side-row focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-						search={{ drawId: draw.id, gameType: draw.gameType }}
-						to="/bet"
-					>
-						<div className="side-row-icon" data-game={draw.gameType} aria-hidden="true">
-							{draw.gameType === "three_d" ? "3D" : "2D"}
-						</div>
-						<div className="min-w-0 flex-1">
-							<div className="truncate text-sm font-semibold">{draw.name}</div>
-							<div className="mt-1 text-xs text-muted-foreground">
-								{t("home.draw.resultTime", { time: formatDateTime(getResultTime(draw)) })}
-							</div>
-						</div>
-						<div className="numeric text-sm font-semibold text-emerald-300">
-							{new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(
-								new Date(draw.closeAt),
-							)}
-						</div>
-					</Link>
-				</li>
-			))}
-		</ul>
-	);
-}
-
 function TicketsList({ drawsById, pendingBets }: { drawsById: Map<string, Draw>; pendingBets: Bet[] }) {
 	const { t } = useTranslation();
 
@@ -867,7 +605,8 @@ function TicketsList({ drawsById, pendingBets }: { drawsById: Map<string, Draw>;
 }
 
 function ResultsStrip({ recentResults }: { recentResults: Draw[] }) {
-	const { t } = useTranslation();
+	const { i18n, t } = useTranslation();
+	const language = i18n.resolvedLanguage ?? i18n.language;
 
 	if (recentResults.length === 0) {
 		return <div className="empty-premium-row">{t("home.empty.noResults")}</div>;
@@ -883,7 +622,7 @@ function ResultsStrip({ recentResults }: { recentResults: Draw[] }) {
 					</div>
 					<div className="numeric result-scoreboard-number">{draw.result ?? "--"}</div>
 					<div className="result-scoreboard-time">
-						{formatShortTime(getResultTime(draw))}
+					{formatShortTime(getResultTime(draw), language)}
 					</div>
 				</li>
 			))}
@@ -904,6 +643,7 @@ export function PremiumDashboard({
 	thaiStockLive,
 	thaiStockLiveRefreshing,
 	thaiStockLiveUpdatedAt,
+	thaiStockLiveError,
 	wonBetCount,
 }: {
 	drawsById: Map<string, Draw>;
@@ -918,6 +658,7 @@ export function PremiumDashboard({
 	thaiStockLive?: ThaiStockLive;
 	thaiStockLiveRefreshing?: boolean;
 	thaiStockLiveUpdatedAt?: number;
+	thaiStockLiveError?: boolean;
 	wonBetCount: number;
 }) {
 	const { t } = useTranslation();
@@ -931,43 +672,31 @@ export function PremiumDashboard({
 	}
 
 	return (
-		<div className="designer-dashboard-shell grid gap-5 xl:grid-cols-[minmax(0,9fr)_minmax(330px,3fr)]">
-			<div className="min-w-0 space-y-5">
-				<CurrentRoundCard
-					nextDraw={nextDraw}
-					openDraws={openDraws}
-					thaiStockLive={thaiStockLive}
-					thaiStockLiveRefreshing={thaiStockLiveRefreshing}
-					thaiStockLiveUpdatedAt={thaiStockLiveUpdatedAt}
-				/>
-				<MarketTimeline
-					nextDraw={nextDraw}
-					openDraws={openDraws}
-					recentResults={recentResults}
-				/>
-				<StatsGrid
-					summary={summary}
-					wonBetCount={wonBetCount}
-				/>
-			</div>
+		<>
+			<h1 className="sr-only">{t("home.live.title")}</h1>
+			<div className="home-dashboard-layout">
+				<div className="home-dashboard-primary">
+					<CurrentRoundCard
+						nextDraw={nextDraw}
+						openDraws={openDraws}
+						thaiStockLive={thaiStockLive}
+						thaiStockLiveRefreshing={thaiStockLiveRefreshing}
+						thaiStockLiveUpdatedAt={thaiStockLiveUpdatedAt}
+						thaiStockLiveError={thaiStockLiveError}
+					/>
+					<StatsGrid summary={summary} wonBetCount={wonBetCount} />
+				</div>
 
-			<aside className="space-y-4">
-				<SidebarSection title={t("home.sections.openRounds")} to="/bet">
-					<OpenRoundsList openDraws={openDraws.slice(0, 3)} />
-				</SidebarSection>
-				{openDraws.length > 3 ? (
-					<SidebarSection title={t("home.sections.marketQueue")} to="/draws">
-						<OpenRoundsList openDraws={openDraws.slice(3, 6)} />
+				<div className="home-dashboard-secondary">
+					<SidebarSection title={t("home.sections.myTickets")} to="/bets">
+						<TicketsList drawsById={drawsById} pendingBets={pendingBets} />
 					</SidebarSection>
-				) : null}
-				<SidebarSection title={t("home.sections.myTickets")} to="/bets">
-					<TicketsList drawsById={drawsById} pendingBets={pendingBets} />
-				</SidebarSection>
-				<SidebarSection title={t("home.sections.recentResults")} to="/draws">
-					<ResultsStrip recentResults={recentResults} />
-				</SidebarSection>
-			</aside>
-		</div>
+					<SidebarSection title={t("home.sections.recentResults")} to="/draws">
+						<ResultsStrip recentResults={recentResults} />
+					</SidebarSection>
+				</div>
+			</div>
+		</>
 	);
 }
 
@@ -979,7 +708,6 @@ function HomeDashboardSkeleton() {
 	return (
 		<div aria-busy="true" aria-label="Loading dashboard" className="home-dashboard-loading">
 			<div className="home-dashboard-loading-main">
-				<HomeLoadingLine className="home-dashboard-loading-kicker" />
 				<HomeLoadingLine className="home-dashboard-loading-title" />
 				<div className="home-dashboard-loading-number">
 					<HomeLoadingLine />
@@ -1013,7 +741,6 @@ function HomeDashboardError({ onRetry }: { onRetry?: () => void }) {
 	return (
 		<section className="home-dashboard-error" role="alert">
 			<div>
-				<div className="designer-kicker">{t("home.state.unavailable")}</div>
 				<h1>{t("home.state.title")}</h1>
 				<p>{t("home.state.description")}</p>
 			</div>

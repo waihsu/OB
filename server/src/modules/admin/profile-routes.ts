@@ -10,6 +10,7 @@ import {
 	getUserById,
 	listProfiles,
 	listUsers,
+	verifyUserEmail,
 	upsertProfile,
 } from "./profile-service";
 
@@ -20,6 +21,7 @@ const profileUpsertSchema = z.object({
 
 const userCreateSchema = z.object({
 	email: z.email().transform((email) => email.trim().toLowerCase()),
+	emailVerified: z.boolean().optional().default(false),
 	name: z.string().trim().min(1).max(120),
 	password: z.string().min(8).max(120),
 });
@@ -49,6 +51,18 @@ export const registerProfileRoutes = (app: Hono) => {
 
 	app.get("/admin/users/:userId", requirePermission("profile.write"), async (c) => {
 		return ok(c, await getUserById(c.req.param("userId")));
+	});
+
+	app.post("/admin/users/:userId/verify-email", requirePermission("profile.write"), async (c) => {
+		const actor = getActor(c);
+		return ok(
+			c,
+			await verifyUserEmail(c.req.param("userId"), {
+				actorUserId: actor.userId,
+				ipAddress: c.req.header("x-forwarded-for"),
+				userAgent: c.req.header("user-agent"),
+			}),
+		);
 	});
 
 	app.post("/admin/users", requirePermission("profile.write"), async (c) => {

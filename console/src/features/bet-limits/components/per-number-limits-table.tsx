@@ -2,6 +2,7 @@ import { Loader2, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { BetLimitConfig, BetNumberLimitConfig } from "@/entities/operations/types";
 import { formatAmount, formatDateTime, getErrorMessage } from "../utils/limit-formatters";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 export function PerNumberLimitsTable({
 	canManage,
@@ -14,6 +15,7 @@ export function PerNumberLimitsTable({
 	isLoading,
 	limits,
 	loadError,
+	numberLength,
 }: {
 	canManage: boolean;
 	disableError?: unknown;
@@ -25,20 +27,22 @@ export function PerNumberLimitsTable({
 	isLoading: boolean;
 	limits: BetNumberLimitConfig[] | undefined;
 	loadError?: unknown;
+	numberLength: 2 | 3;
 }) {
+	const { t } = useAdminI18n();
 	return (
 		<>
 			<div className="overflow-x-auto">
 				<table className="w-full min-w-[860px] text-left text-sm">
 					<thead className="border-b border-white/10 text-xs uppercase text-muted-foreground">
 						<tr>
-							<th className="px-4 py-3 font-medium">Number</th>
-							<th className="px-4 py-3 font-medium">Status</th>
-							<th className="px-4 py-3 font-medium">One-time limit</th>
-							<th className="px-4 py-3 font-medium">Total limit</th>
-							<th className="px-4 py-3 font-medium">Open pending</th>
-							<th className="px-4 py-3 font-medium">Updated</th>
-							<th className="px-4 py-3 text-right font-medium">Actions</th>
+							<th className="px-4 py-3 font-medium">{t("Number")}</th>
+							<th className="px-4 py-3 font-medium">{t("Status")}</th>
+							<th className="px-4 py-3 font-medium">{t("One-time limit")}</th>
+							<th className="px-4 py-3 font-medium">{t("Per-draw total limit")}</th>
+							<th className="px-4 py-3 font-medium">{t("Peak open draw stake")}</th>
+							<th className="px-4 py-3 font-medium">{t("Updated")}</th>
+							<th className="px-4 py-3 text-right font-medium">{t("Actions")}</th>
 						</tr>
 					</thead>
 					<tbody className="divide-y divide-white/10">
@@ -68,7 +72,7 @@ export function PerNumberLimitsTable({
 													: "bg-emerald-300/15 text-emerald-100"
 											}`}
 										>
-											{limit.isBlocked ? "Blocked" : "Limited"}
+										{t(limit.isBlocked ? "Blocked" : "Limited")}
 										</span>
 									</td>
 									<td className="ops-value px-4 py-3">
@@ -76,14 +80,14 @@ export function PerNumberLimitsTable({
 											? "-"
 											: limit.maxBet
 												? formatAmount(limit.maxBet)
-												: "Default"}
+												: t("Default")}
 									</td>
 									<td className="ops-value px-4 py-3">
 										{limit.isBlocked
 											? "-"
 											: limit.perNumberCap
 												? formatAmount(limit.perNumberCap)
-												: "Default"}
+												: t("Default")}
 									</td>
 									<td className="px-4 py-3">
 										<div className="min-w-[150px]">
@@ -122,14 +126,14 @@ export function PerNumberLimitsTable({
 												variant="outline"
 											>
 												<Pencil className="size-4" />
-												<span>Edit</span>
+								<span>{t("Edit")}</span>
 											</Button>
 											<Button
 												disabled={!canManage || isDisabling}
 												onClick={() => {
 													if (
 														window.confirm(
-															`Disable ${limit.number} limit? It will use global limits again.`,
+										t("Disable {{number}} limit? It will use global limits again.", { number: limit.number }),
 														)
 													) {
 														disableNumberLimit(limit.number);
@@ -140,7 +144,7 @@ export function PerNumberLimitsTable({
 												variant="outline"
 											>
 												<Trash2 className="size-4" />
-												<span>Disable</span>
+								<span>{t("Disable")}</span>
 											</Button>
 										</div>
 									</td>
@@ -154,13 +158,13 @@ export function PerNumberLimitsTable({
 			{isLoading ? (
 				<div className="flex items-center gap-2 px-4 py-4 text-sm text-muted-foreground">
 					<Loader2 className="size-4 animate-spin" />
-					<span>Loading number limits</span>
+					<span>{t("Loading number limits")}</span>
 				</div>
 			) : null}
 
 			{limits?.length === 0 ? (
 				<div className="px-4 py-6 text-sm text-muted-foreground">
-					No hot number limits yet. All numbers currently use global limits.
+					{t("No {{game}} number limits yet. All numbers currently use global limits.", { game: numberLength === 3 ? "3D" : "2D" })}
 				</div>
 			) : null}
 

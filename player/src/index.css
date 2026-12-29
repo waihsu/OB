@@ -41,7 +41,499 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* White-label product direction: calm, readable, and action-led. */
 @layer components {
+  .player-app-shell .home-workstation {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .player-app-shell .home-workstation::before,
+  .player-app-shell .market-brief-panel::before,
+  .player-app-shell .market-brief-panel::after,
+  .player-app-shell .market-holographic-wall,
+  .player-app-shell .live-scanline,
+  .player-app-shell .live-action-stream {
+    display: none;
+  }
+
+  .player-app-shell .home-workstation-header {
+    align-items: flex-end;
+    margin-bottom: 1rem;
+    padding: 0;
+  }
+
+  .player-app-shell .home-workstation-header h1.home-title-gradient {
+    color: var(--foreground);
+    font-size: clamp(1.6rem, 3vw, 2.35rem);
+    letter-spacing: -0.035em;
+    text-shadow: none;
+  }
+
+  .player-app-shell .home-workstation-header p {
+    max-width: 35rem;
+    color: var(--muted-foreground);
+  }
+
+  .player-app-shell .market-brief-panel {
+    min-height: 0;
+    border: 1px solid var(--border-normal);
+    border-radius: 1.25rem;
+    background:
+      linear-gradient(135deg, color-mix(in oklch, var(--primary) 8%, var(--surface-1)), transparent 55%),
+      var(--surface-1);
+    box-shadow: var(--shadow-md);
+    padding: clamp(1rem, 2.4vw, 1.5rem);
+  }
+
+  .player-app-shell .market-brief-topline {
+    gap: 0.55rem;
+  }
+
+  .player-app-shell .market-brief-label-desktop {
+    color: var(--muted-foreground);
+    font-size: var(--type-body-sm);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .player-app-shell .market-brief-game-badge {
+    border: 1px solid var(--success-border);
+    background: var(--success-soft);
+    color: var(--success-text);
+  }
+
+  .player-app-shell .live-digit-rack {
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .player-app-shell .live-digit-card {
+    width: clamp(5.4rem, 10vw, 8.4rem);
+    height: clamp(6.6rem, 12vw, 9.5rem);
+    border: 1px solid color-mix(in oklch, var(--primary) 30%, var(--border-normal));
+    border-radius: 1rem;
+    background: color-mix(in oklch, var(--background) 56%, var(--surface-2));
+    box-shadow: none;
+  }
+
+  .player-app-shell .live-digit-card::before,
+  .player-app-shell .live-digit-card::after,
+  .player-app-shell .live-digit-reel {
+    display: none;
+  }
+
+  .player-app-shell .live-digit-glyph {
+    color: #86efac;
+    font-size: clamp(3.8rem, 7.5vw, 6.2rem);
+    font-weight: 780;
+    text-shadow: none;
+  }
+
+  .player-app-shell .market-details-grid {
+    gap: 0.65rem;
+  }
+
+  .player-app-shell .market-stat-tile {
+    border-color: var(--border-normal) !important;
+    border-radius: 0.85rem;
+    background: color-mix(in oklch, var(--surface-2) 86%, transparent) !important;
+    padding: 1rem !important;
+  }
+
+  .player-app-shell .live-metric-value {
+    color: var(--foreground);
+  }
+
+  .player-app-shell .home-market-facts {
+    gap: 0;
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--border-normal);
+    padding-top: 1rem;
+  }
+
+  .player-app-shell .home-market-facts > div {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0.25rem 0.75rem 0.25rem 0;
+    box-shadow: none;
+  }
+
+  .player-app-shell .home-live-result-sync {
+    border-top-color: var(--border-normal);
+    background: transparent;
+  }
+
+  .player-app-shell .premium-side-card {
+    border-color: var(--border-normal);
+    border-radius: 1rem;
+    background: var(--surface-1);
+    box-shadow: var(--shadow-xs);
+  }
+
+  @media (max-width: 767px) {
+    .player-app-shell .market-brief-panel {
+      border-radius: 1.1rem;
+      background:
+        linear-gradient(145deg, color-mix(in oklch, var(--primary) 10%, var(--surface-1)), var(--surface-1));
+      padding: 1.15rem;
+    }
+
+    .player-app-shell .live-digit-rack {
+      margin-top: 1rem;
+    }
+
+    .player-app-shell .home-mobile-countdown {
+      margin-top: 0.5rem;
+    }
+
+    .player-app-shell .home-mobile-bet-cta {
+      min-height: 3.5rem;
+      border-radius: 0.85rem;
+      box-shadow: none;
+    }
+
+    .player-app-shell .mobile-home-section {
+      border-color: var(--border-normal);
+      border-radius: 1rem;
+      background: var(--surface-1);
+      box-shadow: var(--shadow-xs);
+    }
+  }
+}
+
+/* Keep the live-market surface neutral; emerald is reserved for state and action. */
+@layer components {
+  .dark .player-app-shell .market-brief-panel {
+    background: #171b20 !important;
+  }
+
+  .dark .player-app-shell .live-digit-card {
+    border-color: rgba(74, 222, 128, 0.28) !important;
+    background: #151b1a !important;
+  }
+
+  .dark .player-app-shell .market-stat-tile {
+    border-color: rgba(255, 255, 255, 0.09) !important;
+    background: #1b2027 !important;
+  }
+
+  .dark .player-app-shell .home-market-facts > div {
+    color: var(--muted-foreground);
+  }
+
+  .dark .player-app-shell .home-market-facts strong {
+    color: var(--foreground);
+  }
+
+  .dark .player-app-shell .home-mobile-bet-cta,
+  .dark .player-app-shell .home-bet-cta {
+    background: #22c55e !important;
+    color: #062b17 !important;
+  }
+}
+
+@layer components {
+  @media (min-width: 768px) {
+    .player-app-shell .home-workstation-header {
+      display: none !important;
+    }
+
+    .player-app-shell .home-workstation-header {
+      margin-bottom: 0.85rem !important;
+    }
+
+    .player-app-shell .home-workstation-header h1.home-title-gradient {
+      font-size: 2rem !important;
+    }
+
+    .player-app-shell .market-brief-panel > .grid {
+      display: block !important;
+    }
+
+    .player-app-shell .market-brief-panel {
+      padding: 1.25rem !important;
+    }
+
+    .player-app-shell .live-digit-rack {
+      gap: 0.6rem !important;
+      margin-top: 0.85rem !important;
+    }
+
+    .player-app-shell .live-digit-card {
+      width: 7.1rem !important;
+      height: 8.1rem !important;
+    }
+
+    .player-app-shell .market-details-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 0.6rem !important;
+    }
+
+    .player-app-shell .market-details-desktop,
+    .player-app-shell .home-market-facts,
+    .player-app-shell .home-live-result-sync {
+      display: none !important;
+    }
+
+    .player-app-shell .home-mobile-market-action {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 1.25rem;
+      margin-top: 1.15rem;
+      border-top: 1px solid var(--border-normal);
+      padding-top: 1rem;
+    }
+
+    .player-app-shell .home-mobile-countdown {
+      display: grid;
+      gap: 0.12rem;
+    }
+
+    .player-app-shell .home-mobile-countdown span {
+      color: var(--muted-foreground);
+      font-size: var(--type-caption);
+      font-weight: 700;
+    }
+
+    .player-app-shell .home-mobile-market-name {
+      color: var(--foreground);
+      font-size: var(--type-body-lg);
+      font-weight: 800;
+    }
+
+    .player-app-shell .home-mobile-countdown > strong:last-child {
+      color: var(--foreground);
+      font-size: 1.8rem;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .player-app-shell .home-mobile-market-picker {
+      display: none !important;
+    }
+
+    .player-app-shell .home-mobile-bet-cta {
+      display: inline-flex;
+      min-width: 10.5rem;
+      min-height: 3.35rem;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      border-radius: 0.8rem;
+      font-size: var(--type-body-lg);
+      font-weight: 850;
+    }
+
+    .player-app-shell .market-stat-tile {
+      min-height: 5.55rem !important;
+      padding: 0.85rem !important;
+    }
+
+    .player-app-shell .home-market-facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      margin-top: 1rem !important;
+      padding-top: 0.8rem !important;
+    }
+
+    .player-app-shell .home-live-result-sync {
+      display: none !important;
+    }
+
+    .player-app-shell .market-timeline-panel {
+      border-color: var(--border-normal) !important;
+      border-radius: 1rem !important;
+      background: var(--surface-1) !important;
+      box-shadow: var(--shadow-xs) !important;
+    }
+
+    .player-app-shell .premium-side-card {
+      padding: 1rem !important;
+    }
+
+    .player-app-shell .side-row {
+      min-height: 4.25rem !important;
+      border-color: var(--border-normal) !important;
+      background: color-mix(in oklch, var(--surface-2) 74%, transparent) !important;
+      box-shadow: none !important;
+    }
+
+    .player-app-shell .ticket-premium-row {
+      padding: 0.85rem !important;
+      border-color: var(--border-normal) !important;
+      background: color-mix(in oklch, var(--surface-2) 74%, transparent) !important;
+      box-shadow: none !important;
+    }
+
+    .player-app-shell .ticket-receipt-bottom {
+      margin-top: 0.65rem !important;
+      padding-top: 0.65rem !important;
+    }
+  }
+}
+
+/* Compact market card: neutralize legacy flex spacing/min-height. */
+@layer components {
+  @media (min-width: 768px) {
+    .player-app-shell .home-workstation-grid {
+      display: block !important;
+    }
+
+    .player-app-shell .market-brief-panel {
+      display: block !important;
+      min-height: 0 !important;
+      padding: 1.15rem 1.35rem !important;
+    }
+
+    .player-app-shell .market-brief-panel > .grid {
+      display: block !important;
+    }
+
+    .player-app-shell .live-digit-rack {
+      margin-top: 0.7rem !important;
+    }
+
+    .player-app-shell .live-digit-card {
+      width: 6.25rem !important;
+      height: 6.7rem !important;
+    }
+
+    .player-app-shell .live-digit-glyph {
+      font-size: 4.75rem !important;
+    }
+
+    .player-app-shell .home-mobile-market-action {
+      margin-top: 0.8rem !important;
+      padding-top: 0.8rem !important;
+    }
+  }
+}
+
+/* Desktop lists are transaction summaries, not dashboard cards. */
+@layer components {
+  @media (min-width: 768px) {
+    .player-app-shell .premium-side-card > div:first-child {
+      margin-bottom: 0.8rem;
+    }
+
+    .player-app-shell .side-row {
+      gap: 0.7rem !important;
+      min-height: 3.85rem !important;
+      border: 0 !important;
+      border-bottom: 1px solid var(--border-normal) !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      padding: 0.65rem 0 !important;
+    }
+
+    .player-app-shell .side-row:last-child {
+      border-bottom: 0 !important;
+    }
+
+    .player-app-shell .side-row:hover {
+      background: transparent !important;
+      color: var(--foreground);
+    }
+
+    .player-app-shell .side-row-icon {
+      width: 2.35rem !important;
+      height: 2.35rem !important;
+      border-radius: 0.6rem !important;
+    }
+
+    .player-app-shell .ticket-premium-row {
+      border: 0 !important;
+      border-bottom: 1px solid var(--border-normal) !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      padding: 0.8rem 0 !important;
+    }
+
+    .player-app-shell .ticket-premium-row:last-child {
+      border-bottom: 0 !important;
+    }
+
+    .player-app-shell .ticket-receipt-icon {
+      width: 2.35rem !important;
+      height: 2.35rem !important;
+      border-radius: 0.6rem !important;
+    }
+
+    .player-app-shell .ticket-receipt-meta {
+      margin-top: 0.18rem !important;
+    }
+
+    .player-app-shell .ticket-receipt-bottom {
+      display: flex !important;
+      justify-content: flex-start !important;
+      gap: 2rem !important;
+      margin-top: 0.55rem !important;
+      padding-top: 0 !important;
+    }
+
+    .player-app-shell .ticket-receipt-bottom > div {
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
+    }
+
+    .player-app-shell .ticket-receipt-number {
+      font-size: 1rem !important;
+    }
+  }
+}
+
+@layer components {
+  .wallet-balance-card {
+    border: 1px solid color-mix(in oklch, var(--primary) 22%, var(--border-normal));
+    border-radius: 1rem;
+    background:
+      linear-gradient(135deg, color-mix(in oklch, var(--primary) 10%, var(--surface-1)), transparent 62%),
+      var(--surface-1);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .wallet-balance-pending {
+    min-width: 7.5rem;
+    border: 1px solid var(--border-normal);
+    border-radius: 0.75rem;
+    background: color-mix(in oklch, var(--surface-2) 84%, transparent);
+  }
+
+  .wallet-balance-icon {
+    border: 1px solid var(--success-border);
+    background: var(--success-soft);
+    color: var(--success-text);
+  }
+
+  .player-skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 50%;
+    z-index: 100;
+    transform: translate(-50%, -160%);
+    border-radius: 999px;
+    background: var(--primary);
+    padding: 0.65rem 1rem;
+    color: var(--primary-foreground);
+    font-size: var(--type-body-sm);
+    font-weight: 750;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+    transition: transform 160ms ease;
+  }
+
+  .player-skip-link:focus {
+    transform: translate(-50%, 0);
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
   .app-loading-shell {
     display: grid;
     min-height: 100dvh;
@@ -353,10 +845,7 @@
     --app-border: rgba(148, 163, 184, 0.16);
     --app-border-strong: rgba(34, 197, 94, 0.28);
     --app-shadow: 0 18px 44px rgba(0, 0, 0, 0.2);
-    background:
-      radial-gradient(circle at 12% 12%, rgba(34, 197, 94, 0.08), transparent 32rem),
-      radial-gradient(circle at 92% 18%, rgba(56, 189, 248, 0.06), transparent 30rem),
-      linear-gradient(180deg, rgba(7, 11, 17, 0.98), rgba(10, 15, 22, 0.98));
+    background: var(--ob-canvas);
   }
 
   .player-app-main {
@@ -407,7 +896,8 @@
   }
 
   .player-app-shell .player-mobile-nav {
-    background: linear-gradient(180deg, transparent, rgba(8, 12, 19, 0.94) 42%);
+    background: var(--ob-canvas);
+    backdrop-filter: none;
   }
 
   .player-app-shell .designer-dashboard-shell {
@@ -621,10 +1111,7 @@
     --app-border: rgba(15, 23, 42, 0.1);
     --app-border-strong: rgba(22, 163, 74, 0.24);
     --app-shadow: 0 14px 34px rgba(15, 23, 42, 0.075);
-    background:
-      radial-gradient(circle at 10% 12%, rgba(22, 163, 74, 0.1), transparent 32rem),
-      radial-gradient(circle at 94% 18%, rgba(14, 165, 233, 0.07), transparent 30rem),
-      linear-gradient(180deg, #f8fbf9, #eef5f0) !important;
+    background: var(--ob-canvas) !important;
   }
 
   .light .player-app-shell .player-topbar {
@@ -669,7 +1156,8 @@
   }
 
   .light .player-app-shell .player-mobile-nav {
-    background: linear-gradient(180deg, transparent, rgba(248, 251, 249, 0.96) 42%) !important;
+    background: var(--ob-canvas) !important;
+    backdrop-filter: none !important;
   }
 
   .light .player-app-shell .premium-card,
@@ -795,8 +1283,8 @@
   --success-soft: rgba(22, 163, 74, 0.12);
   --success-border: rgba(22, 163, 74, 0.28);
   --success-text: #047857;
-  --font-sans: Inter, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-display: Inter, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: "Noto Sans Myanmar", "Pyidaungsu", "Myanmar Text", Inter, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: "Noto Sans Myanmar", "Pyidaungsu", "Myanmar Text", Inter, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: "Roboto Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
   --type-micro: 0.6875rem;
   --type-caption: 0.75rem;
@@ -1328,9 +1816,7 @@
   .auth-shell {
     position: relative;
     overflow: hidden;
-    background:
-      linear-gradient(90deg, color-mix(in oklch, var(--background) 96%, black 4%), color-mix(in oklch, var(--background) 92%, var(--premium-primary) 3%)),
-      var(--background);
+    background: var(--background);
   }
 
   .auth-shell::before {
@@ -1338,10 +1824,8 @@
     position: fixed;
     inset: 0 auto 0 0;
     width: min(58vw, 760px);
-    background:
-      linear-gradient(90deg, color-mix(in oklch, var(--premium-primary) 10%, transparent), transparent 72%),
-      repeating-linear-gradient(90deg, color-mix(in oklch, var(--foreground) 4%, transparent) 0 1px, transparent 1px 86px);
-    opacity: 0.52;
+    background: color-mix(in oklch, var(--surface-1) 28%, transparent);
+    opacity: 0.24;
     pointer-events: none;
   }
 
@@ -1424,28 +1908,6 @@
   .auth-hero-body {
     display: grid;
     gap: clamp(1.15rem, 2.7vh, 1.75rem);
-  }
-
-  .auth-metrics-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.65rem;
-  }
-
-  .auth-hero .premium-panel {
-    border-color: var(--glass-border-strong);
-    background:
-      linear-gradient(180deg, color-mix(in oklch, white 6%, transparent), color-mix(in oklch, var(--premium-primary) 3%, transparent)),
-      color-mix(in oklch, var(--surface-1) 80%, transparent);
-    min-width: 0;
-    padding: 0.85rem 0.95rem;
-    box-shadow: var(--shadow-sm), var(--glass-inset);
-  }
-
-  .auth-hero .premium-panel .type-title {
-    overflow-wrap: anywhere;
-    font-size: clamp(1.15rem, 1.65vw, 1.48rem);
-    line-height: 1.08;
   }
 
   .auth-card {
@@ -1534,8 +1996,11 @@
   }
 
   .auth-consent-card {
-    border-color: var(--border-normal);
-    background: color-mix(in oklch, var(--surface-2) 62%, transparent);
+    border: 0;
+    border-top: 1px solid var(--border-normal);
+    border-radius: 0;
+    background: transparent;
+    padding-top: 0.85rem;
   }
 
   .auth-consent-row {
@@ -1548,12 +2013,14 @@
   }
 
   .auth-alert,
-  .auth-demo-card,
-  .auth-info-card,
-  .auth-requirements-card {
+  .auth-info-card {
     border-color: var(--border-normal);
     background: color-mix(in oklch, var(--surface-2) 62%, transparent);
     color: var(--foreground);
+  }
+
+  .auth-requirements-card {
+    padding: 0;
   }
 
   .auth-requirement-met {
@@ -1561,11 +2028,10 @@
   }
 
   .auth-demo-card {
-    border-color: var(--success-border);
-    background:
-      linear-gradient(135deg, color-mix(in oklch, var(--premium-primary) 14%, transparent), transparent 54%),
-      color-mix(in oklch, var(--surface-2) 76%, transparent);
-    box-shadow: var(--glass-inset);
+    border: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .auth-demo-card-title,
@@ -1695,8 +2161,7 @@
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(180deg, color-mix(in oklch, var(--background) 2%, transparent), color-mix(in oklch, var(--background) 44%, transparent)),
-      radial-gradient(circle at 18% 78%, color-mix(in oklch, var(--premium-primary) 34%, transparent), transparent 38%);
+      linear-gradient(180deg, color-mix(in oklch, var(--background) 2%, transparent), color-mix(in oklch, var(--background) 54%, transparent));
     pointer-events: none;
   }
 
@@ -1793,14 +2258,17 @@
   }
 
   @media (max-width: 640px) {
+    .auth-hero {
+      gap: 0.75rem;
+      padding-bottom: 0.75rem;
+    }
+
+    .auth-hero-body {
+      display: none;
+    }
+
     .auth-shell::before {
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      background:
-        linear-gradient(180deg, color-mix(in oklch, var(--premium-primary) 9%, transparent), transparent 42%),
-        repeating-linear-gradient(90deg, color-mix(in oklch, var(--foreground) 4%, transparent) 0 1px, transparent 1px 72px);
-      opacity: 0.36;
+      display: none;
     }
 
     .auth-shell::after {
@@ -1831,23 +2299,6 @@
     .auth-logo-tile img {
       width: 1.4rem;
       height: 1.4rem;
-    }
-
-    .auth-metrics-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.6rem;
-    }
-
-    .auth-hero .premium-panel {
-      padding: 0.72rem;
-    }
-
-    .auth-hero .premium-panel .text-sm {
-      font-size: 0.72rem;
-    }
-
-    .auth-hero .premium-panel .type-title {
-      font-size: 1rem;
     }
 
     .auth-form-stage {
@@ -2592,10 +3043,7 @@
   /* ---- Dashboard visual upgrades ---- */
 
   .home-workstation-header h1.home-title-gradient {
-    background: linear-gradient(135deg, var(--premium-text) 0%, #d1fae5 55%, var(--premium-primary-hover) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--premium-text);
     font-size: 1.55rem;
     letter-spacing: -0.01em;
   }
@@ -2923,9 +3371,9 @@
   }
 
   .player-mobile-nav {
-    background:
-      linear-gradient(180deg, transparent, color-mix(in oklch, var(--background) 76%, transparent) 28%, color-mix(in oklch, var(--background) 94%, transparent));
+    background: var(--ob-canvas);
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    backdrop-filter: none;
   }
 
   .player-mobile-nav-inner {
@@ -3167,18 +3615,6 @@
   .bet-draw-summary-product {
     position: relative;
     overflow: hidden;
-  }
-
-  .bet-draw-summary-product::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(90deg, rgba(34, 197, 94, 0.12) 1px, transparent 1px),
-      linear-gradient(180deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
-    background-size: 44px 44px;
-    opacity: 0.16;
-    pointer-events: none;
   }
 
   .bet-draw-summary-product > * {
@@ -3943,31 +4379,22 @@
     padding: 0.8rem 0.9rem;
   }
 
-  .draw-result-row::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 3px;
-    background: var(--border-strong);
-    opacity: 0.8;
+  .draw-result-row-open {
+    border-color: color-mix(in oklch, var(--premium-primary) 35%, var(--border-normal));
   }
 
-  .draw-result-row-open::before {
-    background: var(--premium-primary);
+  .draw-result-row-resulted,
+  .draw-result-row-settled {
+    border-color: color-mix(in oklch, #38bdf8 32%, var(--border-normal));
   }
 
-  .draw-result-row-resulted::before,
-  .draw-result-row-settled::before {
-    background: #38bdf8;
+  .draw-result-row-closed,
+  .draw-result-row-draft {
+    border-color: color-mix(in oklch, #f59e0b 32%, var(--border-normal));
   }
 
-  .draw-result-row-closed::before,
-  .draw-result-row-draft::before {
-    background: #f59e0b;
-  }
-
-  .draw-result-row-cancelled::before {
-    background: #fb7185;
+  .draw-result-row-cancelled {
+    border-color: color-mix(in oklch, #fb7185 32%, var(--border-normal));
   }
 
   .draw-result-row-main {
@@ -4309,29 +4736,20 @@
     overflow: hidden;
   }
 
-  .bet-history-row::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 3px;
-    background: var(--border-strong);
-    opacity: 0.75;
+  .bet-history-row-pending {
+    border-color: color-mix(in oklch, #f59e0b 32%, var(--border-normal));
   }
 
-  .bet-history-row-pending::before {
-    background: #f59e0b;
+  .bet-history-row-won {
+    border-color: color-mix(in oklch, var(--premium-primary) 35%, var(--border-normal));
   }
 
-  .bet-history-row-won::before {
-    background: var(--premium-primary);
+  .bet-history-row-lost {
+    border-color: color-mix(in oklch, #94a3b8 32%, var(--border-normal));
   }
 
-  .bet-history-row-lost::before {
-    background: #94a3b8;
-  }
-
-  .bet-history-row-cancelled::before {
-    background: #fb7185;
+  .bet-history-row-cancelled {
+    border-color: color-mix(in oklch, #fb7185 32%, var(--border-normal));
   }
 
   .bet-history-main {
@@ -4713,9 +5131,9 @@
   .wallet-quick-amount-active,
   .wallet-method-button-active {
     border-color: color-mix(in oklch, var(--premium-primary) 72%, white) !important;
-    background: linear-gradient(180deg, #63e6af, var(--premium-primary)) !important;
+    background: var(--premium-primary) !important;
     color: #03140e !important;
-    box-shadow: 0 10px 24px rgba(16, 217, 156, 0.22);
+    box-shadow: none;
   }
 
   .wallet-method-grid {
@@ -7605,19 +8023,6 @@
       rgba(14, 18, 24, 0.96);
   }
 
-  .market-brief-panel::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    background:
-      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-    background-size: 38px 38px;
-    opacity: 0.12;
-    animation: live-grid-drift 28s linear infinite;
-  }
-
   .market-brief-panel::after {
     content: "";
     position: absolute;
@@ -7673,15 +8078,6 @@
     opacity: var(--holo-opacity, 0.62);
     transition: opacity 180ms ease;
     mix-blend-mode: screen;
-  }
-
-  .market-holographic-wall::after {
-    background:
-      linear-gradient(90deg, rgba(134, 239, 172, 0.08) 1px, transparent 1px),
-      linear-gradient(180deg, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
-    background-size: 54px 54px;
-    mask-image: radial-gradient(circle at var(--holo-x, 68%) var(--holo-y, 34%), black 0 24%, transparent 62%);
-    opacity: 0.7;
   }
 
   .market-holographic-orbit {
@@ -8345,7 +8741,8 @@
   }
 
   .light .player-mobile-nav {
-    background: linear-gradient(180deg, transparent, color-mix(in oklch, var(--background) 94%, transparent) 44%) !important;
+    background: var(--ob-canvas) !important;
+    backdrop-filter: none !important;
   }
 
   /* Ensure mobile/desktop nav link text/icons are readable in light theme */
@@ -8419,8 +8816,7 @@
 
   .light .auth-utility-dock,
   .light .auth-logo-tile,
-  .light .auth-card,
-  .light .auth-hero .premium-panel {
+  .light .auth-card {
     background:
       linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(250, 252, 250, 0.92)),
       var(--glass-surface-strong) !important;
@@ -8437,8 +8833,7 @@
 
   .light .auth-market-card::after {
     background:
-      linear-gradient(180deg, rgba(7, 14, 11, 0.14), rgba(7, 14, 11, 0.46)),
-      radial-gradient(circle at 18% 78%, color-mix(in oklch, var(--premium-primary) 38%, transparent), transparent 38%) !important;
+      linear-gradient(180deg, rgba(7, 14, 11, 0.14), rgba(7, 14, 11, 0.54)) !important;
   }
 
   .light .auth-brand-card,
@@ -8452,9 +8847,6 @@
       var(--glass-inset) !important;
   }
 
-  .light .auth-consent-card,
-  .light .auth-requirements-card,
-  .light .auth-demo-card,
   .light .auth-info-card {
     background: color-mix(in oklch, var(--premium-primary) 4%, white 84%) !important;
     border-color: color-mix(in oklch, var(--premium-primary) 20%, var(--glass-border)) !important;
@@ -8662,10 +9054,6 @@
     box-shadow:
       0 12px 30px rgba(15, 23, 42, 0.065),
       var(--glass-inset) !important;
-  }
-
-  .light .bet-workspace .bet-draw-summary-product::before {
-    opacity: 0.1;
   }
 
   .light .bet-workspace .bet-draw-limit-strip,
@@ -9484,11 +9872,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-    background-size: 28px 28px;
-    mask-image: radial-gradient(circle at 20% 20%, black, transparent 74%);
+    background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.06), transparent 54%);
     pointer-events: none;
   }
 
@@ -9960,34 +10344,11 @@
   .market-timeline-panel {
     position: relative;
     overflow: hidden;
-    border: 1px solid rgba(56, 189, 248, 0.14);
+    border: 1px solid var(--border-normal);
     border-radius: var(--radius-lg);
-    background:
-      radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.09), transparent 26rem),
-      radial-gradient(circle at 92% 12%, rgba(34, 197, 94, 0.08), transparent 22rem),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)),
-      rgba(17, 24, 34, 0.92);
+    background: var(--surface-1);
     padding: 1rem;
-    box-shadow:
-      0 16px 38px rgba(0, 0, 0, 0.16),
-      inset 0 1px 0 rgba(255, 255, 255, 0.045);
-  }
-
-  .market-timeline-panel::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(90deg, rgba(134, 239, 172, 0.045) 1px, transparent 1px),
-      linear-gradient(180deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
-    background-size: 42px 42px;
-    opacity: 0.28;
-    pointer-events: none;
-  }
-
-  .market-timeline-panel > * {
-    position: relative;
-    z-index: 1;
+    box-shadow: var(--shadow-xs);
   }
 
   .market-timeline-header {
@@ -10002,25 +10363,24 @@
     margin-top: 0.15rem;
     color: var(--foreground);
     font-size: 1.05rem;
-    font-weight: 820;
-    letter-spacing: 0;
-    line-height: 1.15;
+    font-weight: 780;
+    line-height: 1.2;
   }
 
   .market-timeline-link {
     display: inline-flex;
-    min-height: 34px;
+    min-height: 2.25rem;
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    border: 1px solid rgba(34, 197, 94, 0.24);
+    border: 1px solid var(--border-normal);
     border-radius: 999px;
-    background: rgba(34, 197, 94, 0.09);
+    background: var(--surface-2);
     padding: 0 0.75rem;
-    color: #bbf7d0;
+    color: var(--foreground);
     font-size: var(--type-caption);
-    font-weight: 780;
+    font-weight: 700;
   }
 
   .market-timeline-list {
@@ -10031,53 +10391,34 @@
   .market-timeline-item {
     position: relative;
     display: grid;
-    min-height: 72px;
+    min-height: 4.5rem;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.85rem;
-    overflow: hidden;
-    border: 1px solid rgba(148, 163, 184, 0.13);
+    min-width: 0;
+    border: 1px solid var(--border-normal);
     border-radius: var(--radius-md);
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.014)),
-      rgba(12, 18, 27, 0.72);
+    background: var(--surface-2);
     padding: 0.75rem;
-    transition:
-      border-color 160ms ease,
-      background 160ms ease,
-      transform 160ms ease;
-  }
-
-  .market-timeline-item:hover {
-    border-color: rgba(34, 197, 94, 0.3);
-    background:
-      linear-gradient(180deg, rgba(34, 197, 94, 0.085), rgba(56, 189, 248, 0.02)),
-      rgba(12, 18, 27, 0.78);
-    transform: translateY(-1px);
   }
 
   .market-timeline-node {
-    width: 0.72rem;
-    height: 0.72rem;
-    border: 2px solid rgba(148, 163, 184, 0.45);
-    border-radius: 999px;
-    background: rgba(148, 163, 184, 0.2);
-    box-shadow: 0 0 0 5px rgba(148, 163, 184, 0.07);
+    width: 0.65rem;
+    height: 0.65rem;
+    border: 2px solid var(--border-strong);
+    border-radius: 50%;
+    background: var(--surface-3);
   }
 
   .market-timeline-item[data-status="open"] .market-timeline-node {
-    border-color: #86efac;
-    background: #22c55e;
-    box-shadow:
-      0 0 0 5px rgba(34, 197, 94, 0.12),
-      0 0 22px rgba(34, 197, 94, 0.3);
+    border-color: var(--success-text);
+    background: var(--success-text);
   }
 
   .market-timeline-item[data-status="resulted"] .market-timeline-node,
   .market-timeline-item[data-status="settled"] .market-timeline-node {
-    border-color: #facc15;
-    background: #f59e0b;
-    box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.1);
+    border-color: var(--warning);
+    background: var(--warning);
   }
 
   .market-timeline-title-row {
@@ -10091,7 +10432,7 @@
     overflow: hidden;
     color: var(--foreground);
     font-size: var(--type-body-sm);
-    font-weight: 780;
+    font-weight: 750;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -10102,13 +10443,12 @@
     min-height: 1.55rem;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(34, 197, 94, 0.24);
+    border: 1px solid var(--border-normal);
     border-radius: 999px;
-    background: rgba(34, 197, 94, 0.1);
-    color: #bbf7d0;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 850;
+    background: var(--surface-1);
+    color: var(--foreground);
+    font-size: var(--type-caption);
+    font-weight: 800;
     line-height: 1;
   }
 
@@ -10119,7 +10459,6 @@
     margin-top: 0.35rem;
     color: var(--muted-foreground);
     font-size: var(--type-caption);
-    font-weight: 620;
   }
 
   .market-timeline-state {
@@ -10132,141 +10471,33 @@
     min-height: 1.45rem;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(148, 163, 184, 0.15);
+    border: 1px solid var(--border-normal);
     border-radius: 999px;
-    background: rgba(148, 163, 184, 0.08);
+    background: var(--surface-1);
     padding: 0 0.55rem;
     color: var(--muted-foreground);
-    font-size: 0.68rem;
-    font-weight: 780;
+    font-size: var(--type-caption);
+    font-weight: 700;
   }
 
   .market-timeline-item[data-status="open"] .market-timeline-state span {
-    border-color: rgba(34, 197, 94, 0.3);
-    background: rgba(34, 197, 94, 0.12);
-    color: #bbf7d0;
+    border-color: var(--success-border);
+    background: var(--success-soft);
+    color: var(--success-text);
   }
 
   .market-timeline-state strong {
     display: block;
     margin-top: 0.35rem;
     color: var(--foreground);
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: var(--type-caption);
-    font-weight: 780;
+    font-weight: 700;
     line-height: 1.2;
   }
 
-  .ticket-receipt-row {
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  .ticket-receipt-top,
-  .ticket-receipt-bottom {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  .ticket-receipt-icon {
-    display: inline-flex;
-    width: 2.15rem;
-    height: 2.15rem;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid rgba(34, 197, 94, 0.22);
-    border-radius: var(--radius-md);
-    background: rgba(34, 197, 94, 0.09);
-    color: #86efac;
-  }
-
-  .ticket-receipt-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.65rem;
-    margin-top: 0.3rem;
-    color: var(--muted-foreground);
-    font-size: var(--type-caption);
-  }
-
-  .ticket-receipt-meta strong {
-    color: var(--foreground);
-  }
-
-  .ticket-receipt-bottom {
-    border-top: 1px dashed rgba(148, 163, 184, 0.18);
-    padding-top: 0.7rem;
-  }
-
-  .ticket-receipt-bottom > div {
-    min-width: 0;
-  }
-
-  .ticket-receipt-bottom span {
-    display: block;
-    color: var(--muted-foreground);
-    font-size: 0.68rem;
-    font-weight: 700;
-  }
-
-  .ticket-receipt-bottom strong {
-    display: block;
-    margin-top: 0.2rem;
-    color: var(--foreground);
-    font-size: var(--type-body-sm);
-    font-weight: 820;
-  }
-
-  .ticket-receipt-number {
-    color: #86efac !important;
-    font-size: 1.05rem !important;
-  }
-
-  .result-scoreboard-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
-  }
-
-  .result-scoreboard-tile {
-    min-height: 96px;
-    padding: 0.75rem;
-  }
-
-  .result-scoreboard-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    color: var(--muted-foreground);
-    font-size: 0.68rem;
-    font-weight: 820;
-  }
-
-  .result-scoreboard-number {
-    margin-top: 0.45rem;
-    color: #86efac;
-    font-size: 2rem;
-    font-weight: 900;
-    line-height: 0.95;
-  }
-
-  .result-scoreboard-time {
-    margin-top: 0.35rem;
-    color: var(--muted-foreground);
-    font-size: var(--type-caption);
-    font-weight: 650;
-  }
 
   @media (max-width: 767px) {
-    .home-workstation-header {
-      display: none;
-    }
-
     .market-brief-topline {
       justify-content: space-between;
     }
@@ -10329,6 +10560,31 @@
       margin-top: 0.55rem;
     }
 
+    .home-live-unavailable {
+      display: grid;
+      min-height: 7.25rem;
+      place-items: center;
+      align-content: center;
+      gap: 0.35rem;
+      border: 1px dashed color-mix(in oklch, var(--border-normal) 76%, transparent);
+      border-radius: 1rem;
+      background: color-mix(in oklch, var(--background) 52%, transparent);
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .home-live-unavailable span {
+      color: var(--muted-foreground);
+      font-size: var(--type-caption);
+      font-weight: 700;
+    }
+
+    .home-live-unavailable strong {
+      color: var(--foreground);
+      font-size: var(--type-body);
+      font-weight: 800;
+    }
+
     .live-digit-rack {
       justify-content: center;
     }
@@ -10337,16 +10593,14 @@
       display: none;
     }
 
-    .market-brief-panel .market-holographic-wall {
-      opacity: 0.42;
-    }
-
-    .market-brief-panel .market-holographic-token {
-      opacity: 0.16;
-    }
-
+    .market-brief-panel .market-holographic-wall,
     .market-brief-panel .live-scanline {
-      opacity: 0.38;
+      display: none;
+    }
+
+    .market-brief-panel::before {
+      opacity: 0.045;
+      animation: none;
     }
 
     .home-mobile-market-action {
@@ -10761,12 +11015,110 @@
   }
 
   @media (max-width: 640px) {
+    .mobile-bet-progress {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.25rem;
+      margin-top: -0.25rem;
+    }
+
+    .mobile-bet-progress li {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      gap: 0.3rem;
+      min-width: 0;
+      color: var(--muted-foreground);
+    }
+
+    .mobile-bet-progress li:not(:last-child)::after {
+      position: absolute;
+      top: 0.7rem;
+      left: calc(50% + 1rem);
+      width: calc(100% - 1.25rem);
+      height: 1px;
+      background: var(--border-normal);
+      content: "";
+    }
+
+    .mobile-bet-progress li > span {
+      display: inline-flex;
+      width: 1.45rem;
+      height: 1.45rem;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-normal);
+      border-radius: 999px;
+      background: var(--surface-1);
+      color: var(--muted-foreground);
+      font-size: 0.68rem;
+      font-weight: 850;
+    }
+
+    .mobile-bet-progress strong {
+      overflow: hidden;
+      max-width: 100%;
+      color: inherit;
+      font-size: 0.66rem;
+      font-weight: 750;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mobile-bet-progress li.is-current {
+      color: var(--foreground);
+    }
+
+    .mobile-bet-progress li.is-current > span {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: var(--primary-foreground);
+      box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 14%, transparent);
+    }
+
+    .mobile-bet-progress li.is-complete {
+      color: var(--success-text);
+    }
+
+    .mobile-bet-progress li.is-complete > span,
+    .mobile-bet-progress li.is-complete:not(:last-child)::after {
+      border-color: var(--success-border);
+      background: var(--success-text);
+      color: var(--success-foreground);
+    }
+
     .bet-page-header {
-      padding: 0.85rem;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .bet-page-header .section-eyebrow {
+      display: none;
+    }
+
+    .bet-page-header h1 {
+      font-size: 1.25rem;
+      line-height: 1.2;
+    }
+
+    .bet-page-header p {
+      display: none;
+    }
+
+    .bet-page-header-metrics {
+      width: auto;
+      grid-template-columns: 1fr;
+    }
+
+    .bet-page-header-metrics > div:not(:first-child) {
+      display: none;
     }
 
     .bet-page-header-metrics > div {
-      padding: 0.55rem 0.6rem;
+      min-width: 5.4rem;
+      padding: 0.45rem 0.6rem;
     }
 
     .bet-page-header-metrics dt {
@@ -11304,5 +11656,176 @@
   .light .premium-status-settled,
   .light .premium-status-won {
     color: var(--success-text);
+  }
+}
+
+/* Final white-label home overrides: declared last to retire legacy dashboard effects. */
+@layer components {
+  .player-app-shell .home-workstation {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .player-app-shell .home-workstation::before,
+  .player-app-shell .market-brief-panel::before,
+  .player-app-shell .market-brief-panel::after,
+  .player-app-shell .market-holographic-wall,
+  .player-app-shell .live-scanline,
+  .player-app-shell .live-action-stream {
+    display: none !important;
+  }
+
+  .player-app-shell .home-workstation-header {
+    align-items: flex-end;
+    margin-bottom: 1rem;
+    padding: 0;
+  }
+
+  .player-app-shell .home-workstation-header h1.home-title-gradient {
+    color: var(--foreground) !important;
+    font-size: clamp(1.6rem, 3vw, 2.35rem);
+    letter-spacing: -0.035em;
+    text-shadow: none !important;
+  }
+
+  .player-app-shell .home-workstation-header p {
+    color: var(--muted-foreground) !important;
+  }
+
+  .player-app-shell .market-brief-panel {
+    min-height: 0 !important;
+    border: 1px solid var(--border-normal) !important;
+    border-radius: 1.25rem !important;
+    background:
+      linear-gradient(135deg, color-mix(in oklch, var(--primary) 8%, var(--surface-1)), transparent 55%),
+      var(--surface-1) !important;
+    box-shadow: var(--shadow-md) !important;
+    padding: clamp(1rem, 2.4vw, 1.5rem) !important;
+  }
+
+  .player-app-shell .live-digit-rack {
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .player-app-shell .live-digit-card {
+    width: clamp(5.4rem, 10vw, 8.4rem) !important;
+    height: clamp(6.6rem, 12vw, 9.5rem) !important;
+    border: 1px solid color-mix(in oklch, var(--primary) 30%, var(--border-normal)) !important;
+    border-radius: 1rem !important;
+    background: color-mix(in oklch, var(--background) 56%, var(--surface-2)) !important;
+    box-shadow: none !important;
+  }
+
+  .player-app-shell .live-digit-card::before,
+  .player-app-shell .live-digit-card::after,
+  .player-app-shell .live-digit-reel {
+    display: none !important;
+  }
+
+  .player-app-shell .live-digit-glyph {
+    color: #86efac !important;
+    font-size: clamp(3.8rem, 7.5vw, 6.2rem) !important;
+    font-weight: 780;
+    text-shadow: none !important;
+  }
+
+  .player-app-shell .market-stat-tile {
+    border-color: var(--border-normal) !important;
+    border-radius: 0.85rem !important;
+    background: color-mix(in oklch, var(--surface-2) 86%, transparent) !important;
+    box-shadow: none !important;
+  }
+
+  .player-app-shell .home-market-facts {
+    gap: 0;
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--border-normal);
+    padding-top: 1rem;
+  }
+
+  .player-app-shell .home-market-facts > div {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0.25rem 0.75rem 0.25rem 0 !important;
+  }
+
+  .player-app-shell .home-live-result-sync {
+    border-top-color: var(--border-normal) !important;
+    background: transparent !important;
+  }
+
+  .player-app-shell .premium-side-card {
+    border-color: var(--border-normal) !important;
+    border-radius: 1rem !important;
+    background: var(--surface-1) !important;
+    box-shadow: var(--shadow-xs) !important;
+  }
+
+  @media (min-width: 768px) {
+    .player-app-shell .home-workstation-grid {
+      display: block !important;
+    }
+
+    .player-app-shell .market-brief-panel {
+      display: block !important;
+      min-height: 0 !important;
+      padding: 1.15rem 1.35rem !important;
+    }
+
+    .player-app-shell .market-brief-panel > .grid {
+      display: block !important;
+    }
+
+    .player-app-shell .live-digit-rack {
+      margin-top: 0.7rem !important;
+    }
+
+    .player-app-shell .live-digit-card {
+      width: 6.25rem !important;
+      height: 6.7rem !important;
+    }
+
+    .player-app-shell .live-digit-glyph {
+      font-size: 4.75rem !important;
+    }
+
+    .player-app-shell .market-details-desktop,
+    .player-app-shell .home-market-facts,
+    .player-app-shell .home-live-result-sync {
+      display: none !important;
+    }
+
+    .player-app-shell .home-mobile-market-action {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 1.25rem;
+      margin-top: 0.8rem !important;
+      border-top: 1px solid var(--border-normal);
+      padding-top: 0.8rem !important;
+    }
+
+    .player-app-shell .home-mobile-market-picker {
+      display: none !important;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .player-app-shell .market-brief-panel {
+      border-radius: 1.1rem !important;
+      padding: 1.15rem !important;
+    }
+
+    .player-app-shell .home-mobile-bet-cta {
+      min-height: 3.5rem;
+      border-radius: 0.85rem !important;
+      box-shadow: none !important;
+    }
   }
 }

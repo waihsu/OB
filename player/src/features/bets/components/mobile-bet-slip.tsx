@@ -30,6 +30,7 @@ export function MobileBetSlip({
 	onRejectedNumbersRemove,
 	onReview,
 	placeError,
+	selectedDrawSummary,
 	rejectedNumberDetails,
 	rejectedNumbers,
 	reviewMessage,
@@ -53,6 +54,7 @@ export function MobileBetSlip({
 	onRejectedNumbersRemove: () => void;
 	onReview: () => void;
 	placeError: unknown;
+	selectedDrawSummary: string | null;
 	rejectedNumberDetails: BetSlipRejectedNumber[];
 	rejectedNumbers: string[];
 	reviewMessage: string;
@@ -74,15 +76,13 @@ export function MobileBetSlip({
 	const reviewTone =
 		reviewStatus === "valid"
 			? "valid"
-			: reviewStatus === "invalid"
+			: reviewStatus === "invalid" || reviewStatus === "error"
 				? "invalid"
 				: "neutral";
 	const compactActionLabel =
 		isSuccess
-			? t("bets.actions.done")
-			: reviewStatus !== "valid"
-				? t("bets.review.shortAction")
-				: t("bets.actions.place");
+			? t("bets.actions.viewReceipt")
+			: t("bets.actions.reviewSlip");
 	const ReviewIcon = reviewStatus === "valid" ? ShieldCheck : AlertTriangle;
 
 	useEffect(() => {
@@ -112,16 +112,16 @@ export function MobileBetSlip({
 				initial={reduceMotion ? false : { y: 18 }}
 				transition={{ damping: 28, stiffness: 320, type: "spring" }}
 			>
-				<div className={["mobile-bet-slip-shell mx-auto max-w-md", isOpen ? "mobile-bet-slip-shell-open" : ""].join(" ")}>
+				<div className={["ob-mobile-slip mx-auto max-w-md", isOpen ? "ob-mobile-slip-open" : ""].join(" ")}>
 					{!isOpen ? (
-						<div className="mobile-bet-slip-compact">
+						<div className="ob-mobile-slip-compact">
 							<button
 								aria-expanded={isOpen}
-								className="mobile-bet-slip-summary"
+								className="ob-mobile-slip-summary"
 								onClick={() => setIsOpen(true)}
 								type="button"
 							>
-								<span className="section-eyebrow">{t("bets.slip.betSlip")}</span>
+								<strong className="text-sm font-semibold text-foreground">{t("bets.slip.betSlip")}</strong>
 								<span className="mt-0.5 flex items-center gap-2">
 									<strong className="numeric text-base text-foreground">
 										<StakeCounter value={totalStake} />
@@ -130,30 +130,24 @@ export function MobileBetSlip({
 										{t("bets.slip.numberCount", { count: selectedNumbers.length })}
 									</span>
 								</span>
-								<span className={`mobile-bet-slip-review-pill mobile-bet-slip-review-pill-${reviewTone}`}>
+								<span className="mt-1 block max-w-[12rem] truncate text-xs text-muted-foreground">
+									{selectedDrawSummary ?? t("bets.drawPicker.noDraw")}
+								</span>
+								<span className={`ob-slip-review-status ob-slip-review-status-${reviewTone}`}>
 									{reviewStatus === "valid"
 										? t("bets.review.readyShort")
+						: reviewStatus === "error"
+							? t("bets.review.retryShort")
 										: reviewStatus === "invalid"
 											? t("bets.review.invalidShort")
 											: t("bets.review.needsReviewShort")}
 								</span>
 							</button>
-							<button
-								aria-expanded={isOpen}
-								className="mobile-bet-slip-amount numeric"
-								onClick={() => setIsOpen(true)}
-								type="button"
-							>
-								<span>{t("bets.slip.amountShort")}</span>
-								<strong>{formatAmount(amountValue || 0)}</strong>
-							</button>
 							<Button
-								className="mobile-bet-slip-place"
-								disabled={reviewStatus === "valid" && isSubmitDisabled}
-								onClick={
-									reviewStatus === "valid" ? undefined : () => setIsOpen(true)
-								}
-								type={reviewStatus === "valid" ? "submit" : "button"}
+								className="ob-mobile-slip-place"
+				disabled={isBusy}
+				onClick={() => setIsOpen(true)}
+				type="button"
 							>
 								<AnimatePresence initial={false} mode="wait">
 									<motion.span
@@ -180,7 +174,7 @@ export function MobileBetSlip({
 							<button
 								aria-expanded={isOpen}
 								aria-label={t("bets.actions.collapseSlip")}
-								className="bet-mobile-grabber mx-auto mb-2"
+								className="ob-mobile-slip-grabber mx-auto mb-2"
 								onClick={() => setIsOpen(false)}
 								type="button"
 							>
@@ -189,14 +183,16 @@ export function MobileBetSlip({
 
 							<div className="flex items-start justify-between gap-3">
 								<div>
-									<div className="section-eyebrow">{t("bets.slip.betSlip")}</div>
-									<div className="mt-1 text-lg font-black text-foreground">
+									<h3 className="text-lg font-bold text-foreground">
 										{t("bets.slip.selectedNumbers")}
+									</h3>
+									<div className="mt-1 text-sm text-muted-foreground">
+										{selectedDrawSummary ?? t("bets.drawPicker.noDraw")}
 									</div>
 								</div>
 								<button
 									aria-label={t("bets.actions.close")}
-									className="mobile-bet-slip-close"
+									className="ob-mobile-slip-close"
 									onClick={() => setIsOpen(false)}
 									type="button"
 								>
@@ -266,9 +262,9 @@ export function MobileBetSlip({
 								))}
 							</div>
 
-							<div className={`bet-slip-review-card bet-slip-review-card-${reviewTone} mt-3`}>
+							<div className={`ob-slip-review-card ob-slip-review-card-${reviewTone} mt-3`}>
 								<div className="flex items-start gap-3">
-									<div className="bet-slip-review-icon">
+									<div className="ob-slip-review-icon">
 										{isReviewing ? (
 											<Loader2 className="size-4 animate-spin" />
 										) : (
@@ -319,6 +315,8 @@ export function MobileBetSlip({
 										<span>
 											{reviewStatus === "valid"
 												? t("bets.review.recheck")
+								: reviewStatus === "error"
+									? t("bets.review.retry")
 												: t("bets.review.action")}
 										</span>
 									</Button>
@@ -334,7 +332,7 @@ export function MobileBetSlip({
 								</div>
 							</div>
 
-							<div className="mobile-bet-slip-body mt-3 max-h-[52vh] space-y-3 overflow-y-auto border-t border-border pt-3">
+							<div className="ob-mobile-slip-body mt-3 max-h-[52vh] space-y-3 overflow-y-auto pt-3">
 								<SelectedNumbers numbers={selectedNumbers} onRemove={onNumberRemove} />
 								<NumberLimitHints
 									amount={amountValue}

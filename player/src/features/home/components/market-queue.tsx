@@ -13,7 +13,6 @@ export function MarketQueue({ openDraws }: { openDraws: Draw[] }) {
 			<div className="premium-card-header px-4 py-3 sm:px-5 sm:py-4">
 				<div className="flex items-start justify-between gap-3">
 					<div>
-						<div className="section-eyebrow">Market queue</div>
 						<h3 className="mt-1 text-base font-semibold">Open rounds</h3>
 					</div>
 					<div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">

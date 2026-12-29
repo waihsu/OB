@@ -12,7 +12,7 @@ export function DrawContext({
 	fallbackId: string;
 	showStatus?: boolean;
 }) {
-	const { t } = useTranslation();
+	const { i18n, t } = useTranslation();
 
 	if (!draw) {
 		return (
@@ -31,7 +31,7 @@ export function DrawContext({
 		<div className="min-w-0 flex-1">
 			<div className="font-medium">{draw.name}</div>
 			<div className="mt-1 text-xs text-muted-foreground">
-				{t("bets.drawContext.closes", { time: formatDateTime(draw.closeAt) })}
+				{t("bets.drawContext.closes", { time: formatDateTime(draw.closeAt, i18n.resolvedLanguage ?? i18n.language) })}
 			</div>
 			<div className="mt-1.5 flex flex-wrap items-center gap-2">
 				{showStatus ? <StatusBadge status={displayStatus} /> : null}

@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_PAGE_SIZE } from "@/shared/pagination";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 export function PaginationControls({
 	hasNext,
@@ -15,13 +16,14 @@ export function PaginationControls({
 	page: number;
 	pageSize?: number;
 }) {
+	const { t } = useAdminI18n();
 	const start = page * pageSize + 1;
 	const end = start + pageSize - 1;
 
 	return (
 		<div className="flex flex-col gap-3 border-t px-4 py-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
 			<div>
-				Showing {start}-{end}
+				{t("Showing {{start}}-{{end}}", { start, end })}
 			</div>
 			<div className="flex items-center gap-2">
 				<Button
@@ -32,9 +34,9 @@ export function PaginationControls({
 					variant="outline"
 				>
 					<ChevronLeft className="size-4" />
-					<span>Prev</span>
+					<span>{t("Prev")}</span>
 				</Button>
-				<div className="min-w-16 text-center text-sm">Page {page + 1}</div>
+				<div className="min-w-16 text-center text-sm">{t("Page {{page}}", { page: page + 1 })}</div>
 				<Button
 					disabled={!hasNext || isLoading}
 					onClick={() => onPageChange(page + 1)}
@@ -42,7 +44,7 @@ export function PaginationControls({
 					type="button"
 					variant="outline"
 				>
-					<span>Next</span>
+					<span>{t("Next")}</span>
 					<ChevronRight className="size-4" />
 				</Button>
 			</div>

@@ -32,10 +32,11 @@ const providerLabel = (provider: string, t: (key: string) => string) => {
 	return provider.charAt(0).toUpperCase() + provider.slice(1);
 };
 
-const formatDateTime = (value: string) =>
-	new Intl.DateTimeFormat("en-US", {
+const formatDateTime = (value: string, language?: string) =>
+	new Intl.DateTimeFormat(language?.toLowerCase().startsWith("my") ? "my-MM" : "en-US", {
 		dateStyle: "medium",
 		timeStyle: "short",
+		timeZone: "Asia/Yangon",
 	}).format(new Date(value));
 
 const formatDevice = (userAgent: string | null, t: (key: string) => string) => {
@@ -59,7 +60,7 @@ const formatDevice = (userAgent: string | null, t: (key: string) => string) => {
 };
 
 export function ProfileSecurityPage() {
-	const { t } = useTranslation();
+	const { i18n, t } = useTranslation();
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
 	const [currentPassword, setCurrentPassword] = useState("");
@@ -146,7 +147,6 @@ export function ProfileSecurityPage() {
 					</Link>
 				</Button>
 				<div>
-					<div className="section-eyebrow">{t("profile.security.security")}</div>
 					<h1 className="type-title font-semibold">
 						{t("profile.security.signInProtection")}
 					</h1>
@@ -154,6 +154,14 @@ export function ProfileSecurityPage() {
 			</div>
 
 			<section className="profile-security-summary-grid">
+				{security.isError ? (
+					<div className="profile-alert profile-alert-error col-span-full" role="alert">
+						<span>{t("profile.security.loadError")}</span>
+						<Button onClick={() => void security.refetch()} type="button" variant="outline">
+							{t("profile.overview.retry")}
+						</Button>
+					</div>
+				) : null}
 				<div className="profile-security-tile">
 					<div className="flex items-start gap-3">
 						<div className="profile-record-icon">
@@ -162,7 +170,7 @@ export function ProfileSecurityPage() {
 						<div>
 							<div className="text-sm font-semibold">{t("profile.common.email")}</div>
 							<div className="mt-1 text-sm text-muted-foreground">
-								{security.data?.email ?? t("profile.common.loading")}
+								{security.data?.email ?? (security.isError ? t("profile.security.dataUnavailable") : t("profile.common.loading"))}
 							</div>
 							<div className="profile-security-chip mt-2">
 								{security.data?.emailVerified ? (
@@ -173,7 +181,9 @@ export function ProfileSecurityPage() {
 								<span>
 									{security.data?.emailVerified
 										? t("profile.security.verified")
-										: t("profile.security.notVerified")}
+									: security.data
+										? t("profile.security.notVerified")
+										: t("profile.security.dataUnavailable")}
 								</span>
 							</div>
 						</div>
@@ -199,6 +209,8 @@ export function ProfileSecurityPage() {
 											{providerLabel(provider, t)}
 										</span>
 									))
+								) : security.isError ? (
+									<span className="text-sm text-muted-foreground">{t("profile.security.dataUnavailable")}</span>
 								) : (
 									<span className="text-sm text-muted-foreground">
 										{t("profile.common.loading")}
@@ -228,7 +240,7 @@ export function ProfileSecurityPage() {
 						</div>
 					) : null}
 
-					{!security.isPending && !hasPassword ? (
+					{security.isSuccess && !hasPassword ? (
 						<div className="profile-alert profile-alert-warning">
 							{t("profile.security.passwordNotEnabled")}
 						</div>
@@ -241,7 +253,7 @@ export function ProfileSecurityPage() {
 						<PasswordInput
 							autoComplete="current-password"
 							className="input-premium"
-							disabled={!hasPassword || changePassword.isPending}
+							disabled={!hasPassword || changePassword.isPending || security.isError}
 							onChange={(event) => setCurrentPassword(event.target.value)}
 							required={hasPassword}
 							value={currentPassword}
@@ -255,7 +267,7 @@ export function ProfileSecurityPage() {
 						<PasswordInput
 							autoComplete="new-password"
 							className="input-premium"
-							disabled={!hasPassword || changePassword.isPending}
+							disabled={!hasPassword || changePassword.isPending || security.isError}
 							minLength={8}
 							onChange={(event) => setNewPassword(event.target.value)}
 							required={hasPassword}
@@ -270,7 +282,7 @@ export function ProfileSecurityPage() {
 						<PasswordInput
 							autoComplete="new-password"
 							className="input-premium"
-							disabled={!hasPassword || changePassword.isPending}
+							disabled={!hasPassword || changePassword.isPending || security.isError}
 							minLength={8}
 							onChange={(event) => setConfirmPassword(event.target.value)}
 							required={hasPassword}
@@ -280,7 +292,7 @@ export function ProfileSecurityPage() {
 
 					<Button
 						className="w-full sm:w-auto"
-						disabled={!hasPassword || changePassword.isPending || security.isPending}
+						disabled={!hasPassword || changePassword.isPending || security.isPending || security.isError}
 						type="submit"
 					>
 						{changePassword.isPending ? (
@@ -327,6 +339,13 @@ export function ProfileSecurityPage() {
 						<div className="profile-session-row text-sm text-muted-foreground">
 							{t("profile.common.loading")}
 						</div>
+					) : sessions.isError ? (
+						<div className="profile-session-row flex flex-wrap items-center justify-between gap-3 text-sm text-destructive" role="alert">
+							<span>{t("profile.security.sessionsUnavailable")}</span>
+							<Button onClick={() => void sessions.refetch()} size="sm" type="button" variant="outline">
+								{t("profile.overview.retry")}
+							</Button>
+						</div>
 					) : sessions.data?.length ? (
 						sessions.data.map((session) => (
 							<div
@@ -354,7 +373,7 @@ export function ProfileSecurityPage() {
 											</span>
 											<span className="inline-flex items-center gap-1">
 												<Clock3 className="size-3.5" />
-												{formatDateTime(session.updatedAt)}
+										{formatDateTime(session.updatedAt, i18n.resolvedLanguage ?? i18n.language)}
 											</span>
 										</div>
 									</div>

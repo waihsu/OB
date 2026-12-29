@@ -12,18 +12,21 @@ import { MetricCard } from "./components/metric-card";
 import { OperationalAlerts } from "./components/operational-alerts";
 import { Panel } from "./components/panel";
 import { SummaryStrip } from "./components/summary-strip";
+import { useAdminI18n } from "@/app/admin-i18n";
 import { FinanceTrendChart } from "./components/finance-trend-chart";
 import { FinancialHealth } from "./components/financial-health";
 import { useDashboardData } from "./hooks/use-dashboard-data";
 import { formatAmount } from "./utils/dashboard-formatters";
 
 export function DashboardPage() {
+	const { t } = useAdminI18n();
 	const {
 		alertCount,
 		audit,
 		awaitingSettlement,
 		bets,
 		draws,
+		financialIssues,
 		hasActionRequired,
 		hasLoadError,
 		highValuePendingBets,
@@ -36,116 +39,114 @@ export function DashboardPage() {
 	} = useDashboardData();
 
 	return (
-		<div className="min-w-0 space-y-4">
-			<section className="ops-card min-w-0 overflow-hidden">
-				<div className="flex flex-col gap-3 border-b border-white/10 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+		<div className="min-w-0 space-y-6">
+			<SummaryStrip alertCount={alertCount} />
+
+			{hasLoadError ? (
+				<ErrorState message={t("Admin data could not be loaded. Sign in with an active admin profile and check the server.")} />
+			) : (
+				<section className="space-y-3">
+					<div><div className="ops-eyebrow">{t("Action queue")}</div><h2 className="ops-title mt-1">{t("Operations requiring review")}</h2></div>
+					<OperationalAlerts bets={bets} draws={draws} financialIssues={financialIssues} walletRequests={walletRequests} />
+				</section>
+			)}
+
+			<section aria-labelledby="overview-metrics-title" className="space-y-3">
+				<div className="flex items-end justify-between gap-3">
 					<div>
-						<div className="ops-eyebrow">Operations command</div>
-						<h2 className="ops-title mt-1 font-semibold">Executive dashboard</h2>
+						<div className="ops-eyebrow">{t("Overview")}</div>
+						<h2 className="ops-title mt-1" id="overview-metrics-title">{t("Today at a glance")}</h2>
 					</div>
-					<div className="inline-flex w-fit items-center rounded-sm border border-white/10 bg-white/7 px-2.5 py-1 text-xs text-muted-foreground">
-						{hasActionRequired ? "Action required" : "All queues clear"}
-					</div>
+					{hasActionRequired ? (
+						<div className="hidden rounded-lg border border-amber-300/20 bg-amber-300/[0.06] px-3 py-2 text-xs font-medium text-amber-100 sm:block">
+							{t("Action needed")}
+						</div>
+					) : null}
 				</div>
-				<SummaryStrip
-					alertCount={alertCount}
-					exposure={pendingExposure}
-					openDraws={openDraws.length}
-					pendingBets={pendingBets.length}
-				/>
-				<div className="grid gap-3 border-t border-white/10 p-3 sm:grid-cols-2 xl:grid-cols-4">
+				<div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
 					<MetricCard
-						detail="Bettable now"
+						detail={t("Bettable now")}
 						href="/draws"
 						icon={Clock3}
-						label="Open draws"
+						label={t("Open draws")}
 						tone={openDraws.length > 0 ? "success" : "neutral"}
 						value={String(openDraws.length)}
 					/>
 					<MetricCard
-						detail="Awaiting result"
+						detail={t("Awaiting result")}
 						href="/bets"
 						icon={Ticket}
-						label="Pending bets"
+						label={t("Pending bets")}
 						tone={pendingBets.length > 0 ? "warning" : "neutral"}
 						value={String(pendingBets.length)}
 					/>
 					<MetricCard
-						detail="Resulted draws"
+						detail={t("Resulted draws")}
 						href="/draws"
 						icon={Clock3}
-						label="Awaiting settlement"
+						label={t("Awaiting settlement")}
 						tone={awaitingSettlement.length > 0 ? "warning" : "neutral"}
 						value={String(awaitingSettlement.length)}
 					/>
 					<MetricCard
-						detail="Open stake value"
+						detail={t("Open stake value")}
 						href="/bets"
 						icon={Banknote}
-						label="Exposure"
+						label={t("Exposure")}
 						tone={pendingExposure > 0 ? "warning" : "neutral"}
 						value={formatAmount(pendingExposure)}
 					/>
 					<MetricCard
-						detail="Deposits/withdrawals"
+						detail={t("Deposits/withdrawals")}
 						href="/wallets"
 						icon={WalletCards}
-						label="Pending wallets"
+						label={t("Pending wallets")}
 						tone={walletRequests.length > 0 ? "warning" : "neutral"}
 						value={String(walletRequests.length)}
 					/>
 					<MetricCard
-						detail="Latest ledger page"
+						detail={t("Latest ledger page")}
 						href="/ledger"
 						icon={WalletCards}
-						label="Ledger delta"
-						tone={ledgerTotal >= 0 ? "success" : "danger"}
+						label={t("Ledger delta")}
+						tone="neutral"
 						value={formatAmount(ledgerTotal)}
 					/>
 					<MetricCard
-						detail="Recent audit logs"
+						detail={t("Recent audit logs")}
 						href="/audit"
 						icon={ReceiptText}
-						label="Audit events"
+						label={t("Audit events")}
 						value={String(audit.length)}
 					/>
 					<MetricCard
-						detail="At or above 100,000"
+						detail={t("At or above 100,000")}
 						href="/risk"
 						icon={AlertTriangle}
-						label="High value"
+						label={t("High value")}
 						tone={highValuePendingBets.length > 0 ? "danger" : "neutral"}
 						value={String(highValuePendingBets.length)}
 					/>
 				</div>
 			</section>
 
-			{hasLoadError ? (
-				<ErrorState message="Admin data could not be loaded. Sign in with an active admin profile and check the server." />
-			) : null}
-
 			<FinancialHealth />
 			<FinanceTrendChart />
 
 			<section className="space-y-3">
-				<div><div className="ops-eyebrow">Action queue</div><h2 className="ops-title mt-1">Operations requiring review</h2></div>
-				<OperationalAlerts bets={bets} draws={draws} walletRequests={walletRequests} />
-			</section>
-
-			<section className="space-y-3">
-				<div><div className="ops-eyebrow">Live operations</div><h2 className="ops-title mt-1">Draws and bet activity</h2></div>
+				<div><div className="ops-eyebrow">{t("Live operations")}</div><h2 className="ops-title mt-1">{t("Draws and bet activity")}</h2></div>
 				<div className="grid min-w-0 gap-4 xl:grid-cols-2">
-					<Panel title="Operations overview"><DrawRows rows={draws} /></Panel>
-					<Panel subtitle="Latest bet stream by number and exposure." title="Realtime activity"><BetRows rows={bets} /></Panel>
+					<Panel title={t("Operations overview")}><DrawRows rows={draws} /></Panel>
+					<Panel subtitle={t("Latest bet stream by number and exposure.")} title={t("Realtime activity")}><BetRows rows={bets} /></Panel>
 				</div>
 			</section>
 
-			<section className="space-y-3"><div><div className="ops-eyebrow">Traceability</div><h2 className="ops-title mt-1">Financial and audit detail</h2></div><div className="grid min-w-0 gap-4 xl:grid-cols-2">
-				<Panel subtitle="Most recent wallet and bet ledger movements." title="Financial summary">
+			<section className="space-y-3"><div><div className="ops-eyebrow">{t("Traceability")}</div><h2 className="ops-title mt-1">{t("Financial and audit detail")}</h2></div><div className="grid min-w-0 gap-4 xl:grid-cols-2">
+				<Panel subtitle={t("Most recent wallet and bet ledger movements.")} title={t("Financial summary")}>
 					<LedgerRows rows={ledger} />
 				</Panel>
 
-				<Panel subtitle="Latest operator and system actions." title="Audit trail">
+				<Panel subtitle={t("Latest operator and system actions.")} title={t("Audit trail")}>
 					<AuditRows rows={audit} />
 				</Panel>
 			</div></section>

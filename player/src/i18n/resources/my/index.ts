@@ -1,4 +1,5 @@
 import { auth } from "./auth";
+import { about } from "./about";
 import { bets } from "./bets";
 import { common } from "./common";
 import { draws } from "./draws";
@@ -12,6 +13,7 @@ import { wallet } from "./wallet";
 export const my = {
 	...common,
 	...auth,
+	...about,
 	...bets,
 	...draws,
 	...home,

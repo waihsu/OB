@@ -6,10 +6,51 @@ import { NumberBoard } from "./components/number-board";
 import { PendingSidebar } from "./components/pending-sidebar";
 import { type InitialBetSelection, useBetSlip } from "./hooks/use-bet-slip";
 import { SectionCard } from "@/components/premium";
+import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatDateTime } from "./utils/bet-formatters";
+
+function MobileBetProgress({
+	hasAmount,
+	hasDraw,
+	hasNumbers,
+	isReviewed,
+}: {
+	hasAmount: boolean;
+	hasDraw: boolean;
+	hasNumbers: boolean;
+	isReviewed: boolean;
+}) {
+	const { t } = useTranslation();
+	const steps = [
+		{ complete: hasDraw, label: t("bets.progress.market") },
+		{ complete: hasNumbers, label: t("bets.progress.numbers") },
+		{ complete: hasAmount, label: t("bets.progress.stake") },
+		{ complete: isReviewed, label: t("bets.progress.review") },
+	];
+	const currentStep = steps.findIndex((step) => !step.complete);
+
+	return (
+		<ol aria-label={t("bets.progress.label")} className="mobile-bet-progress lg:hidden">
+			{steps.map((step, index) => {
+				const isCurrent = index === (currentStep === -1 ? steps.length - 1 : currentStep);
+
+				return (
+					<li
+						className={[step.complete ? "is-complete" : "", isCurrent ? "is-current" : ""].join(" ")}
+						key={step.label}
+					>
+						<span aria-hidden="true">{step.complete ? <Check className="size-3" /> : index + 1}</span>
+						<strong>{step.label}</strong>
+					</li>
+				);
+			})}
+		</ol>
+	);
+}
 
 export function BetPage({ initialSelection }: { initialSelection?: InitialBetSelection }) {
-	const { t } = useTranslation();
+	const { i18n, t } = useTranslation();
 	const {
 		addNumbers,
 		amount,
@@ -20,6 +61,7 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 		drawGameCounts,
 		feedback,
 		isDrawsLoading,
+		isDrawsError,
 		isDrawsRefreshing,
 		limitWarnings,
 		limits,
@@ -52,10 +94,13 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 		totalStake,
 		visibleOpenDraws,
 	} = useBetSlip(initialSelection);
+	const selectedDrawSummary = selectedDraw
+		? `${selectedDraw.gameType === "three_d" ? "3D" : "2D"} · ${selectedDraw.name} · ${t("bets.drawContext.closes", { time: formatDateTime(selectedDraw.closeAt, i18n.resolvedLanguage ?? i18n.language) })}`
+		: null;
 
 	return (
 		<form
-			className="bet-workspace space-y-5 pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-0"
+			className="ob-bet-workspace space-y-5 pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-0"
 			onSubmit={submit}
 		>
 			<BetPageHeader
@@ -63,11 +108,18 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 				pendingBetCount={pendingBets.length}
 				player={player}
 			/>
+			<MobileBetProgress
+				hasAmount={amountValue > 0}
+				hasDraw={Boolean(selectedDraw)}
+				hasNumbers={selectedNumbers.length > 0}
+				isReviewed={reviewStatus === "valid"}
+			/>
 
 			<section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] xl:gap-5">
-				<div className="premium-system-card bet-main-panel min-w-0 p-3 sm:p-5">
+				<div className="ob-bet-main min-w-0">
 					<DrawPickerCard
 						isBusy={placeManyBets.isPending || isDrawsRefreshing}
+						isLoadError={isDrawsError}
 						isLoading={isDrawsLoading}
 						limits={limits}
 						onRefresh={() => void refreshBetSlipData()}
@@ -92,7 +144,7 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 				</div>
 
 				<aside className="hidden space-y-4 lg:sticky lg:top-28 lg:block lg:self-start">
-					<section className="premium-system-card bet-slip-desktop-card p-4">
+					<section className="ob-bet-slip-desktop">
 						<BetSlipFields
 							amount={amount}
 							dismissReceipt={dismissReceipt}
@@ -112,6 +164,7 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 							reviewMessage={reviewMessage}
 							reviewStatus={reviewStatus}
 							selectedNumbers={selectedNumbers}
+								selectedDrawSummary={selectedDrawSummary}
 							totalStake={totalStake}
 							warnings={limitWarnings}
 						/>
@@ -128,7 +181,6 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 								{pendingBets.length}
 							</span>
 						}
-						eyebrow={t("bets.slip.liveTickets")}
 						title={t("bets.slip.pendingBets")}
 					>
 						<div className="p-4">
@@ -153,6 +205,7 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 				onRejectedNumbersRemove={removeRejectedNumbers}
 				onReview={reviewSlip}
 				placeError={placeManyBets.error}
+				selectedDrawSummary={selectedDrawSummary}
 				rejectedNumberDetails={rejectedNumberDetails}
 				rejectedNumbers={rejectedNumbers}
 				reviewMessage={reviewMessage}

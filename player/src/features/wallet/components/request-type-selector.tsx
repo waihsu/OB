@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { ArrowDownToLine, ArrowUpFromLine, Check } from "lucide-react";
 import type { WalletRequestType } from "@/entities/operations/types";
 
 export function RequestTypeSelector({
@@ -13,28 +14,35 @@ export function RequestTypeSelector({
 	const { t } = useTranslation();
 
 	return (
-		<div className="space-y-2">
-			<span className="text-sm font-medium">{t("wallet.form.type")}</span>
+		<fieldset className="space-y-2">
+			<legend className="text-sm font-medium">{t("wallet.form.type")}</legend>
 			<div className="grid w-full grid-cols-2 gap-3">
 				{(["deposit", "withdrawal"] as WalletRequestType[]).map(
 					(requestType) => (
 						<button
+							aria-pressed={type === requestType}
 							className={[
-								"h-11 rounded-lg border px-3 text-left text-sm font-semibold capitalize transition",
+								"wallet-request-type-option h-12 rounded-xl border px-3 text-left text-sm font-semibold capitalize transition",
 								type === requestType
-									? "border-emerald-300 bg-emerald-400 text-slate-950"
-									: "border-white/10 bg-white/7 text-muted-foreground hover:bg-white/10 hover:text-foreground",
+									? "wallet-request-type-option-active"
+									: "wallet-request-type-option-idle",
 							].join(" ")}
 							disabled={disabled}
 							key={requestType}
 							onClick={() => onChange(requestType)}
 							type="button"
 						>
-							{t(`wallet.request.${requestType}`)}
+							{requestType === "deposit" ? (
+								<ArrowDownToLine aria-hidden="true" className="size-4 shrink-0" />
+							) : (
+								<ArrowUpFromLine aria-hidden="true" className="size-4 shrink-0" />
+							)}
+							<span className="min-w-0 flex-1">{t(`wallet.request.${requestType}`)}</span>
+							{type === requestType ? <Check aria-hidden="true" className="size-4 shrink-0" /> : null}
 						</button>
 					),
 				)}
 			</div>
-		</div>
+		</fieldset>
 	);
 }

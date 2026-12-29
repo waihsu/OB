@@ -27,9 +27,9 @@ i18n
 		detection: {
 			caches: ["localStorage"],
 			lookupLocalStorage: "ob-player-language",
-			order: ["localStorage", "navigator"],
+			order: ["localStorage"],
 		},
-		fallbackLng: "en",
+		fallbackLng: "my",
 		interpolation: {
 			escapeValue: false,
 		},
@@ -39,3 +39,15 @@ i18n
 	});
 
 export default i18n;
+
+const syncDocumentLanguage = (language = i18n.resolvedLanguage ?? i18n.language) => {
+	if (typeof document === "undefined" || !language) {
+		return;
+	}
+
+	document.documentElement.lang = language.toLowerCase().startsWith("my") ? "my-MM" : "en-MM";
+};
+
+i18n.on("initialized", () => syncDocumentLanguage());
+i18n.on("languageChanged", (language) => syncDocumentLanguage(language));
+syncDocumentLanguage();

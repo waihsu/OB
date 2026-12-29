@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import { db } from "../../database/postgres";
 import {
 	ledgerEntries,
@@ -19,16 +19,34 @@ import { publishPlayerResources } from "../player/events";
 import { sendPlayerPushNotification } from "../push/service";
 import { writeAuditLog } from "../audit/service";
 import { getPaymentAccounts } from "../payment-account/service";
+import { normalizeMyanmarPhone } from "shared";
 import { walletRequestAuditMetadata } from "./audit-metadata";
 import { isDuplicatePaymentReferenceError } from "./duplicate-reference";
+import { getWalletTransactionLimits } from "./limits";
 import type {
 	CreateWalletRequestInput,
 	RequestMeta,
 	ReviewWalletRequestInput,
 } from "./types";
 
-const MIN_DEPOSIT_AMOUNT = 1_000;
 const PAYMENT_REFERENCE_LAST6_PATTERN = /^\d{6}$/;
+
+const getYangonDayWindow = (date: Date) => {
+	const parts = new Intl.DateTimeFormat("en-CA", {
+		day: "2-digit",
+		month: "2-digit",
+		timeZone: "Asia/Yangon",
+		year: "numeric",
+	}).formatToParts(date);
+	const part = (type: Intl.DateTimeFormatPartTypes) =>
+		parts.find((item) => item.type === type)?.value ?? "0";
+	const startAt = new Date(
+		Date.UTC(Number(part("year")), Number(part("month")) - 1, Number(part("day"))) -
+			(6 * 60 + 30) * 60_000,
+	);
+
+	return { endAt: new Date(startAt.getTime() + 24 * 60 * 60_000), startAt };
+};
 
 const normalizeOptional = (value: string | undefined) => {
 	const trimmed = value?.trim();
@@ -41,17 +59,33 @@ export const createWalletRequest = async (
 ) => {
 	const paymentMethod = input.paymentMethod ?? "cash";
 	const senderAccountName = normalizeOptional(input.senderAccountName);
-	const senderPhone = normalizeOptional(input.senderPhone);
+	const senderPhoneInput = normalizeOptional(input.senderPhone);
+	let senderPhone: string | undefined;
 	const paymentReference = normalizeOptional(input.paymentReference);
 	const paymentProofKey = normalizeOptional(input.paymentProofKey);
 	const note = normalizeOptional(input.note);
+	const walletLimits = await getWalletTransactionLimits();
+	const minimumAmount = input.type === "deposit"
+		? walletLimits.depositMin
+		: walletLimits.withdrawalMin;
+	const maximumAmount = input.type === "deposit"
+		? walletLimits.depositMax
+		: walletLimits.withdrawalMax;
+	if (input.amount < minimumAmount) {
+		throw conflict(`Minimum ${input.type} amount is ${minimumAmount}`, {
+			maximum: maximumAmount,
+			minimum: minimumAmount,
+		});
+	}
+	if (input.amount > maximumAmount) {
+		throw conflict(`Maximum ${input.type} amount is ${maximumAmount}`, {
+			maximum: maximumAmount,
+			minimum: minimumAmount,
+		});
+	}
 	let paymentAccountId: string | undefined;
 	let paymentAccountName: string | undefined;
 	let paymentPhone: string | undefined;
-
-	if (input.type === "deposit" && input.amount < MIN_DEPOSIT_AMOUNT) {
-		throw conflict(`Minimum deposit amount is ${MIN_DEPOSIT_AMOUNT}`);
-	}
 
 	if (paymentMethod !== "cash") {
 		const accounts = await getPaymentAccounts();
@@ -87,9 +121,11 @@ export const createWalletRequest = async (
 				throw conflict("Sender account name is required");
 			}
 
-			if (!senderPhone) {
+			if (!senderPhoneInput) {
 				throw conflict("Sender phone is required");
 			}
+			senderPhone = normalizeMyanmarPhone(senderPhoneInput);
+			if (!senderPhone) throw conflict("Enter a valid Myanmar mobile number");
 
 			if (!paymentReference) {
 				throw conflict("Transaction ID last 6 digits are required");
@@ -103,27 +139,6 @@ export const createWalletRequest = async (
 				throw conflict("Screenshot proof is required");
 			}
 
-			const [duplicateRequest] = await db
-				.select({
-					id: walletRequests.id,
-				})
-				.from(walletRequests)
-				.where(
-					and(
-						eq(walletRequests.type, "deposit"),
-						inArray(walletRequests.status, ["pending", "approved"]),
-						eq(walletRequests.paymentMethod, paymentMethod),
-						eq(walletRequests.paymentAccountId, account.id),
-						eq(walletRequests.amount, input.amount),
-						eq(walletRequests.senderPhone, senderPhone),
-						eq(walletRequests.paymentReference, paymentReference),
-					),
-				)
-				.limit(1);
-
-			if (duplicateRequest) {
-				throw conflict("This deposit proof has already been submitted");
-			}
 		}
 
 		// For withdrawals we only require recipient name + phone (re-using sender fields),
@@ -133,9 +148,11 @@ export const createWalletRequest = async (
 				throw conflict("Recipient account name is required");
 			}
 
-			if (!senderPhone) {
+			if (!senderPhoneInput) {
 				throw conflict("Recipient phone is required");
 			}
+			senderPhone = normalizeMyanmarPhone(senderPhoneInput);
+			if (!senderPhone) throw conflict("Enter a valid Myanmar mobile number");
 		}
 	}
 
@@ -174,6 +191,37 @@ export const createWalletRequest = async (
 				};
 			}
 
+			await tx.execute(
+				sql`select pg_advisory_xact_lock(hashtext('wallet-request-daily'), hashtext(${input.userId}))`,
+			);
+			const { endAt, startAt } = getYangonDayWindow(new Date());
+			const [dailyTotal] = await tx
+				.select({ amount: sql<string>`coalesce(sum(${walletRequests.amount}), 0)::text` })
+				.from(walletRequests)
+				.where(
+					and(
+						eq(walletRequests.userId, input.userId),
+						eq(walletRequests.type, input.type),
+						inArray(walletRequests.status, ["pending", "approved"]),
+						gte(walletRequests.createdAt, startAt),
+						lt(walletRequests.createdAt, endAt),
+					),
+				);
+			const dailyAmount = Number(dailyTotal?.amount ?? 0);
+			const dailyMaximum = input.type === "deposit"
+				? walletLimits.depositDailyMax
+				: walletLimits.withdrawalDailyMax;
+			if (dailyAmount + input.amount > dailyMaximum) {
+				throw conflict(
+					`Daily ${input.type} limit exceeded`,
+					{
+						limit: dailyMaximum,
+						remaining: Math.max(0, dailyMaximum - dailyAmount),
+						requested: input.amount,
+					},
+				);
+			}
+
 			const [proof] = input.type === "deposit" && paymentMethod !== "cash"
 				? await tx
 					.select()
@@ -209,6 +257,30 @@ export const createWalletRequest = async (
 				if (!wallet || wallet.balance < input.amount) {
 					throw insufficientFunds();
 				}
+
+			const [pendingWithdrawals] = await tx
+				.select({
+					amount: sql<string>`coalesce(sum(${walletRequests.amount}), 0)::text`,
+				})
+				.from(walletRequests)
+				.where(
+					and(
+						eq(walletRequests.userId, input.userId),
+						eq(walletRequests.type, "withdrawal"),
+						eq(walletRequests.status, "pending"),
+					),
+				);
+			const alreadyReserved = Number(pendingWithdrawals?.amount ?? 0);
+			if (alreadyReserved + input.amount > wallet.balance) {
+				throw insufficientFunds(
+					"Wallet balance is already reserved by pending withdrawal requests",
+					{
+						available: Math.max(0, wallet.balance - alreadyReserved),
+						pending: alreadyReserved,
+						requested: input.amount,
+					},
+				);
+			}
 			}
 
 			if (input.type === "deposit" && paymentMethod !== "cash") {

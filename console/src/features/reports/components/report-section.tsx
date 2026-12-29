@@ -45,7 +45,7 @@ export function ReportSection({
 
 			<ReportSummary ggrPositive={ggrPositive} report={report} />
 
-			<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+			<div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
 				<MetricCard
 					detail={`${report.bets.total} total bets`}
 					icon={Ticket}
@@ -87,7 +87,7 @@ export function ReportSection({
 					subtitle="Ticket state for the selected business day."
 					title="Bet performance"
 				>
-					<div className="grid gap-3 sm:grid-cols-2">
+					<div className="grid grid-cols-2 gap-2.5 sm:gap-3">
 						<StatTile label="Total" value={String(report.bets.total)} />
 						<StatTile label="Pending" value={String(report.bets.pending)} />
 						<StatTile label="Won" value={String(report.bets.won)} />
@@ -112,7 +112,7 @@ export function ReportSection({
 					subtitle="Approved cash movement and outstanding wallet queue."
 					title="Money movement"
 				>
-					<div className="grid gap-3 sm:grid-cols-2">
+					<div className="grid grid-cols-2 gap-2.5 sm:gap-3">
 						<StatTile
 							detail={`${report.money.approvedDeposits} approved`}
 							label="Deposits"
@@ -140,7 +140,7 @@ export function ReportSection({
 				subtitle="Actual payment-account cash less current obligations and maximum unresolved bet exposure."
 				title="Treasury safety"
 			>
-				<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+				<div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
 					<StatTile label="Actual cash" value={formatAmount(report.treasury.actualCash)} />
 					<StatTile detail="All player wallet balances" label="Player liability" value={formatAmount(report.accounting.walletLiability)} />
 					<StatTile detail="Not yet approved" label="Pending withdrawals" value={formatAmount(report.operations.pendingWithdrawalAmount)} />
@@ -152,7 +152,7 @@ export function ReportSection({
 				subtitle="Current risk is shown separately from the selected day's completed results."
 				title="Operational snapshot"
 			>
-				<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+				<div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-6">
 					<StatTile
 						label="New users"
 						value={String(report.operations.newUsers)}
@@ -176,7 +176,7 @@ export function ReportSection({
 				subtitle="Use these values for daily close and ledger reconciliation."
 				title="Accounting controls"
 			>
-				<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+				<div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-5">
 					<StatTile
 						label="Wallet liability"
 						value={formatAmount(report.accounting.walletLiability)}

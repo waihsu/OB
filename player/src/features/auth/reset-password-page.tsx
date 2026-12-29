@@ -85,13 +85,6 @@ export function ResetPasswordPage() {
 	return (
 		<AuthShell
 			description={t("auth.reset.hero")}
-			eyebrow={t("auth.accountRecovery")}
-			metrics={[
-				{
-					label: t("auth.reset.sessionPolicy"),
-					value: t("auth.reset.sessionPolicyValue"),
-				},
-			]}
 		>
 					<form onSubmit={submit}>
 						<AuthCard

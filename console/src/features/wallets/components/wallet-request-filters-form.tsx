@@ -7,6 +7,7 @@ import type {
 	WalletRequestStatus,
 	WalletRequestType,
 } from "@/entities/operations/types";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 export function WalletRequestFiltersForm({
 	filters,
@@ -15,6 +16,7 @@ export function WalletRequestFiltersForm({
 	filters: WalletRequestFilters;
 	onChange: (filters: WalletRequestFilters) => void;
 }) {
+	const { t } = useAdminI18n();
 	const [userId, setUserId] = useState(filters.userId ?? "");
 	const [paymentReference, setPaymentReference] = useState(
 		filters.paymentReference ?? "",
@@ -46,11 +48,11 @@ export function WalletRequestFiltersForm({
 					}
 					value={status}
 				>
-					<option value="pending">pending</option>
-					<option value="approved">approved</option>
-					<option value="rejected">rejected</option>
-					<option value="cancelled">cancelled</option>
-					<option value="all">all</option>
+					<option value="pending">{t("Pending")}</option>
+					<option value="approved">{t("Approved")}</option>
+					<option value="rejected">{t("Rejected")}</option>
+					<option value="cancelled">{t("Cancelled")}</option>
+					<option value="all">{t("All")}</option>
 				</select>
 				<select
 					className="ops-input"
@@ -59,25 +61,25 @@ export function WalletRequestFiltersForm({
 					}
 					value={type}
 				>
-					<option value="all">all types</option>
-					<option value="deposit">deposit</option>
-					<option value="withdrawal">withdrawal</option>
+					<option value="all">{t("All types")}</option>
+					<option value="deposit">{t("Deposit")}</option>
+					<option value="withdrawal">{t("Withdrawal")}</option>
 				</select>
 				<input
 					className="ops-input"
 					onChange={(event) => setUserId(event.target.value)}
-					placeholder="Filter requests by user id"
+					placeholder={t("Filter requests by user id")}
 					value={userId}
 				/>
 				<input
 					className="ops-input"
 					onChange={(event) => setPaymentReference(event.target.value)}
-					placeholder="Transaction last 6"
+					placeholder={t("Transaction last 6")}
 					value={paymentReference}
 				/>
 				<Button type="submit" variant="outline">
 					<Search className="size-4" />
-					<span>Filter</span>
+					<span>{t("Filter")}</span>
 				</Button>
 			</div>
 		</form>

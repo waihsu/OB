@@ -71,6 +71,61 @@ describe("wallet request service integration", () => {
 		expect(requests[0]?.senderPhone).toBe("09777777777");
 	});
 
+	integrationTest("returns the original digital deposit for an idempotent retry", async () => {
+		const { createWalletRequest } = await import("./service");
+		const { updatePaymentAccounts } = await import("../payment-account/service");
+		const playerId = "player-wallet-request-idempotent";
+		const adminId = "admin-wallet-request-idempotent-config";
+		await createTestUser(playerId);
+		await createTestUser(adminId);
+		const { db, domainSchema } = await loadIntegrationDb();
+		await db.insert(domainSchema.walletProofUploads).values({
+			key: "wallet-request-idempotent-proof",
+			url: "https://utfs.io/f/idempotent-proof.png",
+			userId: playerId,
+		});
+		await updatePaymentAccounts(
+			{
+				accounts: [
+					{
+						accountName: "Admin KPay",
+						enabled: true,
+						id: "wallet-request-idempotent-kpay",
+						instructions: "Send to this account only",
+						label: "Primary KPay",
+						method: "kpay",
+						phone: "09999999999",
+					},
+				],
+			},
+			{ actorUserId: adminId },
+		);
+		const input = {
+			amount: 5_000,
+			idempotencyKey: "deposit-retry-key-123",
+			paymentAccountId: "wallet-request-idempotent-kpay",
+			paymentMethod: "kpay" as const,
+			paymentProofKey: "wallet-request-idempotent-proof",
+			paymentReference: "112233",
+			senderAccountName: "Player Sender",
+			senderPhone: "09777777777",
+			type: "deposit" as const,
+			userId: playerId,
+		};
+
+		const first = await createWalletRequest(input, { actorUserId: playerId });
+		const retry = await createWalletRequest(input, { actorUserId: playerId });
+		const requests = await db
+			.select()
+			.from(domainSchema.walletRequests)
+			.where(eq(domainSchema.walletRequests.userId, playerId));
+
+		expect(first.idempotent).toBe(false);
+		expect(retry.idempotent).toBe(true);
+		expect(retry.id).toBe(first.id);
+		expect(requests).toHaveLength(1);
+	});
+
 	integrationTest("rejects duplicate digital deposit proof fingerprints", async () => {
 		const { createWalletRequest } = await import("./service");
 		const { updatePaymentAccounts } = await import("../payment-account/service");
@@ -188,6 +243,58 @@ describe("wallet request service integration", () => {
 		);
 	});
 
+	integrationTest("applies editable per-request and daily wallet limits", async () => {
+		const { getWalletTransactionLimits, updateWalletTransactionLimits } = await import("./limits");
+		const { createWalletRequest } = await import("./service");
+		const { db, domainSchema } = await loadIntegrationDb();
+		const adminId = "admin-wallet-limits-config";
+		const playerId = "player-wallet-limits-config";
+		await createTestUser(adminId);
+		await createTestUser(playerId);
+
+		const defaults = await getWalletTransactionLimits();
+		expect(defaults.depositMin).toBe(1_000);
+		expect(defaults.depositMax).toBe(1_000_000);
+		expect(defaults.depositDailyMax).toBe(5_000_000);
+
+		const saved = await updateWalletTransactionLimits({
+			betCancelFeePercent: 0,
+			depositDailyMax: 2_000,
+			depositMax: 2_000,
+			depositMin: 1_000,
+			withdrawalDailyMax: 3_000,
+			withdrawalMax: 2_000,
+			withdrawalMin: 1_000,
+		}, { actorUserId: adminId });
+		expect(saved.depositDailyMax).toBe(2_000);
+
+		const concurrentRequests = await Promise.allSettled([
+			createWalletRequest(
+				{ amount: 1_500, type: "deposit", userId: playerId },
+				{ actorUserId: playerId },
+			),
+			createWalletRequest(
+				{ amount: 1_500, type: "deposit", userId: playerId },
+				{ actorUserId: playerId },
+			),
+		]);
+		expect(concurrentRequests.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+		expect(concurrentRequests.filter((result) => result.status === "rejected")).toHaveLength(1);
+		await expectRejectsWithMessage(
+			createWalletRequest(
+				{ amount: 2_001, type: "deposit", userId: playerId },
+				{ actorUserId: playerId },
+			),
+			"Maximum deposit amount is 2000",
+		);
+		const rows = await db
+			.select()
+			.from(domainSchema.walletRequests)
+			.where(eq(domainSchema.walletRequests.userId, playerId));
+		expect(rows).toHaveLength(1);
+		expect(rows[0]?.amount).toBe(1_500);
+	});
+
 	integrationTest("rejects deposit transaction references that are not last 6 digits", async () => {
 		const { createWalletRequest } = await import("./service");
 		const { updatePaymentAccounts } = await import("../payment-account/service");
@@ -275,6 +382,41 @@ describe("wallet request service integration", () => {
 			),
 			"Wallet balance is insufficient",
 		);
+	});
+
+	integrationTest("reserves pending withdrawals when concurrent requests arrive", async () => {
+		const { db, domainSchema } = await loadIntegrationDb();
+		const { adjustWallet } = await import("../wallet/service");
+		const { createWalletRequest } = await import("./service");
+		const userId = "player-wallet-request-concurrent-reserve";
+		await createTestUser("admin-wallet-request-concurrent-reserve");
+		await createTestUser(userId);
+		await adjustWallet({
+			actorUserId: "admin-wallet-request-concurrent-reserve",
+			amount: 10_000,
+			type: "credit",
+			userId,
+		});
+
+		const results = await Promise.allSettled([
+			createWalletRequest(
+				{ amount: 7_000, type: "withdrawal", userId },
+				{ actorUserId: userId },
+			),
+			createWalletRequest(
+				{ amount: 7_000, type: "withdrawal", userId },
+				{ actorUserId: userId },
+			),
+		]);
+		const requests = await db
+			.select()
+			.from(domainSchema.walletRequests)
+			.where(eq(domainSchema.walletRequests.userId, userId));
+
+		expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+		expect(results.filter((result) => result.status === "rejected")).toHaveLength(1);
+		expect(requests.filter((request) => request.status === "pending")).toHaveLength(1);
+		expect(requests[0]?.amount).toBe(7_000);
 	});
 
 	integrationTest("assigns an enabled operator account for digital withdrawals", async () => {

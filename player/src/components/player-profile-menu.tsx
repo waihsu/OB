@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
 	ChevronDown,
 	ChevronRight,
+	Info,
 	KeyRound,
 	LifeBuoy,
 	LogOut,
@@ -18,7 +19,7 @@ import type { PlayerProfile } from "@/entities/operations/types";
 type ProfileMenuItem = {
 	icon: typeof UserRound;
 	label: string;
-	to: "/bets" | "/profile" | "/profile/security" | "/support" | "/wallet";
+	to: "/about" | "/bets" | "/profile" | "/profile/security" | "/support" | "/wallet";
 };
 
 export function PlayerProfileMenu({
@@ -39,6 +40,7 @@ export function PlayerProfileMenu({
 		{ icon: WalletCards, label: t("pageTitles.wallet"), to: "/wallet" },
 		{ icon: Receipt, label: t("pageTitles.bets"), to: "/bets" },
 		{ icon: KeyRound, label: t("pageTitles.security"), to: "/profile/security" },
+		{ icon: Info, label: t("pageTitles.about"), to: "/about" },
 		{ icon: LifeBuoy, label: t("pageTitles.support"), to: "/support" },
 	];
 

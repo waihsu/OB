@@ -10,16 +10,17 @@ import type { SupportChatMessage } from "@/entities/operations/types";
 import { ApiError } from "@/shared/api/http";
 import { queryKeys } from "@/shared/api/query-keys";
 
-const formatTime = (value: string) =>
-	new Intl.DateTimeFormat("en-US", {
+const formatTime = (value: string, language?: string) =>
+	new Intl.DateTimeFormat(language?.toLowerCase().startsWith("my") ? "my-MM" : "en-US", {
 		day: "numeric",
 		hour: "numeric",
 		minute: "2-digit",
 		month: "short",
+		timeZone: "Asia/Yangon",
 	}).format(new Date(value));
 
 const MessageBubble = ({ message }: { message: SupportChatMessage }) => {
-	const { t } = useTranslation();
+	const { i18n, t } = useTranslation();
 	const isPlayer = message.senderKind === "player";
 
 	return (
@@ -37,7 +38,7 @@ const MessageBubble = ({ message }: { message: SupportChatMessage }) => {
 				</div>
 				<div className="support-message-body">{message.body}</div>
 				<div className="support-message-meta">
-					<span>{formatTime(message.createdAt)}</span>
+					<span>{formatTime(message.createdAt, i18n.resolvedLanguage ?? i18n.language)}</span>
 					{isPlayer ? <CheckCheck className="size-3.5" aria-hidden="true" /> : null}
 				</div>
 			</div>
@@ -75,7 +76,8 @@ export function SupportPage() {
 		},
 	});
 	const messages = useMemo(() => chat.data?.messages ?? [], [chat.data?.messages]);
-	const open = chat.data?.thread?.status !== "closed";
+	const open = Boolean(chat.data) && chat.data?.thread?.status !== "closed";
+	const composerDisabled = !open || chat.isLoading || chat.isError || sendMessage.isPending;
 	const quickReplies = useMemo(
 		() => [
 			t("support.quick.deposit"),
@@ -127,9 +129,6 @@ export function SupportPage() {
 					<MessageCircle className="size-5" />
 				</div>
 				<div className="min-w-0">
-					<div className="section-eyebrow">
-						{t("support.support")}
-					</div>
 					<h1 className="mt-1 text-xl font-semibold sm:text-2xl">
 						{t("support.title")}
 					</h1>
@@ -176,6 +175,16 @@ export function SupportPage() {
 							<Loader2 className="size-4 animate-spin" />
 							<span>{t("support.loading")}</span>
 						</div>
+					) : chat.isError && !chat.data ? (
+						<div className="support-empty-state" role="alert">
+							<div className="mt-3 font-semibold">{t("support.loadFailed")}</div>
+							<p className="mt-1 text-sm text-muted-foreground">
+								{chat.error instanceof ApiError ? chat.error.message : t("support.loadFailedMessage")}
+							</p>
+							<Button className="mt-3" onClick={() => void chat.refetch()} type="button" variant="outline">
+								{t("support.retry")}
+							</Button>
+						</div>
 					) : messages.length === 0 ? (
 						<div className="support-empty-state">
 							<div className="support-empty-icon">
@@ -204,7 +213,7 @@ export function SupportPage() {
 						<textarea
 							aria-label={t("support.placeholder")}
 							className="support-composer-input"
-							disabled={!open || sendMessage.isPending}
+							disabled={composerDisabled}
 							id="support-editor"
 							onChange={(event) => setBody(event.target.value)}
 							placeholder={t("support.placeholder")}
@@ -215,7 +224,7 @@ export function SupportPage() {
 							{quickReplies.map((reply) => (
 								<button
 									className="support-quick-reply"
-									disabled={!open || sendMessage.isPending}
+									disabled={composerDisabled}
 									key={reply}
 									onClick={() => setBody(reply)}
 									type="button"
@@ -228,7 +237,7 @@ export function SupportPage() {
 							<Button
 								aria-label={t("support.send")}
 								className="support-send-button"
-								disabled={!body.trim() || !open || sendMessage.isPending}
+								disabled={!body.trim() || composerDisabled}
 								type="submit"
 							>
 								{sendMessage.isPending ? (

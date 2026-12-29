@@ -7,14 +7,12 @@ export function SectionCard({
 	children,
 	className,
 	description,
-	eyebrow,
 	title,
 }: {
 	action?: ReactNode;
 	children: ReactNode;
 	className?: string;
 	description?: string;
-	eyebrow: string;
 	title: string;
 }) {
 	const reduceMotion = useReducedMotion();
@@ -26,8 +24,7 @@ export function SectionCard({
 		>
 			<div className="premium-system-card-header">
 				<div className="min-w-0">
-					<div className="premium-system-eyebrow">{eyebrow}</div>
-					<h2 className="mt-1 text-xl font-semibold leading-tight text-foreground">
+					<h2 className="text-xl font-semibold leading-tight text-foreground">
 						{title}
 					</h2>
 					{description ? (

@@ -16,7 +16,7 @@ import { queryKeys } from "@/shared/api/query-keys";
 import { getPageRows, hasNextPage } from "@/shared/pagination";
 import { BetEntryForm } from "./components/bet-entry-form";
 import { BetFiltersForm } from "./components/bet-filters-form";
-import { BetsSummaryStrip, MetricCard } from "./components/bets-summary";
+import { MetricCard } from "./components/bets-summary";
 import { BetsTable } from "./components/bets-table";
 import { SavedViewsPanel } from "./components/saved-views-panel";
 import { useBetActions } from "./hooks/use-bet-actions";
@@ -26,12 +26,14 @@ import { exportBetsCsv } from "./utils/bet-export";
 import { formatAmount, getErrorMessage } from "./utils/bet-formatters";
 import { fetchAllPages } from "@/shared/export/fetch-all-pages";
 import { displayDrawStatus, isBettableDraw } from "./utils/draw-state";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 export function BetsPage({
 	initialFilters = {},
 }: {
 	initialFilters?: BetFilters;
 }) {
+	const { t } = useAdminI18n();
 	const { canOperate, refreshBetData } = useBetActions();
 	const { filters, page, pagedFilters, setPage, updateFilters } =
 		useBetFilters(initialFilters);
@@ -77,17 +79,17 @@ export function BetsPage({
 				<div className="flex flex-col gap-3 border-b border-white/10 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
 					<div className="min-w-0">
 						<div className="flex items-center gap-2">
-							<Ticket className="size-4 text-sky-200" />
-							<h2 className="ops-title">Bet operations</h2>
+							<Ticket className="size-4 text-muted-foreground" />
+							<h2 className="ops-title">{t("Bet operations")}</h2>
 						</div>
 						<p className="mt-1 text-sm text-muted-foreground">
-							Place entries, monitor pending exposure, and review recent positions.
+							{t("Place entries, monitor pending exposure, and review recent positions.")}
 						</p>
 					</div>
 					<div className="flex flex-wrap gap-2">
 						<Button onClick={() => void refreshBetData()} type="button" variant="outline">
 							<RefreshCcw className="size-4" />
-							<span>Refresh</span>
+							<span>{t("Refresh")}</span>
 						</Button>
 						<Button
 							disabled={rows.length === 0}
@@ -96,49 +98,43 @@ export function BetsPage({
 							variant="outline"
 						>
 							<Download className="size-4" />
-							<span>Export CSV</span>
+							<span>{t("Export CSV")}</span>
 						</Button>
 					</div>
 				</div>
-				<BetsSummaryStrip
-					awaitingSettlementCount={awaitingSettlementCount}
-					openDraws={openDraws.length}
-					pendingCount={pendingCount}
-					totalAmount={totalAmount}
-				/>
 				<div className="grid gap-3 border-t border-white/10 p-3 sm:grid-cols-2 xl:grid-cols-5">
 					<MetricCard
-						detail="Bettable now"
+						detail={t("Bettable now")}
 						icon={Clock3}
-						label="Open draws"
+						label={t("Open draws")}
 						tone={openDraws.length > 0 ? "success" : "neutral"}
 						value={String(openDraws.length)}
 					/>
 					<MetricCard
-						detail="Current page"
+						detail={t("Current page")}
 						icon={Ticket}
-						label="Pending bets"
+						label={t("Pending bets")}
 						tone={pendingCount > 0 ? "warning" : "neutral"}
 						value={String(pendingCount)}
 					/>
 					<MetricCard
-						detail="Resulted draw state"
+						detail={t("Draw has a confirmed result")}
 						icon={RefreshCcw}
-						label="Awaiting settle"
+						label={t("Awaiting settlement")}
 						tone={awaitingSettlementCount > 0 ? "warning" : "neutral"}
 						value={String(awaitingSettlementCount)}
 					/>
 					<MetricCard
-						detail="Filtered visible rows"
+						detail={t("Current filtered page")}
 						icon={Banknote}
-						label="Listed stake"
+						label={t("Listed stake")}
 						tone={totalAmount > 0 ? "warning" : "neutral"}
 						value={formatAmount(totalAmount)}
 					/>
 					<MetricCard
-						detail="Potential payout"
+						detail={t("Current filtered page")}
 						icon={WalletCards}
-						label="Listed payout"
+						label={t("Listed payout")}
 						tone={totalPayout > 0 ? "danger" : "neutral"}
 						value={formatAmount(totalPayout)}
 					/>

@@ -18,7 +18,7 @@ export function MetadataPreview({ metadata }: { metadata: unknown }) {
 						className="inline-flex max-w-48 items-center gap-1 rounded-sm border border-white/10 bg-white/5 px-2 py-1 text-xs text-muted-foreground"
 						key={key}
 					>
-						<span className="text-sky-200/80">{key}</span>
+						<span className="text-muted-foreground">{key}</span>
 						<span className="truncate">{String(value)}</span>
 					</span>
 				))}

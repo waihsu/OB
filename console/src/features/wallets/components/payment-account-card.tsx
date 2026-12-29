@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import type { PaymentAccount, WalletPaymentMethod } from "@/entities/operations/types";
+import { isMyanmarPhone } from "shared";
 import { paymentMethodLabel } from "../utils/wallet-formatters";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 export function PaymentAccountCard({
 	account,
@@ -15,6 +17,7 @@ export function PaymentAccountCard({
 	onRemove: (accountId: string) => void;
 	onUpdate: (accountId: string, patch: Partial<PaymentAccount>) => void;
 }) {
+	const { t } = useAdminI18n();
 	return (
 		<div className="rounded-md border p-4">
 			<div className="flex items-center justify-between gap-3">
@@ -22,10 +25,15 @@ export function PaymentAccountCard({
 					{account.label || paymentMethodLabel(account.method)}
 				</div>
 				<label className="flex items-center gap-2 text-sm">
-					<span className="text-muted-foreground">Enabled</span>
+					<span className="text-muted-foreground">{t("Enabled")}</span>
 					<input
 						checked={account.enabled}
-						disabled={!canManage || isSaving}
+						disabled={
+							!canManage ||
+							isSaving ||
+							(!account.enabled &&
+								(!account.accountName.trim() || !isMyanmarPhone(account.phone)))
+						}
 						onChange={(event) =>
 							onUpdate(account.id, { enabled: event.target.checked })
 						}
@@ -33,9 +41,14 @@ export function PaymentAccountCard({
 					/>
 				</label>
 			</div>
+			{!account.enabled && (!account.accountName.trim() || !isMyanmarPhone(account.phone)) ? (
+				<p className="mt-3 text-xs text-muted-foreground">
+					{t("Add the real merchant account name and a valid Myanmar phone before enabling this method.")}
+				</p>
+			) : null}
 			<div className="mt-4 grid gap-3 md:grid-cols-2">
 				<label className="space-y-2">
-					<span className="text-sm font-medium">Method</span>
+					<span className="text-sm font-medium">{t("Method")}</span>
 					<select
 						className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
 						disabled={!canManage || isSaving}
@@ -54,7 +67,7 @@ export function PaymentAccountCard({
 					</select>
 				</label>
 				<label className="space-y-2">
-					<span className="text-sm font-medium">Display label</span>
+					<span className="text-sm font-medium">{t("Display label")}</span>
 					<input
 						className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
 						disabled={!canManage || isSaving}
@@ -66,7 +79,7 @@ export function PaymentAccountCard({
 					/>
 				</label>
 				<label className="space-y-2">
-					<span className="text-sm font-medium">Account name</span>
+					<span className="text-sm font-medium">{t("Account name")}</span>
 					<input
 						className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
 						disabled={!canManage || isSaving}
@@ -80,11 +93,12 @@ export function PaymentAccountCard({
 					/>
 				</label>
 				<label className="space-y-2">
-					<span className="text-sm font-medium">Phone</span>
+					<span className="text-sm font-medium">{t("Phone")}</span>
 					<input
 						className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
 						disabled={!canManage || isSaving}
 						maxLength={30}
+						inputMode="tel"
 						onChange={(event) =>
 							onUpdate(account.id, { phone: event.target.value })
 						}
@@ -92,7 +106,7 @@ export function PaymentAccountCard({
 					/>
 				</label>
 				<label className="space-y-2 md:col-span-2">
-					<span className="text-sm font-medium">Instructions</span>
+					<span className="text-sm font-medium">{t("Instructions")}</span>
 					<input
 						className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
 						disabled={!canManage || isSaving}
@@ -114,7 +128,7 @@ export function PaymentAccountCard({
 					type="button"
 					variant="outline"
 				>
-					Remove
+					{t("Remove")}
 				</Button>
 			</div>
 		</div>

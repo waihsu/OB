@@ -51,7 +51,7 @@ export function ThreadRow({
 					</div>
 					<div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
 						<span className="truncate">{thread.playerEmail}</span>
-						<span className="shrink-0 text-sky-200">{formatTime(thread.lastMessageAt)}</span>
+						<span className="shrink-0 text-muted-foreground">{formatTime(thread.lastMessageAt)}</span>
 					</div>
 				</div>
 			</div>

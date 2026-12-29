@@ -32,16 +32,15 @@ export function BetPageHeader({
 	];
 
 	return (
-		<section className="bet-page-header surface-header">
+		<section className="ob-bet-header">
 			<div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 				<div className="max-w-2xl">
-					<div className="section-eyebrow">{t("bets.header.workstation")}</div>
-					<h1 className="type-title mt-1 font-semibold">{t("bets.header.title")}</h1>
-					<p className="mt-1 text-sm text-muted-foreground">
+					<h1>{t("bets.header.title")}</h1>
+					<p>
 						{t("bets.header.description")}
 					</p>
 				</div>
-				<dl className="bet-page-header-metrics">
+				<dl className="ob-bet-header-metrics">
 					{metrics.map(({ icon: Icon, label, value }) => (
 						<div key={label}>
 							<dt>

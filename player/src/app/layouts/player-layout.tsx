@@ -1,7 +1,8 @@
 import {
 	History,
+	HelpCircle,
 	Home,
-	MessageCircle,
+	Info,
 	Receipt,
 	Trophy,
 	UserCircle,
@@ -25,7 +26,7 @@ const navItems = [
 	{ desktop: true, icon: WalletCards, label: "Wallet", mobile: true, to: "/wallet" },
 	{ desktop: true, icon: History, label: "Tickets", mobile: true, to: "/bets" },
 	{ desktop: true, icon: Trophy, label: "Results", mobile: false, to: "/draws" },
-	{ desktop: true, icon: MessageCircle, label: "Support", mobile: false, to: "/support" },
+	{ desktop: true, icon: Info, label: "About", mobile: false, to: "/about" },
 	{ desktop: false, icon: UserCircle, label: "Profile", mobile: true, to: "/profile" },
 ] as const;
 
@@ -100,6 +101,9 @@ export function PlayerLayout({
 				isSupportRoute ? "player-app-shell-support" : "",
 			].join(" ")}
 		>
+			<a className="player-skip-link" href="#player-main-content">
+				{t("actions.skipToContent")}
+			</a>
 			<header className="player-topbar sticky top-0 z-30">
 				<div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
 					<div className="flex min-w-0 items-center gap-3">
@@ -122,7 +126,7 @@ export function PlayerLayout({
 
 					<nav
 						aria-label={t("navigation.primary")}
-						className="player-desktop-nav hidden min-w-0 flex-1 items-center justify-center gap-1 md:flex"
+						className="player-desktop-nav hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex"
 					>
 						{desktopNavItems.map((item) => {
 							const Icon = item.icon;
@@ -158,13 +162,21 @@ export function PlayerLayout({
 					</nav>
 
 					<div className="flex shrink-0 items-center gap-2">
+						<Link
+							aria-label={t("playerLayout.openHelp")}
+							className="inline-flex size-10 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							to="/support"
+						>
+							<HelpCircle aria-hidden="true" className="size-5" />
+						</Link>
 						<ThemeToggle compact />
 						<LanguageSwitcher compact />
 						<Link
 							aria-label={t("playerLayout.openWallet")}
-							className="player-balance-chip player-balance-link min-w-0 rounded-lg px-2.5 py-2 text-sm font-semibold sm:px-3"
+							className="player-balance-chip player-balance-link inline-flex min-w-0 items-center rounded-lg px-2.5 py-2 text-sm font-semibold sm:px-3"
 							to="/wallet"
 						>
+							<WalletCards aria-hidden="true" className="mr-1.5 size-3.5 text-muted-foreground sm:hidden" />
 							<span className="hidden text-xs font-medium text-muted-foreground sm:inline">
 								{t("playerLayout.balance")}
 							</span>
@@ -181,8 +193,9 @@ export function PlayerLayout({
 			</header>
 
 			<main
+				id="player-main-content"
 				className={[
-					"player-app-main mx-auto max-w-[1440px] px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 md:pb-10 lg:px-8",
+					"player-app-main mx-auto max-w-[1440px] px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:pb-10 lg:px-8",
 					isSupportRoute ? "player-app-main-support" : "",
 				].join(" ")}
 			>
@@ -191,7 +204,7 @@ export function PlayerLayout({
 
 			<nav
 				aria-label={t("navigation.primary")}
-				className="player-mobile-nav fixed inset-x-0 bottom-0 z-40 px-3 py-2 pb-safe md:hidden"
+				className="player-mobile-nav fixed inset-x-0 bottom-0 z-40 px-3 py-2 pb-safe lg:hidden"
 			>
 				<div className="player-mobile-nav-inner mx-auto grid max-w-md grid-cols-5 gap-1 p-1">
 					{mobileNavItems.map((item) => {
@@ -204,7 +217,7 @@ export function PlayerLayout({
 									aria-current={active ? "page" : undefined}
 									aria-label={label}
 								className={[
-									"player-mobile-nav-link relative flex tap-target flex-col items-center justify-center gap-1 overflow-hidden px-2 py-2 text-[11px] font-semibold",
+									"player-mobile-nav-link relative flex tap-target flex-col items-center justify-center gap-1 overflow-hidden px-1 py-2 text-xs font-semibold",
 									active ? "player-mobile-nav-link-active" : "",
 								].join(" ")}
 								key={item.to}

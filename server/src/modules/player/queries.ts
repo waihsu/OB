@@ -98,6 +98,7 @@ export const listPlayerDraws = async (filters: PlayerDrawFilters = {}) => {
 					: or(
 						eq(draws.status, "open"),
 						eq(draws.status, "closed"),
+						eq(draws.status, "result_pending_review"),
 						eq(draws.status, "resulted"),
 						eq(draws.status, "settled"),
 					),
@@ -117,6 +118,16 @@ export const listPlayerDraws = async (filters: PlayerDrawFilters = {}) => {
 		.offset(filters.offset ?? 0);
 
 	return rows.map((draw) => {
+		// A result under operational review must remain visible as a closed market,
+		// but its unconfirmed value must never reach a player-facing screen.
+		if (draw.status === "result_pending_review") {
+			return {
+				...draw,
+				result: null,
+				status: "closed" as const,
+			};
+		}
+
 		if (draw.gameType !== "two_d") {
 			return draw;
 		}

@@ -63,9 +63,9 @@ describe("draw service integration", () => {
 
 		const created = await createDraw(
 			{
-				closeAt: new Date(now.getTime() + 60_000),
+				closeAt: new Date(now.getTime() - 60_000),
 				name: "Draft draw",
-				openAt: now,
+				openAt: new Date(now.getTime() - 120_000),
 				status: "draft",
 			},
 			{ actorUserId: "admin-draw-close" },
@@ -85,7 +85,7 @@ describe("draw service integration", () => {
 		]);
 	});
 
-	integrationTest("sets a closed draw result and prevents changing it", async () => {
+	integrationTest("sends a closed draw result for independent review", async () => {
 		const { db, domainSchema } = await loadIntegrationDb();
 		const { closeDraw, createDraw, setDrawResult } = await import("./service");
 		const now = new Date();
@@ -94,9 +94,9 @@ describe("draw service integration", () => {
 
 		const created = await createDraw(
 			{
-				closeAt: new Date(now.getTime() + 60_000),
+				closeAt: new Date(now.getTime() - 60_000),
 				name: "Result draw",
-				openAt: now,
+				openAt: new Date(now.getTime() - 120_000),
 			},
 			{ actorUserId: "admin-draw-result" },
 		);
@@ -111,13 +111,119 @@ describe("draw service integration", () => {
 			.where(eq(domainSchema.draws.id, created.id))
 			.limit(1);
 
-		expect(resulted?.status).toBe("resulted");
+		expect(resulted?.status).toBe("result_pending_review");
 		expect(resulted?.result).toBe("42");
 		expect(storedDraw?.result).toBe("42");
+		expect(storedDraw?.resultProposedByUserId).toBe("admin-draw-result");
 		await expectRejectsWithMessage(
 			setDrawResult(created.id, "24", { actorUserId: "admin-draw-result" }),
-			"Draw result has already been set",
+			"Draw must be closed before setting a result",
 		);
+	});
+
+	integrationTest("rejects a manual close before the scheduled close time", async () => {
+		const { closeDraw, createDraw } = await import("./service");
+		const now = new Date();
+
+		await createTestUser("admin-draw-early-close");
+		const draw = await createDraw(
+			{
+				closeAt: new Date(now.getTime() + 60_000),
+				name: "Future draw",
+				openAt: now,
+			},
+			{ actorUserId: "admin-draw-early-close" },
+		);
+
+		await expectRejectsWithMessage(
+			closeDraw(draw.id, { actorUserId: "admin-draw-early-close" }),
+			"Draw cannot be closed before its scheduled close time",
+		);
+	});
+
+	integrationTest("requires a second operator to confirm a proposed result", async () => {
+		const { db, domainSchema } = await loadIntegrationDb();
+		const { closeDraw, confirmDrawResult, createDraw, setDrawResult } = await import("./service");
+		const now = new Date();
+
+		await createTestUser("admin-draw-proposer");
+		await createTestUser("admin-draw-confirmer");
+		const draw = await createDraw(
+			{
+				closeAt: new Date(now.getTime() - 60_000),
+				name: "Reviewed result draw",
+				openAt: new Date(now.getTime() - 120_000),
+			},
+			{ actorUserId: "admin-draw-proposer" },
+		);
+		await closeDraw(draw.id, { actorUserId: "admin-draw-proposer" });
+		await setDrawResult(draw.id, "42", { actorUserId: "admin-draw-proposer" });
+
+		await expectRejectsWithMessage(
+			confirmDrawResult(draw.id, { actorUserId: "admin-draw-proposer" }),
+			"A different operator must confirm this draw result",
+		);
+
+		const confirmed = await confirmDrawResult(draw.id, {
+			actorUserId: "admin-draw-confirmer",
+		});
+		const auditRows = await db
+			.select()
+			.from(domainSchema.auditLogs)
+			.where(eq(domainSchema.auditLogs.entityId, draw.id));
+
+		expect(confirmed?.status).toBe("resulted");
+		expect(confirmed?.resultConfirmedByUserId).toBe("admin-draw-confirmer");
+		expect(auditRows.map((row) => row.action)).toContain("draw.result_confirmed");
+	});
+
+	integrationTest("serializes concurrent result proposals and confirmations", async () => {
+		const { db, domainSchema } = await loadIntegrationDb();
+		const { closeDraw, confirmDrawResult, createDraw, setDrawResult } = await import("./service");
+		const now = new Date();
+		const proposerA = "admin-draw-race-proposer-a";
+		const proposerB = "admin-draw-race-proposer-b";
+		const confirmerA = "admin-draw-race-confirmer-a";
+		const confirmerB = "admin-draw-race-confirmer-b";
+		for (const userId of [proposerA, proposerB, confirmerA, confirmerB]) {
+			await createTestUser(userId);
+		}
+		const draw = await createDraw(
+			{
+				closeAt: new Date(now.getTime() - 60_000),
+				name: "Concurrent result review",
+				openAt: new Date(now.getTime() - 120_000),
+			},
+			{ actorUserId: proposerA },
+		);
+		await closeDraw(draw.id, { actorUserId: proposerA });
+
+		const proposals = await Promise.allSettled([
+			setDrawResult(draw.id, "42", { actorUserId: proposerA }),
+			setDrawResult(draw.id, "24", { actorUserId: proposerB }),
+		]);
+		expect(proposals.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+		expect(proposals.filter((result) => result.status === "rejected")).toHaveLength(1);
+
+		const confirmations = await Promise.allSettled([
+			confirmDrawResult(draw.id, { actorUserId: confirmerA }),
+			confirmDrawResult(draw.id, { actorUserId: confirmerB }),
+		]);
+		expect(confirmations.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+		expect(confirmations.filter((result) => result.status === "rejected")).toHaveLength(1);
+
+		const [storedDraw] = await db
+			.select()
+			.from(domainSchema.draws)
+			.where(eq(domainSchema.draws.id, draw.id))
+			.limit(1);
+		const auditRows = await db
+			.select()
+			.from(domainSchema.auditLogs)
+			.where(eq(domainSchema.auditLogs.entityId, draw.id));
+		expect(storedDraw?.status).toBe("resulted");
+		expect(auditRows.filter((row) => row.action === "draw.result_proposed")).toHaveLength(1);
+		expect(auditRows.filter((row) => row.action === "draw.result_confirmed")).toHaveLength(1);
 	});
 
 	integrationTest("rejects result entry before a draw is closed", async () => {

@@ -58,6 +58,28 @@ type BetSlipReviewSnapshot = {
 	numbers: string[];
 };
 
+type SavedBetSlipDraft = {
+	amount: string;
+	drawId: string;
+	gameType: DrawGameType;
+	numbers: string[];
+	savedAt: number;
+};
+
+const isSavedBetSlipDraft = (value: unknown): value is SavedBetSlipDraft => {
+	if (!value || typeof value !== "object") return false;
+	const draft = value as Partial<SavedBetSlipDraft>;
+	return (
+		typeof draft.amount === "string" &&
+		typeof draft.drawId === "string" &&
+		(draft.gameType === "two_d" || draft.gameType === "three_d") &&
+		Array.isArray(draft.numbers) &&
+		typeof draft.savedAt === "number"
+	);
+};
+
+const BET_SLIP_DRAFT_TTL_MS = 2 * 60 * 60 * 1000;
+
 const createReviewKey = (input: {
 	amount: number;
 	drawId: string;
@@ -137,11 +159,82 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 
 		return initialNumber ? [initialNumber] : [];
 	});
+	const draftKey = player?.userId
+		? `ob-player-bet-draft:${player.userId}`
+		: null;
+	const hasRouteSelection = Boolean(
+		initialSelection?.amount !== undefined ||
+		initialSelection?.drawId ||
+		initialSelection?.gameType ||
+		initialSelection?.number,
+	);
+	const [draftReady, setDraftReady] = useState(false);
+	const restoredDraftKeyRef = useRef<string | null>(null);
 	const selectedNumbersRef = useRef(selectedNumbers);
+	const betSubmitLockRef = useRef(false);
+	const betIdempotencyRef = useRef<{ key: string; signature: string } | null>(null);
 	const [feedback, setFeedback] = useState<string | null>(null);
 	const [lastReceipt, setLastReceipt] = useState<BetPlacementReceipt | null>(null);
 	const [reviewSnapshot, setReviewSnapshot] =
 		useState<BetSlipReviewSnapshot | null>(null);
+	useEffect(() => {
+		if (!draftKey || restoredDraftKeyRef.current === draftKey) return;
+		restoredDraftKeyRef.current = draftKey;
+
+		try {
+			const stored = hasRouteSelection ? null : sessionStorage.getItem(draftKey);
+			const draft: unknown = stored ? JSON.parse(stored) : null;
+			if (isSavedBetSlipDraft(draft) && Date.now() - draft.savedAt <= BET_SLIP_DRAFT_TTL_MS) {
+				const numberWidth = draft.gameType === "three_d" ? 3 : 2;
+				const numbers = Array.isArray(draft.numbers)
+					? [...new Set(draft.numbers.filter((number) =>
+						typeof number === "string" && new RegExp(`^\\d{${numberWidth}}$`).test(number),
+					))]
+					: [];
+				setSelectedGameType(draft.gameType);
+				setSelectedDrawId(draft.drawId);
+				setAmount(normalizeStakeInput(draft.amount));
+				setSelectedNumbers(numbers);
+				selectedNumbersRef.current = numbers;
+				if (numbers.length > 0) {
+					showToast({
+						message: t("bets.draft.reviewAgain"),
+						title: t("bets.draft.restored"),
+						tone: "info",
+					});
+				}
+			} else if (stored) {
+				sessionStorage.removeItem(draftKey);
+			}
+		} catch {
+			try {
+				sessionStorage.removeItem(draftKey);
+			} catch {
+				// Storage can be unavailable in restricted browser contexts.
+			}
+		}
+		setDraftReady(true);
+	}, [draftKey, hasRouteSelection, showToast, t]);
+
+	useEffect(() => {
+		if (!draftKey || !draftReady) return;
+		try {
+			if (!selectedDrawId && selectedNumbers.length === 0) {
+				sessionStorage.removeItem(draftKey);
+				return;
+			}
+			const draft: SavedBetSlipDraft = {
+				amount,
+				drawId: selectedDrawId,
+				gameType: selectedGameType,
+				numbers: selectedNumbers,
+				savedAt: Date.now(),
+			};
+			sessionStorage.setItem(draftKey, JSON.stringify(draft));
+		} catch {
+			// The bet flow remains usable when browser storage is unavailable.
+		}
+	}, [amount, draftKey, draftReady, selectedDrawId, selectedGameType, selectedNumbers]);
 	const selectedDraw = selectedDrawId ? drawsById.get(selectedDrawId) : undefined;
 	const selectedNumberLength =
 		(selectedDraw?.gameType ?? selectedGameType) === "three_d" ? 3 : 2;
@@ -246,6 +339,11 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 			});
 		},
 	});
+	const reviewFailedForCurrentSlip = Boolean(
+		reviewNumberLimits.isError &&
+		reviewNumberLimits.variables &&
+		createReviewKey(reviewNumberLimits.variables) === currentReviewKey,
+	);
 	const numberLimitsByNumber = useMemo(
 		() =>
 			new Map(
@@ -363,14 +461,16 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 			? "empty"
 			: reviewNumberLimits.isPending
 				? "checking"
+				: reviewFailedForCurrentSlip
+					? "error"
 				: !isReviewFresh
 					? "stale"
 					: limitWarnings.length > 0
 						? "invalid"
 						: "valid";
 	const reviewMessage =
-		reviewNumberLimits.error
-			? getErrorMessage(reviewNumberLimits.error)
+		reviewStatus === "error"
+			? t("bets.review.failedMessage")
 			: reviewStatus === "valid"
 				? t("bets.review.validMessage", { count: selectedNumbers.length })
 				: reviewStatus === "invalid"
@@ -484,6 +584,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 			numbers: string[];
 		}) => operationsApi.placeBets(input),
 		onSuccess: async (result, input) => {
+			betIdempotencyRef.current = null;
 			await Promise.all([
 				queryClient.invalidateQueries({ queryKey: queryKeys.me() }),
 				queryClient.invalidateQueries({ queryKey: queryKeys.bets() }),
@@ -526,6 +627,9 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 				title: t("bets.toast.betsCouldNotBePlaced"),
 				tone: "error",
 			});
+		},
+		onSettled: () => {
+			betSubmitLockRef.current = false;
 		},
 	});
 	const submitDisabled =
@@ -626,6 +730,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 
 	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
+		if (betSubmitLockRef.current || placeManyBets.isPending) return;
 		setFeedback(null);
 
 		if (!selectedDrawId || selectedNumbers.length === 0) {
@@ -690,11 +795,22 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 			return;
 		}
 
-		placeManyBets.mutate({
+		const request = {
 			amount: Number(amount),
 			drawId: selectedDrawId,
-			idempotencyKey: createClientIdempotencyKey(),
 			numbers: selectedNumbers,
+		};
+		const signature = JSON.stringify(request);
+		if (betIdempotencyRef.current?.signature !== signature) {
+			betIdempotencyRef.current = {
+				key: createClientIdempotencyKey(),
+				signature,
+			};
+		}
+		betSubmitLockRef.current = true;
+		placeManyBets.mutate({
+			...request,
+			idempotencyKey: betIdempotencyRef.current.key,
 		});
 	};
 
@@ -718,6 +834,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 		},
 		feedback,
 		isDrawsLoading: drawsQuery.isPending,
+		isDrawsError: drawsQuery.isError,
 		isDrawsRefreshing: drawsQuery.isFetching,
 		limitWarnings,
 		limits,

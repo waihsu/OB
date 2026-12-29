@@ -6,6 +6,7 @@ export function AmountField({
 	disabled,
 	helperText,
 	minAmount = 1,
+	maxAmount,
 	onChange,
 	quickAmounts = [1000, 5000, 10_000, 50_000],
 }: {
@@ -13,6 +14,7 @@ export function AmountField({
 	disabled: boolean;
 	helperText?: string;
 	minAmount?: number;
+	maxAmount?: number;
 	onChange: (amount: string) => void;
 	quickAmounts?: number[];
 }) {
@@ -31,6 +33,7 @@ export function AmountField({
 					className="input-premium"
 					disabled={disabled}
 					min={minAmount}
+					max={maxAmount}
 					onChange={(event) => onChange(event.target.value)}
 					required
 					type="number"
@@ -38,7 +41,7 @@ export function AmountField({
 				/>
 				{minAmount > 1 ? (
 					<span className="block text-xs text-muted-foreground">
-						{t("wallet.form.minimumDeposit", {
+						{t("wallet.form.minimumAmount", {
 							amount: formatAmount(minAmount),
 						})}
 					</span>

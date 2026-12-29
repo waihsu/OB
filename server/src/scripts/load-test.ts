@@ -45,7 +45,7 @@ const baseUrl = (Bun.env.LOAD_TEST_BASE_URL ?? "http://localhost:3000").replace(
 	/\/$/,
 	"",
 );
-const productionOrigins = new Set(["https://obapi.hsuwai.space"]);
+const productionOrigins = new Set(["https://ob-api.hsuwai.workers.dev"]);
 const targetOrigin = new URL(baseUrl).origin;
 const isProductionTarget = productionOrigins.has(targetOrigin);
 const allowProduction = Bun.env.LOAD_TEST_ALLOW_PRODUCTION === "true";

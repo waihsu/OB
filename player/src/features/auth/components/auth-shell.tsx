@@ -20,16 +20,10 @@ import { Button } from "@/components/ui/button";
 export function AuthShell({
 	children,
 	description,
-	eyebrow,
-	metrics,
 }: {
 	children: ReactNode;
 	description: string;
-	eyebrow: string;
-	metrics?: Array<{ label: string; value: string }>;
 }) {
-	const { t } = useTranslation();
-
 	return (
 		<div className="auth-shell min-h-screen">
 			<div className="auth-utility-dock">
@@ -43,8 +37,7 @@ export function AuthShell({
 							<img alt="" src={obLogo} />
 						</div>
 						<div className="min-w-0">
-							<div className="section-eyebrow">{eyebrow}</div>
-							<h1 className="auth-title type-display-sm mt-2 font-semibold">
+							<h1 className="auth-title type-display-sm font-semibold">
 								OB 2D / 3D
 							</h1>
 							<p className="auth-description mt-3 max-w-lg text-base font-medium text-muted-foreground">
@@ -54,19 +47,6 @@ export function AuthShell({
 					</div>
 
 					<div className="auth-hero-body">
-						<div className={metrics && metrics.length > 1 ? "auth-metrics-grid" : ""}>
-							{(metrics ?? []).map((metric) => (
-								<div className="premium-panel px-4 py-5" key={metric.label}>
-									<div className="text-sm text-muted-foreground">
-										{metric.label}
-									</div>
-									<div className="type-title numeric mt-2 font-semibold">
-										{metric.value}
-									</div>
-								</div>
-							))}
-						</div>
-
 						<div className="auth-visual-stack" aria-hidden="true">
 							<div className="auth-market-card">
 								<img
@@ -76,8 +56,6 @@ export function AuthShell({
 									src={marketLineImage}
 								/>
 								<div className="auth-market-overlay">
-									<span className="section-eyebrow">{t("visuals.liveMarket")}</span>
-									<strong className="numeric">22 45 77</strong>
 								</div>
 							</div>
 							<div className="auth-brand-card">
@@ -93,7 +71,7 @@ export function AuthShell({
 					</div>
 				</section>
 
-				<main className="auth-form-stage flex items-center justify-center px-5 py-24 sm:px-6 lg:px-10">
+				<main className="auth-form-stage flex items-center justify-center px-5 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-24">
 					{children}
 				</main>
 			</div>
@@ -232,7 +210,7 @@ export function PasswordRequirementList({ password }: { password: string }) {
 	];
 
 	return (
-		<div className="auth-requirements-card grid gap-2 rounded-lg border p-3 text-xs">
+		<div className="auth-requirements-card grid gap-2 text-xs">
 			{requirements.map((requirement) => (
 				<div
 					className={[
@@ -244,10 +222,9 @@ export function PasswordRequirementList({ password }: { password: string }) {
 					<motion.span
 						animate={{
 							backgroundColor: requirement.met ? "#22c55e" : "rgba(255,255,255,0.08)",
-							color: requirement.met ? "#04110a" : "#94a3b8",
 							scale: requirement.met || reduceMotion ? 1 : 0.96,
 						}}
-						className="inline-flex size-5 items-center justify-center rounded-full"
+						className="inline-flex size-5 items-center justify-center rounded-full text-current"
 						transition={
 							reduceMotion
 								? { duration: 0 }

@@ -62,21 +62,32 @@ export function DrawActions({ canOperate, draw }: { canOperate: boolean; draw: D
 			});
 		},
 	});
+	const confirmDrawResult = useMutation({
+		mutationFn: operationsApi.confirmDrawResult,
+		onSuccess: async () => {
+			await invalidate();
+			showToast({
+				message: `${draw.name} result ${draw.result ?? "--"}.`,
+				title: "Result confirmed",
+				tone: "success",
+			});
+		},
+		onError: (error) => {
+			showToast({
+				message: getErrorMessage(error),
+				title: "Confirmation failed",
+				tone: "error",
+			});
+		},
+	});
 	const normalizedResult = result.trim();
 	const hasValidResult =
 		new RegExp(`^\\d{${numberLength}}$`).test(normalizedResult);
-	const settleResult = status === "closed" ? normalizedResult : draw.result ?? normalizedResult;
+	const previewDrawSettlement = useMutation({
+		mutationFn: operationsApi.previewDrawSettlement,
+	});
 	const settleDrawWithResult = useMutation({
-		mutationFn: async () => {
-			if (status === "closed") {
-				await operationsApi.setDrawResult({
-					drawId: draw.id,
-					result: normalizedResult,
-				});
-			}
-
-			return operationsApi.settleDraw(draw.id);
-		},
+		mutationFn: () => operationsApi.settleDraw(draw.id),
 		onSuccess: async (settlement) => {
 			await invalidate();
 			showToast({
@@ -98,21 +109,26 @@ export function DrawActions({ canOperate, draw }: { canOperate: boolean; draw: D
 	const isBusy =
 		closeDraw.isPending ||
 		setDrawResult.isPending ||
+		confirmDrawResult.isPending ||
+		previewDrawSettlement.isPending ||
 		settleDrawWithResult.isPending;
 	const canClose = canOperate && ["draft", "open"].includes(status);
-	const canSetResult = canOperate && ["closed", "resulted"].includes(status);
+	const canSetResult = canOperate && status === "closed";
+	const canConfirm = canOperate && status === "result_pending_review";
 	const canSettle =
 		canOperate &&
-		((status === "resulted" && Boolean(draw.result)) ||
-			(status === "closed" && hasValidResult));
+		status === "resulted" &&
+		Boolean(draw.result);
 	const error =
 		closeDraw.error ??
 		setDrawResult.error ??
+		confirmDrawResult.error ??
+		previewDrawSettlement.error ??
 		settleDrawWithResult.error;
 
 	return (
 		<div className="space-y-2">
-			<div className="grid gap-2 lg:grid-cols-[auto_minmax(128px,1fr)_auto] lg:items-center">
+			<div className="grid gap-2 lg:grid-cols-[auto_minmax(128px,1fr)_auto_auto] lg:items-center">
 				<Button
 					disabled={!canClose || isBusy}
 					onClick={() => closeDraw.mutate(draw.id)}
@@ -149,31 +165,40 @@ export function DrawActions({ canOperate, draw }: { canOperate: boolean; draw: D
 					</Button>
 				</div>
 				<ConfirmActionButton
-					confirmLabel="Settle draw"
+					confirmLabel="Confirm result"
 					description={
 						<span>
-							Settle{" "}
-							<span className="font-medium text-foreground">{draw.name}</span>{" "}
-							with result{" "}
+							Confirm result{" "}
 							<span className="font-medium text-foreground">
-								{settleResult || "--"}
-							</span>
-							. Winning bets will be credited and pending bets will be finalized.
+								{draw.result ?? "--"}
+							</span>{" "}
+							for <span className="font-medium text-foreground">{draw.name}</span>.
+							This does not settle or move wallet funds.
 						</span>
 					}
-					disabled={!canSettle || isBusy}
-					isBusy={settleDrawWithResult.isPending}
-					onConfirm={() => settleDrawWithResult.mutate()}
+					disabled={!canConfirm || isBusy}
+					isBusy={confirmDrawResult.isPending}
+					onConfirm={() => confirmDrawResult.mutate(draw.id)}
 					size="sm"
-					title="Confirm draw settlement"
+					title="Confirm draw result"
 				>
-					{settleDrawWithResult.isPending ? (
+					<CheckCircle2 className="size-4" />
+					<span>Confirm result</span>
+				</ConfirmActionButton>
+				<Button
+					disabled={!canSettle || isBusy}
+					onClick={() => previewDrawSettlement.mutate(draw.id)}
+					size="sm"
+					type="button"
+					variant="outline"
+				>
+					{previewDrawSettlement.isPending ? (
 						<Loader2 className="size-4 animate-spin" />
 					) : (
-						<CheckCircle2 className="size-4" />
+						<Target className="size-4" />
 					)}
-					<span>Settle</span>
-				</ConfirmActionButton>
+					<span>Review settlement</span>
+				</Button>
 			</div>
 			{error ? (
 				<div className="text-xs text-destructive">{getErrorMessage(error)}</div>
@@ -183,6 +208,31 @@ export function DrawActions({ canOperate, draw }: { canOperate: boolean; draw: D
 					{settleDrawWithResult.data.idempotent
 						? "Already settled."
 						: `Winners ${settleDrawWithResult.data.winningBets}, losers ${settleDrawWithResult.data.losingBets}, payout ${formatAmount(settleDrawWithResult.data.totalPayout)}.`}
+				</div>
+			) : null}
+			{previewDrawSettlement.data && !settleDrawWithResult.data ? (
+				<div className="space-y-2 rounded-md border border-border bg-muted/30 p-3 text-xs">
+					<div className="grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-4">
+						<div>Result <strong>{previewDrawSettlement.data.result}</strong></div>
+						<div>Pending bets <strong>{previewDrawSettlement.data.totalBets}</strong></div>
+						<div>Winners <strong>{previewDrawSettlement.data.winningBets}</strong></div>
+						<div>Losers <strong>{previewDrawSettlement.data.losingBets}</strong></div>
+					</div>
+					<div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
+						<span>Wallet payout total: <strong>{formatAmount(previewDrawSettlement.data.totalPayout)}</strong></span>
+						<ConfirmActionButton
+							confirmLabel="Settle draw"
+							description={<span>Settle {draw.name} with result {previewDrawSettlement.data.result}. This preview shows {previewDrawSettlement.data.winningBets} winning bets and total payout {formatAmount(previewDrawSettlement.data.totalPayout)}.</span>}
+							disabled={!canSettle || isBusy}
+							isBusy={settleDrawWithResult.isPending}
+							onConfirm={() => settleDrawWithResult.mutate()}
+							size="sm"
+							title="Confirm draw settlement"
+						>
+							{settleDrawWithResult.isPending ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
+							<span>Settle</span>
+						</ConfirmActionButton>
+					</div>
 				</div>
 			) : null}
 		</div>

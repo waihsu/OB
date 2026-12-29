@@ -22,7 +22,7 @@ import {
 	saveIdempotentResponse,
 } from "../idempotency/service";
 import { publishPlayerResources } from "../player/events";
-import { ensureWallet } from "../wallet/service";
+import { getWalletTransactionLimits } from "../wallet-request/limits";
 import { formatAmount } from "./formatters";
 import {
 	getActiveBetLimit,
@@ -46,67 +46,32 @@ export const placeBet = async (
 		throw notFound("Draw not found");
 	}
 
-	if (draw.status !== "open" || draw.closeAt <= new Date()) {
-		throw conflict("Betting is closed for this draw");
-	}
-
 	const normalizedNumber = validateDrawNumber(input.number, draw.gameType);
 	const limit = await getActiveBetLimit(draw.gameType);
 	const odds = input.odds ?? limit.defaultOdds;
 	validateMinimumBetAmount(input.amount, limit);
-
-	await ensureWallet(input.userId);
-	const betId = input.idempotencyKey?.trim() || createId();
-
-	if (input.idempotencyKey) {
-		const [existingBet] = await db
-			.select()
-			.from(bets)
-			.where(eq(bets.id, betId))
-			.limit(1);
-
-		if (existingBet) {
-			if (
-				existingBet.amount !== input.amount ||
-				existingBet.drawId !== input.drawId ||
-				existingBet.number !== normalizedNumber ||
-				existingBet.userId !== input.userId
-			) {
-				throw conflict("Idempotency key was already used for a different bet");
-			}
-
-			const [wallet] = await db
-				.select()
-				.from(wallets)
-				.where(eq(wallets.userId, input.userId))
-				.limit(1);
-			const [ledgerEntry] = await db
-				.select()
-				.from(ledgerEntries)
-				.where(
-					and(
-						eq(ledgerEntries.userId, input.userId),
-						eq(ledgerEntries.type, "bet_debit"),
-						eq(ledgerEntries.referenceType, "bet"),
-						eq(ledgerEntries.referenceId, existingBet.id),
-					),
-				)
-				.limit(1);
-
-			if (!wallet || !ledgerEntry) {
-				throw conflict("Bet placement could not be recovered");
-			}
-
-			return {
-				bet: existingBet,
-				idempotent: true,
-				ledgerEntry,
-				wallet,
-			};
-		}
-	}
+	const idempotencyScope = "player.bet.create";
+	const requestHash = await createRequestHash({
+		amount: input.amount,
+		drawId: input.drawId,
+		number: normalizedNumber,
+		odds,
+		userId: input.userId,
+	});
 
 	const result = await db.transaction(async (tx) => {
+		const idempotentResponse = await findIdempotentResponse<BetWriteResult>(tx, {
+			key: input.idempotencyKey,
+			requestHash,
+			scope: idempotencyScope,
+			userId: input.userId,
+		});
+
+		if (idempotentResponse) {
+			return { ...idempotentResponse, idempotent: true };
+		}
+
+		await tx.insert(wallets).values({ userId: input.userId }).onConflictDoNothing();
 		await tx.execute(
 			sql`select pg_advisory_xact_lock(hashtext(${input.drawId}), hashtext(${normalizedNumber}))`,
 		);
@@ -154,7 +119,7 @@ export const placeBet = async (
 			.values({
 				amount: input.amount,
 				drawId: input.drawId,
-				id: betId,
+				id: createId(),
 				number: normalizedNumber,
 				odds,
 				payout: 0,
@@ -163,6 +128,7 @@ export const placeBet = async (
 				userId: input.userId,
 			})
 			.returning();
+		if (!bet) throw conflict("Bet could not be created");
 
 		const [ledgerEntry] = await tx
 			.insert(ledgerEntries)
@@ -171,17 +137,18 @@ export const placeBet = async (
 				balanceAfter: updatedWallet.balance,
 				createdByUserId: meta.actorUserId,
 				id: createId(),
-				referenceId: betId,
+				referenceId: bet.id,
 				referenceType: "bet",
 				type: "bet_debit",
 				userId: input.userId,
 			})
 			.returning();
+		if (!ledgerEntry) throw conflict("Bet debit could not be recorded");
 
 		await writeAuditLog({
 			action: "bet.place",
 			actorUserId: meta.actorUserId,
-			entityId: betId,
+			entityId: bet.id,
 			entityType: "bet",
 			ipAddress: meta.ipAddress,
 			metadata: {
@@ -194,15 +161,26 @@ export const placeBet = async (
 			userAgent: meta.userAgent,
 		}, tx);
 
-		return {
+		const responseBody = {
 			bet,
 			idempotent: false,
 			ledgerEntry,
 			wallet: updatedWallet,
 		};
+		await saveIdempotentResponse(tx, {
+			key: input.idempotencyKey,
+			requestHash,
+			responseBody,
+			scope: idempotencyScope,
+			userId: input.userId,
+		});
+
+		return responseBody;
 	});
 
-	publishPlayerResources(["bets", "ledger", "me"], { userId: input.userId });
+	if (!result.idempotent) {
+		publishPlayerResources(["bets", "ledger", "me"], { userId: input.userId });
+	}
 
 	return result;
 };
@@ -219,10 +197,6 @@ export const placeBets = async (
 
 	if (!draw) {
 		throw notFound("Draw not found");
-	}
-
-	if (draw.status !== "open" || draw.closeAt <= new Date()) {
-		throw conflict("Betting is closed for this draw");
 	}
 
 	const numbers = [
@@ -427,37 +401,63 @@ export const placeBets = async (
 	return result;
 };
 
-export const cancelBet = async (betId: string, meta: RequestMeta) => {
+export const cancelBet = async (
+	betId: string,
+	meta: RequestMeta,
+	playerInitiated = false,
+) => {
+	const cancellationFeePercent = playerInitiated
+		? (await getWalletTransactionLimits()).betCancelFeePercent
+		: 0;
+	// Settlement locks the draw before it updates the draw's bets. Use the same
+	// order here so a cancellation racing settlement cannot deadlock.
+	const [betSnapshot] = await db
+		.select({ drawId: bets.drawId })
+		.from(bets)
+		.where(eq(bets.id, betId))
+		.limit(1);
+	if (!betSnapshot) {
+		throw notFound("Bet not found");
+	}
 	const result = await db.transaction(async (tx) => {
-		const [existingBet] = await tx
-			.select()
-			.from(bets)
-			.where(eq(bets.id, betId))
-			.limit(1);
-
-		if (!existingBet) {
-			throw notFound("Bet not found");
-		}
-
-		if (existingBet.status !== "pending") {
-			throw conflict("Only pending bets can be cancelled");
-		}
-
 		const [draw] = await tx
 			.select()
 			.from(draws)
-			.where(eq(draws.id, existingBet.drawId))
+			.where(eq(draws.id, betSnapshot.drawId))
+			.for("update")
 			.limit(1);
 
 		if (!draw || draw.closeAt <= new Date() || draw.status !== "open") {
 			throw conflict("Bet cannot be cancelled after draw close");
 		}
 
+		const [existingBet] = await tx
+			.select()
+			.from(bets)
+			.where(eq(bets.id, betId))
+			.for("update")
+			.limit(1);
+
+		if (!existingBet) {
+			throw notFound("Bet not found");
+		}
+		if (existingBet.drawId !== draw.id) {
+			throw conflict("Bet draw changed; try again");
+		}
+		if (existingBet.status !== "pending") {
+			throw conflict("Only pending bets can be cancelled");
+		}
+		const cancellationFee = Math.floor(
+			(existingBet.amount * cancellationFeePercent) / 100,
+		);
+		const refundAmount = existingBet.amount - cancellationFee;
+
 		const [updatedBet] = await tx
 			.update(bets)
 			.set({
 				cancelledAt: new Date(),
 				cancelledByUserId: meta.actorUserId,
+				payout: refundAmount,
 				status: "cancelled",
 				updatedAt: new Date(),
 			})
@@ -471,7 +471,7 @@ export const cancelBet = async (betId: string, meta: RequestMeta) => {
 		const [updatedWallet] = await tx
 			.update(wallets)
 			.set({
-				balance: sql`${wallets.balance} + ${existingBet.amount}`,
+				balance: sql`${wallets.balance} + ${refundAmount}`,
 				updatedAt: new Date(),
 			})
 			.where(eq(wallets.userId, existingBet.userId))
@@ -484,10 +484,13 @@ export const cancelBet = async (betId: string, meta: RequestMeta) => {
 		const [ledgerEntry] = await tx
 			.insert(ledgerEntries)
 			.values({
-				amount: existingBet.amount,
+				amount: refundAmount,
 				balanceAfter: updatedWallet.balance,
 				createdByUserId: meta.actorUserId,
 				id: createId(),
+				note: cancellationFee > 0
+					? `Cancellation fee ${cancellationFee} MMK (${cancellationFeePercent}%)`
+					: null,
 				referenceId: betId,
 				referenceType: "bet",
 				type: "bet_refund",
@@ -501,13 +504,21 @@ export const cancelBet = async (betId: string, meta: RequestMeta) => {
 			entityId: betId,
 			entityType: "bet",
 			ipAddress: meta.ipAddress,
-			metadata: { amount: existingBet.amount },
+			metadata: {
+				amount: existingBet.amount,
+				cancellationFee,
+				cancellationFeePercent,
+				refundAmount,
+			},
 			userAgent: meta.userAgent,
 		}, tx);
 
 		return {
 			bet: updatedBet,
+			cancellationFee,
+			cancellationFeePercent,
 			ledgerEntry,
+			refundAmount,
 			wallet: updatedWallet,
 		};
 	});

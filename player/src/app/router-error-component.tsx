@@ -26,7 +26,6 @@ export function RouterErrorComponent({
 	return (
 		<div className="grid min-h-screen place-items-center bg-background px-5 text-foreground">
 			<div className="premium-card w-full max-w-md p-6 text-center">
-				<p className="premium-system-eyebrow">OB 2D / 3D</p>
 				<h1 className="mt-2 text-2xl font-bold">
 					{canRecover ? "App update ရှိနေပါတယ်" : "Something went wrong"}
 				</h1>

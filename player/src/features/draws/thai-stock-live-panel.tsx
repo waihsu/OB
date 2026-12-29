@@ -30,11 +30,12 @@ function LiveStat({ label, value }: { label: string; value: string }) {
 	);
 }
 
-const formatClockTime = (value: number) =>
-	new Intl.DateTimeFormat("en", {
+const formatClockTime = (value: number, language?: string) =>
+	new Intl.DateTimeFormat(language?.toLowerCase().startsWith("my") ? "my-MM" : "en-US", {
 		hour: "2-digit",
 		minute: "2-digit",
 		second: "2-digit",
+		timeZone: "Asia/Yangon",
 	}).format(value);
 
 const formatResultSlot = (value: string) => {
@@ -56,7 +57,7 @@ export function ThaiStockLivePanel({
 }: {
 	initialData?: ThaiStockLive;
 }) {
-	const { t } = useTranslation();
+	const { i18n, t } = useTranslation();
 	const [now, setNow] = useState(Date.now());
 	const live = useQuery({
 		queryFn: operationsApi.getThaiStockLive,
@@ -66,6 +67,7 @@ export function ThaiStockLivePanel({
 		staleTime: LIVE_REFRESH_MS,
 	});
 	const payload = live.data;
+	const hasLiveValue = Boolean(payload?.live.twod && payload.live.twod !== "--");
 	const refreshProgress = useMemo(() => {
 		if (!live.dataUpdatedAt) {
 			return 0;
@@ -106,17 +108,24 @@ export function ThaiStockLivePanel({
 				<div className="live-primary-tile">
 					<div className="flex items-center justify-between gap-3">
 						<div>
-							<div className="section-eyebrow">{t("draws.live.live2d")}</div>
 							<div className="mt-1 text-xs text-muted-foreground">
 								{t("draws.live.setSource")}
 							</div>
 						</div>
-						<div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-100">
-							<span className={["size-2 rounded-full bg-emerald-300", live.isFetching ? "animate-ping" : ""].join(" ")} />
+						<div className={["flex items-center gap-1.5 text-xs font-semibold", hasLiveValue ? "text-emerald-100" : "text-muted-foreground"].join(" ")}>
+							<span className={["size-2 rounded-full", hasLiveValue ? "bg-emerald-300" : "bg-muted-foreground", live.isFetching && hasLiveValue ? "animate-ping" : ""].join(" ")} />
 							<span>
-								{live.isFetching && payload
-									? t("draws.live.refreshing")
-									: t("draws.live.live")}
+								{live.isError && hasLiveValue
+									? t("draws.live.stale")
+									: live.isFetching && hasLiveValue
+										? t("draws.live.refreshing")
+										: hasLiveValue
+											? t("draws.live.live")
+											: live.isError
+												? t("draws.live.unavailable")
+												: live.isFetching
+													? t("draws.live.loading")
+													: t("draws.live.waiting")}
 							</span>
 						</div>
 					</div>
@@ -132,7 +141,7 @@ export function ThaiStockLivePanel({
 				<div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
 					<LiveStat label="SET" value={payload?.live.set ?? "--"} />
 					<LiveStat label={t("draws.live.value")} value={payload?.live.value ?? "--"} />
-					<LiveStat label={t("draws.live.checked")} value={formatClockTime(now)} />
+						<LiveStat label={t("draws.live.checked")} value={formatClockTime(now, i18n.resolvedLanguage ?? i18n.language)} />
 				</div>
 			</div>
 			{payload?.result.length ? (

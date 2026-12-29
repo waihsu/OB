@@ -82,6 +82,16 @@ const createScopedAuth = (input: {
 	socialProviders: input.socialProviders,
 	advanced: {
 		cookiePrefix: input.cookiePrefix,
+		defaultCookieAttributes:
+			env.NODE_ENV === "production"
+				? {
+					sameSite: "none",
+					secure: true,
+				}
+				: {
+					sameSite: "lax",
+					secure: false,
+				},
 	},
 	secret: env.BETTER_AUTH_SECRET,
 	trustedOrigins: input.expoClient

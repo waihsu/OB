@@ -2,18 +2,19 @@ export const statusClass = (status: string) => {
 	switch (status) {
 		case "open":
 		case "won":
-			return "bg-emerald-50 text-emerald-700 ring-emerald-600/20";
+			return "bg-emerald-300/10 text-emerald-100 ring-emerald-300/20";
 		case "pending":
 		case "draft":
-			return "bg-amber-50 text-amber-700 ring-amber-600/20";
+		case "result_pending_review":
+			return "bg-amber-300/10 text-amber-100 ring-amber-300/20";
 		case "resulted":
-			return "bg-blue-50 text-blue-700 ring-blue-600/20";
+			return "bg-teal-300/10 text-teal-100 ring-teal-300/20";
 		case "settled":
-			return "bg-violet-50 text-violet-700 ring-violet-600/20";
+			return "bg-violet-300/10 text-violet-100 ring-violet-300/20";
 		case "cancelled":
 		case "lost":
-			return "bg-rose-50 text-rose-700 ring-rose-600/20";
+			return "bg-rose-300/10 text-rose-100 ring-rose-300/20";
 		default:
-			return "bg-slate-50 text-slate-700 ring-slate-600/20";
+			return "bg-secondary text-muted-foreground ring-border";
 	}
 };

@@ -13,18 +13,18 @@ This setup uses Cloudflare Pages for the two Vite frontends and Cloudflare Worke
 Example public origins:
 
 ```txt
-https://player.hsuwai.space
-https://obadmin.hsuwai.space
-https://obapi.hsuwai.space
+https://ob-player.pages.dev
+https://ob-console.pages.dev
+https://ob-api.hsuwai.workers.dev
 ```
 
 Routing:
 
-- `obapi.hsuwai.space/*` is routed to the API Worker.
-- `player.hsuwai.space` stays attached to the player Pages project.
-- `obadmin.hsuwai.space` stays attached to the admin Pages project.
+- `ob-api.hsuwai.workers.dev/*` is routed to the API Worker.
+- `ob-player.pages.dev` stays attached to the player Pages project.
+- `ob-console.pages.dev` stays attached to the admin Pages project.
 
-Do not route `player.hsuwai.space/*` or `obadmin.hsuwai.space/*` to the API Worker, or the Worker will take over the frontend pages. The browser apps call the API through `VITE_SERVER_URL=https://obapi.hsuwai.space`.
+Do not route `ob-player.pages.dev/*` or `ob-console.pages.dev/*` to the API Worker, or the Worker will take over the frontend pages. The browser apps call the API through `VITE_SERVER_URL=https://ob-api.hsuwai.workers.dev`.
 
 ## API Worker
 
@@ -65,10 +65,10 @@ DATABASE_CONNECTION_TIMEOUT_MS=5000
 DATABASE_IDLE_TIMEOUT_MS=30000
 PGSSLMODE=require
 BETTER_AUTH_SECRET=replace-with-a-fresh-32-plus-character-secret
-BETTER_AUTH_URL=https://obapi.hsuwai.space
-CORS_ORIGINS=https://player.hsuwai.space,https://obadmin.hsuwai.space,https://obapi.hsuwai.space
-PLAYER_APP_URL=https://player.hsuwai.space
-CONSOLE_APP_URL=https://obadmin.hsuwai.space
+BETTER_AUTH_URL=https://ob-api.hsuwai.workers.dev
+CORS_ORIGINS=https://ob-player.pages.dev,https://ob-console.pages.dev,https://ob-api.hsuwai.workers.dev
+PLAYER_APP_URL=https://ob-player.pages.dev
+CONSOLE_APP_URL=https://ob-console.pages.dev
 RESEND_API_KEY=...
 RESEND_FROM_EMAIL=OB <no-reply@mail.hsuwai.space>
 UPLOADTHING_TOKEN=...
@@ -104,7 +104,7 @@ bun run deploy:server:worker
 After deployment:
 
 ```sh
-curl -f https://obapi.hsuwai.space/health/ready \
+curl -f https://ob-api.hsuwai.workers.dev/health/ready \
   -H "x-health-check-token: <HEALTH_CHECK_TOKEN>"
 ```
 
@@ -124,13 +124,13 @@ Both frontends have `wrangler.jsonc`:
 Before building either frontend, set the public API origin:
 
 ```sh
-VITE_SERVER_URL=https://obapi.hsuwai.space
+VITE_SERVER_URL=https://ob-api.hsuwai.workers.dev
 ```
 
 PowerShell:
 
 ```powershell
-$env:VITE_SERVER_URL="https://obapi.hsuwai.space"
+$env:VITE_SERVER_URL="https://ob-api.hsuwai.workers.dev"
 ```
 
 Deploy the player app:
@@ -148,6 +148,11 @@ bun run deploy:console:pages
 The repository deploy scripts publish both Pages projects with `--branch production`.
 Keep the Cloudflare Pages production branch for both `ob-player` and `ob-console`
 set to `production` so manual deploys and dashboard deploys behave the same way.
+The default project URLs are `https://ob-player.pages.dev` and
+`https://ob-console.pages.dev`; the Worker URL is
+`https://ob-api.hsuwai.workers.dev`. GitHub Actions uses the Worker URL as the
+default `VITE_SERVER_URL`, so the production variable is optional unless you
+intentionally want to override it.
 
 For Git-connected Cloudflare Pages projects, set these build settings in Cloudflare:
 
@@ -155,8 +160,8 @@ For Git-connected Cloudflare Pages projects, set these build settings in Cloudfl
 Build command: bun run build
 Build output directory: dist
 Root directory: player
-Custom domain: player.hsuwai.space
-Environment variable: VITE_SERVER_URL=https://obapi.hsuwai.space
+Custom domain: ob-player.pages.dev
+Environment variable: VITE_SERVER_URL=https://ob-api.hsuwai.workers.dev
 ```
 
 For the console project:
@@ -165,8 +170,8 @@ For the console project:
 Build command: bun run build
 Build output directory: dist
 Root directory: console
-Custom domain: obadmin.hsuwai.space
-Environment variable: VITE_SERVER_URL=https://obapi.hsuwai.space
+Custom domain: ob-console.pages.dev
+Environment variable: VITE_SERVER_URL=https://ob-api.hsuwai.workers.dev
 ```
 
 The tracked `_redirects` files keep TanStack Router routes working on refresh. The tracked `_headers` files add baseline browser security headers and long-lived cache headers for hashed assets.
@@ -196,7 +201,7 @@ VITE_DEMO_ADMIN_PASSWORD
 Recommended GitHub variables:
 
 ```txt
-VITE_SERVER_URL=https://obapi.hsuwai.space
+VITE_SERVER_URL=https://ob-api.hsuwai.workers.dev
 VITE_ENABLE_DEMO_LOGIN=true
 VITE_DEMO_PLAYER_EMAIL=demo.player@example.com
 VITE_DEMO_ADMIN_EMAIL=demo.admin@example.com
@@ -215,13 +220,13 @@ bun run lint
 bun run type-check
 bun run test
 bun run build
-curl -f https://obapi.hsuwai.space/health/ready \
+curl -f https://ob-api.hsuwai.workers.dev/health/ready \
   -H "x-health-check-token: <HEALTH_CHECK_TOKEN>"
 ```
 
 Then verify the browser apps:
 
-- Player login and wallet page can call `https://obapi.hsuwai.space`.
+- Player login and wallet page can call `https://ob-api.hsuwai.workers.dev`.
 - Console login can call `/api/console/auth/*` on the API origin.
 - Wallet proof upload returns a usable UploadThing URL.
 - SSE realtime status connects from both frontends.
@@ -232,10 +237,10 @@ The API has a best-effort in-app rate limiter, but Cloudflare edge rules should 
 
 Recommended WAF/rate-limit rules:
 
-- Challenge or rate limit `obapi.hsuwai.space/api/*auth*` by IP.
-- Rate limit `obapi.hsuwai.space/api/uploadthing*`.
-- Rate limit write-heavy player routes: `obapi.hsuwai.space/player/bets*` and `obapi.hsuwai.space/player/wallet-requests*`.
-- Protect admin write routes under `obapi.hsuwai.space/admin/*` with stricter IP, country, or managed challenge rules.
+- Challenge or rate limit `ob-api.hsuwai.workers.dev/api/*auth*` by IP.
+- Rate limit `ob-api.hsuwai.workers.dev/api/uploadthing*`.
+- Rate limit write-heavy player routes: `ob-api.hsuwai.workers.dev/player/bets*` and `ob-api.hsuwai.workers.dev/player/wallet-requests*`.
+- Protect admin write routes under `ob-api.hsuwai.workers.dev/admin/*` with stricter IP, country, or managed challenge rules.
 - Keep `GET /health` public, but call `/health/db` and `/health/ready` only with `x-health-check-token`.
 
 ## Common Failures

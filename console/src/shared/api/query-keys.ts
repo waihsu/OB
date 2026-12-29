@@ -26,5 +26,6 @@ export const queryKeys = {
 		filters
 			? (["wallet-requests", filters] as const)
 			: (["wallet-requests"] as const),
+	walletTransactionLimits: () => ["wallet-transaction-limits"] as const,
 	wallets: () => ["wallets"] as const,
 };

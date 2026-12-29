@@ -23,6 +23,7 @@ export type SelectedNumberLimitInfo = {
 
 export type BetSlipReviewStatus =
 	| "checking"
+	| "error"
 	| "empty"
 	| "invalid"
 	| "ready"

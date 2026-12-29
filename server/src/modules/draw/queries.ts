@@ -5,7 +5,14 @@ import { draws } from "../../database/schema/domain";
 export type DrawListFilters = {
 	limit?: number;
 	offset?: number;
-	status?: "draft" | "open" | "closed" | "resulted" | "settled" | "cancelled";
+	status?:
+		| "draft"
+		| "open"
+		| "closed"
+		| "result_pending_review"
+		| "resulted"
+		| "settled"
+		| "cancelled";
 };
 
 /**

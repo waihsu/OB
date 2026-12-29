@@ -17,8 +17,7 @@ export function HomeSidePanels({
 			<section className="premium-card p-4 sm:p-5">
 				<div className="flex items-start justify-between gap-3">
 					<div>
-						<div className="section-eyebrow">Tickets</div>
-						<h3 className="mt-1 text-base font-semibold">Pending tickets</h3>
+						<h3 className="text-base font-semibold">Pending tickets</h3>
 					</div>
 					<Link
 						className="text-xs font-semibold text-emerald-200 hover:text-emerald-100"
@@ -35,8 +34,7 @@ export function HomeSidePanels({
 			<section className="premium-card p-4 sm:p-5">
 				<div className="flex items-start justify-between gap-3">
 					<div>
-						<div className="section-eyebrow">Results</div>
-						<h3 className="mt-1 text-base font-semibold">Recent results</h3>
+						<h3 className="text-base font-semibold">Recent results</h3>
 					</div>
 					<Link
 						className="text-xs font-semibold text-emerald-200 hover:text-emerald-100"

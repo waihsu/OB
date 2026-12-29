@@ -11,6 +11,7 @@ import type {
 } from "@/entities/operations/types";
 import { queryKeys } from "@/shared/api/query-keys";
 import { getErrorMessage } from "../utils/user-formatters";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 export function ProfileControls({
 	canManage,
@@ -19,6 +20,7 @@ export function ProfileControls({
 	canManage: boolean;
 	user: AdminUser;
 }) {
+	const { t } = useAdminI18n();
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
 	const [role, setRole] = useState<UserRole>(user.role ?? "viewer");
@@ -29,15 +31,15 @@ export function ProfileControls({
 			await queryClient.invalidateQueries({ queryKey: queryKeys.users() });
 			await queryClient.invalidateQueries({ queryKey: queryKeys.profiles() });
 			showToast({
-				message: `${user.name} is ${status} as ${role}.`,
-				title: "Access updated",
+				message: t("{{name}} is {{status}} as {{role}}.", { name: user.name, status: t(status), role: t(role) }),
+				title: t("Access updated"),
 				tone: "success",
 			});
 		},
 		onError: (error) => {
 			showToast({
 				message: getErrorMessage(error),
-				title: "Access update failed",
+				title: t("Access update failed"),
 				tone: "error",
 			});
 		},
@@ -51,9 +53,9 @@ export function ProfileControls({
 				onChange={(event) => setRole(event.target.value as UserRole)}
 				value={role}
 			>
-				<option value="viewer">viewer</option>
-				<option value="operator">operator</option>
-				<option value="admin">admin</option>
+				<option value="viewer">{t("viewer")}</option>
+				<option value="operator">{t("operator")}</option>
+				<option value="admin">{t("admin")}</option>
 			</select>
 			<select
 				className="h-8 rounded-sm border border-white/10 bg-black/25 px-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
@@ -61,9 +63,9 @@ export function ProfileControls({
 				onChange={(event) => setStatus(event.target.value as ProfileStatus)}
 				value={status}
 			>
-				<option value="inactive">inactive</option>
-				<option value="active">active</option>
-				<option value="suspended">suspended</option>
+				<option value="inactive">{t("inactive")}</option>
+				<option value="active">{t("active")}</option>
+				<option value="suspended">{t("suspended")}</option>
 			</select>
 			<Button
 				disabled={!canManage || saveProfile.isPending}
@@ -83,7 +85,7 @@ export function ProfileControls({
 				) : (
 					<Save className="size-4" />
 				)}
-				<span>Save</span>
+				<span>{t("Save")}</span>
 			</Button>
 			{saveProfile.isError ? (
 				<div className="text-xs text-destructive">

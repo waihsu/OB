@@ -1,4 +1,4 @@
-export type WalletSection = "accounts" | "adjust" | "ledger" | "requests";
+export type WalletSection = "adjust" | "ledger" | "requests";
 export type WalletReviewDecision = "approve" | "reject";
 
 export const walletSections: Array<{
@@ -10,11 +10,6 @@ export const walletSections: Array<{
 		description: "Approve deposits and withdrawals",
 		label: "Requests",
 		value: "requests",
-	},
-	{
-		description: "Manage player-facing payment numbers",
-		label: "Payment accounts",
-		value: "accounts",
 	},
 	{
 		description: "Manual credit and debit tools",

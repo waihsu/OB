@@ -37,7 +37,6 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
 				</div>
 
 				<section className="premium-card p-5">
-					<div className="section-eyebrow">OB 2D / 3D</div>
 					<h1 className="type-title mt-2 font-semibold">{title}</h1>
 					<p className="mt-2 text-sm text-muted-foreground">
 						{t("legal.lastUpdated", { date: t("legal.updatedAt") })}

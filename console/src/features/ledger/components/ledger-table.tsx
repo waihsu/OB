@@ -86,7 +86,7 @@ export function LedgerTable({
 										{formatAmount(entry.balanceAfter)}
 									</td>
 									<td className="px-4 py-4">
-										<div className="max-w-72 truncate text-sky-200/90">
+										<div className="max-w-72 truncate text-emerald-200">
 											{entry.userId}
 										</div>
 										{entry.createdByUserId ? (

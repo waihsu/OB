@@ -35,6 +35,7 @@ export function BetSlipFields({
 	reviewMessage,
 	reviewStatus,
 	selectedNumbers,
+	selectedDrawSummary,
 	totalStake,
 	warnings,
 }: {
@@ -56,6 +57,7 @@ export function BetSlipFields({
 	reviewMessage: string;
 	reviewStatus: BetSlipReviewStatus;
 	selectedNumbers: string[];
+	selectedDrawSummary: string | null;
 	totalStake: number;
 	warnings: string[];
 }) {
@@ -70,7 +72,7 @@ export function BetSlipFields({
 	const reviewTone =
 		reviewStatus === "valid"
 			? "valid"
-			: reviewStatus === "invalid"
+			: reviewStatus === "invalid" || reviewStatus === "error"
 				? "invalid"
 				: "neutral";
 	const ReviewIcon = reviewStatus === "valid" ? ShieldCheck : AlertTriangle;
@@ -104,25 +106,30 @@ export function BetSlipFields({
 	}, [selectedNumbers.length]);
 
 	return (
-		<div className="space-y-4">
+		<div className="ob-bet-slip space-y-4">
 			{lastReceipt ? (
 				<BetSuccessReceipt onDismiss={dismissReceipt} receipt={lastReceipt} />
 			) : null}
-			<div className="bet-slip-command-panel">
-				<div className="bet-slip-command-head">
+			<div className="ob-slip-stake-panel">
+				<div className="ob-slip-stake-head">
 					<div>
-						<span className="section-eyebrow">{t("bets.slip.betSlip")}</span>
 						<strong>{t("bets.slip.amountPerNumber")}</strong>
 					</div>
-					<div className={`mobile-bet-slip-review-pill mobile-bet-slip-review-pill-${reviewTone}`}>
+				<div className={`ob-slip-review-status ob-slip-review-status-${reviewTone}`}>
 						{reviewStatus === "valid"
 							? t("bets.review.readyShort")
+							: reviewStatus === "error"
+								? t("bets.review.retryShort")
 							: reviewStatus === "invalid"
 								? t("bets.review.invalidShort")
 								: t("bets.review.needsReviewShort")}
 					</div>
 				</div>
-				<label className="bet-slip-amount-field">
+				{selectedDrawSummary ? (
+					<p className="mt-2 text-xs text-muted-foreground">{selectedDrawSummary}</p>
+				) : null}
+				<label className="ob-slip-amount-field">
+					<span className="sr-only">{t("bets.slip.amountPerNumber")}</span>
 					<input
 						className="input-premium numeric"
 						inputMode="numeric"
@@ -145,7 +152,7 @@ export function BetSlipFields({
 				/>
 			</div>
 
-			<div className="bet-slip-exposure-grid">
+			<div className="ob-slip-summary-grid">
 				<StatTile
 					className="min-h-16 gap-3 p-3"
 					icon={CheckCircle2}
@@ -162,7 +169,7 @@ export function BetSlipFields({
 				/>
 			</div>
 
-			<div className="bet-slip-ticket-scroll" ref={wrapperRef}>
+			<div className="ob-slip-numbers" ref={wrapperRef}>
 				<SelectedNumbers numbers={selectedNumbers} onRemove={onNumberRemove} />
 
 				<NumberLimitHints
@@ -172,9 +179,9 @@ export function BetSlipFields({
 				/>
 			</div>
 
-			<div className={`bet-slip-review-card bet-slip-review-card-${reviewTone}`}>
+			<div className={`ob-slip-review-card ob-slip-review-card-${reviewTone}`}>
 				<div className="flex items-start gap-3">
-					<div className="bet-slip-review-icon">
+					<div className="ob-slip-review-icon">
 						{isReviewing ? (
 							<Loader2 className="size-4 animate-spin" />
 						) : (
@@ -227,6 +234,8 @@ export function BetSlipFields({
 						<span>
 							{reviewStatus === "valid"
 								? t("bets.review.recheck")
+								: reviewStatus === "error"
+									? t("bets.review.retry")
 								: t("bets.review.action")}
 						</span>
 					</Button>
@@ -242,7 +251,7 @@ export function BetSlipFields({
 			</div>
 
 			<Button
-				className="bet-slip-submit-button h-12 w-full"
+				className="ob-slip-submit h-12 w-full"
 				disabled={isSubmitDisabled}
 				type="submit"
 			>

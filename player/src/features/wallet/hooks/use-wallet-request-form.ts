@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DEFAULT_WALLET_TRANSACTION_LIMITS } from "shared";
 import { useToast } from "@/components/toast-context";
 import { operationsApi } from "@/entities/operations/api";
 import type {
@@ -10,13 +11,13 @@ import type {
 	WalletRequestType,
 } from "@/entities/operations/types";
 import { queryKeys } from "@/shared/api/query-keys";
+import { isMyanmarPhone, normalizeMyanmarPhone, sanitizeMyanmarPhoneInput } from "shared";
 import {
 	createClientIdempotencyKey,
 	formatAmount,
 	getErrorMessage,
 	isPaymentReferenceLast6,
 	isPaymentAccountReady,
-	MIN_DEPOSIT_AMOUNT,
 	normalizePaymentReferenceLast6,
 	paymentMethodLabel,
 } from "../utils/wallet-formatters";
@@ -30,6 +31,11 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 		queryFn: operationsApi.getPaymentAccounts,
 		queryKey: queryKeys.paymentAccounts(),
 	});
+	const walletLimitsQuery = useQuery({
+		queryFn: operationsApi.getWalletTransactionLimits,
+		queryKey: queryKeys.walletTransactionLimits(),
+	});
+	const walletLimits = walletLimitsQuery.data ?? DEFAULT_WALLET_TRANSACTION_LIMITS;
 	const [type, setType] = useState<WalletRequestType>("deposit");
 	const [paymentAccountId, setPaymentAccountId] = useState("");
 	const [depositPaymentMethod, setDepositPaymentMethod] =
@@ -46,8 +52,36 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 	const [lastSubmittedType, setLastSubmittedType] =
 		useState<WalletRequestType | null>(null);
 	const [feedback, setFeedback] = useState<string | null>(null);
+	const requestSubmitLockRef = useRef(false);
+	const requestIdempotencyRef = useRef<{ key: string; signature: string } | null>(null);
 	const [uploadProgress, setUploadProgress] = useState(0);
 	const [isUploading, setIsUploading] = useState(false);
+	const clearTransferDetails = () => {
+		setSenderAccountName("");
+		setSenderPhone("");
+		setPaymentReference("");
+		setPaymentProofUrl("");
+		setPaymentProofKey("");
+		setNote("");
+		setFeedback(null);
+		setUploadProgress(0);
+	};
+	const changeRequestType = (nextType: WalletRequestType) => {
+		if (nextType !== type) clearTransferDetails();
+		setType(nextType);
+	};
+	const changeDepositMethod = (method: WalletPaymentMethod) => {
+		if (method !== depositPaymentMethod) clearTransferDetails();
+		setDepositPaymentMethod(method);
+	};
+	const resetRequest = () => {
+		clearTransferDetails();
+		setAmount("1000");
+		setPaymentAccountId("");
+		setDepositPaymentMethod("kpay");
+		setWithdrawalPaymentMethod("kpay");
+		setType("deposit");
+	};
 	const availableAccounts = useMemo(
 		() => (paymentAccounts.data?.accounts ?? []).filter(isPaymentAccountReady),
 		[paymentAccounts.data],
@@ -63,22 +97,28 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 	const isCashDeposit = type === "deposit" && depositPaymentMethod === "cash";
 	const receiverReady = isCashDeposit || Boolean(receiver);
 	const numericAmount = Number(amount);
-	const hasMinimumDeposit = numericAmount >= MIN_DEPOSIT_AMOUNT;
+	const hasMinimumDeposit = numericAmount >= walletLimits.depositMin;
 	const hasValidPaymentReference = isPaymentReferenceLast6(paymentReference);
+	const hasValidSenderPhone = isMyanmarPhone(senderPhone);
+	const requestMinimum = type === "deposit" ? walletLimits.depositMin : walletLimits.withdrawalMin;
+	const requestMaximum = type === "deposit" ? walletLimits.depositMax : walletLimits.withdrawalMax;
 	const canSubmit =
 		numericAmount > 0 &&
 		(type === "deposit"
 			? hasMinimumDeposit &&
+				numericAmount <= walletLimits.depositMax &&
 				(isCashDeposit ||
 					(receiverReady &&
 						Boolean(senderAccountName.trim()) &&
-						Boolean(senderPhone.trim()) &&
+					hasValidSenderPhone &&
 						hasValidPaymentReference &&
 						Boolean(paymentProofKey.trim())))
-			: numericAmount <= availableBalance &&
+			: numericAmount >= walletLimits.withdrawalMin &&
+				numericAmount <= walletLimits.withdrawalMax &&
+				numericAmount <= availableBalance &&
 				Boolean(withdrawalPaymentMethod) &&
 				Boolean(senderAccountName.trim()) &&
-				Boolean(senderPhone.trim()));
+				hasValidSenderPhone);
 	const groupedAccounts = useMemo(() => {
 		const groups = new Map<Exclude<WalletPaymentMethod, "cash">, PaymentAccount[]>();
 
@@ -105,6 +145,7 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 	const createRequest = useMutation({
 		mutationFn: operationsApi.createWalletRequest,
 		onSuccess: async () => {
+			requestIdempotencyRef.current = null;
 			setLastSubmittedType(type);
 			setType("deposit");
 			setAmount("1000");
@@ -137,6 +178,9 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 				title: t("wallet.toast.requestFailedTitle"),
 				tone: "error",
 			});
+		},
+		onSettled: () => {
+			requestSubmitLockRef.current = false;
 		},
 	});
 
@@ -171,6 +215,7 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 	};
 
 	const submitRequest = () => {
+		if (requestSubmitLockRef.current || createRequest.isPending) return;
 		setFeedback(null);
 
 		if (type === "deposit") {
@@ -185,9 +230,10 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 				return;
 			}
 
-			if (!numericAmount || numericAmount < MIN_DEPOSIT_AMOUNT) {
-				const message = t("wallet.toast.minimumDeposit", {
-					amount: formatAmount(MIN_DEPOSIT_AMOUNT),
+			if (!numericAmount || numericAmount < walletLimits.depositMin || numericAmount > walletLimits.depositMax) {
+				const message = t("wallet.toast.amountOutOfRange", {
+					amount: formatAmount(walletLimits.depositMin),
+					max: formatAmount(walletLimits.depositMax),
 				});
 				setFeedback(message);
 				showToast({
@@ -206,6 +252,12 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 					title: t("wallet.toast.detailsIncompleteTitle"),
 					tone: "error",
 				});
+				return;
+			}
+			if (!isCashDeposit && senderPhone.trim() && !hasValidSenderPhone) {
+				const message = t("wallet.form.phoneInvalid");
+				setFeedback(message);
+				showToast({ message, title: t("wallet.toast.detailsIncompleteTitle"), tone: "error" });
 				return;
 			}
 
@@ -230,9 +282,18 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 				});
 				return;
 			}
+			if (!hasValidSenderPhone) {
+				const message = t("wallet.form.phoneInvalid");
+				setFeedback(message);
+				showToast({ message, title: t("wallet.toast.recipientRequiredTitle"), tone: "error" });
+				return;
+			}
 
-			if (!numericAmount || numericAmount <= 0) {
-				const message = t("wallet.toast.invalidAmount");
+			if (!numericAmount || numericAmount < walletLimits.withdrawalMin || numericAmount > walletLimits.withdrawalMax) {
+				const message = t("wallet.toast.amountOutOfRange", {
+					amount: formatAmount(walletLimits.withdrawalMin),
+					max: formatAmount(walletLimits.withdrawalMax),
+				});
 				setFeedback(message);
 				showToast({
 					message,
@@ -256,17 +317,28 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 			}
 		}
 
-		createRequest.mutate({
+		const request = {
 			amount: Number(amount),
-			idempotencyKey: createClientIdempotencyKey(),
 			note: note.trim() || undefined,
 		paymentAccountId: isCashDeposit ? undefined : receiver?.id,
 			paymentMethod: paymentMethod,
 			paymentProofKey: paymentProofKey.trim() || undefined,
 			paymentReference: paymentReference.trim() || undefined,
 			senderAccountName: senderAccountName.trim() || undefined,
-			senderPhone: senderPhone.trim() || undefined,
+			senderPhone: normalizeMyanmarPhone(senderPhone),
 			type,
+		};
+		const signature = JSON.stringify(request);
+		if (requestIdempotencyRef.current?.signature !== signature) {
+			requestIdempotencyRef.current = {
+				key: createClientIdempotencyKey(),
+				signature,
+			};
+		}
+		requestSubmitLockRef.current = true;
+		createRequest.mutate({
+			...request,
+			idempotencyKey: requestIdempotencyRef.current.key,
 		});
 	};
 
@@ -277,6 +349,10 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 
 	return {
 		amount,
+		hasDraft:
+			type !== "deposit" || amount !== "1000" || Boolean(note.trim()) ||
+			Boolean(senderAccountName.trim()) || Boolean(senderPhone.trim()) ||
+			Boolean(paymentReference) || Boolean(paymentProofKey),
 		canSubmit,
 		createRequest,
 		feedback,
@@ -286,6 +362,10 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 		numericAmount,
 		paymentAccountId,
 		paymentAccounts,
+		walletLimits,
+		walletLimitsQuery,
+		requestMinimum,
+		requestMaximum,
 		paymentProofUrl,
 		paymentProofKey,
 		paymentReference,
@@ -296,21 +376,29 @@ export function useWalletRequestForm(availableBalance = Number.POSITIVE_INFINITY
 		senderAccountName,
 		senderPhone,
 		setAmount,
+		resetRequest,
 		setNote,
 		setPaymentAccountId: (value: string) => {
+			if (value !== paymentAccountId) clearTransferDetails();
 			setPaymentAccountId(value);
 			const account = availableAccounts.find((item) => item.id === value);
-			if (account) setDepositPaymentMethod(account.method);
+			if (account && account.method !== depositPaymentMethod) {
+				clearTransferDetails();
+				setDepositPaymentMethod(account.method);
+			}
 		},
-		setDepositPaymentMethod,
-		setWithdrawalPaymentMethod,
+		setDepositPaymentMethod: changeDepositMethod,
+		setWithdrawalPaymentMethod: (method: Exclude<WalletPaymentMethod, "cash">) => {
+			if (method !== withdrawalPaymentMethod) clearTransferDetails();
+			setWithdrawalPaymentMethod(method);
+		},
 		selectedDepositPaymentMethod: depositPaymentMethod,
 		selectedWithdrawalPaymentMethod: withdrawalPaymentMethod,
 		setPaymentReference: (value: string) =>
 			setPaymentReference(normalizePaymentReferenceLast6(value)),
 		setSenderAccountName,
-		setSenderPhone,
-		setType,
+		setSenderPhone: (value: string) => setSenderPhone(sanitizeMyanmarPhoneInput(value)),
+		setType: changeRequestType,
 		submit,
 		submitRequest,
 		type,

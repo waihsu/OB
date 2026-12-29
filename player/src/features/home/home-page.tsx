@@ -29,6 +29,7 @@ export function HomePage() {
 			thaiStockLive={thaiStockLive}
 			thaiStockLiveRefreshing={thaiStockLiveQuery.isFetching}
 			thaiStockLiveUpdatedAt={thaiStockLiveQuery.dataUpdatedAt}
+			thaiStockLiveError={thaiStockLiveQuery.isError}
 			wonBetCount={wonBetCount}
 		/>
 	);

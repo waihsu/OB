@@ -13,8 +13,8 @@
 
   /* Typographic scale for operators (dense, readable) */
   --text-micro: 0.625rem; /* 10px */
-  --text-xs: 0.6875rem; /* 11px */
-  --text-sm: 0.8125rem; /* 13px */
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.875rem; /* 14px */
   --text-md: 0.875rem; /* 14px */
   --text-lg: 1rem; /* 16px */
   --text-xl: 1.125rem; /* 18px */
@@ -25,9 +25,9 @@
   --leading-body: 1.42;
 
   /* Container sizes (dense) */
-  --control-height-sm: 26px;
-  --control-height: 32px;
-  --control-height-lg: 40px;
+  --control-height-sm: 36px;
+  --control-height: 40px;
+  --control-height-lg: 44px;
 
   /* Motion - slightly snappier for operator micro-interactions */
   --motion-fast: 160ms;
@@ -47,13 +47,13 @@
   --space-xl: 16px;
 
   /* Table - trading/terminal density */
-  --table-row-height: 30px;
+  --table-row-height: 40px;
   --table-font-size: var(--text-xs);
 
   /* Borders */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
 }
 
 /* Dark overrides (body gets .dark from index.css) */
@@ -63,20 +63,20 @@
 }
 
 /* Utility: High density mode for trading-like tables */
-.html[data-density="compact"] {
-  --table-row-height: 30px;
+html[data-density="compact"] {
+  --table-row-height: 40px;
   --table-font-size: var(--text-xs);
 }
 
 /* Core layout helpers */
 :root {
-  --top-nav-height: 48px;
-  --sidebar-width: 224px;
+  --top-nav-height: 64px;
+  --sidebar-width: 256px;
 }
 
 /* Focus styles (high contrast, visible) */
 :root {
-  --focus-ring: 3px solid rgba(99, 102, 241, 0.14);
+  --focus-ring: 3px solid rgba(34, 200, 117, 0.48);
 }
 
 @media (max-width: 767px) {
@@ -119,7 +119,7 @@
   top: 0;
   z-index: 30;
   backdrop-filter: blur(6px);
-  background: rgba(13, 20, 32, 0.94);
+  background: color-mix(in srgb, var(--card) 96%, transparent);
   border-bottom: 1px solid var(--border);
   padding: 8px 12px;
   white-space: nowrap;
@@ -140,7 +140,7 @@
   position: sticky;
   left: 0;
   z-index: 20;
-  background: rgba(13, 20, 32, 0.96);
+  background: var(--card);
 }
 
 /* Dense controls */

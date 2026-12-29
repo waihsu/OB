@@ -9,7 +9,7 @@ export function StatTile({
 }) {
 	return (
 		<div className="rounded-sm border border-white/10 bg-white/[0.035] px-3 py-3">
-			<div className="text-xs uppercase text-sky-200/80">{label}</div>
+			<div className="text-xs uppercase text-muted-foreground">{label}</div>
 			<div className="ops-value mt-1 font-semibold">{value}</div>
 			{detail ? (
 				<div className="mt-1 text-xs text-muted-foreground">{detail}</div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { LedgerEntry, LedgerFilters } from "@/entities/operations/types";
 import { formatAmount, formatDateTime } from "../utils/wallet-formatters";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 export function LedgerFiltersForm({
 	filters,
@@ -12,6 +13,7 @@ export function LedgerFiltersForm({
 	filters: LedgerFilters;
 	onChange: (filters: LedgerFilters) => void;
 }) {
+	const { t } = useAdminI18n();
 	const [userId, setUserId] = useState(filters.userId ?? "");
 
 	const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -25,12 +27,12 @@ export function LedgerFiltersForm({
 				<input
 					className="h-10 rounded-md border bg-background px-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
 					onChange={(event) => setUserId(event.target.value)}
-					placeholder="Filter ledger by user id"
+					placeholder={t("Filter ledger by user id")}
 					value={userId}
 				/>
 				<Button type="submit" variant="outline">
 					<Search className="size-4" />
-					<span>Filter</span>
+					<span>{t("Filter")}</span>
 				</Button>
 			</div>
 		</form>
@@ -44,11 +46,12 @@ export function LedgerTable({
 	isLoading: boolean;
 	rows: LedgerEntry[];
 }) {
+	const { t } = useAdminI18n();
 	if (isLoading) {
 		return (
 			<div className="flex items-center gap-2 rounded-md border bg-card p-4 text-sm text-muted-foreground">
 				<Loader2 className="size-4 animate-spin" />
-				<span>Loading ledger</span>
+				<span>{t("Loading ledger")}</span>
 			</div>
 		);
 	}
@@ -56,7 +59,7 @@ export function LedgerTable({
 	if (rows.length === 0) {
 		return (
 			<div className="rounded-md border bg-card p-8 text-center text-sm text-muted-foreground">
-				No ledger entries found.
+				{t("No ledger entries found.")}
 			</div>
 		);
 	}
@@ -64,19 +67,19 @@ export function LedgerTable({
 	return (
 		<section className="ops-card overflow-hidden">
 			<div className="border-b px-4 py-3">
-				<h2 className="text-sm font-semibold">Ledger</h2>
+				<h2 className="text-sm font-semibold">{t("Ledger")}</h2>
 			</div>
 			<div className="overflow-x-auto">
 				<table className="table-sticky w-full text-left text-sm">
 					<thead className="text-xs uppercase text-muted-foreground">
 						<tr>
-							<th className="px-4 py-3 font-medium">Type</th>
-							<th className="px-4 py-3 font-medium">Amount</th>
-							<th className="px-4 py-3 font-medium">Balance after</th>
-							<th className="px-4 py-3 font-medium">User</th>
-							<th className="px-4 py-3 font-medium">Reference</th>
-							<th className="px-4 py-3 font-medium">Created</th>
-							<th className="px-4 py-3 font-medium">Note</th>
+							<th className="px-4 py-3 font-medium">{t("Type")}</th>
+							<th className="px-4 py-3 font-medium">{t("Amount")}</th>
+							<th className="px-4 py-3 font-medium">{t("Balance after")}</th>
+							<th className="px-4 py-3 font-medium">{t("User")}</th>
+							<th className="px-4 py-3 font-medium">{t("Reference")}</th>
+							<th className="px-4 py-3 font-medium">{t("Created")}</th>
+							<th className="px-4 py-3 font-medium">{t("Note")}</th>
 						</tr>
 					</thead>
 					<tbody>

@@ -1,0 +1,1589 @@
+/* Quiet Market Desk: a shared visual language for every Player route. */
+.player-app-shell {
+  --app-canvas: var(--ob-canvas);
+  --app-surface: var(--ob-surface);
+  --app-raised: var(--ob-surface-raised);
+  --app-ink: var(--ob-text);
+  --app-quiet: var(--ob-text-muted);
+  --app-line: var(--ob-border);
+  min-height: 100dvh;
+  color: var(--app-ink);
+  background: var(--app-canvas);
+}
+
+.player-app-shell .player-topbar {
+  border-bottom: 1px solid var(--ob-border);
+  background: color-mix(in srgb, var(--ob-canvas) 96%, transparent);
+  box-shadow: none;
+  backdrop-filter: blur(12px);
+}
+
+.player-app-shell .player-topbar > div {
+  min-height: 4rem;
+  max-width: 82rem;
+}
+
+.player-app-shell .player-desktop-nav,
+.player-app-shell .player-mobile-nav-inner,
+.player-app-shell .player-brand-mark,
+.player-app-shell .player-balance-chip,
+.player-app-shell .player-avatar-chip {
+  border: 1px solid var(--ob-border);
+  background: var(--ob-surface);
+  box-shadow: none;
+}
+
+.player-app-shell .player-desktop-nav {
+  gap: 0.125rem;
+  border-radius: 0.75rem;
+  padding: 0.25rem;
+}
+
+.player-app-shell .player-nav-link {
+  min-height: 2.75rem;
+  border-radius: 0.5rem;
+  color: var(--ob-text-muted);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.player-app-shell .player-nav-link:hover {
+  transform: none;
+  background: var(--ob-surface-raised);
+  color: var(--ob-text);
+}
+
+.player-app-shell .player-nav-link-active,
+.player-app-shell .player-mobile-nav-link-active {
+  color: var(--ob-action-text);
+}
+
+.player-app-shell .player-nav-active-pill,
+.player-app-shell .player-mobile-nav-active-pill {
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--ob-action);
+  box-shadow: none;
+}
+
+.player-app-shell .player-mobile-nav {
+  padding-top: 0.5rem;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ob-canvas) 97%, transparent) 28%);
+  backdrop-filter: blur(12px);
+}
+
+.player-app-shell .player-mobile-nav-inner {
+  border-radius: 1rem;
+  padding: 0.25rem;
+}
+
+.player-app-shell .player-mobile-nav-link {
+  min-height: 3.25rem;
+  border-radius: 0.75rem;
+  color: var(--ob-text-muted);
+  font-size: 0.75rem;
+}
+
+.player-app-shell .player-mobile-nav-link-active {
+  color: var(--ob-action-text);
+}
+
+.player-app-shell .player-app-main {
+  width: min(100%, 82rem);
+  padding-top: clamp(1rem, 2.2vw, 1.75rem);
+}
+
+.player-app-shell .premium-card,
+.player-app-shell .premium-panel,
+.player-app-shell .premium-side-card,
+.player-app-shell .surface-header,
+.player-app-shell .stats-panel,
+.player-app-shell .metric-tile,
+.player-app-shell .premium-system-card,
+.player-app-shell .draws-board-card,
+.player-app-shell .wallet-request-form,
+.player-app-shell .wallet-request-table,
+.player-app-shell .ob-bet-main,
+.player-app-shell .ob-bet-slip-desktop {
+  border-color: var(--ob-border) !important;
+  border-radius: var(--ob-radius-card) !important;
+  background: var(--ob-surface) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.player-app-shell .premium-panel,
+.player-app-shell .metric-tile,
+.player-app-shell .premium-stat-tile,
+.player-app-shell .draw-stat-tile,
+.player-app-shell .wallet-request-row,
+.player-app-shell .wallet-request-detail,
+.player-app-shell .bet-history-row,
+.player-app-shell .bet-draw-summary,
+.player-app-shell .draw-info-card {
+  border-color: var(--ob-border) !important;
+  background: var(--ob-surface-raised) !important;
+  box-shadow: none !important;
+}
+
+.player-app-shell .premium-card-header,
+.player-app-shell .premium-system-card-header,
+.player-app-shell .wallet-request-table-header {
+  border-color: var(--ob-border);
+  background: transparent;
+}
+
+.player-app-shell .section-eyebrow,
+.player-app-shell .premium-system-eyebrow {
+  color: var(--ob-text-muted);
+  letter-spacing: 0.045em;
+}
+
+.player-app-shell .input-premium,
+.player-app-shell input:not([type="checkbox"]):not([type="radio"]),
+.player-app-shell select,
+.player-app-shell textarea {
+  border-color: var(--ob-border);
+  border-radius: var(--ob-radius-control);
+  background-color: var(--ob-surface-raised);
+  color: var(--ob-text);
+  box-shadow: none;
+}
+
+.player-app-shell input::placeholder,
+.player-app-shell textarea::placeholder {
+  color: var(--ob-text-muted);
+  opacity: 0.9;
+}
+
+.player-app-shell :is(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--ob-live);
+  outline-offset: 2px;
+}
+
+.player-app-shell .ob-market-card,
+.player-app-shell .market-brief-panel,
+.player-app-shell .premium-hero {
+  border-color: var(--ob-border) !important;
+  border-radius: var(--ob-radius-sheet) !important;
+  background: var(--ob-surface) !important;
+  color: var(--ob-text);
+  box-shadow: none !important;
+}
+
+.player-app-shell .premium-hero::before,
+.player-app-shell .premium-hero::after {
+  display: none;
+}
+
+.player-app-shell .ob-market-card {
+  padding: clamp(1rem, 2.4vw, 1.75rem);
+}
+
+.player-app-shell .ob-live-digit-card,
+.player-app-shell .live-digit-card {
+  border-color: var(--ob-border) !important;
+  border-radius: 0.75rem;
+  background: var(--ob-surface-raised) !important;
+}
+
+.player-app-shell .ob-live-digit-glyph,
+.player-app-shell .live-digit-glyph {
+  color: var(--ob-text) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-app-shell :is(.wallet-amount-field, .wallet-method-grid, .wallet-request-form-body) {
+  color: var(--ob-text);
+}
+
+.player-app-shell .wallet-summary-card,
+.player-app-shell .wallet-proof-upload {
+  border-color: var(--ob-border);
+  border-radius: var(--ob-radius-control);
+  background: var(--ob-surface-raised);
+  box-shadow: none;
+}
+
+.player-app-shell .numeric,
+.player-app-shell .tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@media (max-width: 767px) {
+  .player-app-shell .player-topbar > div {
+    min-height: 3.75rem;
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+
+  .player-app-shell .player-brand-mark {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .player-app-shell .player-topbar .player-balance-chip {
+    max-width: 7.25rem;
+    padding: 0.5rem 0.625rem;
+    font-size: 0.875rem;
+  }
+
+  .player-app-shell .player-mobile-nav-inner {
+    max-width: 30rem;
+  }
+
+  .player-app-shell .player-app-main {
+    padding-inline: 0.875rem;
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+
+  .player-app-shell .premium-card,
+  .player-app-shell .surface-header,
+  .player-app-shell .premium-system-card {
+    border-radius: 0.75rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-app-shell *,
+  .player-app-shell *::before,
+  .player-app-shell *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+.auth-shell {
+  min-height: 100dvh;
+  background: var(--ob-canvas);
+  color: var(--ob-text);
+}
+
+.auth-shell::before,
+.auth-shell::after {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.auth-shell-grid {
+  width: min(100%, 80rem);
+}
+
+.auth-hero {
+  border-color: var(--ob-border);
+  background: var(--ob-canvas);
+}
+
+.auth-card,
+.auth-info-card,
+.auth-requirements-card,
+.auth-consent-card,
+.auth-demo-card {
+  border-color: var(--ob-border) !important;
+  border-radius: var(--ob-radius-sheet) !important;
+  background: var(--ob-surface) !important;
+  color: var(--ob-text);
+  box-shadow: var(--ob-shadow-raised) !important;
+  backdrop-filter: none !important;
+}
+
+.auth-card-header {
+  border-color: var(--ob-border);
+}
+
+.auth-shell .input-premium,
+.auth-shell input {
+  min-height: 2.875rem;
+  border-color: var(--ob-border);
+  background: var(--ob-surface-raised);
+  color: var(--ob-text);
+}
+
+@media (max-width: 767px) {
+  .auth-hero {
+    padding: 1.5rem 1rem 0.75rem;
+  }
+
+  .auth-hero-body {
+    display: none;
+  }
+
+  .auth-form-stage {
+    padding: 1rem;
+  }
+}
+
+/* Make every support shortcut visible and comfortably tappable on mobile. */
+@media (max-width: 767px) {
+  .player-app-shell .support-quick-replies {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .player-app-shell .support-quick-reply {
+    min-width: 0;
+    min-height: 2.75rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-radius: var(--ob-radius-control);
+    padding: 0.375rem 0.5rem;
+    line-height: 1.25;
+  }
+}
+
+.player-app-shell .live-market-card,
+.player-app-shell .live-stat-card,
+.player-app-shell .live-result-tile {
+  border-color: var(--ob-border) !important;
+  border-radius: var(--ob-radius-control);
+  background: var(--ob-surface) !important;
+  box-shadow: none !important;
+}
+
+.player-app-shell .live-market-header {
+  border-color: var(--ob-border);
+  background: transparent;
+}
+
+.player-app-shell .live-primary-tile {
+  min-height: 0;
+  border-color: var(--ob-border);
+  border-radius: var(--ob-radius-control);
+  background: var(--ob-surface-raised);
+  box-shadow: none;
+}
+
+.player-app-shell .live-primary-tile::after {
+  display: none;
+}
+
+.player-app-shell .live-refresh-fill {
+  background: var(--ob-live);
+  box-shadow: none;
+}
+
+.player-app-shell .profile-premium-card,
+.player-app-shell .profile-section-card,
+.player-app-shell .profile-quick-action,
+.player-app-shell .profile-wallet-card {
+  border: 1px solid var(--ob-border) !important;
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-surface) !important;
+  box-shadow: none !important;
+}
+
+.player-app-shell .profile-identity-card::after,
+.player-app-shell .profile-wallet-card::before {
+  display: none;
+}
+
+.player-app-shell .profile-wallet-action {
+  border-color: var(--ob-border);
+  background: var(--ob-surface-raised);
+  color: var(--ob-text);
+}
+
+@media (max-width: 767px) {
+  .player-app-shell .support-composer-input {
+    min-height: 2.75rem;
+  }
+
+  .player-app-shell .support-send-button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* Home has one market summary; supporting cards answer what happened to the account. */
+.player-app-shell .home-dashboard-layout {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+}
+
+.player-app-shell .home-dashboard-primary,
+.player-app-shell .home-dashboard-secondary {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 1rem;
+}
+
+.player-app-shell .home-dashboard-secondary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.player-app-shell .home-dashboard-layout .stats-panel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-surface);
+  padding: 0.5rem;
+}
+
+.player-app-shell .home-dashboard-layout .stat-item {
+  min-width: 0;
+  border-radius: var(--ob-radius-control);
+  background: var(--ob-surface-raised);
+  border: 0;
+  padding: 0.75rem;
+}
+
+.player-app-shell .home-dashboard-layout .premium-side-card {
+  height: 100%;
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-surface);
+  padding: 1rem;
+}
+
+.player-app-shell .home-dashboard-layout .premium-side-card > div:first-child {
+  align-items: center;
+  min-height: 2.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.player-app-shell .home-dashboard-layout .premium-side-card > div:first-child a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding-inline: 0.25rem;
+  color: var(--ob-text-muted);
+}
+
+@media (min-width: 900px) {
+  .player-app-shell .home-dashboard-layout {
+    grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 0.8fr);
+    align-items: start;
+  }
+
+  .player-app-shell .home-dashboard-secondary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .player-app-shell .home-dashboard-layout {
+    gap: 0.875rem;
+  }
+
+  .player-app-shell .home-dashboard-layout .stats-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.375rem;
+  }
+
+  .player-app-shell .home-dashboard-layout .stat-item {
+    min-height: 4.25rem;
+    padding: 0.625rem;
+  }
+
+  .player-app-shell .home-dashboard-secondary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+}
+
+/* Wallet workspace: balance context, request action, and history stay distinct. */
+.player-app-shell .wallet-page {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.player-app-shell .wallet-workspace {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+.player-app-shell .wallet-workspace-primary,
+.player-app-shell .wallet-workspace-history {
+  min-width: 0;
+}
+
+.player-app-shell .wallet-workspace-history {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.player-app-shell .wallet-history-error {
+  border: 1px solid color-mix(in srgb, var(--ob-danger) 32%, var(--ob-border));
+  border-radius: var(--ob-radius-card);
+  background: color-mix(in srgb, var(--ob-danger) 8%, var(--ob-surface));
+  padding: 0.875rem 1rem;
+}
+
+.player-app-shell .wallet-page-heading {
+  padding-bottom: 0.25rem;
+}
+
+.player-app-shell .wallet-page-heading-icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.875rem;
+}
+
+.player-app-shell .wallet-page-heading h1 {
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  letter-spacing: -0.035em;
+}
+
+.player-app-shell .wallet-balance-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.125rem;
+  background:
+    radial-gradient(ellipse at 8% 0%, color-mix(in srgb, var(--ob-action) 7%, transparent), transparent 52%),
+    var(--ob-surface);
+}
+
+.player-app-shell .wallet-balance-card::after {
+  position: absolute;
+  inset: auto 1.5rem 0;
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ob-action) 60%, transparent), transparent 72%);
+  content: "";
+}
+
+.player-app-shell .wallet-balance-value > div {
+  letter-spacing: 0.01em;
+}
+
+.player-app-shell .wallet-balance-amount {
+  margin-top: 0.5rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.045em;
+}
+
+.player-app-shell .wallet-pending-summary {
+  min-width: 10.5rem;
+  border-left: 1px solid var(--ob-border);
+  padding-left: clamp(1rem, 2.2vw, 1.75rem);
+}
+
+.player-app-shell .wallet-wizard,
+.player-app-shell .wallet-request-table {
+  border-radius: 1.125rem;
+}
+
+.player-app-shell .wallet-wizard-body {
+  min-height: 19rem;
+}
+
+.player-app-shell .wallet-request-table-header {
+  padding: 1rem 1.1rem;
+}
+
+.player-app-shell .wallet-request-list {
+  gap: 0.625rem;
+  padding: 0.75rem;
+}
+
+.player-app-shell .wallet-request-row {
+  border-radius: 0.875rem;
+}
+
+.player-app-shell .wallet-request-empty,
+.player-app-shell .wallet-request-state {
+  display: grid;
+  min-height: 11rem;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  color: var(--ob-text-muted);
+  text-align: center;
+}
+
+.player-app-shell .wallet-request-empty p {
+  max-width: 22rem;
+  line-height: 1.55;
+}
+
+.player-app-shell .wallet-request-empty-icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 1px solid var(--ob-border);
+  border-radius: 0.875rem;
+  background: var(--ob-surface-raised);
+  color: var(--ob-text);
+}
+
+.player-app-shell .wallet-request-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.125rem;
+}
+
+.player-app-shell .wallet-request-error strong {
+  color: var(--ob-danger);
+}
+
+.player-app-shell .wallet-request-error p {
+  margin-top: 0.25rem;
+  color: var(--ob-text-muted);
+  font-size: var(--type-body-sm);
+}
+
+@media (min-width: 1200px) {
+  .player-app-shell .wallet-workspace {
+    grid-template-columns: minmax(0, 1.22fr) minmax(20rem, 0.78fr);
+    gap: 1.125rem;
+  }
+
+  .player-app-shell .wallet-workspace-history {
+    position: sticky;
+    top: 5.75rem;
+    max-height: calc(100dvh - 7rem);
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+
+  .player-app-shell .wallet-request-row-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+
+  .player-app-shell .wallet-request-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 0.6rem;
+  }
+
+  .player-app-shell .wallet-request-actions {
+    justify-content: flex-start;
+  }
+
+  .player-app-shell .wallet-request-note-row {
+    white-space: normal;
+  }
+}
+
+/* Shared component states use the product tokens across every workflow. */
+.player-app-shell .wallet-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.player-app-shell .wallet-page-heading-content {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.player-app-shell .wallet-page-heading-icon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--ob-border);
+  border-radius: 0.75rem;
+  background: var(--ob-surface);
+  color: var(--ob-text);
+}
+
+.player-app-shell .wallet-page-heading h1 {
+  line-height: 1.2;
+}
+
+.player-app-shell .wallet-page-refresh {
+  flex: 0 0 auto;
+}
+
+.player-app-shell .wallet-balance-card,
+.player-app-shell .wallet-balance-pending {
+  border-color: var(--ob-border);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-surface);
+  box-shadow: none;
+}
+
+.player-app-shell .wallet-balance-card {
+  padding: clamp(1rem, 2.4vw, 1.5rem);
+}
+
+.player-app-shell .wallet-balance-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+}
+
+.player-app-shell .wallet-balance-amount {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--ob-text);
+  font-size: var(--type-display);
+  font-weight: 700;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-app-shell .wallet-pending-summary {
+  display: flex;
+  min-width: 8.5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.player-app-shell .wallet-pending-icon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--ob-border);
+  border-radius: 0.75rem;
+  background: var(--ob-surface-raised);
+  color: var(--ob-text-muted);
+}
+
+.player-app-shell .wallet-pending-count {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--ob-text);
+  font-size: var(--type-title-sm);
+  line-height: 1.25;
+}
+
+.player-app-shell .wallet-impact-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(0.5rem, 2vw, 1rem);
+  border: 1px solid var(--ob-border);
+  border-radius: 0.75rem;
+  background: var(--ob-surface-raised);
+  padding: 0.875rem 1rem;
+}
+
+.player-app-shell .wallet-impact-item {
+  min-width: 0;
+}
+
+.player-app-shell .wallet-impact-label {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ob-text-muted);
+  font-size: var(--type-caption);
+  line-height: 1.4;
+}
+
+.player-app-shell .wallet-impact-label svg {
+  flex: 0 0 auto;
+}
+
+.player-app-shell .wallet-impact-value {
+  display: block;
+  margin-top: 0.375rem;
+  color: var(--ob-text);
+  font-size: var(--type-title-sm);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.player-app-shell .wallet-impact-direction {
+  color: var(--ob-text-muted);
+}
+
+.player-app-shell .wallet-request-form .wallet-request-type-option {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 0.75rem;
+  text-transform: none;
+}
+
+.player-app-shell .wallet-request-form .wallet-request-type-option[aria-pressed="true"] {
+  border-color: var(--ob-action);
+  background: var(--ob-action);
+  color: var(--ob-action-text);
+}
+
+.player-app-shell .wallet-request-form .wallet-request-type-option[aria-pressed="false"] {
+  border-color: var(--ob-border);
+  background: var(--ob-surface-raised);
+  color: var(--ob-text-muted);
+}
+
+.player-app-shell .wallet-request-form .wallet-request-type-option[aria-pressed="false"]:hover {
+  background: var(--ob-surface);
+  color: var(--ob-text);
+}
+
+.player-app-shell .wallet-balance-icon,
+.player-app-shell .wallet-method-button-active,
+.player-app-shell .wallet-request-form fieldset button[aria-pressed="true"] {
+  border-color: var(--ob-action);
+  background: var(--ob-action);
+  color: var(--ob-action-text);
+  box-shadow: none;
+}
+
+.player-app-shell .wallet-method-button:not(.wallet-method-button-active),
+.player-app-shell .wallet-request-form fieldset button[aria-pressed="false"] {
+  border-color: var(--ob-border);
+  background: var(--ob-surface-raised);
+  color: var(--ob-text-muted);
+}
+
+.player-app-shell .wallet-method-button:not(:disabled):hover,
+.player-app-shell .wallet-request-form fieldset button:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--ob-action) 52%, var(--ob-border));
+}
+
+.player-app-shell .wallet-request-form .input-premium,
+.player-app-shell .input-premium,
+.player-app-shell :is(input, select, textarea) {
+  min-height: 2.875rem;
+}
+
+.player-app-shell .wallet-request-form textarea {
+  min-height: 5rem;
+}
+
+.player-app-shell .bet-game-switch-button-active,
+.player-app-shell .results-filter-tab[aria-selected="true"] .results-filter-active-pill,
+.player-app-shell .number-tile-selected {
+  border-color: var(--ob-action);
+  background: var(--ob-action);
+  color: var(--ob-action-text);
+  box-shadow: none;
+}
+
+.player-app-shell .number-tile-selected:hover {
+  background: var(--ob-action-hover);
+  color: var(--ob-action-text);
+}
+
+.player-app-shell .stat-icon {
+  border: 1px solid var(--ob-border);
+  border-radius: 0.75rem;
+  background: var(--ob-surface-raised) !important;
+  color: var(--ob-text-muted) !important;
+  box-shadow: none !important;
+}
+
+.player-app-shell .premium-side-card:hover {
+  color: var(--ob-text);
+  animation: none;
+  transform: none;
+  box-shadow: none;
+}
+
+.player-app-shell .support-messenger-shell {
+  border-color: var(--ob-border);
+  border-radius: var(--ob-radius-card);
+  background: var(--ob-surface);
+  box-shadow: none;
+}
+
+.player-app-shell .support-chat-header,
+.player-app-shell .support-chat-form {
+  border-color: var(--ob-border);
+  background: var(--ob-surface);
+}
+
+.player-app-shell .support-message-list {
+  background: var(--ob-canvas);
+}
+
+.player-app-shell .support-message-bubble {
+  border-color: var(--ob-border);
+  border-radius: 0.75rem;
+  background: var(--ob-surface-raised);
+  box-shadow: none;
+}
+
+.player-app-shell .support-message-player .support-message-bubble {
+  border-color: var(--ob-action);
+  background: var(--ob-action);
+  color: var(--ob-action-text);
+}
+
+.player-app-shell .support-message-player .support-message-author,
+.player-app-shell .support-message-player .support-message-body,
+.player-app-shell .support-message-player .support-message-meta {
+  color: var(--ob-action-text);
+}
+
+.player-app-shell .support-composer-box {
+  border-color: var(--ob-border);
+  border-radius: var(--ob-radius-control);
+  background: var(--ob-surface-raised);
+}
+
+.player-app-shell .support-composer-input {
+  color: var(--ob-text);
+}
+
+.player-app-shell .support-send-button {
+  border-radius: var(--ob-radius-control);
+  background: var(--ob-action);
+  color: var(--ob-action-text);
+  box-shadow: none;
+}
+
+.player-app-shell .support-send-button:hover:not(:disabled) {
+  background: var(--ob-action-hover);
+}
+
+.player-app-shell .support-quick-reply {
+  min-height: 2.5rem;
+  border-radius: var(--ob-radius-control);
+  border-color: var(--ob-border);
+  background: var(--ob-surface-raised);
+  color: var(--ob-text-muted);
+}
+
+.player-app-shell .support-quick-reply:hover:not(:disabled) {
+  border-color: var(--ob-action);
+  background: var(--ob-surface);
+  color: var(--ob-text);
+}
+
+.player-app-shell .support-status-open,
+.player-app-shell .support-hero-status {
+  border-color: var(--ob-border);
+  background: var(--ob-surface-raised);
+  color: var(--ob-live);
+}
+
+.player-app-shell .profile-quick-action .profile-icon-frame,
+.player-app-shell .profile-quick-action .profile-wallet-icon {
+  border-color: var(--ob-border);
+  background: var(--ob-surface-raised);
+  color: var(--ob-text-muted);
+  box-shadow: none;
+}
+
+.player-app-shell .player-nav-active-pill,
+.player-app-shell .player-mobile-nav-active-pill {
+  background: var(--ob-action);
+}
+
+.player-app-shell .premium-cta,
+.player-app-shell .home-bet-cta,
+.player-app-shell .home-mobile-bet-cta {
+  border-color: var(--ob-action);
+  background: var(--ob-action);
+  color: var(--ob-action-text);
+  box-shadow: none;
+}
+
+.player-app-shell .premium-cta:hover:not(:disabled),
+.player-app-shell .home-bet-cta:hover:not(:disabled),
+.player-app-shell .home-mobile-bet-cta:hover:not(:disabled) {
+  background: var(--ob-action-hover);
+  color: var(--ob-action-text);
+}
+
+@media (max-width: 767px) {
+  .player-app-shell .player-balance-chip {
+    min-height: 2.75rem;
+  }
+}
+
+.player-app-shell {
+  font-size: 1rem;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.player-app-shell :is(button, a, input, select, textarea, summary) {
+  touch-action: manipulation;
+}
+
+.player-app-shell .premium-card,
+.player-app-shell .premium-panel,
+.player-app-shell .surface-header,
+.player-app-shell .premium-side-card,
+.player-app-shell .premium-system-card,
+.player-app-shell .draws-board-card,
+.player-app-shell .wallet-request-form,
+.player-app-shell .wallet-request-table {
+  box-shadow: none;
+}
+
+.player-app-shell .profile-page-shell {
+  gap: 1rem;
+}
+
+@media (max-width: 640px) {
+  .player-app-shell .player-mobile-nav-link {
+    font-size: 0.75rem;
+  }
+
+  .player-app-shell .support-quick-reply {
+    min-height: 2.75rem;
+  }
+
+  .player-app-shell .ob-market-topline {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .player-app-shell .ob-market-topline .ob-market-live-state {
+    max-width: 100%;
+  }
+}
+
+/* Keep the approved desk surfaces quiet in both themes. */
+.player-app-shell,
+.light .player-app-shell {
+  background: var(--ob-canvas) !important;
+}
+
+.player-app-shell :is(
+  .player-topbar,
+  .player-brand-mark,
+  .player-desktop-nav,
+  .player-mobile-nav-inner,
+  .player-balance-chip,
+  .player-avatar-chip,
+  .premium-card,
+  .premium-panel,
+  .premium-side-card,
+  .surface-header,
+  .stats-panel,
+  .metric-tile,
+  .premium-system-card,
+  .draws-board-card,
+  .wallet-request-form,
+  .wallet-request-table,
+  .wallet-balance-card,
+  .wallet-balance-pending,
+  .wallet-summary-card,
+  .wallet-proof-upload,
+  .ob-bet-main,
+  .ob-bet-slip-desktop,
+  .ob-bet-slip,
+  .ob-market-card,
+  .market-brief-panel,
+  .home-workstation,
+  .profile-premium-card,
+  .profile-section-card,
+  .profile-wallet-card,
+  .profile-panel-card,
+  .profile-record-card,
+  .profile-security-tile,
+  .profile-session-row,
+  .support-hero,
+  .support-messenger-shell,
+  .support-chat-header,
+  .support-chat-form,
+  .support-composer-box,
+  .bet-main-panel,
+  .bet-draw-summary,
+  .draw-info-card,
+  .two-d-preview-panel,
+  .number-entry-panel,
+  .two-d-composer-panel,
+  .two-d-keypad-hub,
+  .two-d-entry-display,
+  .two-d-keypad-key,
+  .two-d-method-key,
+  .mobile-bet-slip-shell
+) {
+  background-color: var(--ob-surface) !important;
+  background-image: none !important;
+}
+
+.light .player-app-shell :is(
+  .player-topbar,
+  .player-brand-mark,
+  .player-desktop-nav,
+  .player-mobile-nav-inner,
+  .player-balance-chip,
+  .player-avatar-chip,
+  .premium-card,
+  .premium-panel,
+  .premium-side-card,
+  .surface-header,
+  .stats-panel,
+  .metric-tile,
+  .premium-system-card,
+  .draws-board-card,
+  .wallet-request-form,
+  .wallet-request-table,
+  .wallet-balance-card,
+  .wallet-balance-pending,
+  .wallet-summary-card,
+  .wallet-proof-upload,
+  .ob-bet-main,
+  .ob-bet-slip-desktop,
+  .ob-bet-slip,
+  .ob-market-card,
+  .market-brief-panel,
+  .home-workstation,
+  .profile-premium-card,
+  .profile-section-card,
+  .profile-wallet-card,
+  .profile-panel-card,
+  .profile-record-card,
+  .profile-security-tile,
+  .profile-session-row,
+  .support-hero,
+  .support-messenger-shell,
+  .support-chat-header,
+  .support-chat-form,
+  .support-composer-box,
+  .bet-main-panel,
+  .bet-draw-summary,
+  .draw-info-card,
+  .two-d-preview-panel,
+  .number-entry-panel,
+  .two-d-composer-panel,
+  .two-d-keypad-hub,
+  .two-d-entry-display,
+  .two-d-keypad-key,
+  .two-d-method-key,
+  .mobile-bet-slip-shell
+) {
+  background-color: var(--ob-surface) !important;
+  background-image: none !important;
+}
+
+.player-app-shell :is(
+  .metric-tile,
+  .premium-panel,
+  .premium-stat-tile,
+  .draw-stat-tile,
+  .wallet-request-row,
+  .wallet-request-detail,
+  .bet-history-row,
+  .bet-draw-summary,
+  .draw-info-card,
+  .two-d-preview-panel,
+  .number-entry-panel,
+  .two-d-composer-panel,
+  .two-d-keypad-hub,
+  .two-d-entry-display,
+  .two-d-keypad-key,
+  .two-d-method-key,
+  .profile-panel-card,
+  .profile-record-card,
+  .profile-security-tile,
+  .profile-session-row
+) {
+  background-color: var(--ob-surface-raised) !important;
+  background-image: none !important;
+}
+
+.light .player-app-shell :is(
+  .metric-tile,
+  .premium-panel,
+  .premium-stat-tile,
+  .draw-stat-tile,
+  .wallet-request-row,
+  .wallet-request-detail,
+  .bet-history-row,
+  .bet-draw-summary,
+  .draw-info-card,
+  .two-d-preview-panel,
+  .number-entry-panel,
+  .two-d-composer-panel,
+  .two-d-keypad-hub,
+  .two-d-entry-display,
+  .two-d-keypad-key,
+  .two-d-method-key,
+  .profile-panel-card,
+  .profile-record-card,
+  .profile-security-tile,
+  .profile-session-row
+) {
+  background-color: var(--ob-surface-raised) !important;
+  background-image: none !important;
+}
+
+.player-app-shell .player-mobile-nav {
+  background: var(--ob-canvas);
+  backdrop-filter: none;
+}
+
+.light .player-app-shell .player-mobile-nav {
+  background: var(--ob-canvas) !important;
+}
+
+.player-app-shell :is(
+  .player-nav-active-pill,
+  .player-mobile-nav-active-pill,
+  .premium-cta,
+  .home-bet-cta,
+  .home-mobile-bet-cta,
+  .support-send-button,
+  .two-d-method-key-active,
+  .quick-amount-chip-active,
+  .selected-number-token,
+  .number-tile-selected,
+  .two-d-preview-add-button,
+  .mobile-bet-slip-place,
+  .bet-workspace button[type="submit"]
+) {
+  background: var(--ob-action) !important;
+  background-image: none !important;
+  color: var(--ob-action-text) !important;
+}
+
+.light .player-app-shell :is(
+  .player-nav-active-pill,
+  .player-mobile-nav-active-pill,
+  .premium-cta,
+  .home-bet-cta,
+  .home-mobile-bet-cta,
+  .support-send-button,
+  .two-d-method-key-active,
+  .quick-amount-chip-active,
+  .selected-number-token,
+  .number-tile-selected,
+  .two-d-preview-add-button,
+  .mobile-bet-slip-place,
+  .bet-workspace button[type="submit"]
+) {
+  background: var(--ob-action) !important;
+  background-image: none !important;
+  color: var(--ob-action-text) !important;
+}
+
+.player-app-shell .premium-hero::before,
+.player-app-shell .premium-hero::after,
+.player-app-shell .market-holographic-wall::before,
+.player-app-shell .profile-identity-card::after,
+.player-app-shell .profile-wallet-card::before {
+  display: none !important;
+}
+
+.player-app-shell .profile-wallet-card,
+.player-app-shell .profile-wallet-card * {
+  color: var(--ob-text);
+}
+
+.player-app-shell .profile-wallet-card .text-muted-foreground {
+  color: var(--ob-text-muted) !important;
+}
+
+.auth-shell,
+.light .auth-shell {
+  background: var(--ob-canvas) !important;
+}
+
+.auth-shell::before,
+.auth-shell::after,
+.auth-card::before {
+  display: none !important;
+}
+
+.auth-shell :is(.auth-utility-dock, .auth-logo-tile, .auth-card, .auth-info-card) {
+  border-color: var(--ob-border) !important;
+  background-color: var(--ob-surface) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.player-app-shell .player-balance-link:hover {
+  border-color: color-mix(in srgb, var(--ob-action) 54%, var(--ob-border));
+  background: var(--ob-surface-raised);
+}
+
+.player-app-shell .wallet-balance-icon,
+.player-app-shell .profile-wallet-icon,
+.player-app-shell .profile-icon-frame,
+.player-app-shell .ob-market-game-badge {
+  border-color: var(--ob-border);
+  background: var(--ob-surface-raised);
+  color: var(--ob-text-muted);
+  box-shadow: none;
+}
+
+.player-app-shell .profile-eyebrow {
+  color: var(--ob-text-muted);
+}
+
+.player-app-shell .support-avatar-dot-open {
+  background: var(--ob-live);
+}
+
+.player-app-shell .support-avatar-dot-closed {
+  background: var(--ob-danger);
+}
+
+@media (max-width: 420px) {
+  .player-app-shell .wallet-page-heading-content {
+    gap: 0.625rem;
+  }
+
+  .player-app-shell .wallet-page-heading-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .player-app-shell .wallet-balance-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+
+  .player-app-shell .wallet-pending-summary {
+    min-width: 0;
+    gap: 0.625rem;
+    border-left: 0;
+    border-top: 1px solid var(--ob-border);
+    padding-left: 0;
+    padding-top: 0.75rem;
+  }
+
+  .player-app-shell .wallet-pending-icon {
+    width: 2.375rem;
+    height: 2.375rem;
+  }
+
+  .player-app-shell .wallet-impact-strip {
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .player-app-shell .wallet-impact-label {
+    align-items: flex-start;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+  }
+
+  .player-app-shell .wallet-impact-label svg {
+    margin-top: 0.05rem;
+  }
+}
+
+/* Product finish: a clearer visual signature for the primary player flows. */
+.player-app-shell .ob-current-round {
+  min-width: 0;
+}
+
+.player-app-shell .ob-market-card {
+  border-color: color-mix(in srgb, var(--ob-live) 16%, var(--ob-border)) !important;
+  background:
+    radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--ob-live) 7%, transparent), transparent 48%),
+    var(--ob-surface) !important;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.player-app-shell .ob-live-digit-rack {
+  gap: clamp(0.5rem, 1.1vw, 0.875rem);
+  margin-top: clamp(1rem, 2vw, 1.5rem);
+}
+
+.player-app-shell .ob-live-digit-card {
+  width: clamp(6.8rem, 12vw, 9rem);
+  height: clamp(8rem, 14vw, 10.75rem);
+  border-radius: 1rem;
+  background:
+    linear-gradient(155deg, color-mix(in srgb, var(--ob-live) 7%, var(--ob-surface-raised)), var(--ob-surface-raised)) !important;
+}
+
+.player-app-shell .ob-live-digit-glyph {
+  font-size: clamp(4.8rem, 8vw, 6.8rem);
+  font-weight: 780;
+  letter-spacing: -0.065em;
+}
+
+.player-app-shell .ob-market-details > div {
+  min-height: 7.25rem;
+  border-radius: 0.875rem;
+  padding: 1rem 1.125rem;
+}
+
+.player-app-shell .ob-market-action {
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+}
+
+.player-app-shell .ob-market-countdown > strong:last-child {
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.055em;
+}
+
+.player-app-shell .ob-market-cta {
+  min-height: 3.5rem;
+  border-radius: 0.875rem;
+  padding-inline: 1.5rem;
+  font-size: 1rem;
+  font-weight: 750;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.player-app-shell .ob-market-cta:hover {
+  transform: translateY(-1px);
+}
+
+.player-app-shell .home-dashboard-layout .stats-panel {
+  gap: 0.375rem;
+  padding: 0.625rem;
+}
+
+.player-app-shell .home-dashboard-layout .stat-item {
+  min-height: 5.25rem;
+  gap: 0.75rem;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--ob-border) 76%, transparent);
+  border-radius: 0.875rem;
+  padding: 0.875rem;
+}
+
+.player-app-shell .home-dashboard-layout .stat-item .numeric {
+  font-size: clamp(1.125rem, 1.7vw, 1.5rem);
+  letter-spacing: -0.025em;
+}
+
+.player-app-shell .home-dashboard-layout .premium-side-card {
+  border-radius: 1rem;
+  padding: 1.125rem;
+}
+
+.player-app-shell .ob-bet-header {
+  border-radius: 1.125rem;
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--ob-live) 6%, transparent), transparent 42%),
+    var(--ob-surface);
+}
+
+.player-app-shell .ob-bet-header h1 {
+  font-size: clamp(1.75rem, 3vw, 2.375rem);
+  letter-spacing: -0.045em;
+}
+
+.player-app-shell .ob-bet-header-metrics {
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--ob-surface-raised) 68%, transparent);
+}
+
+.player-app-shell .ob-bet-header-metrics > div {
+  min-width: 6.25rem;
+  padding: 0.875rem 1rem;
+}
+
+.player-app-shell .ob-bet-main,
+.player-app-shell .ob-bet-slip-desktop {
+  border-radius: 1.125rem;
+}
+
+.player-app-shell .ob-draw-summary,
+.player-app-shell .bet-slip-ticket-card {
+  border-radius: 0.875rem;
+}
+
+.player-app-shell .operations-page-bets .surface-header,
+.player-app-shell .operations-page-draws .surface-header {
+  border-radius: 1.125rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+.player-app-shell .operations-page-bets .surface-header h2,
+.player-app-shell .operations-page-draws .surface-header h2,
+.player-app-shell .operations-page-bets .surface-header h1,
+.player-app-shell .operations-page-draws .surface-header h1 {
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  letter-spacing: -0.035em;
+}
+
+.player-app-shell .draws-board-card {
+  border-radius: 1.125rem;
+}
+
+.player-app-shell .draw-result-row {
+  border-radius: 1rem;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.player-app-shell .draw-result-row-open {
+  border-color: color-mix(in srgb, var(--ob-live) 36%, var(--ob-border));
+}
+
+.player-app-shell .draw-result-number-box {
+  min-width: 4.5rem;
+  min-height: 3.25rem;
+  border-radius: 0.875rem;
+}
+
+.player-app-shell .support-workspace {
+  display: grid;
+  gap: 1.125rem;
+}
+
+.player-app-shell .support-hero {
+  border-radius: 1.125rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+.player-app-shell .support-messenger-shell {
+  border-radius: 1.125rem;
+}
+
+.player-app-shell .support-chat-header {
+  min-height: 5rem;
+  padding: 1rem 1.25rem;
+}
+
+.player-app-shell .support-message-list {
+  min-height: min(52vh, 36rem);
+}
+
+@media (max-width: 767px) {
+  .player-app-shell .ob-market-card {
+    padding: 1rem;
+  }
+
+  .player-app-shell .ob-live-digit-card {
+    width: clamp(5.75rem, 25vw, 7.25rem);
+    height: clamp(6.75rem, 29vw, 8rem);
+  }
+
+  .player-app-shell .ob-live-digit-glyph {
+    font-size: clamp(4rem, 17vw, 5rem);
+  }
+
+  .player-app-shell .ob-market-action {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .player-app-shell .ob-market-cta {
+    width: 100%;
+  }
+
+  .player-app-shell .home-dashboard-layout .stats-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .player-app-shell .home-dashboard-layout .stat-item {
+    min-height: 4.5rem;
+    padding: 0.625rem;
+  }
+
+  .player-app-shell .support-message-list {
+    min-height: 50vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-app-shell .ob-market-cta,
+  .player-app-shell .draw-result-row {
+    transition: none;
+  }
+
+  .player-app-shell .ob-market-cta:hover {
+    transform: none;
+  }
+}

@@ -5,6 +5,7 @@ import type {
 	BetFilters,
 	BetLimitConfig,
 	BetWriteResult,
+	CancelBetResult,
 	ChangePlayerPasswordInput,
 	ChangePlayerPasswordResult,
 	CreateWalletRequestInput,
@@ -28,6 +29,7 @@ import type {
 	UpdatePlayerProfileInput,
 	WalletRequest,
 	WalletRequestFilters,
+	WalletTransactionLimits,
 	BetNumberLimitConfig,
 } from "./types";
 
@@ -48,7 +50,7 @@ const toQueryString = (
 
 export const operationsApi = {
 	cancelBet: (betId: string) =>
-		api<BetWriteResult>(`/player/bets/${betId}/cancel`, { method: "POST" }),
+		api<CancelBetResult>(`/player/bets/${betId}/cancel`, { method: "POST" }),
 	getBetLimit: (gameType: DrawGameType) =>
 		api<BetLimitConfig>(`/player/bet-limits/active/${gameType}`),
 	getNumberLimit: (number: string, drawId?: string) =>
@@ -79,6 +81,7 @@ export const operationsApi = {
 			method: "POST",
 		}),
 	getPaymentAccounts: () => api<PaymentAccounts>("/player/payment-accounts"),
+	getWalletTransactionLimits: () => api<WalletTransactionLimits>("/player/wallet-limits"),
 	getHomeDashboard: () => api<PlayerHomeDashboard>("/player/dashboard"),
 	getThaiStockLive: () => api<ThaiStockLive>("/player/thai-stock/live"),
 	listBets: (filters: BetFilters = {}) =>

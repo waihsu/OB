@@ -73,6 +73,7 @@ export function usePaymentAccountsForm(value?: PaymentAccounts) {
 
 	return {
 		addAccount,
+		hasChanges: JSON.stringify(form) !== JSON.stringify(value ?? emptyPaymentAccounts),
 		form,
 		removeAccount,
 		submit,

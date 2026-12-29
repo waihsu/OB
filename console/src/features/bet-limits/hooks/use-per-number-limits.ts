@@ -6,12 +6,13 @@ import { operationsApi } from "@/entities/operations/api";
 import type {
 	BetNumberLimitBatchInput,
 	BetNumberLimitConfig,
+	DrawGameType,
 } from "@/entities/operations/types";
 import { queryKeys } from "@/shared/api/query-keys";
 import { getErrorMessage } from "../utils/limit-formatters";
 import { parseLimitNumbers } from "../utils/limit-number-parser";
 
-export function usePerNumberLimits(canManage: boolean) {
+export function usePerNumberLimits(canManage: boolean, gameType: DrawGameType) {
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
 	const [numbersInput, setNumbersInput] = useState("");
@@ -68,7 +69,9 @@ export function usePerNumberLimits(canManage: boolean) {
 	});
 
 	const numbers = parseLimitNumbers(numbersInput);
-	const invalidNumbers = numbers.filter((number) => !/^\d{2}$/.test(number));
+	const numberLength: 2 | 3 = gameType === "three_d" ? 3 : 2;
+	const numberPattern = new RegExp(`^\\d{${numberLength}}$`);
+	const invalidNumbers = numbers.filter((number) => !numberPattern.test(number));
 	const canSubmit =
 		canManage &&
 		numbers.length > 0 &&
@@ -116,6 +119,7 @@ export function usePerNumberLimits(canManage: boolean) {
 		editLimit,
 		form,
 		invalidNumbers,
+		numberLength,
 		numberLimits,
 		numbersInput,
 		saveLimits,

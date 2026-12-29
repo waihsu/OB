@@ -1,7 +1,8 @@
-import { ArrowDownToLine, ArrowUpFromLine, Loader2, XCircle } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Loader2, ReceiptText, XCircle } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ConfirmActionButton } from "@/components/confirm-action";
+import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/toast-context";
 import { operationsApi } from "@/entities/operations/api";
 import type { WalletRequest } from "@/entities/operations/types";
@@ -15,13 +16,19 @@ import {
 } from "../utils/wallet-formatters";
 
 export function RequestTable({
+	error,
+	isError,
 	isLoading,
+	onRetry,
 	rows,
 }: {
+	error?: unknown;
+	isError: boolean;
 	isLoading: boolean;
+	onRetry: () => void;
 	rows: WalletRequest[];
 }) {
-	const { t } = useTranslation();
+	const { i18n, t } = useTranslation();
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
 	const cancelRequest = useMutation({
@@ -47,25 +54,59 @@ export function RequestTable({
 
 	if (isLoading) {
 		return (
-			<div className="premium-card flex items-center gap-2 px-4 py-4 text-sm text-muted-foreground">
-				<Loader2 className="size-4 animate-spin" />
-				<span>{t("wallet.table.loading")}</span>
-			</div>
+			<section className="premium-card wallet-request-table">
+				<div className="wallet-request-table-header border-b border-white/10 px-4 py-3">
+					<h2 className="text-base font-semibold">{t("wallet.table.title")}</h2>
+					<p className="mt-1 text-sm text-muted-foreground">{t("wallet.table.description")}</p>
+				</div>
+				<div aria-live="polite" className="wallet-request-state" role="status">
+					<Loader2 className="size-4 animate-spin" />
+					<span>{t("wallet.table.loading")}</span>
+				</div>
+			</section>
+		);
+	}
+
+	if (isError && rows.length === 0) {
+		return (
+			<section className="premium-card wallet-request-table">
+				<div className="wallet-request-table-header border-b border-white/10 px-4 py-3">
+					<h2 className="text-base font-semibold">{t("wallet.table.title")}</h2>
+					<p className="mt-1 text-sm text-muted-foreground">{t("wallet.table.description")}</p>
+				</div>
+				<div className="wallet-request-error" role="alert">
+					<div>
+						<strong>{t("wallet.table.loadError")}</strong>
+						<p>{getErrorMessage(error)}</p>
+					</div>
+					<Button onClick={onRetry} type="button" variant="outline">
+						{t("wallet.actions.refresh")}
+					</Button>
+				</div>
+			</section>
 		);
 	}
 
 	if (rows.length === 0) {
 		return (
-			<div className="premium-card px-4 py-8 text-center text-sm text-muted-foreground">
-				{t("wallet.table.empty")}
-			</div>
+			<section aria-labelledby="wallet-request-history-title" className="premium-card wallet-request-table">
+				<div className="wallet-request-table-header border-b border-white/10 px-4 py-3">
+					<h2 className="text-base font-semibold" id="wallet-request-history-title">{t("wallet.table.title")}</h2>
+					<p className="mt-1 text-sm text-muted-foreground">{t("wallet.table.description")}</p>
+				</div>
+				<div className="wallet-request-empty">
+					<div aria-hidden="true" className="wallet-request-empty-icon">
+						<ReceiptText className="size-5" />
+					</div>
+					<p>{t("wallet.table.empty")}</p>
+				</div>
+			</section>
 		);
 	}
 
 	return (
 		<section className="premium-card wallet-request-table">
 			<div className="wallet-request-table-header border-b border-white/10 px-4 py-3">
-				<div className="section-eyebrow">{t("wallet.table.status")}</div>
 				<h2 className="text-base font-semibold">{t("wallet.table.title")}</h2>
 				<p className="mt-1 text-sm text-muted-foreground">
 					{t("wallet.table.description")}
@@ -90,7 +131,7 @@ export function RequestTable({
 											request.status,
 										)}`}
 									>
-										{request.status}
+										{t(`wallet.status.${request.status}`)}
 									</div>
 								</div>
 								<div className="wallet-request-amount type-title numeric font-semibold">
@@ -134,7 +175,7 @@ export function RequestTable({
 										{t("wallet.table.created")}
 									</div>
 									<div className="wallet-request-detail-value">
-										{formatDateTime(request.createdAt)}
+										{formatDateTime(request.createdAt, i18n.resolvedLanguage ?? i18n.language)}
 									</div>
 								</div>
 							</div>

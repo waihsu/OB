@@ -11,6 +11,7 @@ export const common = {
 		sendResetLink: "Send reset link",
 		sent: "Sent",
 		signIn: "Sign in",
+		skipToContent: "Skip to content",
 		signedIn: "Signed in",
 		updatePassword: "Update password",
 		updated: "Updated",
@@ -27,7 +28,8 @@ export const common = {
 		label: "Language",
 	},
 	navigation: {
-		bet: "Bet",
+		bet: "Place bet",
+		about: "About",
 		home: "Home",
 		primary: "Primary navigation",
 		profile: "Profile",
@@ -37,7 +39,7 @@ export const common = {
 		wallet: "Wallet",
 	},
 	mobileNavigation: {
-		bet: "Bet",
+		bet: "Place bet",
 		home: "Home",
 		profile: "Profile",
 		tickets: "Tickets",
@@ -45,6 +47,7 @@ export const common = {
 	},
 	pageTitles: {
 		bet: "Bet Workstation",
+		about: "About this app",
 		bets: "My Bets",
 		home: "Home",
 		profile: "Profile",
@@ -61,5 +64,6 @@ export const common = {
 	},
 	visuals: {
 		liveMarket: "Live market",
+		productPreview: "Illustrative product preview",
 	},
 } as const;

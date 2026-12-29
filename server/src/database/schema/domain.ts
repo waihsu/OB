@@ -23,6 +23,7 @@ export const drawStatus = pgEnum("draw_status", [
 	"draft",
 	"open",
 	"closed",
+	"result_pending_review",
 	"resulted",
 	"settled",
 	"cancelled",
@@ -131,6 +132,16 @@ export const draws = pgTable(
 		closeAt: timestamp("close_at").notNull(),
 		result: text("result"),
 		status: drawStatus("status").default("draft").notNull(),
+		resultProposedByUserId: text("result_proposed_by_user_id").references(
+			() => user.id,
+			{ onDelete: "set null" },
+		),
+		resultProposedAt: timestamp("result_proposed_at"),
+		resultConfirmedByUserId: text("result_confirmed_by_user_id").references(
+			() => user.id,
+			{ onDelete: "set null" },
+		),
+		resultConfirmedAt: timestamp("result_confirmed_at"),
 		settledAt: timestamp("settled_at"),
 		createdByUserId: text("created_by_user_id").references(() => user.id, {
 			onDelete: "set null",

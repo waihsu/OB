@@ -10,6 +10,8 @@ import {
 } from "./app/stale-build-recovery";
 import "./i18n";
 import "./index.css";
+import "./styles/product-foundation.css";
+import "./styles/interface-refresh.css";
 
 window.addEventListener("vite:preloadError", (event) => {
 	event.preventDefault();

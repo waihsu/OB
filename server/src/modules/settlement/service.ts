@@ -13,6 +13,45 @@ type RequestMeta = {
 	userAgent?: string | null;
 };
 
+export type SettlementPreview = {
+	drawId: string;
+	losingBets: number;
+	result: string;
+	totalBets: number;
+	totalPayout: number;
+	winningBets: number;
+};
+
+export const previewDrawSettlement = async (
+	drawId: string,
+): Promise<SettlementPreview> => {
+	const [draw] = await db
+		.select({ id: draws.id, result: draws.result, status: draws.status })
+		.from(draws)
+		.where(eq(draws.id, drawId))
+		.limit(1);
+
+	if (!draw) throw notFound("Draw not found");
+	if (draw.status !== "resulted" || !draw.result) {
+		throw conflict("Draw must have a confirmed result before settlement preview");
+	}
+
+	const pendingBets = await db
+		.select({ amount: bets.amount, number: bets.number, odds: bets.odds })
+		.from(bets)
+		.where(and(eq(bets.drawId, drawId), eq(bets.status, "pending")));
+	const winningBets = pendingBets.filter((bet) => bet.number === draw.result);
+
+	return {
+		drawId,
+		losingBets: pendingBets.length - winningBets.length,
+		result: draw.result,
+		totalBets: pendingBets.length,
+		totalPayout: winningBets.reduce((total, bet) => total + bet.amount * bet.odds, 0),
+		winningBets: winningBets.length,
+	};
+};
+
 export const settleDraw = async (drawId: string, meta: RequestMeta) => {
 	const result = await db.transaction(async (tx) => {
 		const winningUserIds: string[] = [];

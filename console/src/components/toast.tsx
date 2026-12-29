@@ -23,7 +23,7 @@ type Toast = {
 
 const toneClass: Record<ToastTone, string> = {
 	error: "border-destructive/35 bg-destructive/12 text-rose-100",
-	info: "border-sky-300/25 bg-sky-300/12 text-sky-100",
+	info: "border-border bg-secondary text-foreground",
 	success: "border-emerald-300/30 bg-emerald-300/12 text-emerald-100",
 };
 

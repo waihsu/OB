@@ -21,6 +21,7 @@ const statusTone: Record<DrawStatus, string> = {
 	closed: "draw-status-closed",
 	draft: "draw-status-draft",
 	open: "draw-status-open",
+	result_pending_review: "draw-status-closed",
 	resulted: "draw-status-resulted",
 	settled: "draw-status-settled",
 };
@@ -29,8 +30,8 @@ const PAGE_SIZE = 12;
 
 type DrawGameFilter = "all" | "three_d" | "two_d";
 
-const formatDateTime = (value: string) =>
-	new Intl.DateTimeFormat("en", {
+const formatDateTime = (value: string, language?: string) =>
+	new Intl.DateTimeFormat(language?.toLowerCase().startsWith("my") ? "my-MM" : "en-US", {
 		dateStyle: "medium",
 		timeStyle: "short",
 		timeZone: "Asia/Yangon",
@@ -55,8 +56,8 @@ const getMyanmarDateKey = (value: string) => {
 	return `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
 };
 
-const formatMyanmarDate = (value: string) =>
-	new Intl.DateTimeFormat("en", {
+const formatMyanmarDate = (value: string, language?: string) =>
+	new Intl.DateTimeFormat(language?.toLowerCase().startsWith("my") ? "my-MM" : "en-US", {
 		dateStyle: "full",
 		timeZone: "Asia/Yangon",
 	}).format(new Date(value));
@@ -118,7 +119,7 @@ function DrawStat({ label, value }: { label: string; value: string }) {
 }
 
 function DrawCard({ draw, index }: { draw: Draw; index: number }) {
-	const { t } = useTranslation();
+	const { i18n, t } = useTranslation();
 	const reduceMotion = useReducedMotion();
 	const status = displayStatus(draw);
 	const hasResult = Boolean(draw.result);
@@ -143,7 +144,7 @@ function DrawCard({ draw, index }: { draw: Draw; index: number }) {
 							</div>
 						</div>
 						<div className="draw-result-subline">
-							{t("draws.card.closes", { time: formatDateTime(draw.closeAt) })}
+							{t("draws.card.closes", { time: formatDateTime(draw.closeAt, i18n.resolvedLanguage ?? i18n.language) })}
 						</div>
 					</div>
 					<div className="draw-result-meta-grid">
@@ -152,7 +153,7 @@ function DrawCard({ draw, index }: { draw: Draw; index: number }) {
 								{t("draws.card.resultTime")}
 							</span>
 							<strong>
-								{formatDateTime(getResultTime(draw))}
+								{formatDateTime(getResultTime(draw), i18n.resolvedLanguage ?? i18n.language)}
 							</strong>
 						</div>
 						<div className="draw-result-meta-cell">
@@ -219,7 +220,7 @@ function DrawResultSkeleton() {
 }
 
 export function DrawsPage() {
-	const { t } = useTranslation();
+	const { i18n, t } = useTranslation();
 	const queryClient = useQueryClient();
 	const [page, setPage] = useState(0);
 	const [gameFilter, setGameFilter] = useState<DrawGameFilter>("all");
@@ -286,7 +287,7 @@ export function DrawsPage() {
 			return t("draws.groups.yesterday");
 		}
 
-		return formatMyanmarDate(resultAt);
+		return formatMyanmarDate(resultAt, i18n.resolvedLanguage ?? i18n.language);
 	};
 
 	return (
@@ -296,8 +297,7 @@ export function DrawsPage() {
 			<section className="surface-header results-command-header">
 				<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
 					<div>
-						<div className="section-eyebrow">{t("draws.header.market")}</div>
-						<h2 className="text-xl font-semibold">{t("draws.header.title")}</h2>
+						<h1 className="text-xl font-semibold">{t("draws.header.title")}</h1>
 						<p className="mt-1 text-sm text-muted-foreground">
 							{t("draws.header.description")}
 						</p>

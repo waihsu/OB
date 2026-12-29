@@ -173,12 +173,6 @@ export function SignupPage() {
 	return (
 		<AuthShell
 			description={t("auth.signup.hero")}
-			eyebrow={t("auth.login.playerDesk")}
-			metrics={[
-				{ label: t("auth.metrics.numbers"), value: "00-99 / 000-999" },
-				{ label: t("auth.metrics.wallet"), value: t("auth.metrics.requests") },
-				{ label: t("auth.metrics.results"), value: t("auth.metrics.live") },
-			]}
 		>
 			<form className="w-full max-w-[27rem]" onSubmit={submit}>
 				<AuthCard
@@ -245,7 +239,7 @@ export function SignupPage() {
 						</AuthField>
 						<PasswordRequirementList password={password} />
 
-						<div className="auth-consent-card space-y-3 rounded-lg border p-3 text-sm">
+						<div className="auth-consent-card space-y-3 text-sm">
 							<label className="auth-consent-row flex items-start gap-3">
 								<input
 									checked={confirmAge}

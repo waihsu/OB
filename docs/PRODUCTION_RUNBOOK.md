@@ -15,7 +15,7 @@ bun install
 3. Configure the player and console build environment.
 
 ```sh
-VITE_SERVER_URL=https://obapi.hsuwai.space
+VITE_SERVER_URL=https://ob-api.hsuwai.workers.dev
 ```
 
 4. Build shared/server/clients.
@@ -161,10 +161,10 @@ bun run load:test
 
 The script reports requests per second, p50/p95/p99 latency, error rate, and a recommended **read-request worker** level. The default model assumes each worker makes about one request per second. It only uses `/health` and protected `/health/db`, so its result is not a real active-player or betting capacity claim.
 
-The script refuses `https://obapi.hsuwai.space` unless the run is deliberately opted in:
+The script refuses `https://ob-api.hsuwai.workers.dev` unless the run is deliberately opted in:
 
 ```powershell
-$env:LOAD_TEST_BASE_URL="https://obapi.hsuwai.space"
+$env:LOAD_TEST_BASE_URL="https://ob-api.hsuwai.workers.dev"
 $env:LOAD_TEST_ALLOW_PRODUCTION="true"
 bun run load:test
 ```

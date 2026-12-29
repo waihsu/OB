@@ -28,6 +28,7 @@ export function TwoDKeypadEntry({
 }) {
 	const { t } = useTranslation();
 	const [buffer, setBuffer] = useState("");
+	const [directNumber, setDirectNumber] = useState("");
 	const [preview, setPreview] = useState<{
 		kind: TwoDPatternKind;
 		numbers: string[];
@@ -133,8 +134,59 @@ export function TwoDKeypadEntry({
 		}
 	};
 
+	const addDirectNumber = () => {
+		if (directNumber.length !== 2) {
+			setError(t("bets.patternEntry.errors.twoDigitsRequired"));
+			return;
+		}
+
+		onAddNumbers([directNumber]);
+		setDirectNumber("");
+		setError(null);
+	};
+
 	return (
-		<div className="two-d-entry-shell">
+		<div className="ob-two-d-entry">
+			<div className="ob-two-d-direct-entry">
+				<div>
+					<div className="text-sm font-semibold text-foreground">
+						{t("bets.patternEntry.directEntry")}
+					</div>
+					<div className="mt-0.5 text-xs text-muted-foreground">
+						{t("bets.patternEntry.directEntryHint")}
+					</div>
+				</div>
+				<div className="ob-two-d-direct-controls">
+					<input
+						aria-label={t("bets.patternEntry.directEntry")}
+						className="input-premium numeric"
+						inputMode="numeric"
+						maxLength={2}
+						onChange={(event) =>
+							setDirectNumber(event.target.value.replace(/\D/g, "").slice(0, 2))
+						}
+						onKeyDown={(event) => {
+							if (event.key === "Enter") {
+								event.preventDefault();
+								addDirectNumber();
+							}
+						}}
+						placeholder="00"
+						value={directNumber}
+					/>
+					<Button disabled={directNumber.length !== 2} onClick={addDirectNumber} type="button">
+						<Plus className="size-4" />
+						<span>{t("bets.actions.add")}</span>
+					</Button>
+				</div>
+			</div>
+
+			<details className="ob-two-d-advanced-tools">
+				<summary>
+					<span>{t("bets.patternEntry.advancedTools")}</span>
+					<ChevronDown className="size-4" aria-hidden="true" />
+				</summary>
+				<div className="ob-two-d-advanced-content">
 			<div className="two-d-composer-panel">
 				<div className="two-d-composer-head">
 					<div>
@@ -296,21 +348,24 @@ export function TwoDKeypadEntry({
 					</Button>
 				</div>
 
-				<button
-					className="two-d-browse-toggle"
-					onClick={onBrowseToggle}
-					type="button"
-				>
-					<Grid3X3 className="size-4" />
-					<span>{t("bets.patternEntry.browseAll")}</span>
-					<ChevronDown
-						className={[
-							"size-4 transition-transform",
-							showBrowseGrid ? "rotate-180" : "",
-						].join(" ")}
-					/>
-				</button>
 			</div>
+				</div>
+			</details>
+
+			<button
+				className="ob-two-d-browse-toggle"
+				onClick={onBrowseToggle}
+				type="button"
+			>
+				<Grid3X3 className="size-4" />
+				<span>{t("bets.patternEntry.browseAll")}</span>
+				<ChevronDown
+					className={[
+						"size-4 transition-transform",
+						showBrowseGrid ? "rotate-180" : "",
+					].join(" ")}
+				/>
+			</button>
 		</div>
 	);
 }

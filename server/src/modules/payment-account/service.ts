@@ -2,7 +2,9 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../../database/postgres";
 import { settings } from "../../database/schema/domain";
+import { badRequest } from "../../lib/errors";
 import { createId } from "../../lib/ids";
+import { normalizeMyanmarPhone } from "shared";
 import { writeAuditLog } from "../audit/service";
 import { publishPlayerResources } from "../player/events";
 
@@ -31,7 +33,26 @@ type RequestMeta = {
 };
 
 const defaultPaymentAccounts: PaymentAccounts = {
-	accounts: [],
+	accounts: [
+		{
+			accountName: "",
+			enabled: false,
+			id: "default-kpay",
+			instructions: "",
+			label: "KPay",
+			method: "kpay",
+			phone: "",
+		},
+		{
+			accountName: "",
+			enabled: false,
+			id: "default-wavepay",
+			instructions: "",
+			label: "WavePay",
+			method: "wavepay",
+			phone: "",
+		},
+	],
 };
 
 const normalizeLegacyAccounts = (value: unknown): PaymentAccounts => {
@@ -94,7 +115,7 @@ export const getPaymentAccounts = async () => {
 		.where(eq(settings.key, PAYMENT_ACCOUNTS_KEY))
 		.limit(1);
 
-	return normalizePaymentAccounts(row?.value);
+	return row ? normalizePaymentAccounts(row.value) : defaultPaymentAccounts;
 };
 
 export const updatePaymentAccounts = async (
@@ -102,7 +123,17 @@ export const updatePaymentAccounts = async (
 	meta: RequestMeta,
 ) => {
 	const value = normalizePaymentAccounts(input);
-
+	const incompleteEnabledAccount = value.accounts.find(
+		(account) =>
+			account.enabled &&
+			(!account.accountName.trim() || !normalizeMyanmarPhone(account.phone)),
+	);
+	if (incompleteEnabledAccount) {
+		throw badRequest(
+			"Enabled payment accounts need an account name and valid Myanmar phone number",
+			{ accountId: incompleteEnabledAccount.id },
+		);
+	}
 	const [row] = await db
 		.insert(settings)
 		.values({

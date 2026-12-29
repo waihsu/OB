@@ -49,7 +49,7 @@ The script refuses the production API by default. A deliberate, read-only
 production baseline requires an explicit flag:
 
 ```powershell
-$env:LOAD_TEST_BASE_URL="https://obapi.hsuwai.space"
+$env:LOAD_TEST_BASE_URL="https://ob-api.hsuwai.workers.dev"
 $env:LOAD_TEST_ALLOW_PRODUCTION="true"
 bun run load:test
 ```

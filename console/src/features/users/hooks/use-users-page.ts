@@ -29,7 +29,7 @@ export function useUsersPage() {
 		queryKey: queryKeys.users(pagedFilters),
 	});
 	const rows = getPageRows(users.data);
-	const totalUsers = rows.length;
+	const visibleUserCount = rows.length;
 	const adminCount = rows.filter((row) => row.role === "admin").length;
 	const activeConsoleCount = rows.filter((row) => row.status === "active").length;
 	const verifiedEmailCount = rows.filter((row) => row.emailVerified).length;
@@ -52,7 +52,7 @@ export function useUsersPage() {
 		refreshUsers,
 		rows,
 		setPage,
-		totalUsers,
+		visibleUserCount,
 		updateFilters,
 		users,
 		verifiedEmailCount,

@@ -18,7 +18,7 @@ export function LedgerList({
 	isLoading: boolean;
 	rows: LedgerEntry[];
 }) {
-	const { t } = useTranslation();
+	const { i18n, t } = useTranslation();
 
 	return (
 		<section className="premium-card overflow-hidden">
@@ -51,7 +51,7 @@ export function LedgerList({
 									{t(`bets.ledger.type.${entry.type}`, { defaultValue: entry.type })}
 								</div>
 								<div className="mt-1 text-sm text-muted-foreground">
-									{formatDateTime(entry.createdAt)}
+									{formatDateTime(entry.createdAt, i18n.resolvedLanguage ?? i18n.language)}
 								</div>
 								<div className="mt-1 break-all text-xs text-muted-foreground">
 									{entry.referenceId}

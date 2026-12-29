@@ -13,7 +13,7 @@ import { adjustWallet, listLedgerEntries } from "./service";
 
 const adjustmentSchema = z.object({
 	amount: positiveIntSchema,
-	idempotencyKey: z.string().min(8).max(120).optional(),
+	idempotencyKey: z.string().min(8).max(120),
 	note: z.string().max(500).optional(),
 	type: z.enum(["credit", "debit"]),
 });

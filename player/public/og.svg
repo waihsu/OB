@@ -17,5 +17,5 @@
   <path d="M142 116v52M128 132c0-8 6-13 14-13 8 0 13 4 15 10M157 154c0 8-6 13-15 13-8 0-14-4-16-10M126 143h58" stroke="#071018" stroke-width="7" stroke-linecap="round" fill="none"/>
   <text x="96" y="290" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="84" font-weight="800">OB 2D Player</text>
   <text x="100" y="360" fill="#c9d5e4" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="500">Live draws, wallet requests, bet tickets, and realtime updates.</text>
-  <text x="100" y="474" fill="#10d99c" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30" font-weight="700">player.hsuwai.space</text>
+  <text x="100" y="474" fill="#10d99c" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30" font-weight="700">ob-player.pages.dev</text>
 </svg>

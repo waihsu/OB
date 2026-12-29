@@ -16,7 +16,7 @@ export function WorkflowProgress({ draw }: { draw: Draw }) {
 
 	return (
 		<div className="space-y-2">
-			<div className="grid min-w-48 grid-cols-4 gap-1">
+			<div className="grid min-w-48 grid-cols-5 gap-1">
 				{workflowSteps.map((step, index) => {
 					const done = index < currentIndex;
 					const active = index === currentIndex;

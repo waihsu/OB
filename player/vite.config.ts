@@ -15,6 +15,29 @@ const disableCloudflareRocketLoader = () => ({
 });
 
 export default defineConfig({
+	build: {
+		rollupOptions: {
+			output: {
+				manualChunks(id) {
+					if (!id.includes("/node_modules/")) return;
+					if (
+						/\/node_modules\/(react|react-dom|scheduler)\//.test(id) ||
+						id.includes("/node_modules/i18next/") ||
+						id.includes("/node_modules/i18next-browser-languagedetector/") ||
+						id.includes("/node_modules/react-i18next/")
+					) {
+						return "runtime-vendor";
+					}
+					if (id.includes("/node_modules/@tanstack/")) {
+						return "tanstack-vendor";
+					}
+					if (id.includes("/node_modules/tailwind-merge/")) {
+						return "style-utils-vendor";
+					}
+				},
+			},
+		},
+	},
 	plugins: [
 		// Please make sure that '@tanstack/router-plugin' is passed before '@vitejs/plugin-react'
 		tanstackRouter({

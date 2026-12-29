@@ -26,18 +26,18 @@ function ReceiptDetail({
 	bet: Bet;
 	draw?: Draw;
 }) {
-	const { t } = useTranslation();
+	const { i18n, t } = useTranslation();
 	const settledAt =
 		draw?.settledAt ??
 		(["won", "lost", "cancelled"].includes(bet.status) ? bet.updatedAt : null);
 
 	const items = [
-		{ label: t("bets.history.accepted"), value: formatDateTime(bet.createdAt) },
-		{ label: t("bets.history.closes"), value: draw ? formatDateTime(draw.closeAt) : "--" },
-		{ label: t("bets.history.result"), value: draw ? formatDateTime(getResultTime(draw)) : "--" },
+		{ label: t("bets.history.accepted"), value: formatDateTime(bet.createdAt, i18n.resolvedLanguage ?? i18n.language) },
+		{ label: t("bets.history.closes"), value: draw ? formatDateTime(draw.closeAt, i18n.resolvedLanguage ?? i18n.language) : "--" },
+		{ label: t("bets.history.result"), value: draw ? formatDateTime(getResultTime(draw), i18n.resolvedLanguage ?? i18n.language) : "--" },
 		{
 			label: settledAt ? t("bets.history.settled") : t("bets.history.status"),
-			value: settledAt ? formatDateTime(settledAt) : t("bets.history.pendingConfirmation"),
+			value: settledAt ? formatDateTime(settledAt, i18n.resolvedLanguage ?? i18n.language) : t("bets.history.pendingConfirmation"),
 		},
 	];
 
@@ -72,7 +72,7 @@ const getOutcomeAmount = (bet: Bet) => {
 		case "pending":
 			return bet.payout;
 		case "cancelled":
-			return bet.amount;
+			return bet.payout > 0 ? bet.payout : bet.amount;
 		case "lost":
 			return 0;
 	}
@@ -81,6 +81,7 @@ const getOutcomeAmount = (bet: Bet) => {
 export function BetHistory({
 	betRows,
 	cancelBet,
+	cancellationFeePercent,
 	drawsById,
 	error,
 	hasNextPage,
@@ -93,6 +94,7 @@ export function BetHistory({
 }: {
 	betRows: Bet[];
 	cancelBet: (betId: string) => void;
+	cancellationFeePercent?: number;
 	drawsById: Map<string, Draw>;
 	error: unknown;
 	hasNextPage: boolean;
@@ -103,7 +105,7 @@ export function BetHistory({
 	page: number;
 	pageSize: number;
 }) {
-	const { t } = useTranslation();
+	const { i18n, t } = useTranslation();
 	const start = page * pageSize + 1;
 	const end = start + betRows.length - 1;
 
@@ -204,7 +206,7 @@ export function BetHistory({
 													<div className="mt-0.5 flex items-center gap-1.5 truncate font-semibold text-foreground">
 														<Clock3 className="size-3.5 shrink-0 text-muted-foreground" />
 														<span className="truncate">
-															{formatDateTime(bet.createdAt)}
+										{formatDateTime(bet.createdAt, i18n.resolvedLanguage ?? i18n.language)}
 														</span>
 													</div>
 												</div>
@@ -217,10 +219,13 @@ export function BetHistory({
 													description={
 														t("bets.history.cancelDescription", {
 															amount: formatAmount(bet.amount),
+											fee: formatAmount(Math.floor(bet.amount * (cancellationFeePercent ?? 0) / 100)),
+											feePercent: cancellationFeePercent ?? 0,
 															number: bet.number,
+											refund: formatAmount(bet.amount - Math.floor(bet.amount * (cancellationFeePercent ?? 0) / 100)),
 														})
 													}
-													disabled={bet.status !== "pending" || isCanceling}
+									disabled={bet.status !== "pending" || isCanceling || cancellationFeePercent === undefined}
 													isBusy={isCanceling}
 													onConfirm={() => cancelBet(bet.id)}
 													size="sm"

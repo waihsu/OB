@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { AuditFilters } from "@/entities/operations/types";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 export function AuditFiltersForm({
 	filters,
@@ -11,6 +12,7 @@ export function AuditFiltersForm({
 	filters: AuditFilters;
 	onChange: (filters: AuditFilters) => void;
 }) {
+	const { t } = useAdminI18n();
 	const [actorUserId, setActorUserId] = useState(filters.actorUserId ?? "");
 	const [entityId, setEntityId] = useState(filters.entityId ?? "");
 
@@ -28,18 +30,18 @@ export function AuditFiltersForm({
 				<input
 					className="ops-input"
 					onChange={(event) => setActorUserId(event.target.value)}
-					placeholder="Filter by actor user id"
+					placeholder={t("Filter by actor user id")}
 					value={actorUserId}
 				/>
 				<input
 					className="ops-input"
 					onChange={(event) => setEntityId(event.target.value)}
-					placeholder="Filter by entity id"
+					placeholder={t("Filter by entity id")}
 					value={entityId}
 				/>
 				<Button type="submit" variant="outline">
 					<Search className="size-4" />
-					<span>Filter</span>
+					<span>{t("Filter")}</span>
 				</Button>
 			</div>
 		</form>

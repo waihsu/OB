@@ -29,6 +29,7 @@ import type {
 	PlaceBetInput,
 	SetDrawResultInput,
 	SettlementResult,
+	SettlementPreview,
 	ThaiStockLive,
 	ThaiStockSyncResult,
 	WalletAdjustmentInput,
@@ -45,6 +46,7 @@ import type {
 	WalletRequestFilters,
 	WalletRequestReviewInput,
 	WalletRequestReviewResult,
+	WalletTransactionLimits,
 	TreasuryAccount,
 	TreasuryEntry,
 	TreasuryEntryInput,
@@ -102,9 +104,15 @@ export const operationsApi = {
 			`/admin/reports/daily/signoff${toQueryString({ reportDate })}`,
 		),
 	getUser: (userId: string) => api<AdminUser>(`/admin/users/${userId}`),
+	verifyUserEmail: (userId: string) =>
+		api<{ emailVerified: boolean; userId: string }>(
+			`/admin/users/${userId}/verify-email`,
+			{ method: "POST" },
+		),
 	getSupportThread: (threadId: string) =>
 		api<SupportChatDetail>(`/admin/support-chat/threads/${threadId}`),
 	getPaymentAccounts: () => api<PaymentAccounts>("/admin/payment-accounts"),
+	getWalletTransactionLimits: () => api<WalletTransactionLimits>("/admin/wallet-limits"),
 	getBetLimit: (gameType: DrawGameType) =>
 		api<BetLimitConfig>(`/admin/bet-limits/active/${gameType}`),
 	listNumberLimits: () =>
@@ -170,10 +178,16 @@ export const operationsApi = {
 			body: JSON.stringify({ result: input.result }),
 			method: "POST",
 		}),
+	confirmDrawResult: (drawId: string) =>
+		api<Draw>(`/admin/draws/${drawId}/confirm-result`, {
+			method: "POST",
+		}),
 	settleDraw: (drawId: string) =>
 		api<SettlementResult>(`/admin/draws/${drawId}/settle`, {
 			method: "POST",
 		}),
+	previewDrawSettlement: (drawId: string) =>
+		api<SettlementPreview>(`/admin/draws/${drawId}/settlement-preview`),
 	syncThaiStockDraws: () =>
 		api<ThaiStockSyncResult>("/admin/draws/sync-thai-stock", {
 			method: "POST",
@@ -211,6 +225,11 @@ export const operationsApi = {
 		}),
 	updatePaymentAccounts: (input: PaymentAccountsUpdateInput) =>
 		api<PaymentAccounts>("/admin/payment-accounts", {
+			body: JSON.stringify(input),
+			method: "PUT",
+		}),
+	updateWalletTransactionLimits: (input: WalletTransactionLimits) =>
+		api<WalletTransactionLimits>("/admin/wallet-limits", {
 			body: JSON.stringify(input),
 			method: "PUT",
 		}),

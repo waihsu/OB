@@ -61,7 +61,6 @@ export function ProfileDetailsPage() {
 					</Link>
 				</Button>
 				<div>
-					<div className="section-eyebrow">{t("profile.common.profile")}</div>
 					<h1 className="type-title font-semibold">{t("profile.details.playerDetails")}</h1>
 				</div>
 			</div>
@@ -77,6 +76,14 @@ export function ProfileDetailsPage() {
 				</div>
 
 				<form className="profile-form-body" onSubmit={submit}>
+					{profile.isError ? (
+						<div className="profile-alert profile-alert-error" role="alert">
+							<span>{t("profile.details.loadError")}</span>
+							<Button onClick={() => void profile.refetch()} type="button" variant="outline">
+								{t("profile.overview.retry")}
+							</Button>
+						</div>
+					) : null}
 					<label className="profile-field">
 						<span className="profile-field-label">
 							{t("profile.details.displayName")}
@@ -84,6 +91,7 @@ export function ProfileDetailsPage() {
 						<input
 							autoComplete="name"
 							className="input-premium"
+							disabled={!profile.data || updateProfile.isPending}
 							maxLength={80}
 							minLength={2}
 							onChange={(event) => setName(event.target.value)}
@@ -94,7 +102,7 @@ export function ProfileDetailsPage() {
 
 					<Button
 						className="w-full sm:w-auto"
-						disabled={updateProfile.isPending || profile.isPending}
+						disabled={updateProfile.isPending || profile.isPending || !profile.data}
 						type="submit"
 					>
 						{updateProfile.isPending ? (

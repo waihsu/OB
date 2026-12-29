@@ -12,12 +12,6 @@ export type Theme = "dark" | "light";
 
 const themeStorageKey = "ob-player-theme";
 
-const getSystemTheme = (): Theme =>
-	typeof window !== "undefined" &&
-	window.matchMedia("(prefers-color-scheme: light)").matches
-		? "light"
-		: "dark";
-
 const readStoredTheme = (): Theme | null => {
 	if (typeof window === "undefined") {
 		return null;
@@ -27,7 +21,8 @@ const readStoredTheme = (): Theme | null => {
 	return stored === "light" || stored === "dark" ? stored : null;
 };
 
-export const getInitialTheme = (): Theme => readStoredTheme() ?? getSystemTheme();
+// The player experience is designed dark-first. A visitor's saved choice still wins.
+export const getInitialTheme = (): Theme => readStoredTheme() ?? "dark";
 
 export const applyTheme = (theme: Theme) => {
 	if (typeof document === "undefined") {
@@ -38,6 +33,10 @@ export const applyTheme = (theme: Theme) => {
 	root.classList.toggle("dark", theme === "dark");
 	root.classList.toggle("light", theme === "light");
 	root.style.colorScheme = theme;
+	const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+	if (themeColor) {
+		themeColor.content = theme === "dark" ? "#0a0f0d" : "#f4f7f5";
+	}
 };
 
 export const applyInitialTheme = () => applyTheme(getInitialTheme());

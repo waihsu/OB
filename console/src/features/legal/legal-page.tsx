@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useAdminI18n } from "@/app/admin-i18n";
 
 type LegalPageKind = "privacy" | "terms";
 
@@ -43,8 +44,9 @@ const termsSections = [
 ];
 
 export function LegalPage({ kind }: { kind: LegalPageKind }) {
+	const { t } = useAdminI18n();
 	const isPrivacy = kind === "privacy";
-	const title = isPrivacy ? "Privacy Policy" : "Terms of Service";
+	const title = t(isPrivacy ? "Privacy Policy" : "Terms of Service");
 	const sections = isPrivacy ? privacySections : termsSections;
 
 	return (
@@ -56,13 +58,13 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
 						search={{ redirect: undefined }}
 						to="/login"
 					>
-						Back to console sign in
+						{t("Back to console sign in")}
 					</Link>
 					<Link
 						className="text-sm text-muted-foreground underline"
 						to={isPrivacy ? "/terms" : "/privacy"}
 					>
-						{isPrivacy ? "Terms" : "Privacy"}
+						{t(isPrivacy ? "Terms" : "Privacy")}
 					</Link>
 				</div>
 
@@ -70,21 +72,19 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
 					<div className="ops-eyebrow">OB Console</div>
 					<h1 className="ops-title mt-2 font-semibold">{title}</h1>
 					<p className="mt-2 text-sm text-muted-foreground">
-						Last updated: {updatedAt}
+						{t("Last updated: {{date}}", { date: updatedAt })}
 					</p>
 					<p className="mt-4 text-sm leading-6 text-muted-foreground">
-						This page is an operational template for controlled use. It is not
-						legal advice and should be reviewed before any real-money public
-						launch.
+						{t("This page is an operational template for controlled use. It is not legal advice and should be reviewed before any real-money public launch.")}
 					</p>
 				</section>
 
 				<section className="ops-card divide-y divide-white/10">
 					{sections.map((section) => (
 						<div className="p-5" key={section.title}>
-							<h2 className="text-base font-semibold">{section.title}</h2>
+							<h2 className="text-base font-semibold">{t(section.title)}</h2>
 							<p className="mt-2 text-sm leading-6 text-muted-foreground">
-								{section.body}
+								{t(section.body)}
 							</p>
 						</div>
 					))}

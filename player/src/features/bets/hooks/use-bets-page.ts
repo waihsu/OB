@@ -45,6 +45,10 @@ export function useBetsPage() {
 		queryFn: () => operationsApi.listLedger(),
 		queryKey: queryKeys.ledger(),
 	});
+	const walletLimits = useQuery({
+		queryFn: operationsApi.getWalletTransactionLimits,
+		queryKey: queryKeys.walletTransactionLimits(),
+	});
 	const drawsById = useMemo(
 		() => new Map((draws.data ?? []).map((draw) => [draw.id, draw])),
 		[draws.data],
@@ -87,12 +91,11 @@ export function useBetsPage() {
 			]);
 			const bet = (bets.data ?? []).find((item) => item.id === betId);
 			showToast({
-				message: bet
-					? t("bets.toast.betCancelledMessage", {
-							amount: formatAmount(bet.amount),
-							number: bet.number,
-						})
-					: t("bets.toast.selectedBetCancelled"),
+				message: t("bets.toast.betCancelledMessage", {
+					amount: formatAmount(_result.refundAmount),
+					fee: formatAmount(_result.cancellationFee),
+					number: bet?.number ?? _result.bet.number,
+				}),
 				title: t("bets.toast.betCancelled"),
 				tone: "success",
 			});
@@ -116,6 +119,8 @@ export function useBetsPage() {
 		betRows,
 		bets,
 		cancelBet,
+		cancellationFeePercent: walletLimits.data?.betCancelFeePercent,
+		cancellationTermsError: walletLimits.isError,
 		clearFilters,
 		dateFrom,
 		dateTo,

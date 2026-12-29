@@ -28,6 +28,9 @@ export const useDrawsPage = () => {
 	const hasNext = hasNextPage(draws.data);
 	const openCount = rows.filter((draw) => displayStatus(draw) === "open").length;
 	const closedCount = rows.filter((draw) => displayStatus(draw) === "closed").length;
+	const reviewCount = rows.filter(
+		(draw) => draw.status === "result_pending_review",
+	).length;
 	const resultedCount = rows.filter((draw) => draw.status === "resulted").length;
 	const settledCount = rows.filter((draw) => draw.status === "settled").length;
 	const refreshDraws = () => queryClient.invalidateQueries({ queryKey: queryKeys.draws() });
@@ -44,6 +47,7 @@ export const useDrawsPage = () => {
 		openCount,
 		page,
 		refreshDraws,
+		reviewCount,
 		resultedCount,
 		rows,
 		setPage,
