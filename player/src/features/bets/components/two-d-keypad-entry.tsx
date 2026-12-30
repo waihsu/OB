@@ -353,12 +353,14 @@ export function TwoDKeypadEntry({
 			</details>
 
 			<button
+				aria-controls="two-d-number-board"
+				aria-expanded={showBrowseGrid}
 				className="ob-two-d-browse-toggle"
 				onClick={onBrowseToggle}
 				type="button"
 			>
 				<Grid3X3 className="size-4" />
-				<span>{t("bets.patternEntry.browseAll")}</span>
+				<span>{t(showBrowseGrid ? "bets.patternEntry.hideBoard" : "bets.patternEntry.browseAll")}</span>
 				<ChevronDown
 					className={[
 						"size-4 transition-transform",

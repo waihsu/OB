@@ -35,7 +35,7 @@ export const applyTheme = (theme: Theme) => {
 	root.style.colorScheme = theme;
 	const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
 	if (themeColor) {
-		themeColor.content = theme === "dark" ? "#0a0f0d" : "#f4f7f5";
+		themeColor.content = theme === "dark" ? "#0F0E22" : "#F3F4F8";
 	}
 };
 

@@ -1,6 +1,7 @@
 import { RefreshCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 import type { BetStatus } from "@/entities/operations/types";
 import { BetMetric } from "./bet-metric";
 import { formatAmount } from "../utils/bet-formatters";
@@ -47,25 +48,19 @@ export function BetsHeader({
 					<BetMetric label={t("bets.metrics.stake")} value={formatAmount(totalStake)} />
 				</div>
 			</div>
-			<div className="mt-4 grid gap-2 lg:grid-cols-[minmax(150px,0.8fr)_repeat(2,minmax(150px,0.8fr))_auto_auto]">
-				<label className="space-y-1">
-					<span className="text-xs font-medium text-muted-foreground">
-						{t("bets.filters.status")}
-					</span>
-					<select
-						className="input-premium h-10 min-w-0"
-						onChange={(event) =>
-							onStatusChange(event.target.value as BetStatus | "all")
-						}
-						value={status}
+			<div aria-label={t("bets.filters.status")} className="bets-status-filters" role="group">
+				{(["all", "pending", "won", "lost", "cancelled"] as const).map((value) => (
+					<Chip
+						className="bets-status-filter"
+						key={value}
+						onClick={() => onStatusChange(value)}
+						selected={status === value}
 					>
-						<option value="all">{t("bets.filters.all")}</option>
-						<option value="pending">{t("bets.filters.pending")}</option>
-						<option value="won">{t("bets.filters.won")}</option>
-						<option value="lost">{t("bets.filters.lost")}</option>
-						<option value="cancelled">{t("bets.filters.cancelled")}</option>
-					</select>
-				</label>
+						{t(`bets.filters.${value}`)}
+					</Chip>
+				))}
+			</div>
+			<div className="bets-date-filters">
 				<label className="space-y-1">
 					<span className="text-xs font-medium text-muted-foreground">
 						{t("bets.filters.from")}

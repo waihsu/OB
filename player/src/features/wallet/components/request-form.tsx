@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
 	ArrowDownToLine,
 	ArrowLeft,
@@ -13,6 +13,7 @@ import {
 	WalletCards,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import type { WalletRequestType } from "@/entities/operations/types";
 import { isMyanmarPhone } from "shared";
 import { Button } from "@/components/ui/button";
 import { AmountField } from "./amount-field";
@@ -31,11 +32,25 @@ import {
 
 type Step = "amount" | "payment" | "proof" | "review";
 
-export function RequestForm({ walletBalance }: { walletBalance?: number }) {
+export function RequestForm({
+	requestIntent,
+	walletBalance,
+}: {
+	requestIntent: { sequence: number; type: WalletRequestType };
+	walletBalance?: number;
+}) {
 	const { t } = useTranslation();
 	const balance = walletBalance ?? 0;
 	const form = useWalletRequestForm(balance);
 	const [stepIndex, setStepIndex] = useState(0);
+	const setRequestType = form.setType;
+	const lastRequestIntent = useRef(requestIntent.sequence);
+	useEffect(() => {
+		if (lastRequestIntent.current === requestIntent.sequence) return;
+		lastRequestIntent.current = requestIntent.sequence;
+		setRequestType(requestIntent.type);
+		setStepIndex(0);
+	}, [requestIntent, setRequestType]);
 	const amount = form.numericAmount || 0;
 	const balanceAfter = form.type === "withdrawal" ? balance - amount : balance + amount;
 	const isWithdrawalOverBalance = form.type === "withdrawal" && amount > balance;
@@ -81,7 +96,7 @@ export function RequestForm({ walletBalance }: { walletBalance?: number }) {
 		setStepIndex(form.type === "deposit" && !form.isCashDeposit ? 2 : 1);
 
 	return (
-		<form className="premium-card wallet-request-form wallet-wizard overflow-hidden" onSubmit={form.submit}>
+		<form className="premium-card wallet-request-form wallet-wizard overflow-hidden" id="wallet-request-form" onSubmit={form.submit}>
 			<div className="wallet-request-form-header border-b border-white/10 px-4 py-4 sm:px-6">
 				<div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
 					<div className="flex items-start justify-between gap-3">

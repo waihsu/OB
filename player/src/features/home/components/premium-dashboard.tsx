@@ -673,7 +673,13 @@ export function PremiumDashboard({
 
 	return (
 		<>
-			<h1 className="sr-only">{t("home.live.title")}</h1>
+			<header className="ob-home-page-heading">
+				<div>
+					<p>{t("home.live.kicker")}</p>
+					<h1>{t("home.pageTitle")}</h1>
+				</div>
+				<p>{t("home.live.description")}</p>
+			</header>
 			<div className="home-dashboard-layout">
 				<div className="home-dashboard-primary">
 					<CurrentRoundCard

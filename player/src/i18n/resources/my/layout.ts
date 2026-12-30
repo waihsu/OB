@@ -2,6 +2,7 @@ export const layout = {
 	playerLayout: {
 		balance: "လက်ကျန်",
 		defaultTitle: "Player betting",
+		productType: "2D / 3D",
 		notifications: "အသိပေးချက်များ",
 		openProfile: "Profile ဖွင့်မည်",
 		openHelp: "အကူအညီနှင့် Support ကိုဖွင့်မည်",

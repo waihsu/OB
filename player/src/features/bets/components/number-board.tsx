@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { Plus, Shuffle, X } from "lucide-react";
+import { AlertTriangle, Plus, Shuffle, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChipSelector } from "@/components/premium";
@@ -7,10 +7,6 @@ import { Button } from "@/components/ui/button";
 import type { DrawGameType } from "@/entities/operations/types";
 import { TwoDKeypadEntry } from "./two-d-keypad-entry";
 import { numberGrid } from "../utils/number-grid";
-
-const twoDNumberRows = Array.from({ length: 10 }, (_, row) =>
-	numberGrid.slice(row * 10, row * 10 + 10),
-);
 
 export function NumberBoard({
 	gameType,
@@ -20,6 +16,7 @@ export function NumberBoard({
 	onAddNumbers,
 	onClearNumbers,
 	onToggleNumber,
+	unavailableNumbers,
 }: {
 	gameType: DrawGameType;
 	isEnabled: boolean;
@@ -28,20 +25,20 @@ export function NumberBoard({
 	onAddNumbers: (numbers: string[]) => number;
 	onClearNumbers: () => void;
 	onToggleNumber: (value: string) => void;
+	unavailableNumbers: string[];
 }) {
 	const { t } = useTranslation();
 	const reduceMotion = useReducedMotion();
 	const [manualNumber, setManualNumber] = useState("");
-	const [showTwoDGrid, setShowTwoDGrid] = useState(false);
+	const [showTwoDGrid, setShowTwoDGrid] = useState(true);
+	const [twoDRangeIndex, setTwoDRangeIndex] = useState(0);
 	const numberLength = gameType === "three_d" ? 3 : 2;
-	const favoriteNumbers =
-		gameType === "three_d" ? ["007", "111", "222", "777"] : ["07", "11", "22", "77"];
-	const suggestedNumbers =
-		gameType === "three_d" ? ["009", "018", "027", "036"] : ["09", "18", "27", "36"];
-	const quickNumbers = [...favoriteNumbers, ...recentNumbers, ...suggestedNumbers]
+	const quickNumbers = recentNumbers
 		.filter((value) => value.length === numberLength)
 		.filter((value, index, values) => values.indexOf(value) === index)
 		.slice(0, 12);
+	const twoDRangeStart = twoDRangeIndex * 20;
+	const visibleTwoDNumbers = numberGrid.slice(twoDRangeStart, twoDRangeStart + 20);
 	const normalizedManualNumber = manualNumber.padStart(numberLength, "0");
 	const canAddManualNumber = manualNumber.length > 0 && manualNumber.length <= numberLength;
 	const addManualNumber = () => {
@@ -164,34 +161,48 @@ export function NumberBoard({
 					selectedValues={selectedNumbers}
 				/>
 			) : null}
-			{isEnabled && gameType === "two_d" && showTwoDGrid ? (
-				<div className="space-y-1.5 min-[380px]:space-y-2">
-					{twoDNumberRows.map((row) => (
-						<div
-							className="grid grid-cols-5 gap-1.5 min-[380px]:gap-2 sm:grid-cols-10"
-							key={row[0]}
-						>
-							{row.map((value) => {
-								const selected = selectedNumbers.includes(value);
-								return (
-									<motion.button
-										aria-label={t("bets.board.selectNumber", { number: value })}
-										aria-pressed={selected}
-										className={[
-											"number-tile focus-visible:ring-[3px] focus-visible:ring-ring/40",
-											selected ? "number-tile-selected" : "",
-										].join(" ")}
-										key={value}
-										onClick={() => onToggleNumber(value)}
-										type="button"
-										whileTap={reduceMotion ? undefined : { scale: 0.92 }}
-									>
-										{value}
-									</motion.button>
-								);
-							})}
-						</div>
-					))}
+			{isEnabled && gameType === "two_d" ? (
+				<div className="ob-bet-number-browser" hidden={!showTwoDGrid} id="two-d-number-board">
+					<div aria-label={t("bets.board.numberRanges")} className="ob-bet-number-ranges" role="group">
+						{Array.from({ length: 5 }, (_, index) => {
+							const start = index * 20;
+							const end = start + 19;
+							const rangeNumbers = numberGrid.slice(start, end + 1);
+							const selectedCount = rangeNumbers.filter((value) => selectedNumbers.includes(value)).length;
+							return (
+								<button
+									aria-pressed={twoDRangeIndex === index}
+									className="ob-bet-number-range"
+									key={start}
+									onClick={() => setTwoDRangeIndex(index)}
+									type="button"
+								>
+									<span>{t("bets.board.rangeTab", { start: String(start).padStart(2, "0"), end: String(end).padStart(2, "0") })}</span>
+									{selectedCount > 0 ? <span className="ob-bet-range-count">{selectedCount}</span> : null}
+								</button>
+							);
+						})}
+					</div>
+					<div aria-label={t("bets.board.numberRanges")} className="ob-bet-number-grid">
+						{visibleTwoDNumbers.map((value) => {
+							const selected = selectedNumbers.includes(value);
+							const unavailable = unavailableNumbers.includes(value);
+							return (
+								<motion.button
+									aria-label={t(unavailable ? "bets.board.selectNumberUnavailable" : "bets.board.selectNumber", { number: value })}
+									aria-pressed={selected}
+									className={["ob-bet-number-ball numeric", selected ? "is-selected" : "", unavailable ? "is-unavailable" : ""].join(" ")}
+									key={value}
+									onClick={() => onToggleNumber(value)}
+									type="button"
+									whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+								>
+									{value}
+									{unavailable ? <AlertTriangle aria-hidden="true" className="ob-bet-number-warning" /> : null}
+								</motion.button>
+							);
+						})}
+					</div>
 				</div>
 			) : null}
 		</div>

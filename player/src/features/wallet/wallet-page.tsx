@@ -1,6 +1,10 @@
+import { useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { RefreshCcw, WalletCards } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import type { WalletRequestType } from "@/entities/operations/types";
+import { LedgerList } from "./components/ledger-list";
 import { RequestForm } from "./components/request-form";
 import { RequestTable } from "./components/request-table";
 import { WalletHero } from "./components/wallet-hero";
@@ -9,8 +13,20 @@ import { getErrorMessage } from "./utils/wallet-formatters";
 
 export function WalletPage() {
 	const { t } = useTranslation();
-	const { player, refreshRequests, requests } = useWalletPage();
+	const { ledger, player, refreshRequests, requests } = useWalletPage();
+	const [requestIntent, setRequestIntent] = useState<{
+		sequence: number;
+		type: WalletRequestType;
+	}>({ sequence: 0, type: "deposit" });
+	const reduceMotion = useReducedMotion();
 	const requestRows = requests.data ?? [];
+	const startRequest = (type: WalletRequestType) => {
+		setRequestIntent((current) => ({ type, sequence: current.sequence + 1 }));
+		document.getElementById("wallet-request-form")?.scrollIntoView({
+			behavior: reduceMotion ? "auto" : "smooth",
+			block: "start",
+		});
+	};
 
 	return (
 		<div className="operations-page operations-page-wallet wallet-page">
@@ -41,13 +57,14 @@ export function WalletPage() {
 
 			<WalletHero
 				isLoading={requests.isPending || requests.isError}
+				onRequestType={startRequest}
 				player={player.data}
 				requests={requestRows}
 			/>
 
 			<div className="wallet-workspace">
 				<section className="wallet-workspace-primary" aria-label={t("wallet.form.title")}>
-					<RequestForm walletBalance={player.data?.walletBalance ?? 0} />
+					<RequestForm requestIntent={requestIntent} walletBalance={player.data?.walletBalance ?? 0} />
 				</section>
 
 				<aside className="wallet-workspace-history">
@@ -66,6 +83,13 @@ export function WalletPage() {
 					/>
 				</aside>
 			</div>
+
+			<LedgerList
+				error={ledger.error}
+				isError={ledger.isError}
+				isLoading={ledger.isPending}
+				rows={ledger.data ?? []}
+			/>
 		</div>
 	);
 }

@@ -1,14 +1,17 @@
-import { Clock3 } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Clock3 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { PlayerProfile, WalletRequest } from "@/entities/operations/types";
+import { Button } from "@/components/ui/button";
+import type { PlayerProfile, WalletRequest, WalletRequestType } from "@/entities/operations/types";
 import { formatAmount } from "../utils/wallet-formatters";
 
 export function WalletHero({
 	isLoading,
+	onRequestType,
 	player,
 	requests,
 }: {
 	isLoading: boolean;
+	onRequestType: (type: WalletRequestType) => void;
 	player?: PlayerProfile;
 	requests: WalletRequest[];
 }) {
@@ -36,6 +39,25 @@ export function WalletHero({
 							{isLoading ? "—" : pendingCount}
 						</strong>
 					</div>
+				</div>
+				<div aria-label={t("wallet.hero.actions")} className="wallet-hero-actions" role="group">
+					<Button
+						className="wallet-hero-deposit"
+						onClick={() => onRequestType("deposit")}
+						type="button"
+					>
+						<ArrowDownToLine aria-hidden="true" className="size-4" />
+						{t("wallet.request.deposit")}
+					</Button>
+					<Button
+						className="wallet-hero-withdrawal"
+						onClick={() => onRequestType("withdrawal")}
+						type="button"
+						variant="outline"
+					>
+						<ArrowUpFromLine aria-hidden="true" className="size-4" />
+						{t("wallet.request.withdrawal")}
+					</Button>
 				</div>
 			</div>
 		</section>

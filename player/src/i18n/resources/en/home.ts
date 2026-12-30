@@ -5,6 +5,7 @@ export const home = {
 			viewResults: "View results",
 			viewAll: "View all",
 		},
+		pageTitle: "Home",
 		aria: {
 			openRound: "{{name}}, closes {{time}}",
 			viewAll: "View all {{title}}",

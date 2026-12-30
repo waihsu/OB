@@ -41,10 +41,6 @@ export function useBetsPage() {
 		queryFn: () => operationsApi.listDraws({ limit: 100 }),
 		queryKey: queryKeys.draws({ limit: 100 }),
 	});
-	const ledger = useQuery({
-		queryFn: () => operationsApi.listLedger(),
-		queryKey: queryKeys.ledger(),
-	});
 	const walletLimits = useQuery({
 		queryFn: operationsApi.getWalletTransactionLimits,
 		queryKey: queryKeys.walletTransactionLimits(),
@@ -55,7 +51,6 @@ export function useBetsPage() {
 	);
 	const betRows = (bets.data ?? []).slice(0, PAGE_SIZE);
 	const hasNextPage = (bets.data?.length ?? 0) > PAGE_SIZE;
-	const ledgerRows = ledger.data ?? [];
 	const pendingCount = betRows.filter((bet) => bet.status === "pending").length;
 	const wonCount = betRows.filter((bet) => bet.status === "won").length;
 	const totalStake = betRows.reduce((sum, bet) => sum + bet.amount, 0);
@@ -112,7 +107,6 @@ export function useBetsPage() {
 	const refresh = () => {
 		void queryClient.invalidateQueries({ queryKey: queryKeys.bets() });
 		void queryClient.invalidateQueries({ queryKey: queryKeys.draws() });
-		void queryClient.invalidateQueries({ queryKey: queryKeys.ledger() });
 	};
 
 	return {
@@ -126,8 +120,6 @@ export function useBetsPage() {
 		dateTo,
 		drawsById,
 		hasNextPage,
-		ledger,
-		ledgerRows,
 		page,
 		pageSize: PAGE_SIZE,
 		pendingCount,

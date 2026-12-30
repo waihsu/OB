@@ -21,70 +21,65 @@ export function AboutPage() {
 	const { t } = useTranslation();
 
 	return (
-		<div className="operations-page space-y-5 sm:space-y-6">
+		<div className="operations-page mx-auto max-w-3xl space-y-5 sm:space-y-6">
 			<header className="surface-header">
-				<div className="ops-eyebrow">{t("about.eyebrow")}</div>
-				<h1 className="type-title mt-2 font-semibold">{t("about.title")}</h1>
+				<h1 className="type-title font-semibold">{t("about.title")}</h1>
 				<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
 					{t("about.intro")}
 				</p>
 				<Button asChild className="mt-5">
 					<Link className="inline-flex items-center gap-2" to="/bet">
-					{t("about.startBetting")}
-					<ArrowRight aria-hidden="true" className="size-4" />
+						{t("about.startBetting")}
+						<ArrowRight aria-hidden="true" className="size-4" />
 					</Link>
 				</Button>
 			</header>
 
 			<section aria-labelledby="about-how-title" className="space-y-3">
-				<div>
-					<div className="ops-eyebrow">{t("about.guideEyebrow")}</div>
-					<h2 className="type-title-sm mt-1 font-semibold" id="about-how-title">
-						{t("about.guideTitle")}
-					</h2>
-				</div>
-				<ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+				<h2 className="type-title-sm font-semibold" id="about-how-title">
+					{t("about.guideTitle")}
+				</h2>
+				<ol className="premium-card divide-y divide-border overflow-hidden">
 					{steps.map(({ icon: Icon, key }, index) => (
-						<li className="premium-card min-w-0 p-4 sm:p-5" key={key}>
-							<div className="flex size-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+						<li className="flex min-w-0 items-start gap-3 p-4 sm:gap-4 sm:p-5" key={key}>
+							<div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
 								<Icon aria-hidden="true" className="size-5" />
 							</div>
-							<div className="mt-4 text-xs font-semibold text-primary">
-								{t("about.step", { number: index + 1 })}
+							<div className="min-w-0">
+								<div className="text-xs font-semibold text-primary">
+									{t("about.step", { number: index + 1 })}
+								</div>
+								<h3 className="mt-1 font-semibold">{t(`about.steps.${key}.title`)}</h3>
+								<p className="mt-1 text-base leading-7 text-muted-foreground">
+									{t(`about.steps.${key}.description`)}
+								</p>
 							</div>
-							<h3 className="mt-1 font-semibold">{t(`about.steps.${key}.title`)}</h3>
-							<p className="mt-2 text-sm leading-6 text-muted-foreground">
-								{t(`about.steps.${key}.description`)}
-							</p>
 						</li>
 					))}
 				</ol>
 			</section>
 
-			<section className="grid gap-3 lg:grid-cols-2">
-				<div className="premium-card p-4 sm:p-5">
-					<h2 className="font-semibold">{t("about.walletTitle")}</h2>
-					<p className="mt-2 text-sm leading-6 text-muted-foreground">
-						{t("about.walletDescription")}
-					</p>
-					<Link className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" to="/wallet">
-						{t("about.openWallet")}
-						<ArrowRight aria-hidden="true" className="size-4" />
-					</Link>
-				</div>
-				<div className="premium-card p-4 sm:p-5">
-					<div className="flex items-center gap-2">
-						<CircleHelp aria-hidden="true" className="size-5 text-primary" />
-						<h2 className="font-semibold">{t("about.helpTitle")}</h2>
-					</div>
-					<p className="mt-2 text-sm leading-6 text-muted-foreground">
-						{t("about.helpDescription")}
-					</p>
-					<Link className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" to="/support">
-						{t("about.contactSupport")}
-						<ArrowRight aria-hidden="true" className="size-4" />
-					</Link>
-				</div>
+			<section className="premium-card divide-y divide-border overflow-hidden">
+				<Link className="flex min-h-20 items-center gap-3 p-4 transition-colors hover:bg-accent/50 sm:p-5" to="/wallet">
+					<WalletCards aria-hidden="true" className="size-5 shrink-0 text-primary" />
+					<span className="min-w-0 flex-1">
+						<strong className="block font-semibold">{t("about.walletTitle")}</strong>
+						<span className="mt-1 block text-base leading-7 text-muted-foreground">
+							{t("about.walletDescription")}
+						</span>
+					</span>
+					<ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+				</Link>
+				<Link className="flex min-h-20 items-center gap-3 p-4 transition-colors hover:bg-accent/50 sm:p-5" to="/support">
+					<CircleHelp aria-hidden="true" className="size-5 shrink-0 text-primary" />
+					<span className="min-w-0 flex-1">
+						<strong className="block font-semibold">{t("about.helpTitle")}</strong>
+						<span className="mt-1 block text-base leading-7 text-muted-foreground">
+							{t("about.helpDescription")}
+						</span>
+					</span>
+					<ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+				</Link>
 			</section>
 		</div>
 	);

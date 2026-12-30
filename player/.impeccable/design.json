@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T00:00:00Z",
+  "title": "Design System: OB Player",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "application background",
+        "displayName": "Desk Canvas",
+        "canonical": "#0a0f0d",
+        "tonalRamp": [
+          "#090d0b",
+          "#111613",
+          "#1a201c",
+          "#252c27",
+          "#343d37",
+          "#4b574f",
+          "#6b796f",
+          "#a9b8ae"
+        ]
+      },
+      "surface": {
+        "role": "card and navigation surface",
+        "displayName": "Desk Surface",
+        "canonical": "#121916",
+        "tonalRamp": [
+          "#0b100e",
+          "#121916",
+          "#1b2420",
+          "#26312b",
+          "#354239",
+          "#4a594e",
+          "#6b7b70",
+          "#a9b8ae"
+        ]
+      },
+      "primary": {
+        "role": "primary action and live state",
+        "displayName": "Market Green",
+        "canonical": "#22c55e",
+        "tonalRamp": [
+          "#0a1a10",
+          "#0d2b17",
+          "#104321",
+          "#176332",
+          "#1b8943",
+          "#22c55e",
+          "#5ee58c",
+          "#d9fbe4"
+        ]
+      },
+      "warning": {
+        "role": "pending and time-sensitive state",
+        "displayName": "Caution",
+        "canonical": "#f6b84e",
+        "tonalRamp": [
+          "#251707",
+          "#492b0b",
+          "#70410f",
+          "#9d5b17",
+          "#c77a22",
+          "#f6b84e",
+          "#f9ce83",
+          "#fff0d0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Myanmar Display",
+        "purpose": "Page and market headings with script-aware line height."
+      },
+      "body": {
+        "displayName": "Player Body",
+        "purpose": "Readable Myanmar and English instructions, controls, and labels."
+      },
+      "label-mono": {
+        "displayName": "Measured Data",
+        "purpose": "Balances, odds, timestamps, and identifiers only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "raised-card",
+        "value": "0 16px 42px rgba(0, 0, 0, 0.24)",
+        "purpose": "Separate the primary market surface from the dark canvas."
+      },
+      {
+        "name": "quiet-control",
+        "value": "0 1px 2px rgba(0, 0, 0, 0.24)",
+        "purpose": "Subtle structure on small controls."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-feedback",
+        "value": "160ms ease",
+        "purpose": "Quiet hover, focus, and active feedback."
+      },
+      {
+        "name": "surface-enter",
+        "value": "360ms ease-out",
+        "purpose": "One restrained entrance for a primary surface."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A solid green action for the next important task.",
+      "html": "<button class=\"ds-button-primary\">Place bet</button>",
+      "css": ".ds-button-primary{min-height:2.5rem;padding:0 1rem;border:1px solid var(--ob-action);border-radius:.625rem;background:var(--ob-action);color:var(--ob-action-text);font:600 .875rem/1.25 'Noto Sans Myanmar',Inter,sans-serif;transition:background 160ms ease,border-color 160ms ease,transform 160ms ease}.ds-button-primary:hover{background:var(--ob-action-hover);transform:translateY(-1px)}.ds-button-primary:focus-visible{outline:3px solid color-mix(in srgb,var(--ob-action) 40%,white);outline-offset:2px}.ds-button-primary:active{transform:scale(.98)}.ds-button-primary:disabled{opacity:.5;pointer-events:none}"
+    },
+    {
+      "name": "Outline Action",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "A secondary action with a full quiet border.",
+      "html": "<button class=\"ds-button-outline\">Refresh</button>",
+      "css": ".ds-button-outline{min-height:2.5rem;padding:0 1rem;border:1px solid var(--ob-border);border-radius:.625rem;background:var(--ob-surface);color:var(--ob-text);font:600 .875rem/1.25 'Noto Sans Myanmar',Inter,sans-serif;transition:background 160ms ease,border-color 160ms ease}.ds-button-outline:hover{border-color:var(--ob-action);background:var(--ob-surface-raised)}.ds-button-outline:focus-visible{outline:3px solid color-mix(in srgb,var(--ob-action) 40%,white);outline-offset:2px}.ds-button-outline:active{transform:scale(.98)}.ds-button-outline:disabled{opacity:.5;pointer-events:none}"
+    },
+    {
+      "name": "Player Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A labelled field with a clear keyboard focus state.",
+      "html": "<label class=\"ds-field\"><span>Amount</span><input class=\"ds-input\" inputmode=\"numeric\" value=\"1000\"></label>",
+      "css": ".ds-field{display:grid;gap:.5rem;color:var(--ob-text);font:600 .875rem/1.35 'Noto Sans Myanmar',Inter,sans-serif}.ds-input{width:100%;min-height:3rem;padding:0 .75rem;border:1px solid var(--ob-border);border-radius:.625rem;background:var(--ob-surface);color:var(--ob-text);font:400 .9375rem/1.4 'Noto Sans Myanmar',Inter,sans-serif}.ds-input:hover{border-color:color-mix(in srgb,var(--ob-action) 45%,var(--ob-border))}.ds-input:focus-visible{outline:3px solid color-mix(in srgb,var(--ob-action) 35%,transparent);outline-offset:1px}.ds-input:disabled{opacity:.55}"
+    },
+    {
+      "name": "Desktop Navigation",
+      "kind": "nav",
+      "refersTo": "navigation-active",
+      "description": "A compact rail with a solid, labelled active destination.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Player\"><a class=\"ds-nav-link ds-nav-link-active\" href=\"/\">Home</a><a class=\"ds-nav-link\" href=\"/wallet\">Wallet</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:.25rem;padding:.25rem;border:1px solid var(--ob-border);border-radius:.75rem;background:var(--ob-surface)}.ds-nav-link{display:inline-flex;min-height:2.5rem;align-items:center;padding:0 .875rem;border:1px solid transparent;border-radius:.5rem;color:var(--ob-text-muted);font:600 .8125rem/1.25 'Noto Sans Myanmar',Inter,sans-serif;text-decoration:none}.ds-nav-link:hover{background:var(--ob-surface-raised);color:var(--ob-text)}.ds-nav-link:focus-visible{outline:3px solid color-mix(in srgb,var(--ob-action) 40%,white);outline-offset:1px}.ds-nav-link-active{background:var(--ob-action);color:var(--ob-action-text)}"
+    },
+    {
+      "name": "Market Surface",
+      "kind": "card",
+      "refersTo": "market-card",
+      "description": "A calm primary panel for source state, market value, timing, and action.",
+      "html": "<section class=\"ds-market-card\"><span class=\"ds-market-label\">2D market</span><strong class=\"ds-market-value\">--</strong><p>Waiting for a verified value</p></section>",
+      "css": ".ds-market-card{padding:clamp(1.25rem,2.5vw,2rem);border:1px solid var(--ob-border);border-radius:1rem;background:var(--ob-surface);color:var(--ob-text);box-shadow:var(--ob-shadow-raised)}.ds-market-label{display:block;color:var(--ob-text-muted);font:600 .75rem/1.25 'Noto Sans Myanmar',Inter,sans-serif}.ds-market-value{display:block;margin-top:1rem;font:700 clamp(3rem,7vw,6rem)/1.05 'Roboto Mono',monospace;font-variant-numeric:tabular-nums}.ds-market-card p{margin:.75rem 0 0;color:var(--ob-text-muted);font:400 .875rem/1.45 'Noto Sans Myanmar',Inter,sans-serif}"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "A short textual state with a semantic border and tint.",
+      "html": "<span class=\"ds-status-open\"><span aria-hidden=\"true\"></span>Open</span>",
+      "css": ".ds-status-open{display:inline-flex;min-height:1.75rem;align-items:center;gap:.4rem;padding:0 .65rem;border:1px solid color-mix(in srgb,var(--ob-live) 42%,var(--ob-border));border-radius:999px;background:color-mix(in srgb,var(--ob-live) 10%,var(--ob-surface));color:var(--ob-live);font:600 .75rem/1.2 'Noto Sans Myanmar',Inter,sans-serif}.ds-status-open>span{width:.45rem;height:.45rem;border-radius:50%;background:currentColor}"
+    },
+    {
+      "name": "Active Wallet Amount",
+      "kind": "chip",
+      "refersTo": "wallet-amount-active",
+      "description": "A solid selected amount control without a glow.",
+      "html": "<button class=\"ds-wallet-amount\" aria-pressed=\"true\">1,000</button>",
+      "css": ".ds-wallet-amount{min-height:2.5rem;padding:0 .875rem;border:1px solid var(--ob-action);border-radius:.625rem;background:var(--ob-action);color:var(--ob-action-text);font:700 .8125rem/1.2 'Roboto Mono',monospace}.ds-wallet-amount:hover{background:var(--ob-action-hover)}.ds-wallet-amount:focus-visible{outline:3px solid color-mix(in srgb,var(--ob-action) 40%,white);outline-offset:2px}.ds-wallet-amount:active{transform:scale(.98)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Quiet Market Desk",
+    "overview": "OB Player presents draw timing, ticket details, and wallet decisions with the calm clarity of a well-run service counter. The interface gives current state and the next useful action room to breathe. Myanmar is the default reading experience; English remains a complete, deliberate choice.\n\nGreen marks an available action or a verified live state. Neutral surfaces carry the rest of the interface so financial values, draw status, and ticket outcomes stay easy to compare. Product artwork is illustrative and must never be mistaken for current market data.",
+    "keyCharacteristics": [
+      "Calm, structured, and service-oriented",
+      "Myanmar-first with matching English coverage",
+      "Green reserved for primary actions and meaningful status",
+      "Data-led hierarchy with compact, verifiable details"
+    ],
+    "rules": [
+      {
+        "name": "The State Color Rule",
+        "body": "Color alone never carries a financial, draw, or request status; pair it with a label or icon.",
+        "section": "colors"
+      },
+      {
+        "name": "The Evidence Before Atmosphere Rule",
+        "body": "A surface is allowed to feel polished only after its value, label, state, and recovery action are clear.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use the semantic light and dark tokens for application surfaces.",
+      "Do reserve green for primary action and meaningful live or selected state.",
+      "Do keep balances, odds, dates, and ticket numbers easy to verify.",
+      "Do provide Myanmar and English copy for each user-facing workflow.",
+      "Do pair every color-coded status with words or an icon."
+    ],
+    "donts": [
+      "Don't present decorative numbers, charts, or preview artwork as live data.",
+      "Don't use casino-like glow, confetti, or slot-machine motion.",
+      "Don't nest cards to create depth or place important copy in narrow columns.",
+      "Don't hide the selected draw, stake, or resulting balance before submission.",
+      "Don't rely on color alone for errors, open markets, or wallet outcomes."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "28fcf0aa537776a3f0e12cebc025df0162ec0be269c235d62b113d1702f1fd6f"
+  }
+}

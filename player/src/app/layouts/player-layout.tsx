@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import obLogo from "@/assets/logo.webp";
+import { brand } from "@/app/brand";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { PlayerProfileMenu } from "@/components/player-profile-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -22,9 +22,9 @@ import type { PlayerProfile } from "@/entities/operations/types";
 
 const navItems = [
 	{ desktop: true, icon: Home, label: "Home", mobile: true, to: "/" },
+	{ desktop: true, icon: History, label: "Tickets", mobile: true, to: "/bets" },
 	{ desktop: true, icon: Receipt, label: "Bet", mobile: true, to: "/bet" },
 	{ desktop: true, icon: WalletCards, label: "Wallet", mobile: true, to: "/wallet" },
-	{ desktop: true, icon: History, label: "Tickets", mobile: true, to: "/bets" },
 	{ desktop: true, icon: Trophy, label: "Results", mobile: false, to: "/draws" },
 	{ desktop: true, icon: Info, label: "About", mobile: false, to: "/about" },
 	{ desktop: false, icon: UserCircle, label: "Profile", mobile: true, to: "/profile" },
@@ -78,6 +78,7 @@ export function PlayerLayout({
 	const navigate = useNavigate();
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 	const isSupportRoute = pathname === "/support";
+	const isBetRoute = pathname === "/bet";
 	const queryClient = useQueryClient();
 	const reduceMotion = useReducedMotion();
 	const { t } = useTranslation();
@@ -107,19 +108,22 @@ export function PlayerLayout({
 			<header className="player-topbar sticky top-0 z-30">
 				<div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
 					<div className="flex min-w-0 items-center gap-3">
-						<div className="player-brand-mark flex size-11 shrink-0 items-center justify-center rounded-lg p-1.5">
+						<div className="player-brand-mark flex size-11 shrink-0 items-center justify-center rounded-[18px] p-1.5">
 							<img
 								alt=""
 								className="size-full object-contain"
-								src={obLogo}
+								src={brand.logo}
 							/>
 						</div>
 						<div className="min-w-0">
 							<div className="truncate text-sm font-semibold sm:text-base">
-								OB 2D / 3D
+								{brand.name}
 							</div>
 							<div className="hidden truncate text-xs font-medium text-muted-foreground xl:block">
 								{title ?? t("playerLayout.defaultTitle")}
+							</div>
+							<div className="hidden text-xs font-semibold text-muted-foreground sm:block xl:hidden">
+								{t("playerLayout.productType")}
 							</div>
 						</div>
 					</div>
@@ -164,7 +168,7 @@ export function PlayerLayout({
 					<div className="flex shrink-0 items-center gap-2">
 						<Link
 							aria-label={t("playerLayout.openHelp")}
-							className="inline-flex size-10 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							className="player-help-link hidden size-11 items-center justify-center rounded-[14px] border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:inline-flex"
 							to="/support"
 						>
 							<HelpCircle aria-hidden="true" className="size-5" />
@@ -195,7 +199,8 @@ export function PlayerLayout({
 			<main
 				id="player-main-content"
 				className={[
-					"player-app-main mx-auto max-w-[1440px] px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:pb-10 lg:px-8",
+					"player-app-main mx-auto max-w-[1200px] px-4 pt-4 sm:px-6 lg:px-8",
+					isBetRoute ? "pb-[calc(10.5rem+env(safe-area-inset-bottom))] lg:pb-10" : "pb-[calc(7.5rem+env(safe-area-inset-bottom))] lg:pb-10",
 					isSupportRoute ? "player-app-main-support" : "",
 				].join(" ")}
 			>
@@ -208,44 +213,47 @@ export function PlayerLayout({
 			>
 				<div className="player-mobile-nav-inner mx-auto grid max-w-md grid-cols-5 gap-1 p-1">
 					{mobileNavItems.map((item) => {
-							const Icon = item.icon;
-							const active = isActiveNavItem(pathname, item.to);
-							const label = t(navTranslationKey(item.label));
+						const Icon = item.icon;
+						const active = isActiveNavItem(pathname, item.to);
+						const label = t(mobileNavTranslationKey(item.label));
 
-							return (
-								<Link
-									aria-current={active ? "page" : undefined}
-									aria-label={label}
+						return (
+							<Link
+								aria-current={active ? "page" : undefined}
+								aria-label={label}
 								className={[
-									"player-mobile-nav-link relative flex tap-target flex-col items-center justify-center gap-1 overflow-hidden px-1 py-2 text-xs font-semibold",
+									"player-mobile-nav-link relative flex min-w-0 tap-target flex-col items-center justify-center gap-1 overflow-visible px-1 py-2 text-xs font-semibold",
+									item.to === "/bet" ? "player-mobile-nav-link-bet" : "",
 									active ? "player-mobile-nav-link-active" : "",
 								].join(" ")}
 								key={item.to}
 								to={item.to}
 							>
-								{active ? (
+								{active && item.to !== "/bet" ? (
 									<motion.span
 										className="player-mobile-nav-active-pill"
 										layoutId="player-mobile-active-nav"
 										transition={mobileNavMotionTransition}
 									/>
 								) : null}
-								<motion.span
-									animate={{
-										scale: active && !reduceMotion ? 1.08 : 1,
-									}}
-									className="relative z-10 inline-flex"
-									transition={
-										reduceMotion
+								{item.to === "/bet" ? (
+									<span className="player-mobile-nav-bet-button">
+										<Icon aria-hidden="true" className="size-6" />
+									</span>
+								) : (
+									<motion.span
+										animate={{ scale: active && !reduceMotion ? 1.08 : 1 }}
+										className="relative z-10 inline-flex"
+										transition={
+											reduceMotion
 											? { duration: 0 }
 											: { damping: 22, stiffness: 320, type: "spring" }
-									}
-								>
-									<Icon className="size-5" />
-								</motion.span>
-									<span className="relative z-10">
-										{t(mobileNavTranslationKey(item.label))}
-								</span>
+										}
+									>
+										<Icon className="size-5" />
+									</motion.span>
+								)}
+								<span className="relative z-10">{label}</span>
 							</Link>
 						);
 					})}

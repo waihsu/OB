@@ -5,6 +5,7 @@ export const home = {
 			viewResults: "ရလဒ်များကြည့်မည်",
 			viewAll: "အားလုံးကြည့်မည်",
 		},
+		pageTitle: "ပင်မ",
 		aria: {
 			openRound: "{{name}}, ပိတ်ချိန် {{time}}",
 			viewAll: "{{title}} အားလုံးကြည့်မည်",

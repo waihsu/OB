@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 export const buttonVariants = cva(
-	"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-all active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/40 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+	"inline-flex items-center justify-center gap-2 whitespace-normal rounded-[18px] text-[17px] font-semibold leading-[1.6] transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/40 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
 	{
 		defaultVariants: {
 			size: "default",
@@ -9,10 +9,10 @@ export const buttonVariants = cva(
 		},
 		variants: {
 			size: {
-				default: "h-11 px-4 py-2 has-[>svg]:px-3",
+			default: "min-h-14 px-5 py-3 has-[>svg]:px-4",
 				icon: "size-11",
-				lg: "h-11 px-6 has-[>svg]:px-4",
-				sm: "h-10 gap-1.5 px-3 has-[>svg]:px-2.5",
+			lg: "min-h-14 px-6 has-[>svg]:px-5",
+			sm: "min-h-11 gap-1.5 px-3 has-[>svg]:px-2.5",
 			},
 			variant: {
 				default:

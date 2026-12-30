@@ -152,7 +152,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 	);
 	const [selectedDrawId, setSelectedDrawId] = useState(initialSelection?.drawId ?? "");
 	const [amount, setAmount] = useState(
-		initialSelection?.amount ? String(initialSelection.amount) : "100",
+		initialSelection?.amount !== undefined ? String(initialSelection.amount) : "",
 	);
 	const [selectedNumbers, setSelectedNumbers] = useState<string[]>(() => {
 		const initialNumber = normalizeInitialNumber(initialSelection?.number, initialGameType);
@@ -174,6 +174,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 	const betSubmitLockRef = useRef(false);
 	const betIdempotencyRef = useRef<{ key: string; signature: string } | null>(null);
 	const [feedback, setFeedback] = useState<string | null>(null);
+	const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
 	const [lastReceipt, setLastReceipt] = useState<BetPlacementReceipt | null>(null);
 	const [reviewSnapshot, setReviewSnapshot] =
 		useState<BetSlipReviewSnapshot | null>(null);
@@ -604,6 +605,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 				ticketCount: receiptNumbers.length,
 				totalStake: input.amount * receiptNumbers.length,
 			});
+			setIsConfirmationOpen(false);
 			setSelectedNumbers((current) => {
 				const nextNumbers = current.filter((number) => !placedNumbers.has(number));
 				selectedNumbersRef.current = nextNumbers;
@@ -728,9 +730,8 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 		setSelectedNumbers([]);
 	};
 
-	const submit = (event: FormEvent<HTMLFormElement>) => {
-		event.preventDefault();
-		if (betSubmitLockRef.current || placeManyBets.isPending) return;
+	const validateSlipForPlacement = () => {
+		if (betSubmitLockRef.current || placeManyBets.isPending) return false;
 		setFeedback(null);
 
 		if (!selectedDrawId || selectedNumbers.length === 0) {
@@ -740,7 +741,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 				title: t("bets.toast.slipIncomplete"),
 				tone: "info",
 			});
-			return;
+			return false;
 		}
 
 		if (hasInsufficientBalance) {
@@ -752,7 +753,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 				title: t("bets.toast.insufficientBalance"),
 				tone: "error",
 			});
-			return;
+			return false;
 		}
 
 		if (hasTooManyNumbers) {
@@ -765,7 +766,7 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 				title: t("bets.toast.tooManyNumbers"),
 				tone: "error",
 			});
-			return;
+			return false;
 		}
 
 		if (amountValue < minBet) {
@@ -778,20 +779,31 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 				title: t("bets.toast.minimumBet"),
 				tone: "error",
 			});
-			return;
+			return false;
 		}
 
 		if (limitWarnings.length > 0) {
 			const message = limitWarnings[0];
 			setFeedback(message);
 			showToast({ message, title: t("bets.toast.limitExceeded"), tone: "error" });
-			return;
+			return false;
 		}
 
 		if (reviewStatus !== "valid") {
 			const message = t("bets.review.requiredBeforeSubmit");
 			setFeedback(message);
 			showToast({ message, title: t("bets.review.requiredTitle"), tone: "info" });
+			return false;
+		}
+		return true;
+	};
+	const submit = (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		if (validateSlipForPlacement()) setIsConfirmationOpen(true);
+	};
+	const confirmPlacement = () => {
+		if (!validateSlipForPlacement()) {
+			setIsConfirmationOpen(false);
 			return;
 		}
 
@@ -833,6 +845,9 @@ export const useBetSlip = (initialSelection?: InitialBetSelection) => {
 			setFeedback(null);
 		},
 		feedback,
+		isConfirmationOpen,
+		closeConfirmation: () => setIsConfirmationOpen(false),
+		confirmPlacement,
 		isDrawsLoading: drawsQuery.isPending,
 		isDrawsError: drawsQuery.isError,
 		isDrawsRefreshing: drawsQuery.isFetching,

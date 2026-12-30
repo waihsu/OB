@@ -5,7 +5,7 @@ import { supportedLanguages, type SupportedLanguage } from "@/i18n";
 
 export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
 	const { i18n, t } = useTranslation();
-	const currentLanguage = i18n.resolvedLanguage === "my" ? "my" : "en";
+	const currentLanguage = i18n.resolvedLanguage?.startsWith("my") ? "my" : "en";
 	const nextLanguage: SupportedLanguage = currentLanguage === "en" ? "my" : "en";
 	const current = supportedLanguages.find(
 		(language) => language.code === currentLanguage,

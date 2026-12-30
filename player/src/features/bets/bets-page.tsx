@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { BetHistory } from "./components/bet-history";
 import { BetsHeader } from "./components/bets-header";
-import { LedgerList } from "./components/ledger-list";
 import { useBetsPage } from "./hooks/use-bets-page";
 
 export function BetsPage() {
@@ -17,8 +16,6 @@ export function BetsPage() {
 		dateTo,
 		drawsById,
 		hasNextPage,
-		ledger,
-		ledgerRows,
 		page,
 		pageSize,
 		pendingCount,
@@ -66,13 +63,6 @@ export function BetsPage() {
 				onPageChange={setPage}
 				page={page}
 				pageSize={pageSize}
-			/>
-
-			<LedgerList
-				error={ledger.error}
-				isError={ledger.isError}
-				isLoading={ledger.isPending}
-				rows={ledgerRows}
 			/>
 		</div>
 	);

@@ -1,5 +1,6 @@
 import { BetSlipFields } from "./components/bet-slip-fields";
 import { BetPageHeader } from "./components/bet-page-header";
+import { BetConfirmationSheet } from "./components/bet-confirmation-sheet";
 import { DrawPickerCard } from "./components/draw-picker-card";
 import { MobileBetSlip } from "./components/mobile-bet-slip";
 import { NumberBoard } from "./components/number-board";
@@ -56,6 +57,8 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 		amount,
 		amountValue,
 		clearNumbers,
+		closeConfirmation,
+		confirmPlacement,
 		dismissReceipt,
 		drawsById,
 		drawGameCounts,
@@ -63,6 +66,7 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 		isDrawsLoading,
 		isDrawsError,
 		isDrawsRefreshing,
+		isConfirmationOpen,
 		limitWarnings,
 		limits,
 		lastReceipt,
@@ -138,6 +142,7 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 						onAddNumbers={addNumbers}
 						onClearNumbers={clearNumbers}
 						onToggleNumber={toggleNumber}
+						unavailableNumbers={rejectedNumbers}
 						recentNumbers={recentNumbers}
 						selectedNumbers={selectedNumbers}
 					/>
@@ -215,6 +220,24 @@ export function BetPage({ initialSelection }: { initialSelection?: InitialBetSel
 				totalStake={totalStake}
 				warnings={limitWarnings}
 			/>
+			{selectedDraw ? (
+				<BetConfirmationSheet
+					amount={amountValue}
+					balance={player?.walletBalance ?? 0}
+					closeAt={selectedDraw.closeAt}
+					drawName={selectedDraw.name}
+					gameType={selectedDraw.gameType}
+					isBusy={placeManyBets.isPending}
+					numbers={selectedNumbers}
+					odds={limits?.defaultOdds ?? null}
+					onClose={closeConfirmation}
+					onConfirm={confirmPlacement}
+					onRemove={removeNumber}
+					open={isConfirmationOpen}
+					reviewReady={reviewStatus === "valid"}
+					total={totalStake}
+				/>
+			) : null}
 		</form>
 	);
 }

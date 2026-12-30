@@ -13,13 +13,15 @@
     "type-check": "tsc -b"
   },
   "dependencies": {
+    "@fontsource/noto-sans-myanmar": "^6.0.0",
+    "@fontsource/space-grotesk": "^6.0.1",
     "@radix-ui/react-slot": "^1.2.4",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/react-query": "^5.100.14",
     "@tanstack/react-router": "^1.170.8",
     "@tanstack/react-router-devtools": "^1.167.0",
     "@uploadthing/react": "^7.3.3",
-		"better-auth": "1.6.23",
+    "better-auth": "1.6.23",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^12.42.2",

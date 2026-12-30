@@ -12,8 +12,15 @@ export const useWalletPage = () => {
 		queryFn: () => operationsApi.listWalletRequests(),
 		queryKey: queryKeys.walletRequests(),
 	});
+	const ledger = useQuery({
+		queryFn: () => operationsApi.listLedger(),
+		queryKey: queryKeys.ledger(),
+	});
 	const refreshRequests = () =>
-		queryClient.invalidateQueries({ queryKey: queryKeys.walletRequests() });
+		Promise.all([
+			queryClient.invalidateQueries({ queryKey: queryKeys.walletRequests() }),
+			queryClient.invalidateQueries({ queryKey: queryKeys.ledger() }),
+		]);
 
-	return { player, refreshRequests, requests };
+	return { ledger, player, refreshRequests, requests };
 };

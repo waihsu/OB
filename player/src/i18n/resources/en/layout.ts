@@ -2,6 +2,7 @@ export const layout = {
 	playerLayout: {
 		balance: "Balance",
 		defaultTitle: "Player betting",
+		productType: "2D / 3D",
 		notifications: "Notifications",
 		openProfile: "Open profile",
 		openHelp: "Open help and support",

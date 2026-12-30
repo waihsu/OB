@@ -15,6 +15,39 @@ import {
 	statusClass,
 } from "../utils/wallet-formatters";
 
+function RequestProgress({ status }: { status: WalletRequest["status"] }) {
+	const { t } = useTranslation();
+	const isPending = status === "pending";
+	const finalLabel = status === "approved" ? "completed" : status;
+	const steps = [
+		{ label: t("wallet.table.progress.submitted"), state: "done" },
+		{
+			label: t("wallet.table.progress.reviewing"),
+			state: isPending ? "current" : "done",
+		},
+		{
+			label: t(`wallet.table.progress.${finalLabel}`),
+			state: isPending ? "waiting" : status === "approved" ? "done" : "stopped",
+		},
+	] as const;
+	const currentIndex = isPending ? 1 : 2;
+
+	return (
+		<ol aria-label={t("wallet.table.progressLabel")} className="wallet-request-progress">
+			{steps.map((step, index) => (
+				<li
+					aria-current={index === currentIndex ? "step" : undefined}
+					className={`wallet-request-progress-step wallet-request-progress-${step.state}`}
+					key={step.label}
+				>
+					<span aria-hidden="true" className="wallet-request-progress-marker" />
+					<span>{step.label}</span>
+				</li>
+			))}
+		</ol>
+	);
+}
+
 export function RequestTable({
 	error,
 	isError,
@@ -217,6 +250,8 @@ export function RequestTable({
 								</ConfirmActionButton>
 							</div>
 						</div>
+
+						<RequestProgress status={request.status} />
 
 						<div className="wallet-request-note-row">
 							{request.reviewNote ?? request.note ?? t("wallet.table.noNote")}

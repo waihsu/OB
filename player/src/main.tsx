@@ -9,6 +9,18 @@ import {
 	stripStaleBuildRecoveryParam,
 } from "./app/stale-build-recovery";
 import "./i18n";
+import "@fontsource/noto-sans-myanmar/400.css";
+import "@fontsource/noto-sans-myanmar/myanmar-400.css";
+import "@fontsource/noto-sans-myanmar/500.css";
+import "@fontsource/noto-sans-myanmar/myanmar-500.css";
+import "@fontsource/noto-sans-myanmar/600.css";
+import "@fontsource/noto-sans-myanmar/myanmar-600.css";
+import "@fontsource/noto-sans-myanmar/700.css";
+import "@fontsource/noto-sans-myanmar/myanmar-700.css";
+import "@fontsource/space-grotesk/400.css";
+import "@fontsource/space-grotesk/500.css";
+import "@fontsource/space-grotesk/600.css";
+import "@fontsource/space-grotesk/700.css";
 import "./index.css";
 import "./styles/product-foundation.css";
 import "./styles/interface-refresh.css";
