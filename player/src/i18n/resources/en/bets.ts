@@ -82,6 +82,7 @@ export const bets = {
 			title: "Confirm your tickets",
 		},
 		filters: {
+			refine: "Filters",
 			all: "all",
 			cancelled: "cancelled",
 			clear: "Clear",

@@ -1,5 +1,6 @@
 import { ApiError } from "@/shared/api/http";
 import type { Draw } from "@/entities/operations/types";
+import { formatPlayerDateTime } from "@/shared/lib/date-formatters";
 
 const MYANMAR_TIME_ZONE = "Asia/Yangon";
 
@@ -15,11 +16,7 @@ export const createClientIdempotencyKey = () =>
 		: `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 export const formatDateTime = (value: string, language?: string) =>
-	new Intl.DateTimeFormat(getLocaleTag(language), {
-		dateStyle: "medium",
-		timeStyle: "short",
-		timeZone: MYANMAR_TIME_ZONE,
-	}).format(new Date(value));
+	formatPlayerDateTime(value, language);
 
 const getMyanmarClock = (value: string) =>
 	new Intl.DateTimeFormat("en-GB", {

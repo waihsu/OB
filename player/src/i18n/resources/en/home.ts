@@ -23,7 +23,7 @@ export const home = {
 		},
 		live: {
 			autoRefresh: "Auto refresh",
-			bettingClosesFor: "Betting closes for",
+			bettingClosesFor: "Betting cutoff for result slot",
 			bettingClosed: "Betting is closed",
 			bettingStatus: "Betting status",
 			checked: "Checked",
@@ -85,7 +85,9 @@ export const home = {
 		},
 		state: {
 			description: "Your live market data could not be loaded. Please try again.",
+			partialDescription: "Draw information is available. Some account overview data could not be loaded.",
 			retry: "Try again",
+			sectionUnavailable: "This ticket information could not be loaded.",
 			title: "Dashboard unavailable",
 			unavailable: "Connection check",
 		},

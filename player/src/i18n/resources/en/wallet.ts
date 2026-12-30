@@ -133,6 +133,7 @@ export const wallet = {
 			progress: {
 				cancelled: "Cancelled",
 				completed: "Completed",
+				pending: "Pending",
 				rejected: "Rejected",
 				reviewing: "Reviewing",
 				submitted: "Submitted",

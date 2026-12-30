@@ -35,20 +35,20 @@ export const common = {
 		profile: "ပရိုဖိုင်",
 		results: "ရလဒ်များ",
 		support: "အကူအညီ",
-		tickets: "လက်မှတ်များ",
+		tickets: "ထိုးကွက်များ",
 		wallet: "ပိုက်ဆံအိတ်",
 	},
 	mobileNavigation: {
 		bet: "ထိုးမည်",
 		home: "ပင်မ",
 		profile: "ပရိုဖိုင်",
-		tickets: "လက်မှတ်",
+		tickets: "ထိုးကွက်",
 		wallet: "ငွေအိတ်",
 	},
 	pageTitles: {
 		bet: "ထိုးမည်",
 		about: "အကြောင်း",
-		bets: "ကျွန်ုပ်၏ Bets",
+		bets: "ကျွန်ုပ်၏ ထိုးကွက်များ",
 		home: "ပင်မ",
 		profile: "ပရိုဖိုင်",
 		profileDetails: "ပရိုဖိုင် အသေးစိတ်",
@@ -63,7 +63,7 @@ export const common = {
 		minLength: "အနည်းဆုံးစာလုံး ၈ လုံး",
 	},
 	visuals: {
-		liveMarket: "Live market",
+		liveMarket: "တိုက်ရိုက်ဈေးကွက်",
 		productPreview: "ထုတ်ကုန် UI နမူနာ · live data မဟုတ်ပါ",
 	},
 } as const;

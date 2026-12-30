@@ -39,7 +39,7 @@ export const common = {
 		wallet: "Wallet",
 	},
 	mobileNavigation: {
-		bet: "Place bet",
+		bet: "Bet",
 		home: "Home",
 		profile: "Profile",
 		tickets: "Tickets",

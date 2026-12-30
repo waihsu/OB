@@ -1,4 +1,5 @@
 import type { Bet, Draw } from "@/entities/operations/types";
+import { formatPlayerDateTime } from "@/shared/lib/date-formatters";
 
 const MYANMAR_TIME_ZONE = "Asia/Yangon";
 
@@ -6,11 +7,7 @@ export const formatAmount = (value: number | null | undefined) =>
 	new Intl.NumberFormat("en-US").format(value ?? 0);
 
 export const formatDateTime = (value: string, language = "en") =>
-	new Intl.DateTimeFormat(language === "my" ? "my-MM" : "en-US", {
-		dateStyle: "medium",
-		timeStyle: "short",
-		timeZone: MYANMAR_TIME_ZONE,
-	}).format(new Date(value));
+	formatPlayerDateTime(value, language);
 
 export const getMyanmarDayKey = (value: Date | number | string = new Date()) => {
 	const date = new Date(value);
@@ -71,7 +68,7 @@ export const getResultTime = (draw: Draw) => {
 };
 
 export const isBettableDraw = (draw: Draw, now = Date.now()) =>
-	draw.status === "open" && Date.parse(draw.closeAt) > now;
+	draw.status === "open" && Date.parse(draw.openAt) <= now && Date.parse(draw.closeAt) > now;
 
 export const getDrawTimingLabel = (draw: Draw, now = Date.now(), language = "my") => {
 	const closeAt = Date.parse(draw.closeAt);

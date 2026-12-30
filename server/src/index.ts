@@ -2,6 +2,8 @@ import { createApp } from "./app";
 import { env } from "./config/env";
 import { registerShutdownHooks } from "./lifecycle/shutdown";
 import { getSessionFromHeaders, playerAuthScope } from "./modules/auth/session";
+import { closeExpiredOpenDraws } from "./modules/draw/service";
+import { logError, logger } from "./lib/logger";
 import { subscribePlayerEvents } from "./modules/player/events";
 export type { WalletProofFileRouter } from "./modules/upload/uploadthing";
 
@@ -54,3 +56,22 @@ const server = Bun.serve<PlayerSocketData>({
 });
 
 console.info(`Started server: http://localhost:${server.port}`);
+
+const closeExpiredDraws = async () => {
+	try {
+		const closedDraws = await closeExpiredOpenDraws();
+		if (closedDraws.length > 0) {
+			logger.info("draw.local_auto_close.completed", {
+				count: closedDraws.length,
+				draws: closedDraws.map(({ id, name }) => ({ id, name })),
+			});
+		}
+	} catch (error) {
+		logError("draw.local_auto_close.failed", error);
+	}
+};
+
+// Cloudflare Cron runs this lifecycle in deployed Workers. The local Bun
+// server needs its own timer so expired draws do not remain open in dev.
+void closeExpiredDraws();
+setInterval(() => void closeExpiredDraws(), 60_000);

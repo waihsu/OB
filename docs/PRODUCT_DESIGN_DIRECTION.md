@@ -72,8 +72,8 @@ it helps the player decide, act, or verify.
 
 ### Character
 
-Professional dark financial utility: quiet charcoal surfaces, high-contrast
-text, one restrained emerald action colour, and cool neutral supporting tones.
+Professional dark financial utility: indigo surfaces, high-contrast text, a
+restrained gold action colour, and cool neutral supporting tones.
 The live market is distinguished with status and data hierarchy, not a glowing
 backdrop.
 
@@ -83,7 +83,8 @@ backdrop.
 | --- | --- | --- |
 | Canvas | Application background | Deep neutral; never carries a gradient by default |
 | Surface | Cards, sheets, navigation | Two elevation levels only |
-| Action / emerald | Primary action, selected control, positive confirmed value | Never use for neutral labels |
+| Brand / indigo | Brand, focus, and supporting emphasis | Keep brand color distinct from action state |
+| Action / gold | Primary action and selected control | Never use for neutral labels |
 | Live | Freshness/connected state | Text plus dot/icon, never colour alone |
 | Warning | Pending/review/limited action | Amber with explanatory copy |
 | Danger | Rejected, failed, destructive | Red with recovery guidance |
@@ -91,7 +92,10 @@ backdrop.
 
 ### Typography
 
-- Myanmar-capable sans font is the product default, with Latin fallback.
+- Noto Sans Myanmar is the product default, with Pyidaungsu, Myanmar Text,
+  and system sans fallbacks.
+- Body and caption line heights stay between 1.6 and 1.65 to give Myanmar
+  stacked marks room; headings use 1.5 and market display values use 1.3.
 - Use tabular figures for balance, time, odds, and results.
 - Page titles explain location; hero titles do not repeat the current number.
 - One display scale only for the market result/countdown. Normal content uses
@@ -102,8 +106,9 @@ backdrop.
 - Spacing uses a fixed 4px-based scale.
 - Cards are functional containers, not default decoration.
 - Radius has three semantic values: control, card, sheet.
-- Borders communicate grouping; shadows communicate elevation. Do not use both
-  heavily on every component.
+- Flat, card, raised, and overlay elevation tokens share a quiet default; use
+  shadows only where they show real layer separation.
+- Light and dark modes share semantic color roles with theme-specific values.
 - Every screen has a content-width rule and a narrow-mobile rule.
 
 ## Component contracts

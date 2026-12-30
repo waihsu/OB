@@ -84,7 +84,7 @@ export function MobileBetSlip({
 		reviewStatus === "invalid" || reviewStatus === "error"
 			? AlertTriangle
 			: ShieldCheck;
-	const compactActionLabel = t("bets.actions.reviewSlip");
+	const compactActionLabel = t("bets.slip.betSlip");
 	const reviewActionLabel =
 		reviewStatus === "error"
 			? t("bets.review.retry")

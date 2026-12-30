@@ -5,20 +5,13 @@ import { Button } from "@/components/ui/button";
 import type { Draw, DrawGameType } from "@/entities/operations/types";
 import { DrawPickerSkeleton } from "./skeletons";
 import { StatusBadge } from "./status-badge";
-import { formatAmount, formatDateTime, getLocaleTag, getResultTime } from "../utils/bet-formatters";
+import { formatAmount, getLocaleTag, getResultTime } from "../utils/bet-formatters";
+import { formatPlayerTime } from "@/shared/lib/date-formatters";
 
 const formatDrawSelectLabel = (draw: Draw, closesLabel: string, locale: string) => {
 	const gameType = draw.gameType === "three_d" ? "3D" : "2D";
-	const drawTime = new Intl.DateTimeFormat(locale, {
-		hour: "2-digit",
-		minute: "2-digit",
-		timeZone: "Asia/Yangon",
-	}).format(new Date(draw.openAt));
-	const closeTime = new Intl.DateTimeFormat(locale, {
-		hour: "2-digit",
-		minute: "2-digit",
-		timeZone: "Asia/Yangon",
-	}).format(new Date(draw.closeAt));
+	const drawTime = formatPlayerTime(draw.openAt, locale);
+	const closeTime = formatPlayerTime(draw.closeAt, locale);
 
 	return `${gameType} · ${drawTime} · ${closesLabel} ${closeTime}`;
 };
@@ -98,6 +91,7 @@ export function DrawPickerCard({
 				</div>
 				<Button
 				aria-busy={isBusy || isLoading}
+				aria-label={t("bets.actions.refresh")}
 					className="h-11 self-end md:min-w-40"
 				disabled={isBusy || isLoading}
 					onClick={onRefresh}
@@ -105,7 +99,7 @@ export function DrawPickerCard({
 					variant="outline"
 				>
 					<RefreshCcw className={["size-4", isBusy || isLoading ? "animate-spin" : ""].join(" ")} />
-					<span>{t("bets.actions.refresh")}</span>
+					<span className="hidden sm:inline">{t("bets.actions.refresh")}</span>
 				</Button>
 			</div>
 			{isLoading && !selectedDraw ? (
@@ -133,11 +127,11 @@ export function DrawPickerCard({
 						</div>
 						<div className="ob-draw-info-card">
 							<dt>{t("bets.drawPicker.closes")}</dt>
-							<dd>{formatDateTime(selectedDraw.closeAt, i18n.resolvedLanguage ?? i18n.language)}</dd>
+							<dd>{formatPlayerTime(selectedDraw.closeAt, i18n.resolvedLanguage ?? i18n.language)}</dd>
 						</div>
 						<div className="ob-draw-info-card">
 							<dt>{t("bets.drawPicker.resultTime")}</dt>
-							<dd>{formatDateTime(getResultTime(selectedDraw), i18n.resolvedLanguage ?? i18n.language)}</dd>
+							<dd>{formatPlayerTime(getResultTime(selectedDraw), i18n.resolvedLanguage ?? i18n.language)}</dd>
 						</div>
 					</dl>
 					<div className="ob-draw-limit-strip">

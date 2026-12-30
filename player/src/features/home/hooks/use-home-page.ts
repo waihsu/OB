@@ -30,6 +30,22 @@ export function useHomePage() {
 		queryFn: operationsApi.getHomeDashboard,
 		queryKey: queryKeys.dashboard(),
 	});
+	const useSeparateHomeQueries = dashboardQuery.isError;
+	const fallbackDrawsQuery = useQuery({
+		enabled: useSeparateHomeQueries,
+		queryFn: () => operationsApi.listDraws({ limit: 8 }),
+		queryKey: queryKeys.draws({ limit: 8 }),
+	});
+	const fallbackPendingBetsQuery = useQuery({
+		enabled: useSeparateHomeQueries,
+		queryFn: () => operationsApi.listBets({ limit: 6, status: "pending" }),
+		queryKey: queryKeys.bets({ limit: 6, status: "pending" }),
+	});
+	const fallbackRecentBetsQuery = useQuery({
+		enabled: useSeparateHomeQueries,
+		queryFn: () => operationsApi.listBets({ limit: 8 }),
+		queryKey: queryKeys.bets({ limit: 8 }),
+	});
 
 	useEffect(() => {
 		if (dashboardQuery.data?.thaiStockLive) {
@@ -41,7 +57,7 @@ export function useHomePage() {
 	}, [dashboardQuery.data?.thaiStockLive, queryClient]);
 
 	const thaiStockLiveQuery = useQuery({
-		enabled: dashboardQuery.isSuccess,
+		enabled: dashboardQuery.isSuccess || fallbackDrawsQuery.isSuccess,
 		initialData: () =>
 			queryClient.getQueryData(queryKeys.thaiStockLive()) ??
 			dashboardQuery.data?.thaiStockLive,
@@ -53,10 +69,18 @@ export function useHomePage() {
 		refetchInterval: LIVE_REFRESH_MS,
 		staleTime: LIVE_REFRESH_MS,
 	});
-	const player = dashboardQuery.data?.player;
-	const draws = withoutDuplicateIds(dashboardQuery.data?.draws ?? []);
-	const pendingBets = withoutDuplicateIds(dashboardQuery.data?.pendingBets ?? []);
-	const allBets = withoutDuplicateIds(dashboardQuery.data?.recentBets ?? []);
+	const player =
+		dashboardQuery.data?.player ??
+		queryClient.getQueryData<PlayerHomeDashboard["player"]>(queryKeys.me());
+	const draws = withoutDuplicateIds(
+		dashboardQuery.data?.draws ?? fallbackDrawsQuery.data ?? [],
+	);
+	const pendingBets = withoutDuplicateIds(
+		dashboardQuery.data?.pendingBets ?? fallbackPendingBetsQuery.data ?? [],
+	);
+	const allBets = withoutDuplicateIds(
+		dashboardQuery.data?.recentBets ?? fallbackRecentBetsQuery.data ?? [],
+	);
 	const now = Date.now();
 	const openDraws = draws
 		.filter((draw) => isBettableDraw(draw, now))
@@ -73,6 +97,21 @@ export function useHomePage() {
 	return {
 		allBets,
 		dashboardQuery,
+		fallbackBetsAvailable:
+			!useSeparateHomeQueries ||
+			(fallbackPendingBetsQuery.isSuccess && fallbackRecentBetsQuery.isSuccess),
+		fallbackDrawsFailed: useSeparateHomeQueries && fallbackDrawsQuery.isError,
+		fallbackIsLoading:
+			useSeparateHomeQueries &&
+			(fallbackDrawsQuery.isPending ||
+				fallbackPendingBetsQuery.isPending ||
+				fallbackRecentBetsQuery.isPending),
+		retryHomeQueries: () => {
+			void dashboardQuery.refetch();
+			void fallbackDrawsQuery.refetch();
+			void fallbackPendingBetsQuery.refetch();
+			void fallbackRecentBetsQuery.refetch();
+		},
 		drawsById,
 		latestVisibleDraw,
 		nextDraw,

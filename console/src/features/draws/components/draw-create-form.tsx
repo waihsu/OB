@@ -4,12 +4,14 @@ import type { FormEvent } from "react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/toast-context";
+import { useAdminI18n } from "@/app/admin-i18n";
 import { operationsApi } from "@/entities/operations/api";
 import type { DrawGameType } from "@/entities/operations/types";
 import { queryKeys } from "@/shared/api/query-keys";
-import { getErrorMessage, toDateTimeLocal } from "../utils/draw-formatters";
+import { getErrorMessage, fromDateTimeLocal, toDateTimeLocal } from "../utils/draw-formatters";
 
 export function DrawCreateForm({ canOperate }: { canOperate: boolean }) {
+	const { t } = useAdminI18n();
 	const now = useMemo(() => new Date(), []);
 	const queryClient = useQueryClient();
 	const { showToast } = useToast();
@@ -20,6 +22,40 @@ export function DrawCreateForm({ canOperate }: { canOperate: boolean }) {
 		toDateTimeLocal(new Date(now.getTime() + 60 * 60_000)),
 	);
 	const [status, setStatus] = useState<"draft" | "open">("open");
+	const openDate = fromDateTimeLocal(openAt);
+	const closeDate = fromDateTimeLocal(closeAt);
+	const closeDateParts = Number.isFinite(closeDate.getTime())
+		? new Intl.DateTimeFormat("en-CA", {
+		day: "2-digit",
+		month: "2-digit",
+		timeZone: "Asia/Yangon",
+		year: "numeric",
+		}).formatToParts(closeDate).reduce<Record<string, string>>((parts, part) => {
+		if (part.type !== "literal") parts[part.type] = part.value;
+		return parts;
+		}, {})
+		: {};
+	const slotName = name.trim().toLowerCase();
+	const slotCutoff = slotName === "2d 12:00 pm"
+		? "11:00"
+		: slotName === "2d 4:30 pm"
+			? "15:00"
+			: null;
+	const slotCutoffError = slotCutoff && closeDateParts.year && closeDateParts.month && closeDateParts.day &&
+		closeDate.getTime() !== fromDateTimeLocal(
+			`${closeDateParts.year}-${closeDateParts.month}-${closeDateParts.day}T${slotCutoff}`,
+		).getTime()
+		? t(slotCutoff === "11:00"
+			? "The 2D 12:00 PM result slot must close at 11:00 AM Myanmar time on the same date."
+			: "The 2D 4:30 PM result slot must close at 3:00 PM Myanmar time on the same date.")
+		: "";
+	const timingError = !Number.isFinite(openDate.getTime()) || !Number.isFinite(closeDate.getTime())
+		? t("Enter valid open and close times.")
+		: closeDate <= openDate
+		? t("Close time must be after open time.")
+		: status === "open" && closeDate <= new Date()
+			? t("An open draw must have a future cutoff time. Use draft for past draws.")
+			: slotCutoffError;
 
 	const createDraw = useMutation({
 		mutationFn: operationsApi.createDraw,
@@ -42,11 +78,12 @@ export function DrawCreateForm({ canOperate }: { canOperate: boolean }) {
 
 	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
+		if (timingError) return;
 		createDraw.mutate({
-			closeAt: new Date(closeAt).toISOString(),
+			closeAt: closeDate.toISOString(),
 			gameType,
 			name,
-			openAt: new Date(openAt).toISOString(),
+			openAt: openDate.toISOString(),
 			status,
 		});
 	};
@@ -102,7 +139,7 @@ export function DrawCreateForm({ canOperate }: { canOperate: boolean }) {
 				</label>
 
 				<label className="space-y-1.5">
-					<span className="text-sm font-medium">Open</span>
+					<span className="text-sm font-medium">{t("Open (Myanmar time)")}</span>
 					<input
 						className="ops-input"
 						disabled={!canOperate || createDraw.isPending}
@@ -114,7 +151,7 @@ export function DrawCreateForm({ canOperate }: { canOperate: boolean }) {
 				</label>
 
 				<label className="space-y-1.5">
-					<span className="text-sm font-medium">Close</span>
+					<span className="text-sm font-medium">{t("Close (Myanmar time)")}</span>
 					<input
 						className="ops-input"
 						disabled={!canOperate || createDraw.isPending}
@@ -141,9 +178,11 @@ export function DrawCreateForm({ canOperate }: { canOperate: boolean }) {
 
 			<div className="flex flex-col gap-3 border-t border-white/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
 				<div className="text-sm text-muted-foreground">
-					{canOperate ? "Operator access enabled" : "Operator role required"}
+					{timingError || (canOperate
+						? t("2D result labels are 12:00 PM / 4:30 PM; betting closes at 11:00 AM / 3:00 PM Myanmar time.")
+						: t("Operator role required"))}
 				</div>
-				<Button disabled={!canOperate || createDraw.isPending} type="submit">
+				<Button disabled={!canOperate || createDraw.isPending || Boolean(timingError)} type="submit">
 					{createDraw.isPending ? (
 						<Loader2 className="size-4 animate-spin" />
 					) : (

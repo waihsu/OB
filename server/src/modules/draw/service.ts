@@ -17,6 +17,20 @@ type RequestMeta = {
 
 type DrawGameType = (typeof draws.$inferSelect)["gameType"];
 
+const getMyanmarDateKey = (date: Date) => {
+	const parts = new Intl.DateTimeFormat("en-CA", {
+		day: "2-digit",
+		month: "2-digit",
+		timeZone: "Asia/Yangon",
+		year: "numeric",
+	}).formatToParts(date).reduce<Record<string, string>>((result, part) => {
+		if (part.type !== "literal") result[part.type] = part.value;
+		return result;
+	}, {});
+
+	return `${parts.year}-${parts.month}-${parts.day}`;
+};
+
 export const getDrawNumberLength = (gameType: DrawGameType) =>
 	gameType === "three_d" ? 3 : 2;
 
@@ -68,6 +82,26 @@ export const createDraw = async (
 ) => {
 	if (input.closeAt <= input.openAt) {
 		throw badRequest("closeAt must be after openAt");
+	}
+
+	const slotName = input.name.trim().toLowerCase();
+	const officialCutoff = input.gameType !== "three_d"
+		? slotName === "2d 12:00 pm"
+			? { hour: "11:00", message: "The 2D 12:00 PM result slot must close at 11:00 AM Myanmar time on the same date." }
+			: slotName === "2d 4:30 pm"
+				? { hour: "15:00", message: "The 2D 4:30 PM result slot must close at 3:00 PM Myanmar time on the same date." }
+				: null
+		: null;
+
+	if (officialCutoff) {
+		const dateKey = getMyanmarDateKey(input.closeAt);
+		const expectedCloseAt = new Date(`${dateKey}T${officialCutoff.hour}:00+06:30`);
+		if (input.closeAt.getTime() !== expectedCloseAt.getTime()) {
+			throw badRequest(officialCutoff.message);
+		}
+		if ((input.status ?? "open") === "open" && input.closeAt <= new Date()) {
+			throw badRequest("An open draw must have a future cutoff time. Use draft for past draws.");
+		}
 	}
 
 	const [draw] = await db

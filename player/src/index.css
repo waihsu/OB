@@ -38,9 +38,12 @@
   --color-border-token: var(--border-color);
   --color-action: var(--action);
   --color-won: var(--won);
-  --radius-control: 14px;
-  --radius-card: 22px;
-  --radius-sheet: 32px;
+  --color-live: var(--ob-live);
+  --color-warning: var(--ob-warning);
+  --color-danger: var(--ob-danger);
+	--radius-control: var(--ob-radius-control);
+	--radius-card: var(--ob-radius-card);
+	--radius-sheet: var(--ob-radius-sheet);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -1446,6 +1449,7 @@
 
 :root {
   color-scheme: light;
+  /* Canonical semantic palette; component aliases below keep legacy screens aligned. */
   --canvas: #F3F4F8;
   --surface: #FFFFFF;
   --surface-raised: #F7F7FB;
@@ -1477,16 +1481,23 @@
   --ob-radius-sheet: 32px;
   --ob-shadow-raised: none;
   --radius: 14px;
-  --radius-control: 14px;
-  --radius-card: 22px;
-  --radius-sheet: 32px;
+  --radius-control: var(--ob-radius-control);
+  --radius-card: var(--ob-radius-card);
+  --radius-sheet: var(--ob-radius-sheet);
+  /* 4px base spacing scale. */
+  --space-0: 0;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
   --space-5: 1.25rem;
   --space-6: 1.5rem;
+  --space-7: 1.75rem;
   --space-8: 2rem;
+  --space-9: 2.25rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
   --background-secondary: var(--surface-raised);
   --surface-1: var(--surface);
   --surface-2: var(--surface-raised);
@@ -1509,6 +1520,10 @@
   --shadow-md: none;
   --shadow-lg: none;
   --shadow-xl: none;
+  --elevation-flat: none;
+  --elevation-card: var(--shadow-xs);
+  --elevation-raised: var(--shadow-sm);
+  --elevation-overlay: var(--shadow-md);
   --premium-bg: var(--canvas);
   --premium-surface: var(--surface);
   --premium-card: var(--surface);
@@ -1542,9 +1557,9 @@
   --type-title: 1.5rem;
   --type-display-sm: 2rem;
   --type-display: 3rem;
-  --leading-tight: 1.2;
-  --leading-title: 1.35;
-  --leading-body: 1.6;
+  --leading-tight: 1.3;
+  --leading-title: 1.5;
+  --leading-body: 1.65;
   --background: var(--canvas);
   --foreground: var(--ink);
   --card: var(--surface);
@@ -1650,7 +1665,7 @@
     --type-title: 1.3125rem;
     --type-display-sm: 1.875rem;
     --type-display: 2.35rem;
-    --leading-body: 1.48;
+    --leading-body: 1.6;
   }
 }
 
@@ -7720,7 +7735,9 @@
 
   .player-desktop-nav {
     border-radius: var(--radius-lg);
-    max-width: min(760px, 48vw);
+    max-width: min(760px, 60vw);
+    justify-content: center;
+    overflow: visible;
   }
 
   .player-nav-link,
@@ -7729,11 +7746,40 @@
   }
 
   .player-nav-link {
-    min-width: 3rem;
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: normal;
   }
 
   .player-nav-link > span:last-child {
-    max-width: 6.75rem;
+    max-width: none;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .player-desktop-nav {
+      max-width: none;
+      gap: 0.125rem;
+      padding: 0.25rem;
+    }
+
+    .player-nav-link {
+      height: auto;
+      min-height: 3.25rem;
+      flex: 1 1 0;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding: 0.35rem 0.25rem;
+      text-align: center;
+    }
+
+    .player-nav-link > span:last-child {
+      display: block;
+      font-size: 0.7rem;
+      line-height: 1.3;
+      text-align: center;
+    }
   }
 
   .player-mobile-nav-link {
@@ -11188,6 +11234,21 @@
     font-size: var(--type-body-sm);
   }
 
+  .home-dashboard-partial {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--ob-border);
+    border-radius: var(--ob-radius-control);
+    background: var(--ob-surface);
+    padding: 0.75rem 1rem;
+    color: var(--ob-text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
   @keyframes home-dashboard-sweep {
     to {
       transform: translateX(360%);
@@ -11350,6 +11411,11 @@
       align-items: flex-start;
       flex-direction: column;
       justify-content: center;
+    }
+
+    .home-dashboard-partial {
+      align-items: flex-start;
+      flex-direction: column;
     }
   }
 

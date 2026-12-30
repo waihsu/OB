@@ -86,7 +86,8 @@ export const placeBet = async (
 			throw notFound("Draw not found");
 		}
 
-		if (currentDraw.status !== "open" || currentDraw.closeAt <= new Date()) {
+		const now = new Date();
+		if (currentDraw.status !== "open" || currentDraw.openAt > now || currentDraw.closeAt <= now) {
 			throw conflict("Betting is closed for this draw");
 		}
 
@@ -269,7 +270,8 @@ export const placeBets = async (
 			throw notFound("Draw not found");
 		}
 
-		if (currentDraw.status !== "open" || currentDraw.closeAt <= new Date()) {
+		const now = new Date();
+		if (currentDraw.status !== "open" || currentDraw.openAt > now || currentDraw.closeAt <= now) {
 			throw conflict("Betting is closed for this draw");
 		}
 

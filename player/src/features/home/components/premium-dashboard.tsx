@@ -21,6 +21,7 @@ import type { Bet, Draw, ThaiStockLive } from "@/entities/operations/types";
 import { StatusBadge } from "./status-badge";
 import {
 	formatAmount,
+	isBettableDraw,
 	getResultTime,
 } from "../utils/home-formatters";
 
@@ -54,7 +55,7 @@ const formatLiveSourceTime = (value?: string, language?: string) => {
 
 	const [, timePart] = value.split(" ");
 	return (timePart ?? value).replace(/\d+/g, (part) =>
-		formatLocalizedInteger(Number(part), language),
+		formatLocalizedInteger(Number(part), language, 2),
 	);
 };
 
@@ -311,9 +312,12 @@ function CurrentRoundCard({
 	}, [nextDraw?.id, openDraws, selectedMarketId]);
 
 	const activeDraw = openDraws.find((draw) => draw.id === selectedMarketId) ?? nextDraw;
-	const hasOpenMarket = Boolean(activeDraw);
+	const hasOpenMarket = Boolean(activeDraw && isBettableDraw(activeDraw));
 	const countdown = useCountdown(activeDraw?.closeAt);
 	const gameLabel = activeDraw?.gameType === "three_d" ? "3D" : "2D";
+	const activeDrawName = activeDraw?.name.startsWith(`${gameLabel} `)
+		? activeDraw.name.slice(gameLabel.length + 1)
+		: activeDraw?.name;
 	const thaiLive = thaiStockLive?.live;
 	const hasLiveTwod = Boolean(thaiLive?.twod && isResultNumber(thaiLive.twod));
 	const liveTwod = hasLiveTwod ? thaiLive?.twod ?? "--" : "--";
@@ -401,9 +405,11 @@ function CurrentRoundCard({
 						<div className="ob-market-countdown">
 							<span>{hasOpenMarket ? t("home.live.bettingClosesFor") : t("home.live.bettingStatus")}</span>
 							<strong className="ob-market-name">
-								{activeDraw ? `${gameLabel} · ${activeDraw.name}` : t("home.live.bettingClosed")}
+								{activeDraw && hasOpenMarket
+									? `${gameLabel} · ${activeDrawName}`
+									: t("home.live.bettingClosed")}
 							</strong>
-							{activeDraw ? (
+							{activeDraw && hasOpenMarket ? (
 								<strong
 									aria-label={countdown.srLabel}
 									className={countdown.isUrgent ? "home-countdown-urgent-text numeric" : "numeric"}
@@ -412,6 +418,21 @@ function CurrentRoundCard({
 								</strong>
 							) : null}
 						</div>
+						{hasOpenMarket ? (
+							<Link
+								className="ob-market-cta focus-visible-ring"
+								search={betSearch}
+								to="/bet"
+							>
+								<span>{t("home.actions.betNow")}</span>
+								<ArrowRight className="size-4" />
+							</Link>
+						) : (
+							<Link className="ob-market-cta focus-visible-ring" to="/draws">
+								<span>{t("home.actions.viewResults")}</span>
+								<ArrowRight className="size-4" />
+							</Link>
+						)}
 						{openDraws.length > 1 ? (
 							<div className="ob-market-picker">
 								<div className="ob-market-picker-heading">
@@ -449,28 +470,15 @@ function CurrentRoundCard({
 												type="button"
 											>
 												<span>{drawGameLabel}</span>
-												<strong>{draw.name}</strong>
+								<strong>{draw.name.startsWith(`${drawGameLabel} `)
+									? draw.name.slice(drawGameLabel.length + 1)
+									: draw.name}</strong>
 											</button>
 										);
 									})}
 								</div>
 							</div>
 						) : null}
-						{hasOpenMarket ? (
-							<Link
-								className="ob-market-cta focus-visible-ring"
-								search={betSearch}
-								to="/bet"
-							>
-								<span>{t("home.actions.betNow")}</span>
-								<ArrowRight className="size-4" />
-							</Link>
-						) : (
-							<Link className="ob-market-cta focus-visible-ring" to="/draws">
-								<span>{t("home.actions.viewResults")}</span>
-								<ArrowRight className="size-4" />
-							</Link>
-						)}
 					</div>
 
 					<details className="ob-market-details-disclosure">
@@ -558,8 +566,20 @@ function StatsGrid({
 	);
 }
 
-function TicketsList({ drawsById, pendingBets }: { drawsById: Map<string, Draw>; pendingBets: Bet[] }) {
+function TicketsList({
+	drawsById,
+	isAvailable,
+	pendingBets,
+}: {
+	drawsById: Map<string, Draw>;
+	isAvailable: boolean;
+	pendingBets: Bet[];
+}) {
 	const { t } = useTranslation();
+
+	if (!isAvailable) {
+		return <div className="empty-premium-row" role="status">{t("home.state.sectionUnavailable")}</div>;
+	}
 
 	if (pendingBets.length === 0) {
 		return <div className="empty-premium-row">{t("home.empty.noPendingTickets")}</div>;
@@ -632,11 +652,13 @@ function ResultsStrip({ recentResults }: { recentResults: Draw[] }) {
 
 export function PremiumDashboard({
 	drawsById,
+	isPartialData = false,
 	isError = false,
 	isLoading = false,
 	nextDraw,
 	onRetry,
 	openDraws,
+	pendingBetsAvailable = true,
 	pendingBets,
 	recentResults,
 	summary,
@@ -647,11 +669,13 @@ export function PremiumDashboard({
 	wonBetCount,
 }: {
 	drawsById: Map<string, Draw>;
+	isPartialData?: boolean;
 	isError?: boolean;
 	isLoading?: boolean;
 	nextDraw?: Draw;
 	onRetry?: () => void;
 	openDraws: Draw[];
+	pendingBetsAvailable?: boolean;
 	pendingBets: Bet[];
 	recentResults: Draw[];
 	summary?: { pendingStake: number; potentialPayout: number; todayTicketCount: number; wonTicketCount: number };
@@ -680,6 +704,16 @@ export function PremiumDashboard({
 				</div>
 				<p>{t("home.live.description")}</p>
 			</header>
+			{isPartialData ? (
+				<div className="home-dashboard-partial" role="status">
+					<p>{t("home.state.partialDescription")}</p>
+					{onRetry ? (
+						<Button onClick={onRetry} size="sm" type="button" variant="outline">
+							{t("home.state.retry")}
+						</Button>
+					) : null}
+				</div>
+			) : null}
 			<div className="home-dashboard-layout">
 				<div className="home-dashboard-primary">
 					<CurrentRoundCard
@@ -690,12 +724,16 @@ export function PremiumDashboard({
 						thaiStockLiveUpdatedAt={thaiStockLiveUpdatedAt}
 						thaiStockLiveError={thaiStockLiveError}
 					/>
-					<StatsGrid summary={summary} wonBetCount={wonBetCount} />
+					{summary ? <StatsGrid summary={summary} wonBetCount={wonBetCount} /> : null}
 				</div>
 
 				<div className="home-dashboard-secondary">
 					<SidebarSection title={t("home.sections.myTickets")} to="/bets">
-						<TicketsList drawsById={drawsById} pendingBets={pendingBets} />
+						<TicketsList
+							drawsById={drawsById}
+							isAvailable={pendingBetsAvailable}
+							pendingBets={pendingBets}
+						/>
 					</SidebarSection>
 					<SidebarSection title={t("home.sections.recentResults")} to="/draws">
 						<ResultsStrip recentResults={recentResults} />

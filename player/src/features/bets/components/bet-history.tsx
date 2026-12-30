@@ -32,7 +32,6 @@ function ReceiptDetail({
 		(["won", "lost", "cancelled"].includes(bet.status) ? bet.updatedAt : null);
 
 	const items = [
-		{ label: t("bets.history.accepted"), value: formatDateTime(bet.createdAt, i18n.resolvedLanguage ?? i18n.language) },
 		{ label: t("bets.history.closes"), value: draw ? formatDateTime(draw.closeAt, i18n.resolvedLanguage ?? i18n.language) : "--" },
 		{ label: t("bets.history.result"), value: draw ? formatDateTime(getResultTime(draw), i18n.resolvedLanguage ?? i18n.language) : "--" },
 		{

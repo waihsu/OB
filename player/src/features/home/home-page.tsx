@@ -8,6 +8,10 @@ export function HomePage() {
 		nextDraw,
 		openDraws,
 		pendingBets,
+		fallbackBetsAvailable,
+		fallbackDrawsFailed,
+		fallbackIsLoading,
+		retryHomeQueries,
 		recentResults,
 		summary,
 		thaiStockLive,
@@ -18,11 +22,13 @@ export function HomePage() {
 	return (
 		<PremiumDashboard
 			drawsById={drawsById}
-			isError={dashboardQuery.isError}
-			isLoading={dashboardQuery.isPending}
+			isError={dashboardQuery.isError && fallbackDrawsFailed && !dashboardQuery.data}
+			isLoading={dashboardQuery.isPending || fallbackIsLoading}
+			isPartialData={dashboardQuery.isError && !fallbackIsLoading && !fallbackDrawsFailed}
 			nextDraw={nextDraw}
-			onRetry={() => void dashboardQuery.refetch()}
+			onRetry={retryHomeQueries}
 			openDraws={openDraws}
+			pendingBetsAvailable={fallbackBetsAvailable}
 			pendingBets={pendingBets}
 			recentResults={recentResults}
 			summary={summary}

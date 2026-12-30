@@ -2,11 +2,11 @@ export const draws = {
 	draws: {
 		board: {
 			autoRefresh: "အလိုအလျောက် ပြန်တင်",
-			empty: "Draw မရှိသေးပါ။",
-			emptyHint: "အခြားဂိမ်းကိုရွေးပါ သို့မဟုတ် နောက် draw ပြီးလျှင် ပြန်စစ်ပါ။",
-			loading: "Draws များဖွင့်နေသည်",
+			empty: "အကြိမ် မရှိသေးပါ။",
+			emptyHint: "အခြားဂိမ်းကိုရွေးပါ သို့မဟုတ် နောက်အကြိမ်ပြီးလျှင် ပြန်စစ်ပါ။",
+			loading: "အကြိမ်များကို ဖွင့်နေသည်",
 			officialCount: "ဤစာရင်းတွင် တရားဝင်ရလဒ် {{count}} ခု",
-			title: "Draw board",
+			title: "အကြိမ်စာရင်း",
 		},
 		filters: {
 			all: "အားလုံး",
@@ -30,10 +30,10 @@ export const draws = {
 			waiting: "စောင့်နေသည်",
 		},
 		header: {
-			description: "Live rounds နှင့် အတည်ပြုပြီးရလဒ်များကို စစ်ဆေးပါ။",
+			description: "ဖွင့်ထားသော အကြိမ်များနှင့် အတည်ပြုပြီးရလဒ်များကို စစ်ဆေးပါ။",
 			latest: "နောက်ဆုံး",
-			live: "Live",
-			market: "Market",
+			live: "တိုက်ရိုက်",
+			market: "ဈေးကွက်",
 			refresh: "ပြန်တင်မည်",
 			resulted: "ရလဒ်ထွက်ပြီး",
 			title: "ရလဒ်များ",
@@ -60,7 +60,7 @@ export const draws = {
 		status: {
 			cancelled: "ပယ်ဖျက်ပြီး",
 			closed: "ပိတ်ထား",
-			draft: "Draft",
+			draft: "မစတင်ရသေး",
 			open: "ဖွင့်ထား",
 			result_pending_review: "ရလဒ် စစ်ဆေးနေသည်",
 			resulted: "ရလဒ်ထွက်ပြီး",

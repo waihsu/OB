@@ -14,6 +14,7 @@ import { operationsApi } from "@/entities/operations/api";
 import type { Draw, DrawStatus } from "@/entities/operations/types";
 import { ApiError } from "@/shared/api/http";
 import { queryKeys } from "@/shared/api/query-keys";
+import { formatPlayerDateTime, formatPlayerFullDate } from "@/shared/lib/date-formatters";
 import { ThaiStockLivePanel } from "./thai-stock-live-panel";
 
 const statusTone: Record<DrawStatus, string> = {
@@ -31,11 +32,7 @@ const PAGE_SIZE = 12;
 type DrawGameFilter = "all" | "three_d" | "two_d";
 
 const formatDateTime = (value: string, language?: string) =>
-	new Intl.DateTimeFormat(language?.toLowerCase().startsWith("my") ? "my-MM" : "en-US", {
-		dateStyle: "medium",
-		timeStyle: "short",
-		timeZone: "Asia/Yangon",
-	}).format(new Date(value));
+	formatPlayerDateTime(value, language);
 
 const getMyanmarDateKey = (value: string) => {
 	const dateParts = new Intl.DateTimeFormat("en", {
@@ -57,10 +54,7 @@ const getMyanmarDateKey = (value: string) => {
 };
 
 const formatMyanmarDate = (value: string, language?: string) =>
-	new Intl.DateTimeFormat(language?.toLowerCase().startsWith("my") ? "my-MM" : "en-US", {
-		dateStyle: "full",
-		timeZone: "Asia/Yangon",
-	}).format(new Date(value));
+	formatPlayerFullDate(value, language);
 
 const getMyanmarClock = (value: string) =>
 	new Intl.DateTimeFormat("en-GB", {

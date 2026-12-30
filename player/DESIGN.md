@@ -2,69 +2,80 @@
 name: OB Player
 description: A quiet Myanmar-first market desk for clear draw and wallet decisions.
 colors:
-  canvas: "#0a0f0d"
-  surface: "#121916"
-  surface-raised: "#18211d"
-  primary: "#22c55e"
-  primary-contrast: "#04130a"
-  text: "#f1f7f3"
-  muted: "#a9b8ae"
-  border: "rgba(222, 239, 229, 0.14)"
-  warning: "#f6b84e"
-  danger: "#fb8a73"
+  canvas: "#0F0E22"
+  surface: "#1A1934"
+  surface-raised: "#22213F"
+  brand: "#2D2A8F"
+  primary: "#FFB81C"
+  primary-contrast: "#14132B"
+  text: "#F3F4F8"
+  muted: "#B4B3CC"
+  border: "#2F2E52"
+  live: "#5FD39B"
+  warning: "#FFC864"
+  danger: "#FF9A8F"
 typography:
   display:
     fontFamily: '"Noto Sans Myanmar", "Pyidaungsu", "Myanmar Text", Inter, "SF Pro Display", "Segoe UI", sans-serif'
-    fontSize: "2.75rem"
+    fontSize: "2.35rem–3rem"
     fontWeight: 700
-    lineHeight: 1.1
+    lineHeight: 1.3
     letterSpacing: "0em"
   body:
     fontFamily: '"Noto Sans Myanmar", "Pyidaungsu", "Myanmar Text", Inter, "SF Pro Text", "Segoe UI", sans-serif'
-    fontSize: "1rem"
+    fontSize: "0.9375rem"
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.65
   caption:
     fontFamily: '"Noto Sans Myanmar", "Pyidaungsu", "Myanmar Text", Inter, "SF Pro Text", "Segoe UI", sans-serif'
-    fontSize: "0.875rem"
+    fontSize: "0.78125rem–0.8125rem"
     fontWeight: 500
-    lineHeight: 1.35
+    lineHeight: 1.6
   label-mono:
-    fontFamily: '"Roboto Mono", "SF Mono", Consolas, "Liberation Mono", monospace'
+    fontFamily: '"Space Grotesk", "Noto Sans Myanmar", sans-serif'
     fontSize: "0.75rem"
     fontWeight: 600
-    lineHeight: 1.25
+    lineHeight: 1.5
 rounded:
-  sm: "0.25rem"
-  md: "0.375rem"
-  lg: "0.5rem"
-  xl: "0.75rem"
-  card: "1rem"
+  control: "14px"
+  card: "22px"
+  sheet: "32px"
 spacing:
+  0: "0"
   1: "0.25rem"
   2: "0.5rem"
   3: "0.75rem"
   4: "1rem"
   5: "1.25rem"
   6: "1.5rem"
+  7: "1.75rem"
   8: "2rem"
+  9: "2.25rem"
+  10: "2.5rem"
+  12: "3rem"
+  16: "4rem"
+elevation:
+  flat: "none"
+  card: "var(--shadow-xs)"
+  raised: "var(--shadow-sm)"
+  overlay: "var(--shadow-md)"
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.primary-contrast}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.control}"
     padding: "0 1rem"
     height: "2.75rem"
   button-outline:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.text}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.control}"
     padding: "0 1rem"
     height: "2.75rem"
   input:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.text}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.control}"
     padding: "0 0.75rem"
     height: "3rem"
   market-card:
@@ -85,41 +96,43 @@ calm clarity of a well-run service counter. The interface gives current state
 and the next useful action room to breathe. Myanmar is the default reading
 experience; English remains a complete, deliberate choice.
 
-Green marks an available action or a verified live state. Neutral surfaces
-carry the rest of the interface so financial values, draw status, and ticket
-outcomes stay easy to compare. Product artwork is illustrative and must never
-be mistaken for current market data.
+Gold marks primary actions and selected controls. Indigo defines the brand and
+neutral surfaces; green marks verified positive or live states. Product
+artwork is illustrative and must never be mistaken for current market data.
 
 **Key Characteristics:**
 
 - Calm, structured, and service-oriented
 - Myanmar-first with matching English coverage
-- Green reserved for primary actions and meaningful status
+- Indigo brand with gold actions and green verified status
 - Data-led hierarchy with compact, verifiable details
 
 ## Colors
 
-The palette uses quiet charcoal surfaces in dark mode and soft green-white
-surfaces in light mode. The accent stays focused on action and status.
+The palette uses indigo surfaces in dark mode and cool neutral surfaces in
+light mode. Gold is reserved for primary actions and selection; green marks
+verified live and positive states.
 
 ### Primary
 
-- **Market Green** (`#22c55e`): Primary action and confirmed available state
-  in dark mode. Light mode uses the matching semantic action token.
-- **Action Contrast** (`#04130a`): Text and icons on the dark-mode primary
-  action.
+- **Brand Indigo** (`#2D2A8F`): Brand, focus, and supporting emphasis.
+- **Action Gold** (`#FFB81C`): Primary action and selected control in both
+  themes.
+- **Action Contrast** (`#14132B`): Text and icons on the gold action.
 
 ### Neutral
 
-- **Desk Canvas** (`#0a0f0d`): Dark application canvas.
-- **Desk Surface** (`#121916`): Dark card and navigation surface.
-- **Raised Surface** (`#18211d`): Dark raised controls and selected surfaces.
-- **Clear Text** (`#f1f7f3`): Main text on dark surfaces.
-- **Quiet Text** (`#a9b8ae`): Secondary descriptions and supporting labels.
-- **Fine Border** (`rgba(222, 239, 229, 0.14)`): Structural separation and
+- **Desk Canvas** (`#0F0E22`): Dark application canvas.
+- **Desk Surface** (`#1A1934`): Dark card and navigation surface.
+- **Raised Surface** (`#22213F`): Dark raised controls and selected surfaces.
+- **Clear Text** (`#F3F4F8`): Main text on dark surfaces.
+- **Quiet Text** (`#B4B3CC`): Secondary descriptions and supporting labels.
+- **Fine Border** (`#2F2E52`): Structural separation and
   control outlines.
-- **Caution** (`#f6b84e`): Pending or time-sensitive states.
-- **Unavailable** (`#fb8a73`): Errors and unavailable states.
+- **Caution** (`#FFC864` dark / `#855300` light): Pending or time-sensitive states.
+- **Unavailable** (`#FF9A8F` dark / `#B42318` light): Errors and unavailable states.
+- **Light surfaces** (`#F3F4F8`, `#FFFFFF`, `#F7F7FB`) and dark surfaces
+  (`#0F0E22`, `#1A1934`, `#22213F`) share the same semantic roles.
 
 **The State Color Rule.** Color alone never carries a financial, draw, or
 request status; pair it with a label or icon.
@@ -132,13 +145,15 @@ support English. Roboto Mono is reserved for measured values and identifiers.
 
 ### Hierarchy
 
-- **Display** (700, 2.75rem, 1.1): Page-level brand and hero headings.
-- **Title** (600–750, 1.125–1.375rem, 1.2): Page sections and workflow steps.
-- **Body** (400–600, 0.875–1rem, 1.45–1.5): Instructions, content, and form labels.
-- **Caption** (600–700, 0.75rem, 1.25): Supporting metadata and timestamps.
-- **Label-Mono** (600, 0.75rem, 1.25): Numeric measurement and technical IDs.
+- **Display** (700, 2.35–3rem, 1.3): Page-level and market headings.
+- **Title** (600–750, 1.125–1.5rem, 1.5): Page sections and workflow steps.
+- **Body** (400–600, 0.875–1rem, 1.6–1.65): Instructions, content, and form labels.
+- **Caption** (600–700, 0.78–0.8125rem, 1.6): Supporting metadata and timestamps.
+- **Label-Mono** (600, 0.75rem, 1.5): Numeric measurement and technical IDs.
 
-Myanmar copy may need more vertical room than English. Let labels wrap before
+Myanmar copy may need more vertical room than English. The 1.6–1.65 body and
+caption line-height range and 1.5 title line-height keep stacked marks clear.
+Let labels wrap before
 truncating user-facing instructions; use tabular numerals for balances, odds,
 stakes, and countdowns.
 
@@ -149,30 +164,30 @@ desktop expands the work area instead of stretching individual text measures.
 The observed responsive steps are 640px, 768px, 1024px, and 1280px. Main
 content uses a centered, capped container; data lists use full available width.
 
-Spacing follows a quarter-rem base rhythm (0.25rem, 0.5rem, 0.75rem, 1rem,
-1.25rem, 1.5rem, and 2rem). Keep related labels and values close, separate
+Spacing follows a 4px base rhythm from 0.25rem through 4rem. Keep related labels and values close, separate
 workflow stages clearly, and allow Myanmar text to wrap without overlap.
 
 ## Elevation & Depth
 
 Prefer tonal surface steps and a fine border over decorative glow. Shadows
 should show physical separation, not simulate live activity. The base scale is
-`0 1px 2px rgba(15, 23, 42, 0.06)` through `0 26px 72px rgba(15, 23, 42, 0.105)`
-in light mode and uses soft black elevation in dark mode. Focus rings remain
-visible and distinct from resting shadows.
+the existing flat/card/raised/overlay semantic tokens. The current player
+surface uses flat borders and tonal separation; shadows stay off unless a
+specific overlay needs elevation. Focus rings remain visible and distinct
+from resting surfaces.
 
 **The Evidence Before Atmosphere Rule.** A surface is allowed to feel polished
 only after its value, label, state, and recovery action are clear.
 
 ## Shapes
 
-Controls use compact rounded corners (4–8px); cards use a 16px radius. Borders
+Controls use a 14px radius, cards 22px, and sheets 32px. Borders
 are full and quiet. Pills are reserved for short categorical states, game type,
 and compact filters. Avoid clipped labels and one-sided decorative stripes.
 
 ## Components
 
-- **Buttons:** Compact, clear, and action-led. Primary uses Market Green;
+- **Buttons:** Compact, clear, and action-led. Primary uses Action Gold;
   outline uses the card surface and a full border. Standard buttons are at
   least 44px high; hover changes color without moving the layout. Keep keyboard
   focus visible; disabled controls reduce emphasis and do not move.
@@ -196,7 +211,7 @@ and compact filters. Avoid clipped labels and one-sided decorative stripes.
 ### Do:
 
 - **Do** use the semantic light and dark tokens for application surfaces.
-- **Do** reserve green for primary action and meaningful live or selected state.
+- **Do** reserve gold for primary actions and green for verified live/positive states.
 - **Do** keep balances, odds, dates, and ticket numbers easy to verify.
 - **Do** provide Myanmar and English copy for each user-facing workflow.
 - **Do** pair every color-coded status with words or an icon.

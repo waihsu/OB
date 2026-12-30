@@ -1,5 +1,6 @@
 import type { PaymentAccount, WalletPaymentMethod, WalletRequest } from "@/entities/operations/types";
 import { ApiError } from "@/shared/api/http";
+import { formatPlayerDateTime } from "@/shared/lib/date-formatters";
 
 export const formatAmount = (value: number) =>
 	new Intl.NumberFormat("en-US").format(value);
@@ -16,10 +17,7 @@ export const createClientIdempotencyKey = () =>
 		: `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 export const formatDateTime = (value: string, language?: string) =>
-	new Intl.DateTimeFormat(language?.toLowerCase().startsWith("my") ? "my-MM" : "en-US", {
-		dateStyle: "medium",
-		timeStyle: "short",
-	}).format(new Date(value));
+	formatPlayerDateTime(value, language);
 
 export const getErrorMessage = (error: unknown) => {
 	if (error instanceof ApiError) {
